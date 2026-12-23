@@ -5,6 +5,7 @@ Le carnet de recettes du foyer et sa liste de courses, partagés en temps réel.
 - **Recettes** : recherche par titre ou ingrédient, filtres (saison, catégorie, temps), portions ajustables, variantes, notes, mode cuisine avec minuteurs.
 - **Courses** : ingrédients des recettes choisies additionnés et rangés par rayon ; chacun coche depuis son téléphone, même hors ligne.
 - **Foyer** : un compte par personne, invitation par lien à usage unique.
+- **App installable** : depuis Foyer, sur téléphone et ordinateur ; s'ouvre même hors ligne.
 
 React, TypeScript, Tailwind, Motion, Firebase (Auth et Firestore).
 

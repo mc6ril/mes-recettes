@@ -1,5 +1,6 @@
 import { createFirebaseAuthGateway } from '@/adapters/auth/firebaseAuth';
 import { registerAppUpdate } from '@/adapters/browser/appUpdate';
+import { BrowserInstallDevice } from '@/adapters/browser/BrowserInstallDevice';
 import { browserCookingDevice } from '@/adapters/browser/cookingDevice';
 import { browserFileDownload } from '@/adapters/browser/fileDownload';
 import { browserLinkSharer } from '@/adapters/browser/linkSharer';
@@ -15,6 +16,7 @@ import { randomId } from '@/adapters/ids/randomIdGenerator';
 import { randomToken } from '@/adapters/ids/randomToken';
 import { browserDevicePreferences } from '@/adapters/storage/devicePreferences';
 import { browserPendingInvitation } from '@/adapters/storage/pendingInvitation';
+import { AppInstall } from '@/core/install/AppInstall';
 import { AuthSession } from '@/core/store/AuthSession';
 import { KitchenStore } from '@/core/store/KitchenStore';
 import { createAuthUseCases } from '@/core/usecases/auth';
@@ -79,6 +81,7 @@ export const createContainer = () => {
     files: browserTextFileReader,
     links: browserLinkSharer,
     appUpdate: registerAppUpdate(import.meta.env.PROD),
+    appInstall: new AppInstall(new BrowserInstallDevice()),
   };
 };
 
