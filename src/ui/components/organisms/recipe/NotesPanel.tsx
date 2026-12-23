@@ -10,6 +10,7 @@ import { Textarea } from '@/ui/components/atoms/fields';
 import Text from '@/ui/components/atoms/Text';
 import Title from '@/ui/components/atoms/Title';
 import Field from '@/ui/components/molecules/Field';
+import IconAction from '@/ui/components/molecules/IconAction';
 import Modal from '@/ui/components/molecules/Modal';
 
 type NoteGroupProps = { icon: ReactNode; title: string; notes: string[] };
@@ -90,15 +91,14 @@ const NotesButton = ({ recipe }: { recipe: Recipe }) => {
   const count = noteCount(recipe);
   return (
     <>
-      <Button
+      <IconAction
         icon={StickyNote}
-        onClick={() => setOpen(true)}
         label={count > 0 ? `Notes (${count})` : 'Ajouter une note'}
+        caption="Notes"
         variant={count > 0 ? 'note' : 'secondary'}
-      >
-        Notes
-        <CountBadge count={count} tone="noteSolid" />
-      </Button>
+        badge={<CountBadge count={count} tone="noteSolid" />}
+        onClick={() => setOpen(true)}
+      />
       {open && <NotesModal recipe={recipe} onClose={() => setOpen(false)} />}
     </>
   );

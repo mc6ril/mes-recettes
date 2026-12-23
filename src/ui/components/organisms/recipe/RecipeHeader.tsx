@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react';
+import { lazy, type ReactNode, Suspense } from 'react';
 import type { Recipe } from '@/core/recettes/model';
 import { seasonLabel } from '@/core/recettes/season';
 import { durationLabel } from '@/core/shared/time';
@@ -23,7 +23,9 @@ const factsOf = (recipe: Recipe): { term: string; value: string }[] =>
     { term: 'Équilibre', value: recipe.balance && BALANCE_LABELS[recipe.balance] },
   ].flatMap(({ term, value }) => (value ? [{ term, value }] : []));
 
-const RecipeHeader = ({ recipe }: { recipe: Recipe }) => (
+type RecipeHeaderProps = { recipe: Recipe; actions: ReactNode };
+
+const RecipeHeader = ({ recipe, actions }: RecipeHeaderProps) => (
   <header className="flex flex-col gap-6">
     <div className="relative">
       <Torchon
@@ -36,11 +38,14 @@ const RecipeHeader = ({ recipe }: { recipe: Recipe }) => (
         Recettes
       </BackLink>
     </div>
-    <div className="flex flex-col gap-2">
-      <Title level={1} size="headline" className="max-w-[22ch]">
-        {recipe.title}
-      </Title>
-      <Text variant="muted">{lastCookedLabel(recipe)}</Text>
+    <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between lg:gap-8">
+      <div className="flex flex-col gap-2">
+        <Title level={1} size="headline" className="max-w-[22ch]">
+          {recipe.title}
+        </Title>
+        <Text variant="muted">{lastCookedLabel(recipe)}</Text>
+      </div>
+      {actions}
     </div>
     <div className="min-h-18 max-w-xl">
       <Suspense>

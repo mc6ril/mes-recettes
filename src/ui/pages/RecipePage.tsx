@@ -24,8 +24,10 @@ const RecipeContent = ({ recipe }: { recipe: Recipe }) => {
   }, []);
   return (
     <article className="flex flex-col gap-8">
-      <RecipeHeader recipe={recipe} />
-      <RecipeActions recipe={recipe} inShopping={inShopping} onToggleShopping={toggleShopping} />
+      <RecipeHeader
+        recipe={recipe}
+        actions={<RecipeActions recipe={recipe} inShopping={inShopping} onToggleShopping={toggleShopping} />}
+      />
       <div className="grid gap-10 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:gap-16">
         <section
           className="flex flex-col gap-4 lg:sticky lg:top-24 lg:self-start"

@@ -5,11 +5,19 @@ import type { Recipe } from '@/core/recettes/model';
 import { useContainer } from '@/hooks/useContainer';
 import { useReport } from '@/hooks/useReport';
 import Button from '@/ui/components/atoms/Button';
+import ActionMenu from '@/ui/components/molecules/ActionMenu';
 import ConfirmDialog from '@/ui/components/molecules/ConfirmDialog';
+import IconAction from '@/ui/components/molecules/IconAction';
 import { paths } from '@/ui/routing/paths';
 import NotesButton from './NotesPanel';
 
 type RecipeActionsProps = { recipe: Recipe; inShopping: boolean; onToggleShopping: () => void };
+
+const InShoppingBadge = () => (
+  <div className="flex size-5.5 items-center justify-center rounded-full bg-accent">
+    <Check className="size-3.5 stroke-page stroke-3" aria-hidden />
+  </div>
+);
 
 const RecipeActions = ({ recipe, inShopping, onToggleShopping }: RecipeActionsProps) => {
   const { recipes } = useContainer();
@@ -24,36 +32,43 @@ const RecipeActions = ({ recipe, inShopping, onToggleShopping }: RecipeActionsPr
   };
 
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className="flex shrink-0 flex-wrap items-start gap-3">
       {recipe.steps.length > 0 && (
         <Button variant="primary" icon={ChefHat} onClick={() => navigate(paths.cook(recipe.id))}>
           Cuisiner
         </Button>
       )}
-      <Button icon={inShopping ? Check : ShoppingBasket} pressed={inShopping} onClick={onToggleShopping}>
-        {inShopping ? 'Dans les courses' : 'Ajouter aux courses'}
-      </Button>
+      <IconAction
+        icon={ShoppingBasket}
+        label={inShopping ? 'Dans les courses' : 'Ajouter aux courses'}
+        caption="Courses"
+        pressed={inShopping}
+        badge={inShopping && <InShoppingBadge />}
+        onClick={onToggleShopping}
+      />
       <NotesButton recipe={recipe} />
-      <Button
-        icon={CookingPot}
-        onClick={() => report(recipes.markCooked(recipe.id), 'Notée comme faite aujourd’hui')}
-      >
-        On l’a faite
-      </Button>
-      <div className="flex gap-1">
-        <Button
-          variant="ghost"
-          icon={Pencil}
-          label="Modifier la recette"
-          onClick={() => navigate(paths.editRecipe(recipe.id))}
-        />
-        <Button
-          variant="ghost"
-          icon={Trash2}
-          label="Supprimer la recette"
-          onClick={() => setConfirming(true)}
-        />
-      </div>
+      <ActionMenu
+        label="Plus d’actions"
+        caption="Plus"
+        actions={[
+          {
+            label: 'On l’a faite aujourd’hui',
+            icon: CookingPot,
+            onSelect: () => report(recipes.markCooked(recipe.id), 'Notée comme faite aujourd’hui'),
+          },
+          {
+            label: 'Modifier la recette',
+            icon: Pencil,
+            onSelect: () => navigate(paths.editRecipe(recipe.id)),
+          },
+          {
+            label: 'Supprimer la recette',
+            icon: Trash2,
+            onSelect: () => setConfirming(true),
+            danger: true,
+          },
+        ]}
+      />
       <ConfirmDialog
         open={confirming}
         title="Supprimer cette recette ?"

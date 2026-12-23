@@ -26,6 +26,11 @@ type ButtonProps = {
   pressed?: boolean;
   /** Nom accessible, obligatoire pour un bouton réduit à son icône. */
   label?: string;
+  /** Faux quand l'appelant affiche sa propre explication au survol. */
+  nativeTooltip?: boolean;
+  /** Identifiant du menu que le bouton ouvre. */
+  menuId?: string;
+  expanded?: boolean;
   /** Sur téléphone, seule l'icône reste ; le nom accessible vient de `label`. */
   compact?: boolean;
   className?: string;
@@ -42,6 +47,9 @@ const Button = ({
   autoFocus,
   pressed,
   label,
+  nativeTooltip = true,
+  menuId,
+  expanded,
   compact = false,
   className,
 }: ButtonProps) => (
@@ -54,7 +62,10 @@ const Button = ({
     aria-busy={loading || undefined}
     aria-pressed={pressed}
     aria-label={label}
-    title={children ? undefined : label}
+    title={children || !nativeTooltip ? undefined : label}
+    popoverTarget={menuId}
+    aria-haspopup={menuId ? 'menu' : undefined}
+    aria-expanded={expanded}
     className={cx(
       'inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-md px-4 transition-[background-color,scale] active:scale-97 disabled:cursor-not-allowed disabled:opacity-55',
       ACTION_TEXT,

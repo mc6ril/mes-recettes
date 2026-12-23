@@ -147,7 +147,8 @@ test('écrire une recette puis la cuisiner', async ({ page }) => {
 test('remplacer un ingrédient par deux autres, jusque dans les courses', async ({ page }) => {
   await openKitchen(page);
   await page.getByRole('link', { name: 'Quiche aux poireaux' }).click();
-  await page.getByRole('button', { name: 'Modifier' }).click();
+  await page.getByRole('button', { name: 'Plus d’actions' }).click();
+  await page.getByRole('menuitem', { name: 'Modifier' }).click();
   await page.getByRole('button', { name: 'Variante de l’ingrédient 2' }).click();
   const first = page.getByLabel('Remplaçant 1 de l’ingrédient 2', { exact: true });
   await expect(first).toHaveValue('50 g farine');
@@ -192,7 +193,8 @@ test('exporter, modifier, puis restaurer la sauvegarde', async ({ page }) => {
 
   await page.getByRole('link', { name: 'Recettes', exact: true }).click();
   await page.getByRole('link', { name: 'Cake au citron' }).click();
-  await page.getByRole('button', { name: 'Modifier' }).click();
+  await page.getByRole('button', { name: 'Plus d’actions' }).click();
+  await page.getByRole('menuitem', { name: 'Modifier' }).click();
   await page.getByLabel('Titre').fill('Cake raté');
   await page.getByRole('button', { name: 'Enregistrer la recette' }).click();
   await expect(page.getByRole('heading', { name: 'Cake raté' })).toBeVisible();

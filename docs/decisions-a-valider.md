@@ -14,3 +14,4 @@ Décisions prises en conversation. Elles s'appliquent au chantier en cours, pas 
 - Valeurs de la table Ciqual 2025 (Anses), citée dans l'app : la licence CC BY 4.0 l'exige. Chaque ingrédient garde le nom de l'aliment choisi, pour vérifier la correspondance.
 - Répartition en part des calories, pas du poids : l'eau fausserait la comparaison.
 - Matière grasse ou sucre sans quantité : dose supposée par portion, annoncée. L'ignorer sous-estimerait la plupart des recettes. Pas de total si plus d'un ingrédient sur quatre manque.
+- Fiche : à droite du titre, seules les actions courantes. Celles qu'un clic à côté rendrait gênantes (date de cuisson, modification, suppression) sont dans « … », avec leur texte. Une icône seule garde un mot dessous sur écran tactile : pas de survol pour l'expliquer.
