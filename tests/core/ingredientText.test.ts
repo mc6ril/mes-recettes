@@ -2,7 +2,7 @@ import { IngredientText } from '@/core/recettes/IngredientText';
 
 describe('IngredientText', () => {
   it('propose des lignes complètes, quantité comprise', () => {
-    expect(new IngredientText('150 g de courg').suggestions[0]).toBe('150 g de courgette');
+    expect(new IngredientText('150 g de courg').suggestions[0]).toBe('150 g de courge');
   });
 
   it('ne propose rien tant qu’aucun nom n’est écrit', () => {

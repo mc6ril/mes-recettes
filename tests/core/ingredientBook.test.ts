@@ -14,7 +14,7 @@ describe('IngredientBook', () => {
   });
 
   it('cherche par nom, puis par autre appellation', () => {
-    expect(names('courg')).toEqual(['courgette', 'graines de courge']);
+    expect(names('courg')).toEqual(['courge', 'courgette', 'graines de courge']);
     expect(names('maïzena')).toEqual(['fécule de maïs']);
     expect(names('perlimpinpin')).toEqual([]);
   });
