@@ -1,0 +1,42 @@
+import type { IngredientLine, Recipe } from '@/core/recettes/model';
+
+export const line = (overrides: Partial<IngredientLine> = {}): IngredientLine => ({
+  ingredientId: 'farine',
+  name: 'farine',
+  quantity: 100,
+  quantityMax: null,
+  unit: 'g',
+  note: null,
+  adaptation: null,
+  group: null,
+  ...overrides,
+});
+
+/** Recette fictive : chaque test ne précise que ce qui compte pour lui. */
+export const recipe = (overrides: Partial<Recipe> = {}): Recipe => ({
+  id: 'recette',
+  title: 'Recette',
+  category: 'Desserts',
+  subcategory: null,
+  months: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+  meals: [],
+  balance: null,
+  servings: 2,
+  servingsMax: null,
+  servingsUnit: 'personnes',
+  totalMinutes: 30,
+  prepMinutes: 15,
+  drink: null,
+  ingredients: [line()],
+  utensils: [],
+  steps: ['Mélangez.'],
+  adaptedSteps: [],
+  suggestions: [],
+  notes: [],
+  healthNotes: [],
+  freeNote: '',
+  nutrition: null,
+  lastCooked: null,
+  cookedOn: [],
+  ...overrides,
+});

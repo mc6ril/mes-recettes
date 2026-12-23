@@ -1,0 +1,1008 @@
+[
+  { "id": "abondance", "name": "abondance", "aisle": "Crèmerie et fromages" },
+  { "id": "abricot", "name": "abricot", "aisle": "Fruits et légumes", "aliases": ["abricots"] },
+  { "id": "abricots-secs", "name": "abricots secs", "aisle": "Épicerie sucrée" },
+  { "id": "acide-citrique", "name": "acide citrique", "aisle": "Autre" },
+  { "id": "ail", "name": "ail", "aisle": "Fruits et légumes", "aliases": ["ail rose"] },
+  { "id": "ail-des-ours", "name": "ail des ours", "aisle": "Fruits et légumes" },
+  { "id": "ail-des-ours-seche", "name": "ail des ours séché", "aisle": "Épices et condiments" },
+  { "id": "ail-en-poudre", "name": "ail en poudre", "aisle": "Épices et condiments" },
+  {
+    "id": "amandes",
+    "name": "amandes",
+    "aisle": "Épicerie salée",
+    "aliases": ["amandes entières", "amandes émondées"]
+  },
+  { "id": "amandes-effilees", "name": "amandes effilées", "aisle": "Épicerie salée" },
+  { "id": "amaretto", "name": "Amaretto", "aisle": "Boissons" },
+  { "id": "aneth", "name": "aneth", "aisle": "Herbes fraîches" },
+  { "id": "aneth-seche", "name": "aneth séché", "aisle": "Épices et condiments" },
+  { "id": "aperol", "name": "Aperol", "aisle": "Boissons", "aliases": ["apérol"] },
+  { "id": "asperge-blanche", "name": "asperge blanche", "aisle": "Fruits et légumes" },
+  { "id": "asperge-verte", "name": "asperge verte", "aisle": "Fruits et légumes" },
+  { "id": "aubergine", "name": "aubergine", "aisle": "Fruits et légumes", "aliases": ["aubergines"] },
+  { "id": "avocat", "name": "avocat", "aisle": "Fruits et légumes" },
+  { "id": "baie-de-genievre", "name": "baie de genièvre", "aisle": "Épices et condiments" },
+  { "id": "baies-roses", "name": "baies roses", "aisle": "Épices et condiments" },
+  { "id": "basilic", "name": "basilic", "aisle": "Herbes fraîches" },
+  { "id": "beaufort", "name": "beaufort", "aisle": "Crèmerie et fromages" },
+  { "id": "betterave-cuite", "name": "betterave cuite", "aisle": "Fruits et légumes" },
+  { "id": "beurre", "name": "beurre", "aisle": "Crèmerie et fromages" },
+  { "id": "beurre-sale", "name": "beurre salé", "aisle": "Crèmerie et fromages" },
+  { "id": "bicarbonate", "name": "bicarbonate", "aisle": "Épicerie sucrée" },
+  { "id": "biere-blonde", "name": "bière blonde", "aisle": "Boissons" },
+  { "id": "billes-de-mozzarella", "name": "billes de mozzarella", "aisle": "Crèmerie et fromages" },
+  {
+    "id": "boeuf-hache",
+    "name": "bœuf haché",
+    "aisle": "Viandes et charcuterie",
+    "aliases": ["boeuf haché 5%", "steaks haché", "boeuf haché", "bœuf haché 5%"]
+  },
+  {
+    "id": "boudin-blanc",
+    "name": "boudin blanc",
+    "aisle": "Viandes et charcuterie",
+    "aliases": ["boudins blanc"]
+  },
+  { "id": "bouillon-de-legumes", "name": "bouillon de légumes", "aisle": "Épicerie salée" },
+  { "id": "boulgour", "name": "boulgour", "aisle": "Épicerie salée" },
+  { "id": "bouquet-garni", "name": "bouquet garni", "aisle": "Herbes fraîches", "aliases": ["garni"] },
+  { "id": "bresaola", "name": "bresaola", "aisle": "Viandes et charcuterie" },
+  { "id": "bricks", "name": "bricks", "aisle": "Épicerie salée" },
+  { "id": "brie-de-meaux", "name": "brie de Meaux", "aisle": "Crèmerie et fromages" },
+  { "id": "brisures-de-speculoos", "name": "brisures de spéculoos", "aisle": "Épicerie sucrée" },
+  { "id": "bucatini", "name": "bucatini", "aisle": "Épicerie salée" },
+  { "id": "buche-de-chevre", "name": "bûche de chèvre", "aisle": "Crèmerie et fromages" },
+  { "id": "burrata", "name": "burrata", "aisle": "Crèmerie et fromages", "aliases": ["grosse burrata"] },
+  { "id": "burratina", "name": "burratina", "aisle": "Crèmerie et fromages", "aliases": ["burratinas"] },
+  {
+    "id": "butter-chicken",
+    "name": "butter chicken",
+    "aisle": "Épices et condiments",
+    "aliases": ["mélange d'épices \"butter chicken\""]
+  },
+  { "id": "butternut", "name": "butternut", "aisle": "Fruits et légumes" },
+  { "id": "cacahuetes", "name": "cacahuètes", "aisle": "Épicerie salée", "aliases": ["cacahuètes grillées"] },
+  { "id": "cacao-en-poudre", "name": "cacao en poudre", "aisle": "Épicerie sucrée" },
+  { "id": "camembert", "name": "camembert", "aisle": "Crèmerie et fromages" },
+  {
+    "id": "cannelle",
+    "name": "cannelle",
+    "aisle": "Épices et condiments",
+    "aliases": ["cannelle en poudre", "cannelle moulue"]
+  },
+  {
+    "id": "cannelloni-rigate",
+    "name": "cannelloni rigate",
+    "aisle": "Épicerie salée",
+    "aliases": ["pâtes \"cannelloni rigate\""]
+  },
+  { "id": "cantal", "name": "cantal", "aisle": "Crèmerie et fromages", "aliases": ["cantal entre-deux"] },
+  { "id": "carotte", "name": "carotte", "aisle": "Fruits et légumes", "aliases": ["carottes"] },
+  {
+    "id": "carpaccio-de-boeuf",
+    "name": "carpaccio de bœuf",
+    "aisle": "Viandes et charcuterie",
+    "aliases": ["carpaccio de boeuf"]
+  },
+  { "id": "casareccia", "name": "casareccia", "aisle": "Épicerie salée", "aliases": ["pâtes casareccia"] },
+  { "id": "cebette", "name": "cébette", "aisle": "Fruits et légumes", "aliases": ["cebette"] },
+  {
+    "id": "celeri-branche",
+    "name": "céleri branche",
+    "aisle": "Fruits et légumes",
+    "aliases": ["branche de céleri", "céleri"]
+  },
+  { "id": "cerfeuil", "name": "cerfeuil", "aisle": "Herbes fraîches" },
+  { "id": "chair-a-saucisse", "name": "chair à saucisse", "aisle": "Viandes et charcuterie" },
+  {
+    "id": "champignon-portobello",
+    "name": "champignon portobello",
+    "aisle": "Fruits et légumes",
+    "aliases": ["champignons portobello"]
+  },
+  {
+    "id": "champignons-de-paris",
+    "name": "champignons de Paris",
+    "aisle": "Fruits et légumes",
+    "aliases": ["champignons"]
+  },
+  { "id": "chapelure", "name": "chapelure", "aisle": "Épicerie salée" },
+  { "id": "cheddar", "name": "cheddar", "aisle": "Crèmerie et fromages", "aliases": ["cheddar râpé"] },
+  {
+    "id": "chevre-frais",
+    "name": "chèvre frais",
+    "aisle": "Crèmerie et fromages",
+    "aliases": ["fromage de chèvre frais", "chèvre frais moulé à la louche"]
+  },
+  {
+    "id": "chicken-jerk-rub",
+    "name": "chicken jerk rub",
+    "aisle": "Épices et condiments",
+    "aliases": ["mélange d'épices \"chicken jerk rub\"", "\"chicken jerk rub\""]
+  },
+  { "id": "chocolat-au-lait", "name": "chocolat au lait", "aisle": "Épicerie sucrée" },
+  { "id": "chocolat-blanc", "name": "chocolat blanc", "aisle": "Épicerie sucrée" },
+  { "id": "chocolat-noir", "name": "chocolat noir", "aisle": "Épicerie sucrée", "aliases": ["chocolat"] },
+  { "id": "chorizo", "name": "chorizo", "aisle": "Viandes et charcuterie" },
+  { "id": "chou-pak-choi", "name": "chou pak choï", "aisle": "Fruits et légumes" },
+  { "id": "ciboulette", "name": "ciboulette", "aisle": "Herbes fraîches" },
+  { "id": "citron", "name": "citron", "aisle": "Fruits et légumes" },
+  { "id": "citron-vert", "name": "citron vert", "aisle": "Fruits et légumes" },
+  { "id": "clou-de-girofle", "name": "clou de girofle", "aisle": "Épices et condiments" },
+  { "id": "cognac", "name": "cognac", "aisle": "Boissons" },
+  { "id": "cointreau", "name": "Cointreau", "aisle": "Boissons" },
+  { "id": "colombo", "name": "colombo", "aisle": "Épices et condiments", "aliases": ["\"colombo\""] },
+  { "id": "comte", "name": "comté", "aisle": "Crèmerie et fromages" },
+  { "id": "concentre-de-tomate", "name": "concentré de tomate", "aisle": "Épicerie salée" },
+  {
+    "id": "conchiglie-rigate",
+    "name": "conchiglie rigate",
+    "aisle": "Épicerie salée",
+    "aliases": ["pâtes \"conchiglie rigate\""]
+  },
+  {
+    "id": "conchigliette-rigate",
+    "name": "conchigliette rigate",
+    "aisle": "Épicerie salée",
+    "aliases": ["pâtes \"conchigliette rigate\""]
+  },
+  { "id": "concombre", "name": "concombre", "aisle": "Fruits et légumes" },
+  { "id": "confit-d-oignons", "name": "confit d'oignons", "aisle": "Épicerie salée" },
+  { "id": "confit-de-figues", "name": "confit de figues", "aisle": "Épicerie salée" },
+  { "id": "confiture-d-abricot", "name": "confiture d'abricot", "aisle": "Épicerie sucrée" },
+  { "id": "confiture-de-framboises", "name": "confiture de framboises", "aisle": "Épicerie sucrée" },
+  { "id": "copeaux-de-noix-de-coco", "name": "copeaux de noix de coco", "aisle": "Épicerie sucrée" },
+  { "id": "coppa", "name": "coppa", "aisle": "Viandes et charcuterie", "aliases": ["coppa corse"] },
+  { "id": "coquillettes", "name": "coquillettes", "aisle": "Épicerie salée" },
+  { "id": "coriandre", "name": "coriandre", "aisle": "Herbes fraîches" },
+  { "id": "coriandre-en-poudre", "name": "coriandre en poudre", "aisle": "Épices et condiments" },
+  { "id": "corn-flakes", "name": "corn-flakes", "aisle": "Épicerie salée" },
+  { "id": "cote-de-porc-desossee", "name": "côte de porc désossée", "aisle": "Viandes et charcuterie" },
+  {
+    "id": "courgette",
+    "name": "courgette",
+    "aisle": "Fruits et légumes",
+    "aliases": ["courgettes vertes", "courgettes", "courgette verte", "courgette jaune"]
+  },
+  { "id": "couscous", "name": "couscous", "aisle": "Épicerie salée", "aliases": ["couscous complet"] },
+  {
+    "id": "cranberries-sechees",
+    "name": "cranberries séchées",
+    "aisle": "Épicerie sucrée",
+    "aliases": ["cranberries"]
+  },
+  { "id": "creme-de-balsamique", "name": "crème de balsamique", "aisle": "Épices et condiments" },
+  { "id": "creme-de-coco", "name": "crème de coco", "aisle": "Épicerie salée" },
+  {
+    "id": "creme-fraiche",
+    "name": "crème fraîche",
+    "aisle": "Crèmerie et fromages",
+    "aliases": ["crème fraîche 15%"]
+  },
+  {
+    "id": "creme-fraiche-epaisse",
+    "name": "crème fraîche épaisse",
+    "aisle": "Crèmerie et fromages",
+    "aliases": ["crème fraîche épaisse légère", "crème fraîche épaisse 15%"]
+  },
+  {
+    "id": "creme-fraiche-fluide",
+    "name": "crème fraîche fluide",
+    "aisle": "Crèmerie et fromages",
+    "aliases": ["crème fraîche fluide légère", "crème fraîche fluide 15%"]
+  },
+  { "id": "creme-vegetale", "name": "crème végétale", "aisle": "Autre" },
+  { "id": "cresson", "name": "cresson", "aisle": "Fruits et légumes" },
+  { "id": "crevettes", "name": "crevettes", "aisle": "Poisson" },
+  {
+    "id": "crottin-de-chevre",
+    "name": "crottin de chèvre",
+    "aisle": "Crèmerie et fromages",
+    "aliases": ["crottins de chèvre", "crottin chèvre cendré"]
+  },
+  { "id": "croutons-au-sesame", "name": "croûtons au sésame", "aisle": "Épicerie salée" },
+  { "id": "crozets", "name": "crozets", "aisle": "Épicerie salée" },
+  {
+    "id": "cuisse-de-canard-confite",
+    "name": "cuisse de canard confite",
+    "aisle": "Viandes et charcuterie",
+    "aliases": ["cuisses de canard confit"]
+  },
+  {
+    "id": "cuisse-de-poulet",
+    "name": "cuisse de poulet",
+    "aisle": "Viandes et charcuterie",
+    "aliases": ["cuisses de poulet"]
+  },
+  { "id": "cumin", "name": "cumin", "aisle": "Épices et condiments", "aliases": ["cumin en poudre"] },
+  { "id": "curcuma-en-poudre", "name": "curcuma en poudre", "aisle": "Épices et condiments" },
+  { "id": "curry-en-poudre", "name": "curry en poudre", "aisle": "Épices et condiments" },
+  { "id": "curry-rouge", "name": "curry rouge", "aisle": "Épices et condiments" },
+  { "id": "dahl", "name": "dahl", "aisle": "Épices et condiments", "aliases": ["mélange d'épices \"dahl\""] },
+  {
+    "id": "dukkah",
+    "name": "dukkah",
+    "aisle": "Épices et condiments",
+    "aliases": ["mélange d'épices \"dukkah\""]
+  },
+  { "id": "eau", "name": "eau", "aisle": "Placard de base", "aliases": ["eau tiède"] },
+  { "id": "eau-petillante", "name": "eau pétillante", "aisle": "Boissons" },
+  {
+    "id": "echalote",
+    "name": "échalote",
+    "aisle": "Fruits et légumes",
+    "aliases": ["échalotes", "echalote"]
+  },
+  { "id": "emmental", "name": "emmental", "aisle": "Crèmerie et fromages", "aliases": ["emmental râpé"] },
+  { "id": "endive", "name": "endive", "aisle": "Fruits et légumes" },
+  {
+    "id": "epices-a-tajine",
+    "name": "épices à tajine",
+    "aisle": "Épices et condiments",
+    "aliases": ["mélange d'épices à tajine"]
+  },
+  { "id": "epices-cajun", "name": "épices cajun", "aisle": "Épices et condiments" },
+  {
+    "id": "epices-souvlaki",
+    "name": "épices souvlaki",
+    "aisle": "Épices et condiments",
+    "aliases": ["mélange d'épices souvlaki"]
+  },
+  { "id": "epices-tandoori", "name": "épices tandoori", "aisle": "Épices et condiments" },
+  { "id": "epices-trappeur", "name": "épices trappeur", "aisle": "Épices et condiments" },
+  { "id": "epinards", "name": "épinards", "aisle": "Fruits et légumes" },
+  { "id": "escalope-de-dinde", "name": "escalope de dinde", "aisle": "Viandes et charcuterie" },
+  { "id": "estragon", "name": "estragon", "aisle": "Herbes fraîches", "aliases": ["estragon ou cerfeuil"] },
+  { "id": "farine", "name": "farine", "aisle": "Épicerie salée", "aliases": ["farine t55"] },
+  { "id": "farine-complete", "name": "farine complète", "aisle": "Épicerie salée" },
+  { "id": "farine-de-pois-chiche", "name": "farine de pois chiche", "aisle": "Épicerie salée" },
+  { "id": "farine-de-sarrasin", "name": "farine de sarrasin", "aisle": "Épicerie salée" },
+  { "id": "fecule-de-mais", "name": "fécule de maïs", "aisle": "Épicerie salée", "aliases": ["maïzena"] },
+  { "id": "feta", "name": "feta", "aisle": "Crèmerie et fromages" },
+  {
+    "id": "figue",
+    "name": "figue",
+    "aisle": "Fruits et légumes",
+    "aliases": ["figues noires fraîches", "figue fraîche"]
+  },
+  { "id": "figues-sechees", "name": "figues séchées", "aisle": "Épicerie sucrée" },
+  { "id": "filet-d-eglefin", "name": "filet d'églefin", "aisle": "Poisson", "aliases": ["filet d'eglefin"] },
+  { "id": "filet-de-cabillaud", "name": "filet de cabillaud", "aisle": "Poisson" },
+  { "id": "filet-de-dinde", "name": "filet de dinde", "aisle": "Viandes et charcuterie" },
+  {
+    "id": "filet-de-poisson-blanc",
+    "name": "filet de poisson blanc",
+    "aisle": "Poisson",
+    "aliases": ["filet de flétan ou cabillaud", "filet ou pavé de poisson"]
+  },
+  {
+    "id": "filet-de-poulet",
+    "name": "filet de poulet",
+    "aisle": "Viandes et charcuterie",
+    "aliases": ["filets de poulet", "blanc de poulet"]
+  },
+  {
+    "id": "filet-de-volaille",
+    "name": "filet de volaille",
+    "aisle": "Viandes et charcuterie",
+    "aliases": ["filets de volaille"]
+  },
+  { "id": "filet-mignon", "name": "filet mignon", "aisle": "Viandes et charcuterie" },
+  { "id": "fleur-d-hibiscus-en-poudre", "name": "fleur d'hibiscus en poudre", "aisle": "Épicerie sucrée" },
+  { "id": "fleur-d-oranger", "name": "fleur d'oranger", "aisle": "Épicerie sucrée" },
+  { "id": "flocons-d-avoine", "name": "flocons d'avoine", "aisle": "Épicerie sucrée" },
+  { "id": "focaccia", "name": "focaccia", "aisle": "Boulangerie" },
+  { "id": "fond-de-veau", "name": "fond de veau", "aisle": "Épicerie salée" },
+  { "id": "fourme-de-montbrison", "name": "fourme de Montbrison", "aisle": "Crèmerie et fromages" },
+  { "id": "fraise", "name": "fraise", "aisle": "Fruits et légumes", "aliases": ["fraises"] },
+  { "id": "framboise", "name": "framboise", "aisle": "Fruits et légumes", "aliases": ["framboises"] },
+  {
+    "id": "fromage-a-la-creme",
+    "name": "fromage à la crème",
+    "aisle": "Crèmerie et fromages",
+    "aliases": ["fromage frais"]
+  },
+  {
+    "id": "fromage-a-raclette",
+    "name": "fromage à raclette",
+    "aisle": "Crèmerie et fromages",
+    "aliases": ["raclette nature"]
+  },
+  { "id": "fromage-blanc", "name": "fromage blanc", "aisle": "Crèmerie et fromages" },
+  { "id": "fruit-de-la-passion", "name": "fruit de la passion", "aisle": "Fruits et légumes" },
+  { "id": "gelatine", "name": "gélatine", "aisle": "Épicerie sucrée" },
+  { "id": "gin", "name": "gin", "aisle": "Boissons" },
+  {
+    "id": "gingembre-frais",
+    "name": "gingembre frais",
+    "aisle": "Fruits et légumes",
+    "aliases": ["gingembre"]
+  },
+  { "id": "ginger-beer", "name": "ginger beer", "aisle": "Boissons" },
+  { "id": "glacons", "name": "glaçons", "aisle": "Boissons", "aliases": ["gros glaçons"] },
+  { "id": "gnocchi", "name": "gnocchi", "aisle": "Crèmerie et fromages", "aliases": ["gnocchis"] },
+  { "id": "gorgonzola", "name": "gorgonzola", "aisle": "Crèmerie et fromages" },
+  { "id": "graines-de-chia", "name": "graines de chia", "aisle": "Épicerie salée" },
+  { "id": "graines-de-courge", "name": "graines de courge", "aisle": "Épicerie salée" },
+  { "id": "graines-de-cumin", "name": "graines de cumin", "aisle": "Épicerie salée" },
+  { "id": "graines-de-lin", "name": "graines de lin", "aisle": "Épicerie salée" },
+  { "id": "graines-de-pavot", "name": "graines de pavot", "aisle": "Épicerie salée" },
+  { "id": "graines-de-sesame", "name": "graines de sésame", "aisle": "Épicerie salée" },
+  { "id": "graines-de-sesame-noir", "name": "graines de sésame noir", "aisle": "Épicerie salée" },
+  { "id": "graines-de-tournesol", "name": "graines de tournesol", "aisle": "Épicerie salée" },
+  {
+    "id": "grana-padano",
+    "name": "grana padano",
+    "aisle": "Crèmerie et fromages",
+    "aliases": ["grana padano en copeaux", "grana padano râpé", "copeaux de grana padano"]
+  },
+  { "id": "granola", "name": "granola", "aisle": "Épicerie sucrée" },
+  { "id": "grenade", "name": "grenade", "aisle": "Fruits et légumes" },
+  { "id": "grillade-de-porc", "name": "grillade de porc", "aisle": "Viandes et charcuterie" },
+  {
+    "id": "gruyere-rape",
+    "name": "gruyère râpé",
+    "aisle": "Crèmerie et fromages",
+    "aliases": ["gruyère rapé"]
+  },
+  { "id": "halloumi", "name": "halloumi", "aisle": "Crèmerie et fromages" },
+  {
+    "id": "haricots-blancs",
+    "name": "haricots blancs",
+    "aisle": "Épicerie salée",
+    "aliases": ["haricot blanc"]
+  },
+  { "id": "haricots-rouges", "name": "haricots rouges", "aisle": "Épicerie salée" },
+  { "id": "haricots-verts", "name": "haricots verts", "aisle": "Fruits et légumes" },
+  { "id": "herbes-de-provence", "name": "herbes de Provence", "aisle": "Épices et condiments" },
+  { "id": "herbes-sauvages", "name": "herbes sauvages", "aisle": "Fruits et légumes" },
+  {
+    "id": "herbes-sechees",
+    "name": "herbes séchées",
+    "aisle": "Épices et condiments",
+    "aliases": ["mélange d'herbes séchées"]
+  },
+  {
+    "id": "huile-a-la-truffe",
+    "name": "huile à la truffe",
+    "aisle": "Épices et condiments",
+    "aliases": ["huile de truffe"]
+  },
+  {
+    "id": "huile-d-olive",
+    "name": "huile d'olive",
+    "aisle": "Placard de base",
+    "aliases": ["huile olive", "huile d'holive"]
+  },
+  { "id": "huile-de-coco", "name": "huile de coco", "aisle": "Épices et condiments" },
+  { "id": "huile-de-noisette", "name": "huile de noisette", "aisle": "Épices et condiments" },
+  { "id": "huile-de-noix", "name": "huile de noix", "aisle": "Épices et condiments" },
+  { "id": "huile-de-sesame", "name": "huile de sésame", "aisle": "Épices et condiments" },
+  {
+    "id": "huile-neutre",
+    "name": "huile neutre",
+    "aisle": "Placard de base",
+    "aliases": [
+      "huile de tournesol",
+      "huile",
+      "huile de colza",
+      "huile (neutre de préférence)",
+      "huile végétale",
+      "huile colza",
+      "huile colza, tournesol ou pépins de raisin"
+    ]
+  },
+  { "id": "jambon-blanc", "name": "jambon blanc", "aisle": "Viandes et charcuterie", "aliases": ["jambon"] },
+  {
+    "id": "jambon-cru",
+    "name": "jambon cru",
+    "aisle": "Viandes et charcuterie",
+    "aliases": ["jambon cru italien", "prosciutto"]
+  },
+  { "id": "jus-d-ananas", "name": "jus d'ananas", "aisle": "Boissons" },
+  { "id": "jus-de-citron", "name": "jus de citron", "aisle": "Boissons", "aliases": ["jus de citron frais"] },
+  { "id": "jus-de-citron-vert", "name": "jus de citron vert", "aisle": "Boissons" },
+  {
+    "id": "ketchup",
+    "name": "ketchup",
+    "aisle": "Épices et condiments",
+    "aliases": ["mignonnettes de ketchup"]
+  },
+  { "id": "knacks", "name": "knacks", "aisle": "Viandes et charcuterie", "aliases": ["knacks d'alsace"] },
+  {
+    "id": "l-estival",
+    "name": "l'estival",
+    "aisle": "Épices et condiments",
+    "aliases": ["mélange d'épices \"l'estival\""]
+  },
+  {
+    "id": "lait",
+    "name": "lait",
+    "aisle": "Crèmerie et fromages",
+    "aliases": [
+      "lait demi-écrémé",
+      "lait entier et frais, si possible micro-filtré",
+      "lait demi-écremé",
+      "lait tiède"
+    ]
+  },
+  {
+    "id": "lait-de-coco",
+    "name": "lait de coco",
+    "aisle": "Épicerie salée",
+    "aliases": ["lait de coco léger"]
+  },
+  { "id": "lait-de-soja", "name": "lait de soja", "aisle": "Crèmerie et fromages" },
+  { "id": "lait-vegetal", "name": "lait végétal", "aisle": "Crèmerie et fromages" },
+  {
+    "id": "lard",
+    "name": "lard",
+    "aisle": "Viandes et charcuterie",
+    "aliases": ["tranche de lard", "tranches de lard"]
+  },
+  { "id": "lardons", "name": "lardons", "aisle": "Viandes et charcuterie" },
+  { "id": "lasagnes", "name": "lasagnes", "aisle": "Épicerie salée" },
+  {
+    "id": "lasagnes-fraiches",
+    "name": "lasagnes fraîches",
+    "aisle": "Crèmerie et fromages",
+    "aliases": ["lasagne fraîche"]
+  },
+  { "id": "laurier", "name": "laurier", "aisle": "Herbes fraîches" },
+  {
+    "id": "le-carrot-cake",
+    "name": "le carrot cake",
+    "aisle": "Épices et condiments",
+    "aliases": ["mélange d'épices \"le carrot cake\""]
+  },
+  { "id": "lentilles-corail", "name": "lentilles corail", "aisle": "Épicerie salée" },
+  { "id": "lentilles-vertes", "name": "lentilles vertes", "aisle": "Épicerie salée" },
+  {
+    "id": "les-attachantes",
+    "name": "les attachantes",
+    "aisle": "Épices et condiments",
+    "aliases": ["épices \"les attachantes\""]
+  },
+  {
+    "id": "les-incandescentes",
+    "name": "les incandescentes",
+    "aisle": "Épices et condiments",
+    "aliases": ["mélange d'épices \"les incandescentes\""]
+  },
+  {
+    "id": "les-intrepides",
+    "name": "les intrépides",
+    "aisle": "Épices et condiments",
+    "aliases": ["\"les intrépides\""]
+  },
+  {
+    "id": "les-joyeuses",
+    "name": "les joyeuses",
+    "aisle": "Épices et condiments",
+    "aliases": ["mélange d'épices \"les joyeuses\"", "épices \"les joyeuses\""]
+  },
+  {
+    "id": "les-polissonnes",
+    "name": "les polissonnes",
+    "aisle": "Épices et condiments",
+    "aliases": ["mélange d'épices \"les polissonnes\""]
+  },
+  {
+    "id": "levure-boulangere",
+    "name": "levure boulangère",
+    "aisle": "Épicerie sucrée",
+    "aliases": ["levure de boulanger"]
+  },
+  {
+    "id": "levure-de-boulanger-fraiche",
+    "name": "levure de boulanger fraîche",
+    "aisle": "Crèmerie et fromages",
+    "aliases": ["levure boulangère fraîche"]
+  },
+  { "id": "levure-maltee", "name": "levure maltée", "aisle": "Épicerie salée" },
+  { "id": "lomo", "name": "lomo", "aisle": "Viandes et charcuterie" },
+  { "id": "mache", "name": "mâche", "aisle": "Fruits et légumes", "aliases": ["mache", "mâche ou roquette"] },
+  {
+    "id": "magret-de-canard",
+    "name": "magret de canard",
+    "aisle": "Viandes et charcuterie",
+    "aliases": ["tranches de magret de canard", "magret de canard fumé"]
+  },
+  { "id": "mais", "name": "maïs", "aisle": "Fruits et légumes" },
+  { "id": "mais-a-pop-corn", "name": "maïs à pop-corn", "aisle": "Épicerie salée" },
+  { "id": "manchego", "name": "manchego", "aisle": "Crèmerie et fromages" },
+  { "id": "mangue", "name": "mangue", "aisle": "Fruits et légumes" },
+  { "id": "manouri", "name": "manouri", "aisle": "Crèmerie et fromages" },
+  { "id": "mascarpone", "name": "mascarpone", "aisle": "Crèmerie et fromages" },
+  { "id": "melon", "name": "melon", "aisle": "Fruits et légumes" },
+  { "id": "menthe", "name": "menthe", "aisle": "Herbes fraîches", "aliases": ["menthe/coriandre"] },
+  { "id": "merguez", "name": "merguez", "aisle": "Viandes et charcuterie" },
+  { "id": "mesclun", "name": "mesclun", "aisle": "Fruits et légumes" },
+  { "id": "meule-de-savoie", "name": "meule de Savoie", "aisle": "Crèmerie et fromages" },
+  { "id": "miel", "name": "miel", "aisle": "Épicerie sucrée" },
+  { "id": "mini-concombre", "name": "mini-concombre", "aisle": "Fruits et légumes" },
+  { "id": "mini-pasteque", "name": "mini pastèque", "aisle": "Fruits et légumes" },
+  { "id": "mont-d-or", "name": "mont d'or", "aisle": "Crèmerie et fromages" },
+  { "id": "morbier", "name": "morbier", "aisle": "Crèmerie et fromages" },
+  { "id": "moules", "name": "moules", "aisle": "Poisson" },
+  {
+    "id": "moutarde",
+    "name": "moutarde",
+    "aisle": "Épices et condiments",
+    "aliases": ["mignonnettes de moutarde"]
+  },
+  { "id": "moutarde-a-l-ancienne", "name": "moutarde à l'ancienne", "aisle": "Épices et condiments" },
+  { "id": "moutarde-violette", "name": "moutarde violette", "aisle": "Épices et condiments" },
+  { "id": "mozzarella", "name": "mozzarella", "aisle": "Crèmerie et fromages" },
+  { "id": "mozzarella-di-bufala", "name": "mozzarella di bufala", "aisle": "Crèmerie et fromages" },
+  {
+    "id": "mozzarella-di-bufala-al-tartufo",
+    "name": "mozzarella di bufala al tartufo",
+    "aisle": "Crèmerie et fromages"
+  },
+  { "id": "muscade", "name": "muscade", "aisle": "Épices et condiments", "aliases": ["muscade en poudre"] },
+  { "id": "myrtille", "name": "myrtille", "aisle": "Fruits et légumes", "aliases": ["myrtilles"] },
+  { "id": "nectar-fruit-de-la-passion", "name": "nectar fruit de la passion", "aisle": "Boissons" },
+  { "id": "nectarine", "name": "nectarine", "aisle": "Fruits et légumes" },
+  { "id": "noisettes", "name": "noisettes", "aisle": "Épicerie salée" },
+  { "id": "noix", "name": "noix", "aisle": "Épicerie salée" },
+  { "id": "noix-de-cajou", "name": "noix de cajou", "aisle": "Épicerie salée" },
+  { "id": "noix-de-pecan", "name": "noix de pécan", "aisle": "Épicerie salée" },
+  { "id": "nouilles-de-ble", "name": "nouilles de blé", "aisle": "Épicerie salée" },
+  { "id": "nouilles-soba", "name": "nouilles soba", "aisle": "Épicerie salée" },
+  { "id": "nouilles-somen", "name": "nouilles sōmen", "aisle": "Épicerie salée" },
+  {
+    "id": "oeuf",
+    "name": "œuf",
+    "aisle": "Crèmerie et fromages",
+    "aliases": [
+      "oeufs",
+      "oeuf",
+      "œufs",
+      "blanc d'œuf",
+      "jaune d'œuf",
+      "gros œuf",
+      "un jaune d'oeuf ou du lait",
+      "oeuf pour la panure",
+      "oeufs entiers"
+    ]
+  },
+  { "id": "oignon", "name": "oignon", "aisle": "Fruits et légumes", "aliases": ["oignons"] },
+  {
+    "id": "oignon-nouveau",
+    "name": "oignon nouveau",
+    "aisle": "Fruits et légumes",
+    "aliases": ["oignons nouveaux"]
+  },
+  { "id": "oignon-rouge", "name": "oignon rouge", "aisle": "Fruits et légumes" },
+  { "id": "oignon-rouge-nouveau", "name": "oignon rouge nouveau", "aisle": "Fruits et légumes" },
+  { "id": "olives", "name": "olives", "aisle": "Épicerie salée" },
+  { "id": "olives-noires", "name": "olives noires", "aisle": "Épicerie salée" },
+  {
+    "id": "onglet-de-boeuf",
+    "name": "onglet de bœuf",
+    "aisle": "Viandes et charcuterie",
+    "aliases": ["onglet de boeuf"]
+  },
+  {
+    "id": "orange",
+    "name": "orange",
+    "aisle": "Fruits et légumes",
+    "aliases": ["orange non traitée", "oranges"]
+  },
+  { "id": "orecchiette", "name": "orecchiette", "aisle": "Épicerie salée", "aliases": ["pâtes orecchiette"] },
+  { "id": "orge-monde-precuit", "name": "orge mondé précuit", "aisle": "Épicerie salée" },
+  { "id": "origan-frais", "name": "origan frais", "aisle": "Herbes fraîches" },
+  { "id": "origan-seche", "name": "origan séché", "aisle": "Épices et condiments", "aliases": ["origan"] },
+  { "id": "pain", "name": "pain", "aisle": "Boulangerie" },
+  {
+    "id": "pain-a-burger",
+    "name": "pain à burger",
+    "aisle": "Boulangerie",
+    "aliases": [
+      "pains à burger \"bun\"",
+      "pains à burger",
+      "pains burger",
+      "pains à burger bun",
+      "buns",
+      "pains à burger complet ou céréales",
+      "pains à burger complet",
+      "buns briochés bio"
+    ]
+  },
+  {
+    "id": "pain-a-hot-dog",
+    "name": "pain à hot dog",
+    "aisle": "Boulangerie",
+    "aliases": ["pains à hot dog", "petits pains à hot dog ou 2 grands"]
+  },
+  { "id": "pain-au-levain", "name": "pain au levain", "aisle": "Boulangerie" },
+  { "id": "pain-aux-noix", "name": "pain aux noix", "aisle": "Boulangerie" },
+  { "id": "pain-bagel", "name": "pain bagel", "aisle": "Boulangerie", "aliases": ["pains bagel"] },
+  { "id": "pain-d-epices", "name": "pain d'épices", "aisle": "Boulangerie" },
+  {
+    "id": "pain-de-mie",
+    "name": "pain de mie",
+    "aisle": "Boulangerie",
+    "aliases": ["pain de mie aux graines"]
+  },
+  {
+    "id": "pain-de-mie-complet",
+    "name": "pain de mie complet",
+    "aisle": "Boulangerie",
+    "aliases": ["pain de mie complet ou céréales"]
+  },
+  { "id": "pain-de-seigle", "name": "pain de seigle", "aisle": "Boulangerie" },
+  {
+    "id": "pain-libanais",
+    "name": "pain libanais",
+    "aisle": "Boulangerie",
+    "aliases": ["pains libanais traditionnel"]
+  },
+  {
+    "id": "pain-pita",
+    "name": "pain pita",
+    "aisle": "Boulangerie",
+    "aliases": ["pains pita", "pains pitas"]
+  },
+  { "id": "pancetta", "name": "pancetta", "aisle": "Viandes et charcuterie", "aliases": ["pancetta séchée"] },
+  { "id": "panisse", "name": "panisse", "aisle": "Crèmerie et fromages" },
+  { "id": "paprika", "name": "paprika", "aisle": "Épices et condiments" },
+  { "id": "paprika-fume", "name": "paprika fumé", "aisle": "Épices et condiments" },
+  { "id": "parfum-au-choix", "name": "parfum au choix", "aisle": "Autre", "aliases": ["parfum à volonté"] },
+  { "id": "parmesan", "name": "parmesan", "aisle": "Crèmerie et fromages", "aliases": ["parmesan râpé"] },
+  {
+    "id": "patate-douce",
+    "name": "patate douce",
+    "aisle": "Fruits et légumes",
+    "aliases": ["patates douces"]
+  },
+  { "id": "pate-a-pizza", "name": "pâte à pizza", "aisle": "Crèmerie et fromages" },
+  {
+    "id": "pate-brisee",
+    "name": "pâte brisée",
+    "aisle": "Crèmerie et fromages",
+    "aliases": ["pâte brisée pur beurre", "pâte brisée semi-complète"]
+  },
+  { "id": "pate-de-tahin", "name": "pâte de tahin", "aisle": "Épicerie salée", "aliases": ["tahin"] },
+  {
+    "id": "pate-feuilletee",
+    "name": "pâte feuilletée",
+    "aisle": "Crèmerie et fromages",
+    "aliases": ["pâte feuilletée pur beurre", "pâtes feuilletées pur beurre", "pâtes feuilletée"]
+  },
+  { "id": "pate-sablee", "name": "pâte sablée", "aisle": "Crèmerie et fromages" },
+  { "id": "pates-riso", "name": "pâtes riso", "aisle": "Épicerie salée", "aliases": ["pâtes \"riso\""] },
+  {
+    "id": "pates-torsades",
+    "name": "pâtes torsades",
+    "aisle": "Épicerie salée",
+    "aliases": ["pâtes \"torsades\""]
+  },
+  {
+    "id": "paupiette-de-porc",
+    "name": "paupiette de porc",
+    "aisle": "Viandes et charcuterie",
+    "aliases": ["paupiettes de porc"]
+  },
+  {
+    "id": "pave-de-saumon",
+    "name": "pavé de saumon",
+    "aisle": "Poisson",
+    "aliases": ["pavé de saumon frais"]
+  },
+  { "id": "pave-de-truite", "name": "pavé de truite", "aisle": "Poisson", "aliases": ["truite fraîche"] },
+  { "id": "peche", "name": "pêche", "aisle": "Fruits et légumes", "aliases": ["pêches"] },
+  { "id": "pecorino-rape", "name": "pecorino râpé", "aisle": "Crèmerie et fromages" },
+  {
+    "id": "penne-rigate",
+    "name": "penne rigate",
+    "aisle": "Épicerie salée",
+    "aliases": ["penne rigate complètes", "penne rigate semi-complètes"]
+  },
+  { "id": "persil-plat", "name": "persil plat", "aisle": "Herbes fraîches", "aliases": ["persil"] },
+  { "id": "pesto-basilic", "name": "pesto basilic", "aisle": "Épicerie salée" },
+  {
+    "id": "petit-suisse",
+    "name": "petit-suisse",
+    "aisle": "Crèmerie et fromages",
+    "aliases": [
+      "petits-suisses",
+      "petit-suisse nature",
+      "petit-suisses",
+      "petit-suisses nature",
+      "petit suisses"
+    ]
+  },
+  {
+    "id": "piece-de-boeuf",
+    "name": "pièce de bœuf",
+    "aisle": "Viandes et charcuterie",
+    "aliases": ["pièce de boeuf à griller", "pièce de boeuf", "pièce de bœuf à griller"]
+  },
+  { "id": "pignons-de-pin", "name": "pignons de pin", "aisle": "Épicerie salée" },
+  { "id": "piment-d-espelette", "name": "piment d'Espelette", "aisle": "Épices et condiments" },
+  { "id": "piment-de-cayenne", "name": "piment de Cayenne", "aisle": "Épices et condiments" },
+  {
+    "id": "piment-doux",
+    "name": "piment doux",
+    "aisle": "Épices et condiments",
+    "aliases": ["piment doux en flocons"]
+  },
+  {
+    "id": "pistaches",
+    "name": "pistaches",
+    "aisle": "Épicerie salée",
+    "aliases": ["pistache", "pistaches concassées"]
+  },
+  {
+    "id": "poire",
+    "name": "poire",
+    "aisle": "Fruits et légumes",
+    "aliases": ["poires de saison", "poire de saison", "poires"]
+  },
+  {
+    "id": "poireau",
+    "name": "poireau",
+    "aisle": "Fruits et légumes",
+    "aliases": ["poireaux", "blancs de poireau", "blancs de poireaux", "poireau découpés"]
+  },
+  { "id": "pois-chiches", "name": "pois chiches", "aisle": "Épicerie salée" },
+  { "id": "poivre", "name": "poivre", "aisle": "Placard de base", "aliases": ["poivre de kampot"] },
+  {
+    "id": "poivron",
+    "name": "poivron",
+    "aisle": "Fruits et légumes",
+    "aliases": ["poivron rouge", "poivron jaune"]
+  },
+  { "id": "polenta", "name": "polenta", "aisle": "Épicerie salée" },
+  {
+    "id": "pomme",
+    "name": "pomme",
+    "aisle": "Fruits et légumes",
+    "aliases": ["pommes de saison", "pomme de saison", "pommes"]
+  },
+  {
+    "id": "pomme-de-terre",
+    "name": "pomme de terre",
+    "aisle": "Fruits et légumes",
+    "aliases": ["pommes de terre", "pommes de terre à chair ferme"]
+  },
+  { "id": "pomme-de-terre-grenaille", "name": "pomme de terre grenaille", "aisle": "Fruits et légumes" },
+  { "id": "potimarron", "name": "potimarron", "aisle": "Fruits et légumes" },
+  {
+    "id": "poudre-a-lever",
+    "name": "poudre à lever",
+    "aisle": "Épicerie sucrée",
+    "aliases": ["levure chimique"]
+  },
+  {
+    "id": "poudre-d-amandes",
+    "name": "poudre d'amandes",
+    "aisle": "Épicerie sucrée",
+    "aliases": ["amandes en poudre", "poudre d'amande"]
+  },
+  {
+    "id": "poudre-de-noisettes",
+    "name": "poudre de noisettes",
+    "aisle": "Épicerie sucrée",
+    "aliases": ["poudre de noisette"]
+  },
+  { "id": "poulet", "name": "poulet", "aisle": "Viandes et charcuterie" },
+  { "id": "poulet-entier", "name": "poulet entier", "aisle": "Viandes et charcuterie" },
+  {
+    "id": "pousses-d-epinard",
+    "name": "pousses d'épinard",
+    "aisle": "Fruits et légumes",
+    "aliases": ["pousses épinards", "pousse d'épinards", "pousse d'épinard"]
+  },
+  {
+    "id": "pousses-de-salade",
+    "name": "pousses de salade",
+    "aisle": "Fruits et légumes",
+    "aliases": ["jeunes pousses", "pousses salade"]
+  },
+  { "id": "presure", "name": "présure", "aisle": "Autre" },
+  { "id": "prosecco", "name": "prosecco", "aisle": "Boissons" },
+  { "id": "prune", "name": "prune", "aisle": "Fruits et légumes", "aliases": ["prunes"] },
+  { "id": "puree-d-amandes", "name": "purée d'amandes", "aisle": "Épicerie salée" },
+  { "id": "puree-de-mangue", "name": "purée de mangue", "aisle": "Boissons" },
+  {
+    "id": "quatre-epices",
+    "name": "quatre-épices",
+    "aisle": "Épices et condiments",
+    "aliases": ["mélange 4 épices"]
+  },
+  {
+    "id": "quenelle-nature",
+    "name": "quenelle nature",
+    "aisle": "Crèmerie et fromages",
+    "aliases": ["quenelles nature"]
+  },
+  { "id": "quinoa", "name": "quinoa", "aisle": "Épicerie salée" },
+  { "id": "radis", "name": "radis", "aisle": "Fruits et légumes", "aliases": ["radis roses"] },
+  { "id": "raisin", "name": "raisin", "aisle": "Fruits et légumes" },
+  { "id": "ras-el-hanout", "name": "ras-el-hanout", "aisle": "Épices et condiments" },
+  { "id": "ravioles-a-poeler", "name": "ravioles à poêler", "aisle": "Crèmerie et fromages" },
+  { "id": "ravioles-du-dauphine", "name": "ravioles du Dauphiné", "aisle": "Crèmerie et fromages" },
+  { "id": "raviolis-au-comte", "name": "raviolis au comté", "aisle": "Crèmerie et fromages" },
+  {
+    "id": "raviolis-aux-tomates-confites-et-romarin",
+    "name": "raviolis aux tomates confites et romarin",
+    "aisle": "Crèmerie et fromages"
+  },
+  { "id": "raviolis-fraiches", "name": "raviolis fraîches", "aisle": "Crèmerie et fromages" },
+  { "id": "reblochon", "name": "reblochon", "aisle": "Crèmerie et fromages" },
+  { "id": "ricotta", "name": "ricotta", "aisle": "Crèmerie et fromages" },
+  {
+    "id": "rigatoni-frais",
+    "name": "rigatoni frais",
+    "aisle": "Crèmerie et fromages",
+    "aliases": ["rigatonis frais"]
+  },
+  { "id": "riz-a-risotto", "name": "riz à risotto", "aisle": "Épicerie salée" },
+  { "id": "riz-a-sushi", "name": "riz à sushi", "aisle": "Épicerie salée" },
+  { "id": "riz-complet", "name": "riz complet", "aisle": "Épicerie salée" },
+  { "id": "riz-de-camargue", "name": "riz de Camargue", "aisle": "Épicerie salée" },
+  { "id": "riz-de-camargue-complet", "name": "riz de Camargue complet", "aisle": "Épicerie salée" },
+  { "id": "riz-long-noir", "name": "riz long noir", "aisle": "Épicerie salée" },
+  { "id": "riz-parfume", "name": "riz parfumé", "aisle": "Épicerie salée" },
+  { "id": "riz-rond-de-camargue", "name": "riz rond de Camargue", "aisle": "Épicerie salée" },
+  { "id": "riz-souffle", "name": "riz soufflé", "aisle": "Épicerie salée" },
+  { "id": "romarin", "name": "romarin", "aisle": "Herbes fraîches" },
+  { "id": "roquette", "name": "roquette", "aisle": "Fruits et légumes" },
+  { "id": "roti-de-porc", "name": "rôti de porc", "aisle": "Viandes et charcuterie" },
+  { "id": "saint-nectaire", "name": "saint-nectaire", "aisle": "Crèmerie et fromages" },
+  { "id": "salade-iceberg", "name": "salade iceberg", "aisle": "Fruits et légumes" },
+  {
+    "id": "salade-verte",
+    "name": "salade verte",
+    "aisle": "Fruits et légumes",
+    "aliases": ["salade de saison", "salade"]
+  },
+  { "id": "sarrasin", "name": "sarrasin", "aisle": "Épicerie salée" },
+  { "id": "sarriette", "name": "sarriette", "aisle": "Herbes fraîches" },
+  {
+    "id": "sauce-barbecue",
+    "name": "sauce barbecue",
+    "aisle": "Épices et condiments",
+    "aliases": ["sauce barbecue*"]
+  },
+  { "id": "sauce-nuoc-mam", "name": "sauce nuoc-mâm", "aisle": "Épices et condiments" },
+  {
+    "id": "sauce-soja",
+    "name": "sauce soja",
+    "aisle": "Épices et condiments",
+    "aliases": ["sauce soja salée"]
+  },
+  { "id": "sauce-soja-sucree", "name": "sauce soja sucrée", "aisle": "Épices et condiments" },
+  { "id": "sauce-teriyaki", "name": "sauce teriyaki", "aisle": "Épices et condiments" },
+  { "id": "sauce-tomate", "name": "sauce tomate", "aisle": "Épicerie salée" },
+  { "id": "sauce-tonkatsu", "name": "sauce tonkatsu", "aisle": "Épices et condiments" },
+  { "id": "saucisse-fraiche", "name": "saucisse fraîche", "aisle": "Viandes et charcuterie" },
+  { "id": "saucisse-fumee", "name": "saucisse fumée", "aisle": "Viandes et charcuterie" },
+  { "id": "sauge", "name": "sauge", "aisle": "Herbes fraîches" },
+  { "id": "saumon-fume", "name": "saumon fumé", "aisle": "Poisson" },
+  { "id": "scamorza-fumee", "name": "scamorza fumée", "aisle": "Crèmerie et fromages" },
+  {
+    "id": "sel",
+    "name": "sel",
+    "aisle": "Placard de base",
+    "aliases": ["fleur de sel", "sel ou fleur de sel", "sel fin"]
+  },
+  { "id": "sel-au-celeri", "name": "sel au céleri", "aisle": "Épices et condiments" },
+  { "id": "sel-fume", "name": "sel fumé", "aisle": "Épices et condiments" },
+  {
+    "id": "shichimi-togarashi",
+    "name": "shichimi togarashi",
+    "aisle": "Épices et condiments",
+    "aliases": ["\"shichimi togarashi\""]
+  },
+  { "id": "shiitake", "name": "shiitaké", "aisle": "Fruits et légumes", "aliases": ["shiitakés"] },
+  { "id": "sirop-d-erable", "name": "sirop d'érable", "aisle": "Épicerie sucrée" },
+  { "id": "sirop-de-vanille", "name": "sirop de vanille", "aisle": "Boissons" },
+  { "id": "spaghetti", "name": "spaghetti", "aisle": "Épicerie salée", "aliases": ["spaghettis"] },
+  { "id": "spatzle", "name": "spätzle", "aisle": "Épicerie salée" },
+  { "id": "steak-de-thon", "name": "steak de thon", "aisle": "Poisson" },
+  { "id": "sucre", "name": "sucre", "aisle": "Épicerie sucrée", "aliases": ["sucre (ou miel)", "du sucre"] },
+  { "id": "sucre-blond", "name": "sucre blond", "aisle": "Épicerie sucrée" },
+  { "id": "sucre-de-canne", "name": "sucre de canne", "aisle": "Épicerie sucrée" },
+  { "id": "sucre-glace", "name": "sucre glace", "aisle": "Épicerie sucrée" },
+  { "id": "sucre-roux", "name": "sucre roux", "aisle": "Épicerie sucrée" },
+  { "id": "sucre-vanille", "name": "sucre vanillé", "aisle": "Épicerie sucrée" },
+  { "id": "sucre-vergeoise", "name": "sucre vergeoise", "aisle": "Épicerie sucrée" },
+  { "id": "sumac", "name": "sumac", "aisle": "Épices et condiments", "aliases": ["épices sumac"] },
+  { "id": "tagliatelles", "name": "tagliatelles", "aisle": "Épicerie salée" },
+  { "id": "tagliatelles-fraiches", "name": "tagliatelles fraîches", "aisle": "Crèmerie et fromages" },
+  { "id": "taleggio", "name": "taleggio", "aisle": "Crèmerie et fromages" },
+  { "id": "thym", "name": "thym", "aisle": "Herbes fraîches" },
+  {
+    "id": "tofu-fume",
+    "name": "tofu fumé",
+    "aisle": "Crèmerie et fromages",
+    "aliases": ["tofu fumé aux graines"]
+  },
+  { "id": "tofu-gingembre-sesame", "name": "tofu gingembre/sésame", "aisle": "Crèmerie et fromages" },
+  {
+    "id": "tomate",
+    "name": "tomate",
+    "aisle": "Fruits et légumes",
+    "aliases": ["tomates fraîches", "tomate fraîche", "tomates", "mélange de tomates de couleur"]
+  },
+  {
+    "id": "tomate-ancienne",
+    "name": "tomate ancienne",
+    "aisle": "Fruits et légumes",
+    "aliases": ["tomates anciennes"]
+  },
+  {
+    "id": "tomate-cerignola",
+    "name": "tomate cerignola",
+    "aisle": "Fruits et légumes",
+    "aliases": ["tomates cerignola"]
+  },
+  {
+    "id": "tomate-cerise",
+    "name": "tomate cerise",
+    "aisle": "Fruits et légumes",
+    "aliases": ["tomates cerises"]
+  },
+  { "id": "tomates-concassees", "name": "tomates concassées", "aisle": "Épicerie salée" },
+  { "id": "tomates-pelees", "name": "tomates pelées", "aisle": "Épicerie salée" },
+  { "id": "tomates-sechees", "name": "tomates séchées", "aisle": "Épicerie salée" },
+  { "id": "tomates-semi-sechees", "name": "tomates semi-séchées", "aisle": "Épicerie salée" },
+  { "id": "tomme-a-l-ail-des-ours", "name": "tomme à l'ail des ours", "aisle": "Crèmerie et fromages" },
+  { "id": "tomme-de-brebis", "name": "tomme de brebis", "aisle": "Crèmerie et fromages" },
+  { "id": "tomme-de-franche-comte", "name": "tomme de Franche-Comté", "aisle": "Crèmerie et fromages" },
+  { "id": "tomme-de-montagne", "name": "tomme de montagne", "aisle": "Crèmerie et fromages" },
+  { "id": "tomme-de-savoie", "name": "tomme de Savoie", "aisle": "Crèmerie et fromages" },
+  { "id": "tomme-du-chatelard", "name": "tomme du Châtelard", "aisle": "Crèmerie et fromages" },
+  { "id": "tomme-du-jura", "name": "tomme du Jura", "aisle": "Crèmerie et fromages" },
+  {
+    "id": "trio-de-riz",
+    "name": "trio de riz",
+    "aisle": "Épicerie salée",
+    "aliases": ["trio de riz de camargue", "trio de riz complet"]
+  },
+  { "id": "vanille-en-poudre", "name": "vanille en poudre", "aisle": "Épicerie sucrée" },
+  { "id": "verveine", "name": "verveine", "aisle": "Herbes fraîches" },
+  { "id": "vin-blanc", "name": "vin blanc", "aisle": "Boissons" },
+  { "id": "vinaigre", "name": "vinaigre", "aisle": "Placard de base" },
+  { "id": "vinaigre-balsamique", "name": "vinaigre balsamique", "aisle": "Placard de base" },
+  {
+    "id": "vinaigre-blanc",
+    "name": "vinaigre blanc",
+    "aisle": "Placard de base",
+    "aliases": ["vinaigre (blanc et balsamique)"]
+  },
+  {
+    "id": "vinaigre-de-cidre",
+    "name": "vinaigre de cidre",
+    "aisle": "Placard de base",
+    "aliases": ["vinaigre de cidre ou de vin"]
+  },
+  { "id": "vinaigre-de-riz", "name": "vinaigre de riz", "aisle": "Épices et condiments" },
+  { "id": "vinaigre-de-tomate", "name": "vinaigre de tomate", "aisle": "Épices et condiments" },
+  {
+    "id": "vinaigre-de-vin",
+    "name": "vinaigre de vin",
+    "aisle": "Placard de base",
+    "aliases": ["vinaigre de vin ou de cidre"]
+  },
+  {
+    "id": "vinaigre-de-xeres",
+    "name": "vinaigre de Xérès",
+    "aisle": "Épices et condiments",
+    "aliases": ["vinaigre de cidre ou de xérès", "vinaigre (xérès de préférence)"]
+  },
+  { "id": "vodka", "name": "vodka", "aisle": "Boissons" },
+  { "id": "yaourt-grec", "name": "yaourt grec", "aisle": "Crèmerie et fromages" },
+  { "id": "yaourt-nature", "name": "yaourt nature", "aisle": "Crèmerie et fromages" },
+  {
+    "id": "zaatar",
+    "name": "zaatar",
+    "aisle": "Épices et condiments",
+    "aliases": ["\"zaatar\"", "épices zaatar", "mélange d'épices \"zaatar\""]
+  }
+]

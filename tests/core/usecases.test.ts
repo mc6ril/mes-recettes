@@ -1,0 +1,184 @@
+import { emptyForm } from '@/core/recettes/form';
+import { KitchenStore } from '@/core/store/KitchenStore';
+import { createHouseholdUseCases } from '@/core/usecases/household';
+import { createRecipeUseCases } from '@/core/usecases/recipes';
+import { createShoppingUseCases } from '@/core/usecases/shopping';
+import { fakeHouseholds, fakeRecipes, fakeShopping, household, user } from '../support/fakes';
+import { recipe } from '../support/fixtures';
+
+const NOW = new Date(2026, 11, 23, 12);
+
+const setup = (ready = true) => {
+  const households = fakeHouseholds();
+  const recipes = fakeRecipes();
+  const shopping = fakeShopping();
+  const store = new KitchenStore({
+    households: households.gateway,
+    recipes: recipes.repository,
+    shopping: shopping.repository,
+  });
+  store.open('jean');
+  if (ready) {
+    households.watches[0]?.emit(household());
+    recipes.watches[0]?.emit([
+      recipe({ id: 'cake', title: 'Cake', servings: 6 }),
+      recipe({ id: 'libre', servings: null }),
+    ]);
+    shopping.watches[0]?.emit({
+      selection: [{ recipeId: 'cake', servings: 6 }],
+      extras: [{ id: 'a', name: 'Éponges' }],
+      checks: [{ key: 'farine', signature: '100 g', by: 'jean' }],
+    });
+  }
+  const now = () => NOW;
+  return {
+    households,
+    recipes,
+    shopping,
+    recipe: createRecipeUseCases({ store, recipes: recipes.repository, shopping: shopping.repository, now }),
+    courses: createShoppingUseCases({ store, shopping: shopping.repository, newId: () => 'n1' }),
+    foyer: createHouseholdUseCases({
+      store,
+      households: households.gateway,
+      currentUser: () => user(),
+      newId: () => 'h1',
+      newToken: () => 'jeton',
+      now,
+    }),
+  };
+};
+
+describe('recettes', () => {
+  it('enregistre une nouvelle recette sans écraser celle du même titre', () => {
+    const { recipe: useCases, recipes } = setup();
+    const saved = useCases.save(
+      { ...emptyForm(), title: 'Cake', ingredients: '1 œuf', steps: 'Battez.' },
+      null,
+    );
+    expect(saved).toEqual({ ok: true, value: 'cake-2' });
+    expect(recipes.calls[0]).toMatchObject(['save', 'foyer', { id: 'cake-2' }]);
+  });
+
+  it('note la réalisation du jour', () => {
+    const { recipe: useCases, recipes } = setup();
+    useCases.markCooked('cake');
+    expect(recipes.calls).toEqual([['addCooked', 'foyer', 'cake', '2026-12-23']]);
+  });
+
+  it('retire la recette supprimée des courses', () => {
+    const { recipe: useCases, recipes, shopping } = setup();
+    expect(useCases.remove('cake').ok).toBe(true);
+    expect(recipes.calls).toEqual([['remove', 'foyer', 'cake']]);
+    expect(shopping.calls).toEqual([['unselect', 'foyer', 'cake']]);
+  });
+
+  it('importe seulement les recettes absentes, sauf demande contraire', async () => {
+    const { recipe: useCases, recipes } = setup();
+    const file = JSON.stringify(
+      ['cake', 'neuf'].map((id) => ({
+        id,
+        titre: id,
+        categorie: 'Desserts',
+        ingredients: [{ ingredientId: 'farine', nom: 'farine', quantite: 1, unite: 'g' }],
+        etapes: ['x'],
+      })),
+    );
+    expect(await useCases.importFile(file, () => {})).toEqual({ ok: true, value: { added: 1, skipped: 1 } });
+    expect(recipes.calls).toEqual([['saveAll', 'foyer', 1]]);
+  });
+
+  it('échoue proprement avant l’ouverture du foyer', () => {
+    expect(setup(false).recipe.markCooked('cake')).toMatchObject({ error: { code: 'household-not-ready' } });
+  });
+});
+
+describe('courses', () => {
+  it('ajoute une recette avec les portions de la fiche, ou une seule', () => {
+    const { courses, shopping } = setup();
+    courses.select('cake', null);
+    courses.select('libre', null);
+    courses.select('cake', 4);
+    expect(shopping.calls.map((call) => call[2])).toEqual([
+      { recipeId: 'cake', servings: 6 },
+      { recipeId: 'libre', servings: 1 },
+      { recipeId: 'cake', servings: 4 },
+    ]);
+  });
+
+  it('coche avec la quantité vue, et décoche', () => {
+    const { courses, shopping } = setup();
+    const item = { key: 'farine', label: '100 g', checked: false };
+    courses.toggle(item, 'jean');
+    courses.toggle({ ...item, checked: true }, 'jean');
+    expect(shopping.calls).toEqual([
+      ['check', 'foyer', { key: 'farine', signature: '100 g', by: 'jean' }],
+      ['uncheck', 'foyer', 'farine'],
+    ]);
+  });
+
+  it('refuse un ajout vide et en crée un propre', () => {
+    const { courses, shopping } = setup();
+    expect(courses.addExtra('  ')).toMatchObject({ error: { code: 'extra-name-empty' } });
+    courses.addExtra(' Papier   cuisson ');
+    expect(shopping.calls).toEqual([['addExtra', 'foyer', { id: 'n1', name: 'Papier cuisson' }]]);
+  });
+
+  it('vide la liste à la fin des courses', () => {
+    const { courses, shopping } = setup();
+    courses.finish();
+    expect(shopping.calls[0]).toMatchObject([
+      'clear',
+      'foyer',
+      { selection: [{ recipeId: 'cake' }], extras: [{ id: 'a' }] },
+    ]);
+  });
+});
+
+describe('foyer', () => {
+  it('se crée avec son propriétaire', async () => {
+    const { foyer, households } = setup(false);
+    expect(await foyer.create(' Chez nous ')).toMatchObject({ ok: true });
+    expect(households.calls[0]).toEqual([
+      'create',
+      { id: 'h1', name: 'Chez nous', ownerId: 'jean', memberIds: ['jean'], memberNames: { jean: 'Jean' } },
+    ]);
+  });
+
+  it('invite pour sept jours', async () => {
+    const { foyer, households } = setup();
+    expect(await foyer.invite()).toEqual({ ok: true, value: 'jeton' });
+    expect(households.calls[0]).toMatchObject([
+      'createInvitation',
+      { token: 'jeton', householdId: 'foyer', expiresAt: new Date(2026, 11, 30, 12).toISOString() },
+    ]);
+  });
+
+  const invitation = {
+    token: 'jeton',
+    householdId: 'autre',
+    householdName: 'Chez eux',
+    invitedBy: 'paul',
+    expiresAt: '2026-12-30T00:00:00.000Z',
+    usedBy: null,
+  };
+
+  it.each([
+    [null, 'invitation-not-found'],
+    [{ ...invitation, expiresAt: '2026-12-01T00:00:00.000Z' }, 'invitation-expired'],
+    [{ ...invitation, usedBy: 'luc' }, 'invitation-used'],
+    [{ ...invitation, householdId: 'foyer' }, 'invitation-already-member'],
+  ])('refuse un lien inutilisable', async (stored, code) => {
+    const { foyer, households } = setup();
+    if (stored) {
+      households.invitations.set('jeton', stored);
+    }
+    expect(await foyer.openInvitation('jeton')).toMatchObject({ ok: false, error: { code } });
+  });
+
+  it('accepte une invitation valable', async () => {
+    const { foyer, households } = setup(false);
+    households.invitations.set('jeton', invitation);
+    expect(await foyer.accept('jeton')).toMatchObject({ ok: true });
+    expect(households.calls[0]).toEqual(['acceptInvitation', invitation, { id: 'jean', name: 'Jean' }]);
+  });
+});
