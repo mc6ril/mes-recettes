@@ -6,7 +6,7 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!!**/dist", "!**/*.svg"]
+    "includes": ["**", "!!**/dist", "!!.claude", "!skills-lock.json", "!**/*.svg"]
   },
   "formatter": {
     "enabled": true,
