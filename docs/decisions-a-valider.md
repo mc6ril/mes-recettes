@@ -21,3 +21,4 @@ Décisions prises en conversation. Elles s'appliquent au chantier en cours, pas 
 - Graisses saturées trop hautes : on nomme les ingrédients qui pèsent le plus (trois au maximum), pour savoir quoi remplacer. Seuil gardé strict même si beaucoup de plats le dépassent : c'est ce qu'on cherche à améliorer.
 - Saisie d'un ingrédient en deux champs, quantité et nom : deux colonnes se lisent d'un coup d'œil. Une ligne entière tapée ou collée se range seule, quantité devant ou derrière.
 - Repères visibles pendant la modification, avec la valeur enregistrée à côté de la nouvelle : on voit si un changement rapproche du but.
+- Le nom d'un ingrédient fait foi : à la lecture, une ligne rejoint l'entrée du catalogue qui porte ce nom. Affiner le catalogue (crèmes 15 % et 5 %) corrige ainsi les recettes déjà enregistrées, sans migration.

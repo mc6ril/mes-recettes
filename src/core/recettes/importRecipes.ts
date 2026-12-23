@@ -1,6 +1,7 @@
 import { fail, ok, type Result } from '../shared/errors';
 import type { LegacyAdaptation } from '../variantes/interface';
 import { LegacyVariant } from '../variantes/LegacyVariant';
+import { RecipeUpgrade } from '../variantes/RecipeUpgrade';
 import type { Balance, Ingredient, IngredientLine, Meal, Recipe } from './model';
 import { isExport, readExport } from './readExport';
 
@@ -158,6 +159,6 @@ export const parseRecipeFile = (text: string): Result<RecipeFile> => {
     return recipes.ok ? ok({ complete: true, recipes: recipes.value }) : recipes;
   }
   return Array.isArray(value) && value.length > 0 && value.every(isSource)
-    ? ok({ complete: false, recipes: value.map(toRecipe) })
+    ? ok({ complete: false, recipes: value.map((source) => new RecipeUpgrade(toRecipe(source)).recipe) })
     : fail('import-not-recognized');
 };

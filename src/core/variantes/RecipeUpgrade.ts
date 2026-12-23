@@ -1,4 +1,5 @@
-import type { IngredientLine, Recipe } from '../recettes/model';
+import { findIngredient } from '../ingredients/catalogue';
+import type { Ingredient, IngredientLine, Recipe, Variant } from '../recettes/model';
 import type { RecipeUpgradeInterface, StoredLine, StoredRecipe } from './interface';
 import { LegacyVariant } from './LegacyVariant';
 
@@ -15,6 +16,18 @@ export class RecipeUpgrade implements RecipeUpgradeInterface {
 
   #line({ adaptation, variant, group, ...ingredient }: StoredLine): IngredientLine {
     const upgraded = adaptation ? new LegacyVariant(ingredient, adaptation).variant : null;
-    return { ...ingredient, group, variant: variant ?? upgraded };
+    return { ...this.#linked(ingredient), group, variant: this.#linkedVariant(variant ?? upgraded) };
+  }
+
+  /** Le nom fait foi : un ingrédient ajouté depuis au catalogue remplace celui qui en tenait lieu. */
+  #linked(ingredient: Ingredient): Ingredient {
+    const found = findIngredient(ingredient.name);
+    return found ? { ...ingredient, ingredientId: found.id } : ingredient;
+  }
+
+  #linkedVariant(variant: Variant | null): Variant | null {
+    return variant?.kind === 'replace'
+      ? { ...variant, by: variant.by.map((ingredient) => this.#linked(ingredient)) }
+      : variant;
   }
 }

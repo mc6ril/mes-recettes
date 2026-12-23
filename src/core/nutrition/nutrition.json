@@ -1078,6 +1078,17 @@
     "density": 1
   },
   {
+    "id": "creme-fraiche-epaisse-15",
+    "ciqual": { "code": 19431, "name": "Crème 12 à 25% MG, légère, épaisse, rayon frais" },
+    "kcal": 162,
+    "protein": 2.6,
+    "carbs": 4.6,
+    "fat": 14.4,
+    "saturated": 9.7,
+    "fiber": 0.9,
+    "density": 1
+  },
+  {
     "id": "creme-fraiche-epaisse-5",
     "ciqual": { "code": 19432, "name": "Spécialité à base de crème légère 4-5% MG, fluide ou épaisse" },
     "kcal": 75,
@@ -1096,6 +1107,28 @@
     "carbs": 3.7,
     "fat": 30,
     "saturated": 18.6,
+    "fiber": 0,
+    "density": 1
+  },
+  {
+    "id": "creme-fraiche-fluide-15",
+    "ciqual": { "code": 19436, "name": "Crème 12 à 20% MG, légère, fluide, rayon frais" },
+    "kcal": 173,
+    "protein": 2.9,
+    "carbs": 4.3,
+    "fat": 16,
+    "saturated": 9.4,
+    "fiber": 0,
+    "density": 1
+  },
+  {
+    "id": "creme-fraiche-fluide-5",
+    "ciqual": { "code": 19432, "name": "Spécialité à base de crème légère 4-5% MG, fluide ou épaisse" },
+    "kcal": 75,
+    "protein": 3,
+    "carbs": 4.5,
+    "fat": 5,
+    "saturated": 3,
     "fiber": 0,
     "density": 1
   },

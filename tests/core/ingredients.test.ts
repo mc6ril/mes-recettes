@@ -8,6 +8,15 @@ describe('findIngredient', () => {
     ['pommes de terre', 'pomme-de-terre'],
     ['tomates fraîches', 'tomate'],
     ['jaune d’œuf', 'oeuf'],
+    ['crème fraîche fluide', 'creme-fraiche-fluide'],
+    ['crème liquide entière', 'creme-fraiche-fluide'],
+    ['crème fraîche fluide 15 %', 'creme-fraiche-fluide-15'],
+    ['crème fraîche fluide légère', 'creme-fraiche-fluide-15'],
+    ['crème liquide 5%', 'creme-fraiche-fluide-5'],
+    ['crème fraîche épaisse', 'creme-fraiche-epaisse'],
+    ['crème fraîche épaisse légère', 'creme-fraiche-epaisse-15'],
+    ['crème fraîche 15%', 'creme-fraiche-epaisse-15'],
+    ['crème fraîche épaisse 5 %', 'creme-fraiche-epaisse-5'],
   ])('reconnaît « %s »', (name, id) => {
     expect(findIngredient(name)?.id).toBe(id);
   });
@@ -45,6 +54,7 @@ describe('parseIngredientLine', () => {
     ['1 c. à café de miel', 1, 'cc', 'miel'],
     ['20 cl crème liquide', 20, 'cl', 'creme-fraiche-fluide'],
     ['farine T55', null, null, 'farine'],
+    ['crème fraîche fluide 15% 25cl', 25, 'cl', 'creme-fraiche-fluide-15'],
     ['crème fraîche épaisse 5%', null, null, 'creme-fraiche-epaisse-5'],
   ])('lit « %s »', (text, quantity, unit, id) => {
     expect(parseIngredientLine(text)).toMatchObject({ quantity, unit, ingredientId: id });
