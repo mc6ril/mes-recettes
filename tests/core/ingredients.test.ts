@@ -17,6 +17,19 @@ describe('findIngredient', () => {
     ['crème fraîche épaisse légère', 'creme-fraiche-epaisse-15'],
     ['crème fraîche 15%', 'creme-fraiche-epaisse-15'],
     ['crème fraîche épaisse 5 %', 'creme-fraiche-epaisse-5'],
+    ['riz', 'riz'],
+    ['riz basmati', 'riz-basmati'],
+    ['pâtes', 'pates'],
+    ['semoule', 'semoule-fine'],
+    ['brocolis', 'brocoli'],
+    ['chou fleur', 'chou-fleur'],
+    ['petits pois', 'petits-pois'],
+    ['thon en boîte', 'thon-en-boite'],
+    ['cassonade', 'sucre-roux'],
+    ['steak haché', 'boeuf-hache'],
+    ['dos de cabillaud', 'filet-de-cabillaud'],
+    ['gigot d’agneau', 'gigot-d-agneau'],
+    ['vin rouge', 'vin-rouge'],
   ])('reconnaît « %s »', (name, id) => {
     expect(findIngredient(name)?.id).toBe(id);
   });
@@ -26,7 +39,11 @@ describe('findIngredient', () => {
   });
 
   it('propose ce qui commence par la saisie avant le reste', () => {
-    expect(searchIngredients('cour', 3)[0]?.name).toBe('courgette');
+    expect(searchIngredients('courg', 3).map(({ name }) => name)).toEqual([
+      'courge',
+      'courgette',
+      'graines de courge',
+    ]);
   });
 });
 
