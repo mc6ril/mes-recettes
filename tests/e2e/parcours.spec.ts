@@ -198,7 +198,7 @@ test('rouvrir l’app sans attendre Google, retrouver sa place dans la liste', a
   const far = page.getByRole('link', { name: 'Plat 60', exact: true });
   await far.scrollIntoViewIfNeeded();
   await far.click();
-  await expect(page.getByRole('heading', { name: 'Plat 60' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Plat 60', level: 1 })).toBeVisible();
   await page.goBack();
   await expect(far).toBeInViewport();
 });
