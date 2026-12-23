@@ -1,0 +1,115 @@
+import {
+  collection,
+  deleteDoc,
+  doc,
+  type Firestore,
+  onSnapshot,
+  orderBy,
+  query,
+  serverTimestamp,
+  setDoc,
+  writeBatch,
+} from 'firebase/firestore';
+import type { ShoppingRepositoryInterface } from '@/core/courses/interface';
+import type { ExtraItem, SelectedRecipe, ShoppingCheck, ShoppingData } from '@/core/courses/model';
+import type { AppError, Result } from '@/core/shared/errors';
+import { toSyncFailure } from './firestoreErrors';
+import type { SyncMonitor } from './SyncMonitor';
+
+type Part = 'selection' | 'extras' | 'checks';
+
+/** Courses : un document par recette choisie, par ajout et par coche, dans households/{id}. */
+export class FirestoreShopping implements ShoppingRepositoryInterface {
+  readonly #open: () => Firestore;
+  readonly #monitor: SyncMonitor;
+
+  constructor(open: () => Firestore, monitor: SyncMonitor) {
+    this.#open = open;
+    this.#monitor = monitor;
+  }
+
+  #item(householdId: string, part: Part, id: string) {
+    return doc(this.#open(), 'households', householdId, part, id);
+  }
+
+  /** Annonce les courses une fois les trois collections lues, puis à chaque changement de l'une d'elles. */
+  watch(householdId: string, onChange: (data: ShoppingData) => void, onError: (error: AppError) => void) {
+    const data: Partial<ShoppingData> = {};
+    const receive = (part: Partial<ShoppingData>) => {
+      Object.assign(data, part);
+      const { selection, extras, checks } = data;
+      if (selection && extras && checks) {
+        onChange({ selection, extras, checks });
+      }
+    };
+    const watchPart = <T>(
+      part: Part,
+      read: (id: string, fields: Record<string, unknown>) => T,
+      done: (items: T[]) => void,
+    ) =>
+      onSnapshot(
+        // Une écriture locale n'a pas encore d'heure serveur : Firestore l'estime et la range à la fin.
+        query(collection(this.#open(), 'households', householdId, part), orderBy('at')),
+        (snapshot) => done(snapshot.docs.map((document) => read(document.id, document.data()))),
+        (error) => onError(toSyncFailure(error).error),
+      );
+    const stops = [
+      watchPart<SelectedRecipe>(
+        'selection',
+        (recipeId, { servings }) => ({ recipeId, servings: Number(servings) }),
+        (selection) => receive({ selection }),
+      ),
+      watchPart<ExtraItem>(
+        'extras',
+        (id, { name }) => ({ id, name: String(name) }),
+        (extras) => receive({ extras }),
+      ),
+      watchPart<ShoppingCheck>(
+        'checks',
+        (key, { signature, by }) => ({ key, signature: String(signature), by: String(by) }),
+        (checks) => receive({ checks }),
+      ),
+    ];
+    return () => stops.forEach((stop) => stop());
+  }
+
+  select(householdId: string, { recipeId, servings }: SelectedRecipe): Result<void> {
+    return this.#monitor.track(() =>
+      setDoc(this.#item(householdId, 'selection', recipeId), { servings, at: serverTimestamp() }),
+    );
+  }
+
+  unselect(householdId: string, recipeId: string): Result<void> {
+    return this.#monitor.track(() => deleteDoc(this.#item(householdId, 'selection', recipeId)));
+  }
+
+  addExtra(householdId: string, { id, name }: ExtraItem): Result<void> {
+    return this.#monitor.track(() =>
+      setDoc(this.#item(householdId, 'extras', id), { name, at: serverTimestamp() }),
+    );
+  }
+
+  removeExtra(householdId: string, extraId: string): Result<void> {
+    return this.#monitor.track(() => deleteDoc(this.#item(householdId, 'extras', extraId)));
+  }
+
+  check(householdId: string, { key, signature, by }: ShoppingCheck): Result<void> {
+    return this.#monitor.track(() =>
+      setDoc(this.#item(householdId, 'checks', key), { signature, by, at: serverTimestamp() }),
+    );
+  }
+
+  uncheck(householdId: string, key: string): Result<void> {
+    return this.#monitor.track(() => deleteDoc(this.#item(householdId, 'checks', key)));
+  }
+
+  clear(householdId: string, { selection, extras, checks }: ShoppingData): Result<void> {
+    return this.#monitor.track(() => {
+      const batch = writeBatch(this.#open());
+      selection.forEach(({ recipeId }) => batch.delete(this.#item(householdId, 'selection', recipeId)));
+      extras.forEach(({ id }) => batch.delete(this.#item(householdId, 'extras', id)));
+      checks.forEach(({ key }) => batch.delete(this.#item(householdId, 'checks', key)));
+      return batch.commit();
+    });
+  }
+}

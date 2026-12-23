@@ -1,0 +1,160 @@
+rules_version = '2';
+
+// Règles Firestore de « Mes recettes ». Tout ce qui n'est pas explicitement permis est refusé.
+// - households/{id} : foyer (propriétaire + membres invités) ;
+// - households/{id}/recipes, selection, extras, checks : données partagées par ses membres ;
+// - invitations/{token} : lien d'invitation à usage unique, valable 7 jours au plus.
+// Tests : tests/emulator/firestoreRules.test.ts (npm run test:emulator).
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function uid() {
+      return request.auth.uid;
+    }
+
+    function householdPath(id) {
+      return /databases/$(database)/documents/households/$(id);
+    }
+
+    function invitationPath(token) {
+      return /databases/$(database)/documents/invitations/$(token);
+    }
+
+    function changedOnly(keys) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys);
+    }
+
+    function validName(name) {
+      return name is string && name.size() > 0 && name.size() <= 80;
+    }
+
+    match /households/{householdId} {
+      function isMember() {
+        return signedIn() && uid() in resource.data.memberIds;
+      }
+
+      function isOwner() {
+        return signedIn() && resource.data.ownerId == uid();
+      }
+
+      function validCreation() {
+        let data = request.resource.data;
+        return signedIn()
+          && data.keys().hasOnly(['name', 'ownerId', 'memberIds', 'memberNames', 'createdAt'])
+          && validName(data.name)
+          && data.ownerId == uid()
+          && data.memberIds == [uid()]
+          && data.memberNames.keys().hasOnly([uid()])
+          && data.createdAt == request.time;
+      }
+
+      function rename() {
+        return isMember() && changedOnly(['name']) && validName(request.resource.data.name);
+      }
+
+      // Quitter le foyer (sauf le propriétaire) ou en retirer quelqu'un (propriétaire) : une personne à la fois.
+      function removeMember() {
+        let before = resource.data.memberIds;
+        let after = request.resource.data.memberIds;
+        return isMember()
+          && changedOnly(['memberIds', 'memberNames'])
+          && after.size() == before.size() - 1
+          && before.hasAll(after)
+          && resource.data.ownerId in after
+          && request.resource.data.memberNames.keys().hasOnly(after)
+          && (isOwner() || after == before.removeAll([uid()]));
+      }
+
+      // Acceptation : l'invitation, valable avant le lot, est consommée par moi dans le même lot.
+      function joinWithInvitation() {
+        let token = request.resource.data.lastInvitation;
+        let before = get(invitationPath(token)).data;
+        let after = getAfter(invitationPath(token)).data;
+        return signedIn()
+          && !(uid() in resource.data.memberIds)
+          && resource.data.memberIds.size() < 6
+          && changedOnly(['memberIds', 'memberNames', 'lastInvitation'])
+          && request.resource.data.memberIds == resource.data.memberIds.concat([uid()])
+          && request.resource.data.memberNames.diff(resource.data.memberNames).affectedKeys().hasOnly([uid()])
+          && before.householdId == householdId
+          && before.usedBy == null
+          && request.time < before.expiresAt
+          && after.usedBy == uid();
+      }
+
+      allow get, list: if isMember();
+      allow create: if validCreation();
+      allow update: if rename() || removeMember() || joinWithInvitation();
+
+      function belongs() {
+        return signedIn() && uid() in get(householdPath(householdId)).data.memberIds;
+      }
+
+      match /recipes/{recipeId} {
+        function validRecipe() {
+          let data = request.resource.data;
+          return data.title is string && data.title.size() > 0 && data.title.size() <= 200
+            && data.category is string
+            && data.ingredients is list && data.ingredients.size() <= 200
+            && data.steps is list && data.steps.size() <= 100
+            && data.freeNote is string && data.freeNote.size() <= 5000;
+        }
+
+        allow read, delete: if belongs();
+        allow create, update: if belongs() && validRecipe();
+      }
+
+      match /selection/{recipeId} {
+        allow read, delete: if belongs();
+        allow create, update: if belongs()
+          && request.resource.data.keys().hasOnly(['servings', 'at'])
+          && request.resource.data.servings is number
+          && request.resource.data.servings > 0
+          && request.resource.data.servings <= 100;
+      }
+
+      match /extras/{extraId} {
+        allow read, delete: if belongs();
+        allow create, update: if belongs()
+          && request.resource.data.keys().hasOnly(['name', 'at'])
+          && validName(request.resource.data.name);
+      }
+
+      match /checks/{key} {
+        allow read, delete: if belongs();
+        allow create, update: if belongs()
+          && request.resource.data.keys().hasOnly(['signature', 'by', 'at'])
+          && request.resource.data.signature is string
+          && request.resource.data.by == uid();
+      }
+    }
+
+    match /invitations/{token} {
+      // Le jeton (192 bits) est le secret : on lit une invitation qu'on connaît, on ne les liste pas.
+      allow get: if signedIn();
+
+      allow create: if signedIn()
+        && token.size() >= 32
+        && request.resource.data.keys().hasOnly(['householdId', 'householdName', 'invitedBy', 'createdAt', 'expiresAt', 'usedBy'])
+        && request.resource.data.invitedBy == uid()
+        && uid() in get(householdPath(request.resource.data.householdId)).data.memberIds
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.expiresAt > request.time
+        && request.resource.data.expiresAt <= request.time + duration.value(8, 'd')
+        && request.resource.data.usedBy == null;
+
+      allow update: if signedIn()
+        && resource.data.usedBy == null
+        && changedOnly(['usedBy'])
+        && request.resource.data.usedBy == uid()
+        && request.time < resource.data.expiresAt
+        && uid() in getAfter(householdPath(resource.data.householdId)).data.memberIds;
+
+      allow delete: if signedIn() && uid() in [resource.data.invitedBy, resource.data.usedBy];
+    }
+  }
+}

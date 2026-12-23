@@ -1,0 +1,39 @@
+import type { FirebaseApp } from 'firebase/app';
+import { connectFirestoreEmulator, type Firestore } from 'firebase/firestore';
+import type { LocalDataInterface } from '@/core/sync/interface';
+import { closeBrowserFirestore, openBrowserFirestore } from './browserFirestore';
+
+const EMULATOR = { host: '127.0.0.1', port: 8080 };
+
+/** Base ouverte à la première demande ; fermée et effacée de l'appareil à la déconnexion. */
+export class BrowserDatabase implements LocalDataInterface {
+  readonly #app: FirebaseApp | null;
+  readonly #emulated: boolean;
+  #db: Firestore | null = null;
+
+  constructor(app: FirebaseApp | null, emulated: boolean) {
+    this.#app = app;
+    this.#emulated = emulated;
+  }
+
+  open = (): Firestore => {
+    if (!this.#app) {
+      throw new Error('Configuration Firebase absente');
+    }
+    if (!this.#db) {
+      this.#db = openBrowserFirestore(this.#app);
+      if (this.#emulated) {
+        connectFirestoreEmulator(this.#db, EMULATOR.host, EMULATOR.port);
+      }
+    }
+    return this.#db;
+  };
+
+  async clear(): Promise<void> {
+    const db = this.#db;
+    this.#db = null;
+    if (db) {
+      await closeBrowserFirestore(db);
+    }
+  }
+}
