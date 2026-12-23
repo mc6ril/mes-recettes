@@ -1,20 +1,20 @@
 import {
   type Auth,
   createUserWithEmailAndPassword,
-  GoogleAuthProvider,
   onAuthStateChanged,
   reload,
   sendEmailVerification,
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
-  signInWithPopup,
   signOut,
   type User,
+  updateCurrentUser,
   updateProfile,
 } from 'firebase/auth';
 import type { AuthGatewayInterface, AuthListener } from '@/core/auth/interface';
 import type { AuthUser, SignUpCredentials } from '@/core/auth/model';
 import { type AppErrorCode, fail, ok, type Result } from '@/core/shared/errors';
+import type { GoogleSignIn } from './googleWindow';
 
 const ERROR_CODES: Record<string, AppErrorCode> = {
   'auth/invalid-credential': 'auth-invalid-credentials',
@@ -65,12 +65,6 @@ const toAuthUser = (user: User): AuthUser => ({
   emailVerified: user.emailVerified,
 });
 
-const googleProvider = (): GoogleAuthProvider => {
-  const provider = new GoogleAuthProvider();
-  provider.setCustomParameters({ prompt: 'select_account' });
-  return provider;
-};
-
 const attempt = async <T>(operation: () => Promise<T>): Promise<Result<T>> => {
   try {
     return ok(await operation());
@@ -80,20 +74,32 @@ const attempt = async <T>(operation: () => Promise<T>): Promise<Result<T>> => {
 };
 
 export class FirebaseAuthGateway implements AuthGatewayInterface {
-  #auth: Auth;
+  readonly #auth: Auth;
+  readonly #prepareGoogle: () => GoogleSignIn;
+  #google: GoogleSignIn | null = null;
 
-  constructor(auth: Auth) {
+  constructor(auth: Auth, prepareGoogle: () => GoogleSignIn) {
     this.#auth = auth;
+    this.#prepareGoogle = prepareGoogle;
+  }
+
+  #googleSignIn(): GoogleSignIn {
+    this.#google ??= this.#prepareGoogle();
+    return this.#google;
   }
 
   /**
    * Annonce chaque changement de session, dans l'ordre. Un jeton émis avant la confirmation de
    * l'adresse la croit non confirmée pendant jusqu'à une heure (les règles Firestore refuseraient
    * tout) : il est rafraîchi avant d'annoncer un utilisateur confirmé.
+   * Sans session, la connexion Google se prépare aussitôt : l'écran suivant est celui de connexion.
    */
   onChange(listener: AuthListener): () => void {
     let queue = Promise.resolve();
     return onAuthStateChanged(this.#auth, (user) => {
+      if (!user) {
+        this.#googleSignIn();
+      }
       queue = queue.then(async () => listener(user ? toAuthUser(await withFreshClaims(user)) : null));
     });
   }
@@ -115,8 +121,13 @@ export class FirebaseAuthGateway implements AuthGatewayInterface {
   }
 
   async signInWithGoogle(): Promise<Result<AuthUser>> {
-    const signedIn = await attempt(() => signInWithPopup(this.#auth, googleProvider()));
-    return signedIn.ok ? ok(toAuthUser(signedIn.value.user)) : signedIn;
+    const signedIn = await attempt(this.#googleSignIn());
+    if (!signedIn.ok) {
+      return signedIn;
+    }
+    const { value: user } = signedIn;
+    const opened = await attempt(() => updateCurrentUser(this.#auth, user));
+    return opened.ok ? ok(toAuthUser(user)) : opened;
   }
 
   signOut(): Promise<Result<void>> {

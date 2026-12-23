@@ -85,6 +85,23 @@
   contain-intrinsic-size: auto none auto 17rem;
 }
 
+/* Écran de démarrage d'index.html : tant que l'app n'a rien affiché, ou qu'elle attend (StartLoader). */
+#demarrage {
+  display: none;
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: var(--color-page);
+}
+
+#root:empty + #demarrage {
+  display: block;
+}
+
+#root:has([data-demarrage]) + #demarrage {
+  display: block;
+}
+
 @utility scrollbar-none {
   scrollbar-width: none;
 }
