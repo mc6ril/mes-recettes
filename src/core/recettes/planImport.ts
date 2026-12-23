@@ -1,19 +1,8 @@
+import { sameContent } from '../shared/sameContent';
 import type { RecipeFile } from './importRecipes';
 import type { Recipe } from './model';
 
 export type ImportPlan = { added: Recipe[]; updated: Recipe[]; skipped: number };
-
-/** Firestore ne garde pas l'ordre des champs : on compare les contenus, pas les textes. */
-const same = (a: unknown, b: unknown): boolean => {
-  if (typeof a !== 'object' || typeof b !== 'object' || a === null || b === null) {
-    return a === b;
-  }
-  const [left, right] = [Object.entries(a), Object.entries(b)];
-  return (
-    left.length === right.length &&
-    left.every(([key, value]) => key in b && same(value, (b as Record<string, unknown>)[key]))
-  );
-};
 
 /**
  * Recettes à écrire. Une sauvegarde remplace toute la recette ; une fiche Word, qui ignore vos notes et
@@ -29,7 +18,7 @@ export const planImport = (file: RecipeFile, known: Recipe[], replace: boolean):
       continue;
     }
     const next = file.complete ? recipe : { ...current, title: recipe.title };
-    if (replace && !same(current, next)) {
+    if (replace && !sameContent(current, next)) {
       plan.updated.push(next);
     } else {
       plan.skipped += 1;

@@ -1,0 +1,21 @@
+import Callout from '@/ui/components/atoms/Callout';
+import RichText from '@/ui/components/atoms/RichText';
+import Title from '@/ui/components/atoms/Title';
+
+const VariantSteps = ({ steps }: { steps: string[] }) =>
+  steps.length === 0 ? null : (
+    <Callout as="section" tone="variant" className="flex flex-col gap-3 p-4">
+      <Title level={3} size="group" tone="inherit">
+        Ce qui change dans votre variante
+      </Title>
+      <ul className="flex flex-col gap-2">
+        {steps.map((step, index) => (
+          <li key={index}>
+            <RichText text={step} />
+          </li>
+        ))}
+      </ul>
+    </Callout>
+  );
+
+export default VariantSteps;

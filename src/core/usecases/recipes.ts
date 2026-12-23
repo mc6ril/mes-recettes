@@ -1,4 +1,6 @@
+import { type AuthUser, userLabel } from '../auth/model';
 import type { ShoppingRepositoryInterface } from '../courses/interface';
+import { RecipeHistory } from '../historique/RecipeHistory';
 import { exportRecipes } from '../recettes/exportRecipes';
 import { fromForm, type RecipeForm } from '../recettes/form';
 import { parseRecipeFile } from '../recettes/importRecipes';
@@ -7,6 +9,7 @@ import { planImport } from '../recettes/planImport';
 import { fail, ok, type Result } from '../shared/errors';
 import type { FileDownloadInterface } from '../shared/ports';
 import { dayKey } from '../shared/time';
+import { VariantPlan } from '../variantes/VariantPlan';
 import { currentHouseholdId, type KitchenReader } from './context';
 
 type RecipePorts = {
@@ -14,12 +17,20 @@ type RecipePorts = {
   recipes: RecipeRepositoryInterface;
   shopping: ShoppingRepositoryInterface;
   download: FileDownloadInterface;
+  currentUser: () => AuthUser | null;
   now: () => Date;
 };
 
 export type ImportReport = { added: number; updated: number; skipped: number };
 
-export const createRecipeUseCases = ({ store, recipes, shopping, download, now }: RecipePorts) => ({
+export const createRecipeUseCases = ({
+  store,
+  recipes,
+  shopping,
+  download,
+  currentUser,
+  now,
+}: RecipePorts) => ({
   /** Crée la recette, ou modifie celle d'identifiant `recipeId` ; renvoie son identifiant. */
   save: (form: RecipeForm, recipeId: string | null): Result<string> => {
     const householdId = currentHouseholdId(store);
@@ -27,14 +38,20 @@ export const createRecipeUseCases = ({ store, recipes, shopping, download, now }
       return householdId;
     }
     const known = store.getSnapshot().recipes;
+    const existing = known.find(({ id }) => id === recipeId) ?? null;
     const recipe = fromForm(form, {
-      existing: known.find(({ id }) => id === recipeId) ?? null,
+      existing,
       takenIds: known.map(({ id }) => id),
     });
     if (!recipe.ok) {
       return recipe;
     }
-    const saved = recipes.save(householdId.value, recipe.value);
+    const user = currentUser();
+    const signed = new RecipeHistory(existing, recipe.value).signed({
+      at: now().toISOString(),
+      by: user ? userLabel(user) : 'Moi',
+    });
+    const saved = recipes.save(householdId.value, signed);
     return saved.ok ? ok(recipe.value.id) : saved;
   },
 
@@ -72,7 +89,11 @@ export const createRecipeUseCases = ({ store, recipes, shopping, download, now }
     if (!file.ok) {
       return file;
     }
-    const { added, updated, skipped } = planImport(file.value, store.getSnapshot().recipes, replace);
+    const known = store.getSnapshot().recipes;
+    const { added, updated, skipped } =
+      'proposals' in file.value
+        ? new VariantPlan(file.value, known, now().toISOString()).plan
+        : planImport(file.value, known, replace);
     const changed = [...added, ...updated];
     const saved = await recipes.saveAll(householdId.value, changed, (done) =>
       onProgress(done, changed.length),

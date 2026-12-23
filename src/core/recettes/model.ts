@@ -25,6 +25,26 @@ export type IngredientLine = Ingredient & { variant: Variant | null; group: stri
 
 export type Nutrition = { kcal: number; carbs: number; protein: number; fat: number };
 
+export type RecipeField =
+  | 'title'
+  | 'category'
+  | 'months'
+  | 'meals'
+  | 'balance'
+  | 'servings'
+  | 'times'
+  | 'drink'
+  | 'steps'
+  | 'adaptedSteps';
+
+export type RecipeChange =
+  | { kind: 'created' }
+  | { kind: 'added' | 'removed'; ingredient: Ingredient }
+  | { kind: 'changed'; from: Ingredient; to: Ingredient }
+  | { kind: 'field'; field: RecipeField };
+
+export type RecipeEdit = { at: string; by: string; changes: RecipeChange[] };
+
 export type Recipe = {
   id: string;
   title: string;
@@ -53,6 +73,7 @@ export type Recipe = {
   /** 2023-08 (fiche importée, jour inconnu) ou 2026-12-23. */
   lastCooked: string | null;
   cookedOn: string[];
+  history: RecipeEdit[];
 };
 
 /** Nombre de notes d'une fiche, toutes sources confondues. */

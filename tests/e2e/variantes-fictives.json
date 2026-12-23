@@ -1,0 +1,48 @@
+{
+  "format": "mes-recettes-variantes",
+  "version": 1,
+  "author": "Claude AI",
+  "recipes": [
+    {
+      "id": "salade-de-tomates",
+      "ingredients": [
+        {
+          "ingredientId": "tomate",
+          "name": "tomates",
+          "quantity": 500,
+          "quantityMax": null,
+          "unit": "g",
+          "note": null
+        }
+      ],
+      "changes": [],
+      "added": [
+        {
+          "ingredientId": "pain-complet",
+          "name": "pain complet",
+          "quantity": 2,
+          "quantityMax": null,
+          "unit": "tranche",
+          "note": null
+        }
+      ],
+      "steps": ["Servez avec le pain complet grillé."]
+    },
+    {
+      "id": "quiche-aux-poireaux",
+      "ingredients": [
+        {
+          "ingredientId": "poireau",
+          "name": "poireaux",
+          "quantity": 999,
+          "quantityMax": null,
+          "unit": "g",
+          "note": null
+        }
+      ],
+      "changes": [],
+      "added": [],
+      "steps": []
+    }
+  ]
+}

@@ -26,6 +26,7 @@ export type RecipeForm = {
   drink: string;
   ingredients: IngredientRow[];
   steps: string;
+  adaptedSteps: string;
 };
 
 export const newRow = (text = ''): IngredientRow => ({
@@ -48,6 +49,7 @@ export const emptyForm = (): RecipeForm => ({
   drink: '',
   ingredients: [newRow()],
   steps: '',
+  adaptedSteps: '',
 });
 
 const numberField = (value: number | null): string => (value === null ? '' : String(value));
@@ -80,6 +82,7 @@ export const toForm = (recipe: Recipe): RecipeForm => ({
   drink: recipe.drink ?? '',
   ingredients: recipe.ingredients.map(toRow),
   steps: recipe.steps.join('\n\n'),
+  adaptedSteps: recipe.adaptedSteps.join('\n\n'),
 });
 
 export const parseCount = (text: string): Result<number | null> => {
@@ -100,7 +103,7 @@ const newId = (title: string, takenIds: string[]): string => {
   return id;
 };
 
-const BLANK: Omit<Recipe, 'id' | 'title' | 'category' | 'ingredients' | 'steps'> = {
+const BLANK: Omit<Recipe, 'id' | 'title' | 'category' | 'ingredients' | 'steps' | 'adaptedSteps'> = {
   subcategory: null,
   months: [],
   meals: [],
@@ -112,7 +115,6 @@ const BLANK: Omit<Recipe, 'id' | 'title' | 'category' | 'ingredients' | 'steps'>
   prepMinutes: null,
   drink: null,
   utensils: [],
-  adaptedSteps: [],
   suggestions: [],
   notes: [],
   healthNotes: [],
@@ -120,6 +122,7 @@ const BLANK: Omit<Recipe, 'id' | 'title' | 'category' | 'ingredients' | 'steps'>
   nutrition: null,
   lastCooked: null,
   cookedOn: [],
+  history: [],
 };
 
 export const parseEntry = ({ text, known }: IngredientEntry): Ingredient | null =>
@@ -163,6 +166,12 @@ const parseRows = (rows: IngredientRow[]): Result<IngredientLine[]> => {
   return lines.length > 0 ? ok(lines) : fail('recipe-ingredients-empty');
 };
 
+const parseSteps = (text: string): string[] =>
+  text
+    .split(/\n\s*\n/)
+    .map((step) => step.trim())
+    .filter(Boolean);
+
 type FormContext = { existing: Recipe | null; takenIds: string[] };
 
 export const fromForm = (form: RecipeForm, { existing, takenIds }: FormContext): Result<Recipe> => {
@@ -174,10 +183,7 @@ export const fromForm = (form: RecipeForm, { existing, takenIds }: FormContext):
   if (!ingredients.ok) {
     return ingredients;
   }
-  const steps = form.steps
-    .split(/\n\s*\n/)
-    .map((step) => step.trim())
-    .filter(Boolean);
+  const steps = parseSteps(form.steps);
   if (steps.length === 0) {
     return fail('recipe-steps-empty');
   }
@@ -208,5 +214,6 @@ export const fromForm = (form: RecipeForm, { existing, takenIds }: FormContext):
     drink: squeeze(form.drink) || null,
     ingredients: ingredients.value,
     steps,
+    adaptedSteps: parseSteps(form.adaptedSteps),
   });
 };

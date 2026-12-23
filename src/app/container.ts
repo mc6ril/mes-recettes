@@ -64,6 +64,7 @@ export const createContainer = () => {
       recipes: recipeRepository,
       shopping: shoppingRepository,
       download: browserFileDownload,
+      currentUser: () => session.getSnapshot().user,
       now,
     }),
     shopping: createShoppingUseCases({ store: kitchen, shopping: shoppingRepository, newId: randomId }),

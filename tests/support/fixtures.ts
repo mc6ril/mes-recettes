@@ -43,5 +43,6 @@ export const recipe = (overrides: Partial<Recipe> = {}): Recipe => ({
   nutrition: null,
   lastCooked: null,
   cookedOn: [],
+  history: [],
   ...overrides,
 });

@@ -97,6 +97,18 @@ const RecipeFormFields = ({ form, onChange, categories, aside }: RecipeFormField
           </Field>
         </div>
       </FormSection>
+      <FormSection title="Votre variante" hint="Ce qui change dans la préparation, affiché après les étapes.">
+        <div className="max-w-3xl">
+          <Field label="Étapes de la variante" hint="Laisse une ligne vide entre deux étapes.">
+            <Textarea
+              value={form.adaptedSteps}
+              onChange={set('adaptedSteps')}
+              rows={4}
+              placeholder="Ajoutez les épinards 2 min avant la fin."
+            />
+          </Field>
+        </div>
+      </FormSection>
       <FormSection title="Pour la retrouver">
         <div className="flex max-w-3xl flex-col gap-7">
           <fieldset className="flex flex-col gap-2">

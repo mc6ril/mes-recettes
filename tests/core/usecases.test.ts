@@ -5,7 +5,7 @@ import { createHouseholdUseCases } from '@/core/usecases/household';
 import { createRecipeUseCases } from '@/core/usecases/recipes';
 import { createShoppingUseCases } from '@/core/usecases/shopping';
 import { fakeHouseholds, fakeRecipes, fakeShopping, household, user } from '../support/fakes';
-import { recipe } from '../support/fixtures';
+import { ingredient, recipe } from '../support/fixtures';
 
 const NOW = new Date(2026, 11, 23, 12);
 
@@ -43,6 +43,7 @@ const setup = (ready = true) => {
       recipes: recipes.repository,
       shopping: shopping.repository,
       download: { save: (file) => files.push(file) },
+      currentUser: () => user(),
       now,
     }),
     courses: createShoppingUseCases({ store, shopping: shopping.repository, newId: () => 'n1' }),
@@ -65,7 +66,11 @@ describe('recettes', () => {
       null,
     );
     expect(saved).toEqual({ ok: true, value: 'cake-2' });
-    expect(recipes.calls[0]).toMatchObject(['save', 'foyer', { id: 'cake-2' }]);
+    expect(recipes.calls[0]).toMatchObject([
+      'save',
+      'foyer',
+      { id: 'cake-2', history: [{ by: 'Jean', at: NOW.toISOString(), changes: [{ kind: 'created' }] }] },
+    ]);
   });
 
   it('note la réalisation du jour', () => {
@@ -126,6 +131,42 @@ describe('recettes', () => {
       value: { added: 0, updated: 1, skipped: 1 },
     });
     expect(recipes.calls).toEqual([['saveAll', 'foyer', [cake]]]);
+  });
+
+  it('applique un fichier de variantes, signé de son auteur, aux recettes présentes', async () => {
+    const { recipe: useCases, recipes } = setup();
+    const proposal = {
+      ingredients: [ingredient()],
+      changes: [{ index: 0, variant: { kind: 'replace', by: [ingredient({ quantity: 60 })] } }],
+      added: [],
+      steps: [],
+    };
+    const file = JSON.stringify({
+      format: 'mes-recettes-variantes',
+      version: 1,
+      author: 'Claude AI',
+      recipes: [
+        { ...proposal, id: 'cake' },
+        { ...proposal, id: 'absente' },
+      ],
+    });
+    expect(await useCases.importFile(file, { replace: false }, () => {})).toEqual({
+      ok: true,
+      value: { added: 0, updated: 1, skipped: 1 },
+    });
+    expect(recipes.calls).toMatchObject([
+      [
+        'saveAll',
+        'foyer',
+        [
+          {
+            id: 'cake',
+            ingredients: [{ quantity: 100, variant: { by: [{ quantity: 60 }] } }],
+            history: [{ by: 'Claude AI', at: NOW.toISOString(), changes: [{ kind: 'changed' }] }],
+          },
+        ],
+      ],
+    ]);
   });
 
   it('exporte les recettes du foyer dans un fichier daté', () => {

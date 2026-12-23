@@ -44,6 +44,13 @@ describe('fromForm', () => {
     });
   });
 
+  it('lit les étapes de la variante, ou aucune', () => {
+    const read = (adaptedSteps: string) =>
+      fromForm({ ...filled, adaptedSteps }, { existing: null, takenIds: [] });
+    expect(read('Un.\n\nDeux.')).toMatchObject({ value: { adaptedSteps: ['Un.', 'Deux.'] } });
+    expect(read(' ')).toMatchObject({ value: { adaptedSteps: [] } });
+  });
+
   it('refuse un temps qui n’est pas un nombre', () => {
     expect(
       fromForm({ ...filled, totalMinutes: 'une heure' }, { existing: null, takenIds: [] }),
@@ -60,6 +67,7 @@ describe('fromForm', () => {
         line({ ingredientId: 'miel', name: 'miel' }),
       ],
       healthNotes: ['À limiter'],
+      adaptedSteps: ['Moins cuit.'],
       cookedOn: ['2023-08'],
     });
     const form = { ...toForm(existing), title: 'Nouveau titre' };

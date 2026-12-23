@@ -107,6 +107,16 @@ describe('exportRecipes', () => {
       healthNotes: ['Petite part'],
       cookedOn: ['2023-08', '2026-12-23'],
       lastCooked: '2026-12-23',
+      history: [
+        {
+          at: '2026-12-23T12:00:00.000Z',
+          by: 'Claude AI',
+          changes: [
+            { kind: 'changed', from: ingredient(), to: ingredient({ quantity: 40 }) },
+            { kind: 'field', field: 'steps' },
+          ],
+        },
+      ],
       nutrition: { kcal: 1, carbs: 2, protein: 3, fat: 4 },
       ingredients: [line({ variant: { kind: 'replace', by: [ingredient({ quantity: 40 })] } })],
     });
@@ -119,7 +129,8 @@ describe('exportRecipes', () => {
 
   it('relit une sauvegarde faite avant les variantes structurées', () => {
     const { variant: _variant, ...stored } = line();
-    const old = { ...recipe(), ingredients: [{ ...stored, adaptation: { kind: 'remove', text: '' } }] };
+    const { history: _history, ...withoutHistory } = recipe();
+    const old = { ...withoutHistory, ingredients: [{ ...stored, adaptation: { kind: 'remove', text: '' } }] };
     expect(parseRecipeFile(JSON.stringify({ format: 'mes-recettes', version: 1, recipes: [old] }))).toEqual({
       ok: true,
       value: { complete: true, recipes: [recipe({ ingredients: [line({ variant: { kind: 'remove' } })] })] },
