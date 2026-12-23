@@ -45,6 +45,12 @@ test('s’inscrire, importer ses fiches et lire une recette', async ({ page }) =
   await page.getByRole('button', { name: 'Plus de portions' }).click();
   await expect(page.getByText('250 g', { exact: true })).toBeVisible();
 
+  const nutrition = page.getByRole('region', { name: 'Apports' });
+  await expect(nutrition).toContainText(/≈ \d+ kcal par personne/);
+  await nutrition.getByRole('button', { name: 'Détail des apports' }).click();
+  await expect(page.getByRole('link', { name: 'table Ciqual 2025' })).toBeVisible();
+  await page.keyboard.press('Escape');
+
   await page.getByRole('button', { name: 'Notes (2)' }).click();
   await expect(page.getByText('Servir une petite part')).toBeVisible();
   await page.getByLabel('Votre note').fill('Moins de sucre la prochaine fois');
@@ -164,6 +170,16 @@ test('remplacer un ingrédient par deux autres, jusque dans les courses', async 
   await expect(page.getByRole('checkbox', { name: 'Farine complète, 30 g' })).toBeVisible();
   await expect(page.getByRole('checkbox', { name: "Poudre d'amandes, 20 g" })).toBeVisible();
   await expect(page.getByRole('checkbox', { name: 'Farine, 50 g' })).toHaveCount(0);
+});
+
+test('chercher les apports d’un ingrédient', async ({ page }) => {
+  await openKitchen(page);
+  await page.getByRole('link', { name: 'Ingrédients' }).click();
+  await expect(page.getByRole('heading', { name: 'Ingrédients', level: 1 })).toBeVisible();
+  await page.getByRole('searchbox').fill('courgette');
+  await expect(page.getByText('1 ingrédient, apports pour 100 g')).toBeVisible();
+  await expect(page.getByRole('listitem').filter({ hasText: 'Courgette' })).toContainText('kcal');
+  await expect(page.getByRole('link', { name: 'CC BY 4.0' })).toBeVisible();
 });
 
 test('exporter, modifier, puis restaurer la sauvegarde', async ({ page }) => {

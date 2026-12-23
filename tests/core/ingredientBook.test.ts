@@ -1,0 +1,25 @@
+import { IngredientBook } from '@/core/nutrition/IngredientBook';
+import type { NutritionTableInterface } from '@/core/nutrition/interface';
+
+const table: NutritionTableInterface = {
+  find: (id) => ({ id, ciqual: null, kcal: 1, protein: 0, carbs: 0, fat: 0 }),
+};
+const names = (text: string) => new IngredientBook(table).search(text).map(({ name }) => name);
+
+describe('IngredientBook', () => {
+  it('donne tout le catalogue dans l’ordre alphabétique sans recherche', () => {
+    const all = names(' ');
+    expect(all).toEqual([...all].sort((a, b) => a.localeCompare(b, 'fr')));
+    expect(all).toContain('œuf');
+  });
+
+  it('cherche par nom, puis par autre appellation', () => {
+    expect(names('courg')).toEqual(['courgette', 'graines de courge']);
+    expect(names('maïzena')).toEqual(['fécule de maïs']);
+    expect(names('perlimpinpin')).toEqual([]);
+  });
+
+  it('joint les apports de chaque ingrédient', () => {
+    expect(new IngredientBook(table).search('courgette')[0]?.nutrition?.id).toBe('courgette');
+  });
+});

@@ -17,6 +17,7 @@ import { paths } from './paths';
 
 const CookPage = lazy(() => import('@/ui/pages/CookPage'));
 const HouseholdPage = lazy(() => import('@/ui/pages/HouseholdPage'));
+const IngredientsPage = lazy(() => import('@/ui/pages/IngredientsPage'));
 const RecipeFormPage = lazy(() => import('@/ui/pages/RecipeFormPage'));
 
 const Shell = () => (
@@ -69,6 +70,7 @@ const KitchenRoutes = () => {
             <Route path={paths.recipe(':id')} element={<RecipePage />} />
             <Route path={paths.editRecipe(':id')} element={<RecipeFormPage key="modifier" />} />
             <Route path={paths.shopping} element={<ShoppingPage />} />
+            <Route path={paths.ingredients} element={<IngredientsPage />} />
             <Route path={paths.household} element={<HouseholdPage />} />
           </Route>
         </Route>

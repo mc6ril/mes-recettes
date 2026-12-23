@@ -49,5 +49,10 @@
   --color-note-soft: light-dark(#fbf0cc, #3f3513);
   --color-note-line: light-dark(#e3c767, #6d5a1f);
 
+  /* Apports : parts d'une barre, distinctes aussi pour un daltonien */
+  --color-protein: light-dark(#1b8a55, #3fae76);
+  --color-carbs: light-dark(#d19a00, #c08d12);
+  --color-fat: light-dark(#4a6fc9, #6f93e6);
+
   --shadow-float: 0 0.5rem 2rem light-dark(rgb(23 38 30 / 14%), rgb(0 0 0 / 45%));
 }
