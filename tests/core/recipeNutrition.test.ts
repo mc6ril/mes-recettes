@@ -13,6 +13,8 @@ const flour: IngredientNutrition = {
   protein: 10,
   carbs: 70,
   fat: 1,
+  saturated: 0,
+  fiber: 0,
   density: 0.5,
 };
 const oil: IngredientNutrition = {
@@ -22,6 +24,8 @@ const oil: IngredientNutrition = {
   protein: 0,
   carbs: 0,
   fat: 100,
+  saturated: 0,
+  fiber: 0,
   density: 0.9,
   dose: 5,
 };
@@ -32,11 +36,45 @@ const egg: IngredientNutrition = {
   protein: 12,
   carbs: 0,
   fat: 10,
+  saturated: 0,
+  fiber: 0,
   units: { pièce: 50, boîte: 300 },
 };
-const salt: IngredientNutrition = { id: 'sel', ciqual: null, kcal: 0, protein: 0, carbs: 0, fat: 0, dose: 1 };
+const salt: IngredientNutrition = {
+  id: 'sel',
+  ciqual: null,
+  kcal: 0,
+  protein: 0,
+  carbs: 0,
+  fat: 0,
+  saturated: 0,
+  fiber: 0,
+  dose: 1,
+};
 
-const records = new Map([flour, oil, egg, salt].map((record) => [record.id, record]));
+const leek: IngredientNutrition = {
+  id: 'poireau',
+  ciqual: null,
+  kcal: 30,
+  protein: 1,
+  carbs: 5,
+  fat: 0,
+  saturated: 0,
+  fiber: 3,
+  produce: true,
+};
+const butter: IngredientNutrition = {
+  id: 'beurre',
+  ciqual: null,
+  kcal: 750,
+  protein: 1,
+  carbs: 1,
+  fat: 82,
+  saturated: 55,
+  fiber: 0,
+};
+
+const records = new Map([flour, oil, egg, salt, leek, butter].map((record) => [record.id, record]));
 const table: NutritionTableInterface = { find: (id) => records.get(id) ?? null };
 
 const summaryOf = (overrides: Partial<Recipe>) => new RecipeNutrition(recipe(overrides), table).summary;
@@ -87,6 +125,7 @@ describe('RecipeNutrition', () => {
       estimated: [],
       missing: [],
       unclear: [],
+      benchmarks: expect.any(Array),
     });
   });
 
@@ -142,6 +181,71 @@ describe('RecipeNutrition', () => {
       kcal: 500,
       grams: { protein: 25, carbs: 50, fat: 20 },
     });
+  });
+});
+
+describe('Repères d’un plat', () => {
+  const dish = { category: 'Végétarien', servings: 2 };
+  const leeks = (quantity: number) => line({ ingredientId: 'poireau', name: 'poireau', quantity });
+  const benchmarksOf = (overrides: Partial<Recipe>) => {
+    const summary = summaryOf({ ...dish, ...overrides });
+    return summary.status === 'ready' ? summary.benchmarks : null;
+  };
+  const levelsOf = (overrides: Partial<Recipe>) =>
+    Object.fromEntries((benchmarksOf(overrides) ?? []).map(({ key, level }) => [key, level]));
+
+  it('compare les quantités par personne aux repères', () => {
+    expect(benchmarksOf({ ingredients: [leeks(400)] })).toEqual([
+      { key: 'produce', value: 200, target: 150, level: 'good' },
+      { key: 'fiber', value: 6, target: 7, level: 'low' },
+      { key: 'protein', value: expect.closeTo(16.7, 1), target: 10, level: 'good' },
+      { key: 'saturated', value: 0, target: 10, level: 'good' },
+    ]);
+  });
+
+  it.each([
+    [268, 'low'],
+    [272, 'good'],
+  ])('tolère un dixième d’écart : %i g de légumes pour deux', (quantity, produce) => {
+    expect(levelsOf({ ingredients: [leeks(quantity)] })).toMatchObject({ produce });
+  });
+
+  it('signale trop de graisses saturées et pas assez de protéines', () => {
+    const fatty = line({ ingredientId: 'beurre', name: 'beurre', quantity: 100 });
+    expect(levelsOf({ ingredients: [fatty] })).toMatchObject({ saturated: 'high', protein: 'low' });
+  });
+
+  it('suit la variante', () => {
+    const swapped = line({
+      quantity: 400,
+      variant: { kind: 'replace', by: [ingredient({ ingredientId: 'poireau', quantity: 400 })] },
+    });
+    expect(levelsOf({ ingredients: [swapped] })).toMatchObject({ produce: 'good' });
+  });
+
+  it('ne garde que les parts de calories sans vraie portion', () => {
+    expect(Object.keys(levelsOf({ servings: null, ingredients: [leeks(400)] }))).toEqual([
+      'protein',
+      'saturated',
+    ]);
+  });
+
+  it('ne juge pas ce qui n’est pas un plat', () => {
+    expect(benchmarksOf({ category: 'Desserts', ingredients: [leeks(400)] })).toEqual([]);
+    expect(benchmarksOf({ category: ' apero ', ingredients: [leeks(400)] })).toEqual([]);
+  });
+
+  it('prend les protéines de la fiche, le reste des ingrédients', () => {
+    const nutrition = { kcal: 1000, carbs: 200, protein: 5, fat: 20 };
+    expect(levelsOf({ nutrition, ingredients: [leeks(400)] })).toMatchObject({
+      produce: 'good',
+      protein: 'low',
+    });
+  });
+
+  it('ne compare pas une fiche dont trop d’ingrédients sont inconnus', () => {
+    const nutrition = { kcal: 1000, carbs: 200, protein: 5, fat: 20 };
+    expect(benchmarksOf({ nutrition, ingredients: [unknown] })).toEqual([]);
   });
 });
 

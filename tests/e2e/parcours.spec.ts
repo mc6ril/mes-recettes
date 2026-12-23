@@ -173,6 +173,24 @@ test('remplacer un ingrédient par deux autres, jusque dans les courses', async 
   await expect(page.getByRole('checkbox', { name: 'Farine, 50 g' })).toHaveCount(0);
 });
 
+test('situer un plat par rapport aux repères, pas un dessert', async ({ page }) => {
+  await openKitchen(page);
+  await page.getByRole('link', { name: 'Quiche aux poireaux' }).click();
+  await page.getByRole('button', { name: 'Détail des apports' }).click();
+  const benchmarks = page.getByRole('region', { name: 'Repères pour un plat' });
+  await expect(benchmarks.getByRole('listitem').filter({ hasText: 'Légumes et fruits' })).toContainText(
+    '150 g',
+  );
+  await expect(benchmarks.getByRole('link', { name: 'conseils de l’OMS' })).toBeVisible();
+  await page.keyboard.press('Escape');
+
+  await page.getByRole('link', { name: 'Recettes', exact: true }).last().click();
+  await page.getByRole('link', { name: 'Cake au citron' }).click();
+  await page.getByRole('button', { name: 'Détail des apports' }).click();
+  await expect(page.getByRole('link', { name: 'table Ciqual 2025' })).toBeVisible();
+  await expect(benchmarks).toHaveCount(0);
+});
+
 test('chercher les apports d’un ingrédient', async ({ page }) => {
   await openKitchen(page);
   await page.getByRole('link', { name: 'Ingrédients' }).click();

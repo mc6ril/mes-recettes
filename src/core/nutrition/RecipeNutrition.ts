@@ -1,7 +1,10 @@
-import type { IngredientLine, Nutrition, Recipe } from '../recettes/model';
+import type { IngredientLine, Recipe } from '../recettes/model';
+import { slug } from '../shared/text';
 import { RecipeVariant } from '../variantes/RecipeVariant';
+import { DishBenchmarks } from './DishBenchmarks';
 import { IngredientWeight } from './IngredientWeight';
 import type {
+  Intake,
   Macros,
   NutritionSummary,
   NutritionTableInterface,
@@ -14,9 +17,20 @@ const MAX_MISSING_SHARE = 0.25;
 
 const NOTICEABLE_KCAL = 10;
 
-const NOTHING: Nutrition = { kcal: 0, protein: 0, carbs: 0, fat: 0 };
+const NOTHING: Intake = { kcal: 0, protein: 0, carbs: 0, fat: 0, saturated: 0, fiber: 0, produce: 0 };
 
-type Count = { total: Nutrition; estimated: string[]; missing: string[] };
+/** Catégories qui ne font pas un repas : les repères d'un plat n'y ont pas de sens. */
+const NOT_A_DISH = new Set([
+  'aperitif',
+  'apero',
+  'basique',
+  'dessert',
+  'desserts',
+  'fromage',
+  'petit-dejeuner',
+]);
+
+type Count = { total: Intake; estimated: string[]; missing: string[] };
 
 export class RecipeNutrition implements RecipeNutritionInterface {
   readonly #recipe: Recipe;
@@ -29,12 +43,14 @@ export class RecipeNutrition implements RecipeNutritionInterface {
 
   get summary(): NutritionSummary {
     const { nutrition, ingredients } = this.#recipe;
-    if (nutrition) {
-      return this.#ready('sheet', { total: nutrition, estimated: [], missing: [] }, []);
-    }
     const lines = new RecipeVariant(this.#recipe).used;
     const count = this.#count(lines);
-    if (count.total.kcal === 0 || count.missing.length > lines.length * MAX_MISSING_SHARE) {
+    const covered = count.total.kcal > 0 && count.missing.length <= lines.length * MAX_MISSING_SHARE;
+    if (nutrition) {
+      const total = { ...count.total, ...nutrition };
+      return this.#ready('sheet', { total, estimated: [], missing: [] }, [], covered);
+    }
+    if (!covered) {
       return { status: 'incomplete', missing: count.missing };
     }
     const unclear = ingredients.filter(({ variant }) => variant?.kind === 'unclear');
@@ -42,6 +58,7 @@ export class RecipeNutrition implements RecipeNutritionInterface {
       'computed',
       count,
       unclear.map(({ name }) => name),
+      covered,
     );
   }
 
@@ -71,18 +88,24 @@ export class RecipeNutrition implements RecipeNutritionInterface {
     return { total, estimated: [...estimated], missing: [...missing] };
   }
 
-  #nutritionOf(line: IngredientLine): Nutrition | null {
+  #nutritionOf(line: IngredientLine): Intake | null {
     const record = this.#table.find(line.ingredientId);
     const grams = record && new IngredientWeight(line, record, this.#servings).grams;
-    return record === null || grams === null ? null : this.#scale(record, grams / 100);
+    return record === null || grams === null
+      ? null
+      : this.#scale({ ...record, produce: record.produce ? 100 : 0 }, grams / 100);
   }
 
   #ready(
     source: 'sheet' | 'computed',
     { total, estimated, missing }: Count,
     unclear: string[],
+    covered: boolean,
   ): NutritionSummary {
-    const { kcal, ...grams } = this.#scale(total, 1 / this.#servings);
+    const intake = this.#scale(total, 1 / this.#servings);
+    const { kcal, protein, carbs, fat } = intake;
+    const grams = { protein, carbs, fat };
+    const comparable = covered && !NOT_A_DISH.has(slug(this.#recipe.category));
     return {
       status: 'ready',
       source,
@@ -93,6 +116,7 @@ export class RecipeNutrition implements RecipeNutritionInterface {
       estimated,
       missing,
       unclear,
+      benchmarks: comparable ? new DishBenchmarks(intake, this.#byServing).all : [],
     };
   }
 
@@ -111,16 +135,27 @@ export class RecipeNutrition implements RecipeNutritionInterface {
     return { protein: proteinShare, carbs: upToCarbs - proteinShare, fat: 100 - upToCarbs };
   }
 
-  #sum(a: Nutrition, b: Nutrition): Nutrition {
+  #sum(a: Intake, b: Intake): Intake {
     return {
       kcal: a.kcal + b.kcal,
       protein: a.protein + b.protein,
       carbs: a.carbs + b.carbs,
       fat: a.fat + b.fat,
+      saturated: a.saturated + b.saturated,
+      fiber: a.fiber + b.fiber,
+      produce: a.produce + b.produce,
     };
   }
 
-  #scale({ kcal, protein, carbs, fat }: Nutrition, factor: number): Nutrition {
-    return { kcal: kcal * factor, protein: protein * factor, carbs: carbs * factor, fat: fat * factor };
+  #scale({ kcal, protein, carbs, fat, saturated, fiber, produce }: Intake, factor: number): Intake {
+    return {
+      kcal: kcal * factor,
+      protein: protein * factor,
+      carbs: carbs * factor,
+      fat: fat * factor,
+      saturated: saturated * factor,
+      fiber: fiber * factor,
+      produce: produce * factor,
+    };
   }
 }
