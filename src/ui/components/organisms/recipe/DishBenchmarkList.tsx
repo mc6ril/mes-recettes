@@ -5,7 +5,7 @@ import Text from '@/ui/components/atoms/Text';
 import TextLink from '@/ui/components/atoms/TextLink';
 import Title from '@/ui/components/atoms/Title';
 import type { TextTone } from '@/ui/design-system/typography';
-import { benchmarkLabel, LEVEL_LABELS, WHO_DIET } from '@/ui/labels/nutrition';
+import { benchmarkLabel, causesLabel, LEVEL_LABELS, WHO_DIET } from '@/ui/labels/nutrition';
 
 const LEVELS: Record<Benchmark['level'], { icon: LucideIcon; tone: TextTone }> = {
   good: { icon: Check, tone: 'accent' },
@@ -21,6 +21,7 @@ const BenchmarkRow = ({ benchmark }: { benchmark: Benchmark }) => {
       <div>
         <Text>{name}</Text>
         <Text variant="caption">{detail}</Text>
+        {benchmark.causes.length > 0 && <Text variant="caption">{causesLabel(benchmark.causes)}</Text>}
       </div>
       <Text as="div" variant="strong" tone={tone} className="flex shrink-0 items-center gap-1.5">
         <Icon className="size-4" aria-hidden />

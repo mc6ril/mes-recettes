@@ -1,7 +1,7 @@
 import { findIngredient, searchIngredients } from '../ingredients/catalogue';
-import type { IngredientTextInterface } from './interface';
+import type { EntryFields, IngredientTextInterface } from './interface';
 import type { Ingredient } from './model';
-import { parseIngredientLine } from './parseIngredient';
+import { ingredientToText, parseIngredientLine } from './parseIngredient';
 
 export class IngredientText implements IngredientTextInterface {
   readonly #text: string;
@@ -12,6 +12,19 @@ export class IngredientText implements IngredientTextInterface {
 
   get ingredient(): Ingredient | null {
     return parseIngredientLine(this.#text);
+  }
+
+  get fields(): EntryFields {
+    const { ingredient } = this;
+    if (!ingredient) {
+      return { amount: '', name: '' };
+    }
+    const amount = ingredientToText({ ...ingredient, name: '', note: null });
+    const onlyAmount = amount !== '' && ingredient.name === this.#text;
+    return {
+      amount,
+      name: onlyAmount ? '' : ingredientToText({ ...ingredient, quantity: null, unit: null }),
+    };
   }
 
   get known(): boolean {

@@ -34,6 +34,11 @@ const BENCHMARK_LABELS: Record<
   saturated: { name: 'Graisses saturées', unit: '% des calories', bound: 'au plus', step: 1 },
 };
 
+export const benchmarkValue = ({ key, value }: Benchmark): string => {
+  const { unit, step } = BENCHMARK_LABELS[key];
+  return `${rounded(value, step)}\u00a0${unit.charAt(0)}`;
+};
+
 export const benchmarkLabel = ({ key, value, target }: Benchmark): { name: string; detail: string } => {
   const { name, unit, bound, step } = BENCHMARK_LABELS[key];
   return {
@@ -41,6 +46,9 @@ export const benchmarkLabel = ({ key, value, target }: Benchmark): { name: strin
     detail: `${rounded(value, step)}\u00a0${unit}, repère : ${bound} ${target}\u00a0${unit.charAt(0)}`,
   };
 };
+
+export const causesLabel = (causes: Benchmark['causes']): string =>
+  `Surtout : ${causes.map(({ name, share }) => `${name.toLowerCase()} (${share}\u00a0%)`).join(', ')}`;
 
 type ReadyNutrition = Extract<NutritionSummary, { status: 'ready' }>;
 

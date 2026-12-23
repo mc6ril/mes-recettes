@@ -118,6 +118,13 @@
   }
 }
 
+/* Quantité puis ingrédient, alignés d'une ligne à l'autre. */
+@utility entry-columns {
+  display: grid;
+  grid-template-columns: clamp(5.5rem, 22%, 8rem) minmax(0, 1fr);
+  gap: 0.5rem;
+}
+
 /* Menu sous son bouton ; centré à l'écran si le navigateur ne sait pas l'y accrocher. */
 .menu {
   @supports (position-area: block-end) {

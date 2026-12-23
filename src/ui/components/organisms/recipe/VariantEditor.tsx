@@ -1,7 +1,7 @@
 import { Plus, X } from 'lucide-react';
 import type { IngredientEntry, IngredientRow, VariantForm } from '@/core/recettes/form';
+import { IngredientText } from '@/core/recettes/IngredientText';
 import { spliced } from '@/core/shared/list';
-import { useIngredientText } from '@/hooks/useIngredientText';
 import Button from '@/ui/components/atoms/Button';
 import Callout from '@/ui/components/atoms/Callout';
 import IconButton from '@/ui/components/atoms/IconButton';
@@ -14,7 +14,7 @@ type VariantEditorProps = { row: IngredientRow; position: number; onChange: (var
 
 const VariantEditor = ({ row, position, onChange }: VariantEditorProps) => {
   const { text, known, variant } = row;
-  const original = useIngredientText(text).ingredient;
+  const original = new IngredientText(text).ingredient;
   const by = variant.kind === 'replace' ? variant.by : [];
   const setBy = (entries: IngredientEntry[]) => onChange({ kind: 'replace', by: entries });
 
@@ -27,7 +27,7 @@ const VariantEditor = ({ row, position, onChange }: VariantEditorProps) => {
   };
 
   return (
-    <Callout tone="variant" className="flex flex-col gap-3 p-3">
+    <Callout tone="variant" className="flex flex-col gap-4 p-4">
       {variant.kind === 'unclear' && (
         <Text variant="caption" tone="inherit">
           Votre variante « {variant.text} » vient de l’ancienne fiche. Précise-la pour qu’elle compte dans les
@@ -54,6 +54,7 @@ const VariantEditor = ({ row, position, onChange }: VariantEditorProps) => {
         <div key={index} className="flex items-start gap-1">
           <IngredientEntryInput
             label={`Remplaçant ${index + 1} de l’ingrédient ${position}`}
+            amountLabel={`Quantité du remplaçant ${index + 1} de l’ingrédient ${position}`}
             value={entry.text}
             onChange={(value) => setBy(spliced(by, index, 1, { ...entry, text: value }))}
             onEnter={() => setBy(spliced(by, index + 1, 0, { text: '', known: null }))}

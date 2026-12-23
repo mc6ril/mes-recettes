@@ -1,10 +1,23 @@
 import type { AppError, Result } from '../shared/errors';
-import type { Ingredient, Recipe } from './model';
+import type { Dish, Ingredient, Recipe } from './model';
+
+/** Quantité (« 110 g ») et ingrédient, tels qu'à l'écran. */
+export type EntryFields = { amount: string; name: string };
+
+export interface IngredientFieldsInterface {
+  readonly text: string;
+  readonly tidied: EntryFields;
+}
 
 export interface IngredientTextInterface {
+  readonly fields: EntryFields;
   readonly ingredient: Ingredient | null;
   readonly known: boolean;
   readonly suggestions: string[];
+}
+
+export interface RecipeDraftInterface {
+  readonly dish: Dish;
 }
 
 /** Recettes d'un foyer. Les écritures sont prises en compte aussitôt et envoyées en arrière-plan. */

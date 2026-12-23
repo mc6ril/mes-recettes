@@ -196,10 +196,10 @@ describe('Repères d’un plat', () => {
 
   it('compare les quantités par personne aux repères', () => {
     expect(benchmarksOf({ ingredients: [leeks(400)] })).toEqual([
-      { key: 'produce', value: 200, target: 150, level: 'good' },
-      { key: 'fiber', value: 6, target: 7, level: 'low' },
-      { key: 'protein', value: expect.closeTo(16.7, 1), target: 10, level: 'good' },
-      { key: 'saturated', value: 0, target: 10, level: 'good' },
+      { key: 'produce', value: 200, target: 150, level: 'good', causes: [] },
+      { key: 'fiber', value: 6, target: 7, level: 'low', causes: [] },
+      { key: 'protein', value: expect.closeTo(16.7, 1), target: 10, level: 'good', causes: [] },
+      { key: 'saturated', value: 0, target: 10, level: 'good', causes: [] },
     ]);
   });
 
@@ -213,6 +213,49 @@ describe('Repères d’un plat', () => {
   it('signale trop de graisses saturées et pas assez de protéines', () => {
     const fatty = line({ ingredientId: 'beurre', name: 'beurre', quantity: 100 });
     expect(levelsOf({ ingredients: [fatty] })).toMatchObject({ saturated: 'high', protein: 'low' });
+  });
+
+  it('nomme les ingrédients qui pèsent le plus, seulement si c’est trop', () => {
+    const butterLine = (name: string, quantity: number) => line({ ingredientId: 'beurre', name, quantity });
+    const causesOf = (ingredients: Recipe['ingredients']) =>
+      benchmarksOf({ ingredients })?.map(({ key, causes }) => [key, causes]);
+
+    expect(
+      causesOf([
+        butterLine('crème', 30),
+        butterLine('beurre', 25),
+        butterLine('beurre', 25),
+        butterLine('fromage', 15),
+        butterLine('lait', 5),
+        leeks(400),
+      ]),
+    ).toEqual([
+      ['produce', []],
+      ['fiber', []],
+      ['protein', []],
+      [
+        'saturated',
+        [
+          { name: 'beurre', share: 50 },
+          { name: 'crème', share: 30 },
+          { name: 'fromage', share: 15 },
+        ],
+      ],
+    ]);
+    expect(causesOf([leeks(400)])?.every(([, causes]) => causes?.length === 0)).toBe(true);
+  });
+
+  it('ne nomme pas plus de trois ingrédients, ni ceux qui pèsent peu', () => {
+    const names = (quantities: number[]) =>
+      benchmarksOf({
+        ingredients: quantities.map((quantity, index) =>
+          line({ ingredientId: 'beurre', name: `beurre ${index}`, quantity }),
+        ),
+      })
+        ?.at(-1)
+        ?.causes.map(({ name }) => name);
+    expect(names([30, 26, 24, 20])).toEqual(['beurre 0', 'beurre 1', 'beurre 2']);
+    expect(names([95, 5])).toEqual(['beurre 0']);
   });
 
   it('suit la variante', () => {

@@ -1,9 +1,9 @@
-import { Plus, Replace, X } from 'lucide-react';
+import { Plus, Replace, Trash2 } from 'lucide-react';
 import type { IngredientRow } from '@/core/recettes/form';
 import { useIngredientEditor } from '@/hooks/useIngredientEditor';
 import Button from '@/ui/components/atoms/Button';
-import IconButton from '@/ui/components/atoms/IconButton';
 import Text from '@/ui/components/atoms/Text';
+import ActionMenu from '@/ui/components/molecules/ActionMenu';
 import IngredientEntryInput from './IngredientEntryInput';
 import VariantEditor from './VariantEditor';
 
@@ -11,47 +11,50 @@ type IngredientEditorProps = { rows: IngredientRow[]; onChange: (rows: Ingredien
 
 const IngredientEditor = ({ rows, onChange }: IngredientEditorProps) => {
   const { inputId, update, addAfter, remove, pasteLines } = useIngredientEditor({ rows, onChange });
+
+  const addVariant = (row: IngredientRow, index: number) =>
+    update(index, { ...row, variant: { kind: 'replace', by: [{ text: row.text, known: row.known }] } });
+
   return (
-    <fieldset className="flex min-w-0 flex-col gap-3">
-      <Text as="legend" variant="label" className="mb-1.5">
-        Ingrédients
-      </Text>
-      <Text variant="caption">
-        Comme sur une fiche : 150 g farine, 1/2 botte de persil. Tu peux coller toute une liste d’un coup.
-      </Text>
+    <div className="flex min-w-0 flex-col gap-4">
+      <div aria-hidden className="entry-columns pr-13">
+        <Text variant="caption">Quantité</Text>
+        <Text variant="caption">Ingrédient</Text>
+      </div>
       <ul className="flex flex-col gap-3">
         {rows.map((row, index) => (
-          <li key={index} className="flex flex-col gap-2">
-            <div className="flex items-start gap-1">
+          <li key={index} className="flex flex-col gap-3">
+            <div className="flex items-start gap-2">
               <IngredientEntryInput
                 id={inputId(index)}
                 label={`Ingrédient ${index + 1}`}
+                amountLabel={`Quantité de l’ingrédient ${index + 1}`}
                 value={row.text}
                 onChange={(text) => update(index, { ...row, text })}
                 onEnter={() => addAfter(index)}
                 onPasteLines={(lines) => pasteLines(index, lines)}
               />
-              {row.variant.kind === 'none' && row.text.trim() !== '' && (
+              {row.variant.kind === 'none' && row.text.trim() !== '' ? (
+                <ActionMenu
+                  label={`Actions de l’ingrédient ${index + 1}`}
+                  actions={[
+                    { label: 'Ajouter une variante', icon: Replace, onSelect: () => addVariant(row, index) },
+                    {
+                      label: 'Supprimer l’ingrédient',
+                      icon: Trash2,
+                      onSelect: () => remove(index),
+                      danger: true,
+                    },
+                  ]}
+                />
+              ) : (
                 <Button
                   variant="ghost"
-                  icon={Replace}
-                  label={`Variante de l’ingrédient ${index + 1}`}
-                  compact
-                  onClick={() =>
-                    update(index, {
-                      ...row,
-                      variant: { kind: 'replace', by: [{ text: row.text, known: row.known }] },
-                    })
-                  }
-                >
-                  Variante
-                </Button>
+                  icon={Trash2}
+                  label={`Supprimer l’ingrédient ${index + 1}`}
+                  onClick={() => remove(index)}
+                />
               )}
-              <IconButton
-                icon={X}
-                label={`Supprimer l’ingrédient ${index + 1}`}
-                onClick={() => remove(index)}
-              />
             </div>
             {row.variant.kind !== 'none' && (
               <VariantEditor
@@ -66,7 +69,7 @@ const IngredientEditor = ({ rows, onChange }: IngredientEditorProps) => {
       <Button icon={Plus} className="self-start" onClick={() => addAfter(rows.length - 1)}>
         Ajouter un ingrédient
       </Button>
-    </fieldset>
+    </div>
   );
 };
 

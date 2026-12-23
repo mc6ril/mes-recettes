@@ -1,13 +1,14 @@
 import { Ellipsis, type LucideIcon } from 'lucide-react';
 import { Fragment, type KeyboardEvent, useId, useRef, useState } from 'react';
+import Button from '@/ui/components/atoms/Button';
 import MenuItem from '@/ui/components/atoms/MenuItem';
 import IconAction from './IconAction';
 
 type MenuAction = { label: string; icon: LucideIcon; onSelect: () => void; danger?: boolean };
 
-type ActionMenuProps = { label: string; caption: string; actions: MenuAction[] };
+type ActionMenuProps = { label: string; caption?: string; actions: MenuAction[] };
 
-/** Menu « … » : range les actions rares ou risquées, chacune avec son texte. */
+/** Sans `caption`, le bouton reste discret, pour une liste. Menu « … » : range les actions rares ou risquées, chacune avec son texte. */
 const ActionMenu = ({ label, caption, actions }: ActionMenuProps) => {
   const id = useId();
   const ref = useRef<HTMLDivElement>(null);
@@ -33,7 +34,11 @@ const ActionMenu = ({ label, caption, actions }: ActionMenuProps) => {
 
   return (
     <>
-      <IconAction icon={Ellipsis} label={label} caption={caption} menuId={id} expanded={open} />
+      {caption ? (
+        <IconAction icon={Ellipsis} label={label} caption={caption} menuId={id} expanded={open} />
+      ) : (
+        <Button variant="ghost" icon={Ellipsis} label={label} menuId={id} expanded={open} />
+      )}
       <div
         ref={ref}
         id={id}

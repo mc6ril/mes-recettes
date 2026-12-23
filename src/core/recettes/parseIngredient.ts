@@ -21,8 +21,8 @@ const UNITS: [RegExp, string][] = [
   [/^ml/i, 'ml'],
   [/^cl/i, 'cl'],
   [/^(?:litres?|l)/i, 'l'],
-  [/^(?:cuill[eè]res? à soupe|c\.?\s?à\.?\s?s\.?|c\.?\s?s\.?)/i, 'cs'],
-  [/^(?:cuill[eè]res? à café|c\.?\s?à\.?\s?c\.?|c\.?\s?c\.?)/i, 'cc'],
+  [/^(?:cuill[eè]res? à soupe|c\.?\s?à\.?\s?soupe|c\.?\s?à\.?\s?s\.?|c\.?\s?s\.?)/i, 'cs'],
+  [/^(?:cuill[eè]res? à café|c\.?\s?à\.?\s?café|c\.?\s?à\.?\s?c\.?|c\.?\s?c\.?)/i, 'cc'],
   [/^bottes?/i, 'botte'],
   [/^bouquets?/i, 'bouquet'],
   [/^gousses?/i, 'gousse'],
@@ -36,6 +36,10 @@ const UNITS: [RegExp, string][] = [
   [/^paquets?/i, 'paquet'],
   [/^boîtes?/i, 'boîte'],
 ];
+
+const TRAILING = new RegExp(
+  String.raw`^(.+?)[\s:,]+(${NUMBER}(?:\s*(?:-|–|à)\s*${NUMBER})?)\s*([^\d(]*?)(\s*\([^()]*\))?$`,
+);
 
 const toNumber = (text: string): number =>
   text
@@ -55,16 +59,31 @@ const takeUnit = (text: string): { unit: string | null; rest: string } => {
   for (const [pattern, unit] of UNITS) {
     const match = pattern.exec(text)?.[0];
     const after = match === undefined ? '' : text.slice(match.length);
-    if (match !== undefined && /^(?:\s|$)/.test(after)) {
-      return { unit, rest: after.trim() };
+    if (match !== undefined && /^\.?(?:\s|$)/.test(after)) {
+      return { unit, rest: after.replace(/^\./, '').trim() };
     }
   }
   return { unit: null, rest: text };
 };
 
+/** « polenta 110 g » devient « 110 g polenta » ; un numéro qui fait partie du nom reste en place. */
+const amountFirst = (text: string): string => {
+  const [, name = '', amount, unitText = '', note = ''] = TRAILING.exec(text) ?? [];
+  if (!amount || QUANTITY.test(text) || findIngredient(text)) {
+    return text;
+  }
+  const { unit, rest } = takeUnit(unitText);
+  const isAmount = unitText ? unit !== null && rest === '' : findIngredient(name) !== null;
+  return isAmount ? squeeze(`${amount} ${unitText} ${name}${note}`) : text;
+};
+
 /** Lit « 1/2 botte de persil (plat) » ; null pour une ligne vide. */
 export const parseIngredientLine = (text: string): Ingredient | null => {
-  const clean = squeeze(expandGlyphs(text)).replace(/^[-•]\s*/, '');
+  const clean = amountFirst(
+    squeeze(expandGlyphs(text))
+      .replace(/^[-•]\s*/, '')
+      .replace(/^une?\s+/i, '1 '),
+  );
   if (!clean) {
     return null;
   }

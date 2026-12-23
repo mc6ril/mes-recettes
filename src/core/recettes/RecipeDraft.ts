@@ -1,0 +1,36 @@
+import { parseCount, parseEntry, parseVariant, type RecipeForm } from './form';
+import type { RecipeDraftInterface } from './interface';
+import type { Dish, IngredientLine, Recipe } from './model';
+
+/** Recette en cours de saisie : ce qui est illisible est ignoré, jamais refusé. */
+export class RecipeDraft implements RecipeDraftInterface {
+  readonly #form: RecipeForm;
+  readonly #existing: Recipe | null;
+
+  constructor(form: RecipeForm, existing: Recipe | null) {
+    this.#form = form;
+    this.#existing = existing;
+  }
+
+  get dish(): Dish {
+    const servings = parseCount(this.#form.servings);
+    return {
+      category: this.#form.category,
+      servings: servings.ok ? servings.value : null,
+      servingsUnit: this.#form.servingsUnit,
+      ingredients: this.#ingredients,
+      nutrition: this.#existing?.nutrition ?? null,
+    };
+  }
+
+  get #ingredients(): IngredientLine[] {
+    return this.#form.ingredients.flatMap(({ group, variant, ...entry }) => {
+      const ingredient = parseEntry(entry);
+      if (!ingredient) {
+        return [];
+      }
+      const parsed = parseVariant(variant, ingredient);
+      return { ...ingredient, group, variant: parsed.ok ? parsed.value : null };
+    });
+  }
+}

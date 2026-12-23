@@ -1,9 +1,10 @@
-import type { IngredientLine, Recipe } from '../recettes/model';
+import type { Dish, IngredientLine } from '../recettes/model';
 import { slug } from '../shared/text';
 import { RecipeVariant } from '../variantes/RecipeVariant';
 import { DishBenchmarks } from './DishBenchmarks';
 import { IngredientWeight } from './IngredientWeight';
 import type {
+  Contribution,
   Intake,
   Macros,
   NutritionSummary,
@@ -30,13 +31,13 @@ const NOT_A_DISH = new Set([
   'petit-dejeuner',
 ]);
 
-type Count = { total: Intake; estimated: string[]; missing: string[] };
+type Count = { total: Intake; saturatedBy: Contribution[]; estimated: string[]; missing: string[] };
 
 export class RecipeNutrition implements RecipeNutritionInterface {
-  readonly #recipe: Recipe;
+  readonly #recipe: Dish;
   readonly #table: NutritionTableInterface;
 
-  constructor(recipe: Recipe, table: NutritionTableInterface) {
+  constructor(recipe: Dish, table: NutritionTableInterface) {
     this.#recipe = recipe;
     this.#table = table;
   }
@@ -48,7 +49,7 @@ export class RecipeNutrition implements RecipeNutritionInterface {
     const covered = count.total.kcal > 0 && count.missing.length <= lines.length * MAX_MISSING_SHARE;
     if (nutrition) {
       const total = { ...count.total, ...nutrition };
-      return this.#ready('sheet', { total, estimated: [], missing: [] }, [], covered);
+      return this.#ready('sheet', { ...count, total, estimated: [], missing: [] }, [], covered);
     }
     if (!covered) {
       return { status: 'incomplete', missing: count.missing };
@@ -72,6 +73,7 @@ export class RecipeNutrition implements RecipeNutritionInterface {
 
   #count(lines: IngredientLine[]): Count {
     let total = NOTHING;
+    const saturatedBy: Contribution[] = [];
     const estimated = new Set<string>();
     const missing = new Set<string>();
     for (const line of lines) {
@@ -81,11 +83,12 @@ export class RecipeNutrition implements RecipeNutritionInterface {
         continue;
       }
       total = this.#sum(total, added);
+      saturatedBy.push({ name: line.name, grams: added.saturated });
       if (line.quantity === null && added.kcal / this.#servings >= NOTICEABLE_KCAL) {
         estimated.add(line.name);
       }
     }
-    return { total, estimated: [...estimated], missing: [...missing] };
+    return { total, saturatedBy, estimated: [...estimated], missing: [...missing] };
   }
 
   #nutritionOf(line: IngredientLine): Intake | null {
@@ -98,7 +101,7 @@ export class RecipeNutrition implements RecipeNutritionInterface {
 
   #ready(
     source: 'sheet' | 'computed',
-    { total, estimated, missing }: Count,
+    { total, saturatedBy, estimated, missing }: Count,
     unclear: string[],
     covered: boolean,
   ): NutritionSummary {
@@ -116,7 +119,7 @@ export class RecipeNutrition implements RecipeNutritionInterface {
       estimated,
       missing,
       unclear,
-      benchmarks: comparable ? new DishBenchmarks(intake, this.#byServing).all : [],
+      benchmarks: comparable ? new DishBenchmarks(intake, this.#byServing, saturatedBy).all : [],
     };
   }
 
