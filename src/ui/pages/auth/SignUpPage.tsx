@@ -1,10 +1,10 @@
 import { type FormEvent, useState } from 'react';
-import { Link } from 'react-router';
 import { MIN_PASSWORD_LENGTH } from '@/core/auth/validation';
 import { useFormAction } from '@/hooks/useAuth';
 import { useContainer } from '@/hooks/useContainer';
 import Button from '@/ui/components/atoms/Button';
 import { Input, PasswordInput } from '@/ui/components/atoms/fields';
+import TextLink from '@/ui/components/atoms/TextLink';
 import Field from '@/ui/components/molecules/Field';
 import Notice from '@/ui/components/molecules/Notice';
 import WelcomeLayout from '@/ui/components/templates/WelcomeLayout';
@@ -27,10 +27,7 @@ const SignUpPage = () => {
       text="Un compte par personne ; vous partagerez ensuite le même foyer."
       footer={
         <>
-          Déjà un compte ?{' '}
-          <Link to={paths.signIn} className="font-medium text-accent hover:underline">
-            Se connecter
-          </Link>
+          Déjà un compte ? <TextLink to={paths.signIn}>Se connecter</TextLink>
         </>
       }
     >

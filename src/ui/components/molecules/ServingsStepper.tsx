@@ -1,6 +1,8 @@
 import { Minus, Plus } from 'lucide-react';
 import { motion } from 'motion/react';
 import { formatQuantity } from '@/core/shared/quantity';
+import IconButton from '@/ui/components/atoms/IconButton';
+import Text from '@/ui/components/atoms/Text';
 import { servingsLabel } from '@/ui/labels/recipe';
 
 type ServingsStepperProps = {
@@ -11,23 +13,18 @@ type ServingsStepperProps = {
   context?: string;
 };
 
-const BUTTON =
-  'flex size-10 items-center justify-center rounded-full text-ink hover:bg-surface-sunken disabled:opacity-35 active:scale-92 transition-[background-color,scale]';
-
 const ServingsStepper = ({ value, unit, onChange, context }: ServingsStepperProps) => {
   const suffix = context ? ` pour ${context}` : '';
   return (
     <div className="inline-flex items-center rounded-full bg-surface p-0.5 ring-1 ring-inset ring-line-strong">
-      <button
-        type="button"
-        className={BUTTON}
-        disabled={value <= 1}
+      <IconButton
+        icon={Minus}
+        label={`Moins de portions${suffix}`}
         onClick={() => onChange(Math.max(1, value - 1))}
-        aria-label={`Moins de portions${suffix}`}
-      >
-        <Minus className="size-4" aria-hidden />
-      </button>
-      <span className="min-w-20 whitespace-nowrap px-1 text-center font-medium text-ink" aria-live="polite">
+        disabled={value <= 1}
+        small
+      />
+      <Text as="span" variant="label" live className="min-w-20 whitespace-nowrap px-1 text-center">
         <motion.span
           key={value}
           className="inline-block tabular-nums"
@@ -38,16 +35,14 @@ const ServingsStepper = ({ value, unit, onChange, context }: ServingsStepperProp
           {formatQuantity(value)}
         </motion.span>{' '}
         {servingsLabel(value, unit)}
-      </span>
-      <button
-        type="button"
-        className={BUTTON}
-        disabled={value >= 100}
+      </Text>
+      <IconButton
+        icon={Plus}
+        label={`Plus de portions${suffix}`}
         onClick={() => onChange(value + 1)}
-        aria-label={`Plus de portions${suffix}`}
-      >
-        <Plus className="size-4" aria-hidden />
-      </button>
+        disabled={value >= 100}
+        small
+      />
     </div>
   );
 };

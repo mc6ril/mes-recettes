@@ -3,7 +3,7 @@ import { AnimatePresence, motion, type PanInfo } from 'motion/react';
 import { stepDurations } from '@/core/recettes/cooking';
 import { durationLabel } from '@/core/shared/time';
 import Button from '@/ui/components/atoms/Button';
-import RichText from '@/ui/components/organisms/recipe/RichText';
+import RichText from '@/ui/components/atoms/RichText';
 
 const SWIPE_DISTANCE = 80;
 
@@ -45,7 +45,7 @@ const StepSlide = ({ step, index, direction, onMove, onStartTimer }: StepSlidePr
         onDragEnd={onDragEnd}
         className="flex touch-pan-y flex-col gap-6"
       >
-        <RichText text={step} className="max-w-[34ch] text-step leading-snug text-ink select-none" />
+        <RichText text={step} variant="cooking" className="whitespace-pre-line select-none" />
         <div className="flex flex-wrap gap-2">
           {stepDurations(step).map((minutes) => (
             <Button key={minutes} icon={Timer} onClick={() => onStartTimer(minutes)}>

@@ -23,7 +23,9 @@ Une ligne chacune : la décision, puis pourquoi.
 ## Interface
 
 - Pas de photo : chaque recette a son torchon, couleurs de la catégorie et tissage tiré de son identifiant. Firebase Storage demande le plan payant.
-- Couleurs et tailles de texte viennent de `design-system/tokens.css` ; `light-dark()` donne les deux thèmes.
+- Allure des textes décidée dans `design-system/typography.ts` seulement : un composant choisit un rôle (`Text`, `Title`), jamais une taille ou une couleur. Le lint refuse les balises de texte brutes et les classes typographiques hors de `atoms/`. Le cas par cas obligeait à corriger trente fichiers.
+- Fonds colorés dans `design-system/surfaces.ts`, avec la couleur de texte lisible dessus.
+- Couleurs et tailles viennent de `design-system/tokens.css` ; `light-dark()` donne les deux thèmes.
 - Grilles en colonnes automatiques (`grid-fill-*`, `grid-fit-*`), textes en `clamp()`, fenêtres en `<dialog>` natif.
 - Animations en réponse à un geste ou à un changement, jamais en décoration ; réglage « réduire les animations » respecté.
 

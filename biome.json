@@ -79,5 +79,42 @@
       "quoteStyle": "single",
       "bracketSpacing": false
     }
-  }
+  },
+  "overrides": [
+    {
+      "includes": ["src/App.tsx", "src/ui/**/*.tsx", "!src/ui/components/atoms/**"],
+      "plugins": ["./lint/typography.grit"],
+      "linter": {
+        "rules": {
+          "correctness": {
+            "noRestrictedElements": {
+              "level": "error",
+              "options": {
+                "elements": {
+                  "p": "Utilise Text (src/ui/components/atoms/Text.tsx) : son rôle fixe l'allure.",
+                  "span": "Utilise Text (src/ui/components/atoms/Text.tsx) : son rôle fixe l'allure.",
+                  "strong": "Utilise Text (src/ui/components/atoms/Text.tsx) : son rôle fixe l'allure.",
+                  "em": "Utilise Text (src/ui/components/atoms/Text.tsx) : son rôle fixe l'allure.",
+                  "small": "Utilise Text (src/ui/components/atoms/Text.tsx) : son rôle fixe l'allure.",
+                  "dt": "Utilise Text (src/ui/components/atoms/Text.tsx) : son rôle fixe l'allure.",
+                  "dd": "Utilise Text (src/ui/components/atoms/Text.tsx) : son rôle fixe l'allure.",
+                  "legend": "Utilise Text (src/ui/components/atoms/Text.tsx) : son rôle fixe l'allure.",
+                  "h1": "Utilise Title (src/ui/components/atoms/Title.tsx).",
+                  "h2": "Utilise Title (src/ui/components/atoms/Title.tsx).",
+                  "h3": "Utilise Title (src/ui/components/atoms/Title.tsx).",
+                  "h4": "Utilise Title (src/ui/components/atoms/Title.tsx).",
+                  "h5": "Utilise Title (src/ui/components/atoms/Title.tsx).",
+                  "h6": "Utilise Title (src/ui/components/atoms/Title.tsx).",
+                  "button": "Utilise Button, IconButton, Chip, Segmented ou TextLink (src/ui/components/atoms).",
+                  "a": "Utilise TextLink, BackLink ou CardLink (src/ui/components/atoms).",
+                  "select": "Utilise Select (atoms/fields.tsx).",
+                  "textarea": "Utilise Textarea (atoms/fields.tsx)."
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
 }

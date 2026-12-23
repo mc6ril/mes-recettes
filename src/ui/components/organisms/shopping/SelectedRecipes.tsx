@@ -1,10 +1,10 @@
 import { X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
-import { Link } from 'react-router';
 import { useContainer } from '@/hooks/useContainer';
 import { useKitchen } from '@/hooks/useKitchen';
 import { useReport } from '@/hooks/useReport';
 import Button from '@/ui/components/atoms/Button';
+import TextLink from '@/ui/components/atoms/TextLink';
 import Torchon from '@/ui/components/atoms/Torchon';
 import ServingsStepper from '@/ui/components/molecules/ServingsStepper';
 import { paths } from '@/ui/routing/paths';
@@ -33,12 +33,9 @@ const SelectedRecipes = () => {
           >
             <Torchon category={recipe.category} seed={recipe.id} className="aspect-square" />
             <div className="flex flex-col items-start gap-2">
-              <Link
-                to={paths.recipe(recipe.id)}
-                className="line-clamp-2 font-semibold text-ink hover:underline"
-              >
+              <TextLink to={paths.recipe(recipe.id)} tone="ink" className="line-clamp-2">
                 {recipe.title}
-              </Link>
+              </TextLink>
               <ServingsStepper
                 value={servings}
                 unit={recipe.servingsUnit}

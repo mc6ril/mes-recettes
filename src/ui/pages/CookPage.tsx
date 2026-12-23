@@ -9,6 +9,8 @@ import { useScreenAwake } from '@/hooks/useScreenAwake';
 import { useServings } from '@/hooks/useServings';
 import { useTimers } from '@/hooks/useTimers';
 import Button from '@/ui/components/atoms/Button';
+import Text from '@/ui/components/atoms/Text';
+import Title from '@/ui/components/atoms/Title';
 import Torchon from '@/ui/components/atoms/Torchon';
 import Modal from '@/ui/components/molecules/Modal';
 import StepSlide from '@/ui/components/organisms/cooking/StepSlide';
@@ -61,7 +63,9 @@ const Cooking = ({ recipe }: { recipe: Recipe }) => {
     <div className="flex min-h-dvh flex-col">
       <Torchon category={recipe.category} seed={recipe.id} className="h-3 rounded-none after:hidden" />
       <header className="page-width flex items-center justify-between gap-3 py-3">
-        <h1 className="line-clamp-1 font-semibold text-ink">{recipe.title}</h1>
+        <Title level={1} size="group" className="line-clamp-1">
+          {recipe.title}
+        </Title>
         <div className="flex gap-1">
           <Button icon={List} onClick={() => setShowIngredients(true)}>
             Ingrédients
@@ -70,9 +74,9 @@ const Cooking = ({ recipe }: { recipe: Recipe }) => {
         </div>
       </header>
       <main className="page-width flex flex-1 flex-col justify-center gap-6 overflow-x-clip py-6">
-        <p className="font-display text-title font-extrabold text-accent" aria-live="polite">
+        <Text variant="counter" live>
           Étape {index + 1} sur {recipe.steps.length}
-        </p>
+        </Text>
         <StepSlide
           step={recipe.steps[index] ?? ''}
           index={index}
@@ -85,7 +89,7 @@ const Cooking = ({ recipe }: { recipe: Recipe }) => {
         <TimerBar timers={timers} onStop={stop} />
         <div aria-hidden className="flex gap-1.5">
           {recipe.steps.map((_, step) => (
-            <span
+            <div
               key={step}
               className={cx(
                 'h-1.5 flex-1 rounded-full transition-colors',

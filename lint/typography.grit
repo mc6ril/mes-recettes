@@ -1,0 +1,11 @@
+language js
+
+// Une taille, une graisse ou une couleur de texte écrite sur place échappe au design system.
+or {
+  JsxString() as $value,
+  JsStringLiteralExpression() as $value,
+  JsTemplateChunkElement() as $value
+} where {
+  $value <: r"(?s).*(?:^|[\s\"'`:])(?:font-(?:sans|display|normal|medium|semibold|bold|extrabold)|text-(?:xs|sm|base|lg|xl|[2-9]xl|caption|title|headline|hero|step|ink|ink-body|ink-muted|inverse|page|accent|danger|note|variant|\[[^\]]*\])|leading-[a-z\[]\S*|tracking-[a-z]\S*)(?:[\s\"'`]|$).*",
+  register_diagnostic(span=$value, message="Typographie écrite sur place : choisis un rôle de Text ou Title, défini dans src/ui/design-system/typography.ts.", severity="error")
+}

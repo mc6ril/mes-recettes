@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useCurrentUser, useFormAction } from '@/hooks/useAuth';
 import { useContainer } from '@/hooks/useContainer';
 import Button from '@/ui/components/atoms/Button';
+import TextLink from '@/ui/components/atoms/TextLink';
 import Notice from '@/ui/components/molecules/Notice';
 import WelcomeLayout from '@/ui/components/templates/WelcomeLayout';
 
@@ -18,15 +19,7 @@ const VerifyEmailPage = () => {
     <WelcomeLayout
       title="Confirme ton adresse"
       text={`Un lien a été envoyé à ${user.email ?? 'ton adresse'}. Ouvre-le, puis reviens ici. Regarde aussi dans les indésirables.`}
-      footer={
-        <button
-          type="button"
-          className="font-medium text-accent hover:underline"
-          onClick={() => void auth.signOut()}
-        >
-          Utiliser un autre compte
-        </button>
-      }
+      footer={<TextLink onClick={() => void auth.signOut()}>Utiliser un autre compte</TextLink>}
     >
       {error && <Notice tone="error">{error}</Notice>}
       {resent && !error && <Notice tone="success">E-mail renvoyé.</Notice>}

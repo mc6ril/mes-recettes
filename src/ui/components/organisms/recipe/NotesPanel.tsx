@@ -3,27 +3,32 @@ import { type ReactNode, useState } from 'react';
 import { noteCount, type Recipe } from '@/core/recettes/model';
 import { useContainer } from '@/hooks/useContainer';
 import { useReport } from '@/hooks/useReport';
+import { CountBadge } from '@/ui/components/atoms/Badge';
 import Button from '@/ui/components/atoms/Button';
+import Callout from '@/ui/components/atoms/Callout';
 import { Textarea } from '@/ui/components/atoms/fields';
+import Text from '@/ui/components/atoms/Text';
+import Title from '@/ui/components/atoms/Title';
 import Field from '@/ui/components/molecules/Field';
 import Modal from '@/ui/components/molecules/Modal';
-import { cx } from '@/ui/design-system/cx';
 
 type NoteGroupProps = { icon: ReactNode; title: string; notes: string[] };
 
 const NoteGroup = ({ icon, title, notes }: NoteGroupProps) =>
   notes.length === 0 ? null : (
-    <section className="flex flex-col gap-2 rounded-md border border-note-line bg-note-soft p-4">
-      <h3 className="flex items-center gap-2 font-semibold text-note">
+    <Callout as="section" tone="note" className="flex flex-col gap-2 p-4">
+      <Title level={3} size="group" tone="inherit" className="flex items-center gap-2">
         {icon}
         {title}
-      </h3>
-      <ul className="flex flex-col gap-1.5 text-ink">
+      </Title>
+      <ul className="flex flex-col gap-1.5">
         {notes.map((note, index) => (
-          <li key={index}>{note}</li>
+          <li key={index}>
+            <Text tone="ink">{note}</Text>
+          </li>
         ))}
       </ul>
-    </section>
+    </Callout>
   );
 
 type NotesModalProps = { recipe: Recipe; onClose: () => void };
@@ -89,14 +94,10 @@ const NotesButton = ({ recipe }: { recipe: Recipe }) => {
         icon={StickyNote}
         onClick={() => setOpen(true)}
         label={count > 0 ? `Notes (${count})` : 'Ajouter une note'}
-        className={cx(count > 0 && 'bg-note-soft text-note ring-note-line hover:bg-note-soft')}
+        variant={count > 0 ? 'note' : 'secondary'}
       >
         Notes
-        {count > 0 && (
-          <span className="flex size-6 items-center justify-center rounded-full bg-note text-caption font-semibold text-inverse">
-            {count}
-          </span>
-        )}
+        <CountBadge count={count} tone="noteSolid" />
       </Button>
       {open && <NotesModal recipe={recipe} onClose={() => setOpen(false)} />}
     </>

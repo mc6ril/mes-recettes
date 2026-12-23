@@ -1,6 +1,7 @@
-import { ChevronDown, Eye, EyeOff } from 'lucide-react';
+import { ChevronDown, Eye, EyeOff, Search } from 'lucide-react';
 import { type HTMLInputAutoCompleteAttribute, type ReactNode, useState } from 'react';
 import { cx } from '@/ui/design-system/cx';
+import { ACTION_TEXT } from '@/ui/design-system/typography';
 
 const CONTROL =
   'w-full rounded-md border border-line-strong bg-surface px-3.5 text-ink placeholder:text-ink-muted focus:border-accent focus:outline-2 focus:outline-offset-0 focus:outline-accent/40';
@@ -15,7 +16,6 @@ type InputProps = {
   enterKeyHint?: 'done' | 'search' | 'next';
   list?: string;
   label?: string;
-  required?: boolean;
   className?: string;
 };
 
@@ -28,6 +28,14 @@ export const Input = ({ value, onChange, type = 'text', label, className, ...res
     onChange={(event) => onChange(event.target.value)}
     className={cx(CONTROL, 'h-11', className)}
   />
+);
+
+/** Recherche : champ plus grand, avec sa loupe. */
+export const SearchInput = ({ className, ...props }: Omit<InputProps, 'type'>) => (
+  <div className={cx('relative', className)}>
+    <Search className="pointer-events-none absolute top-3.5 left-4 size-5 text-ink-muted" aria-hidden />
+    <Input {...props} type="search" enterKeyHint="search" className="h-12 pl-12 text-lg" />
+  </div>
 );
 
 export const PasswordInput = (props: Omit<InputProps, 'type'>) => {
@@ -90,7 +98,7 @@ export const Select = <T extends string>({
       value={value}
       aria-label={label}
       onChange={(event) => onChange(event.target.value as T)}
-      className={cx(CONTROL, 'h-11 appearance-none pr-10 font-medium', icon ? 'pl-10' : null)}
+      className={cx(CONTROL, 'h-11 appearance-none pr-10', ACTION_TEXT, icon ? 'pl-10' : null)}
     >
       {options.map((option) => (
         <option key={option.value} value={option.value}>

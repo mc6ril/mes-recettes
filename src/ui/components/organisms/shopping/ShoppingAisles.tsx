@@ -31,7 +31,7 @@ const ShoppingAisles = ({ list }: { list: ShoppingList }) => {
     <div className="gap-x-10 lg:columns-2">
       {list.aisles.map(({ name, items }) => (
         <section key={name} className="mb-7 break-inside-avoid" aria-label={name}>
-          <Title level={2} size="small" className="border-b-2 border-ink pb-1.5">
+          <Title level={2} size="section" className="border-b-2 border-ink pb-1.5">
             {name}
           </Title>
           <ul>{rows(items)}</ul>
@@ -42,7 +42,7 @@ const ShoppingAisles = ({ list }: { list: ShoppingList }) => {
           className="mb-7 break-inside-avoid rounded-md bg-surface-sunken px-4 pt-3"
           aria-label="Dans le placard"
         >
-          <Title level={2} size="small">
+          <Title level={2} size="section">
             Dans le placard
           </Title>
           <Text variant="caption">Tu en as sûrement déjà. À vérifier avant de partir.</Text>

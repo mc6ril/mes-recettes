@@ -47,10 +47,15 @@ const MembersPanel = () => {
       <ul className="w-full">
         {membersOf(household).map(({ id, name }) => (
           <li key={id} className="flex min-h-12 items-center justify-between gap-3 border-b">
-            <span className="font-medium text-ink">
+            <Text as="span" variant="label">
               {name}
-              {id === user.id && <span className="text-ink-muted"> (toi)</span>}
-            </span>
+              {id === user.id && (
+                <Text as="span" variant="muted">
+                  {' '}
+                  (toi)
+                </Text>
+              )}
+            </Text>
             {id !== household.ownerId && (owner || id === user.id) && (
               <Button variant="ghost" onClick={() => setRemoving(id)}>
                 {id === user.id ? 'Quitter' : 'Retirer'}

@@ -1,30 +1,35 @@
 import type { Recipe } from '@/core/recettes/model';
-import RichText from './RichText';
+import Callout from '@/ui/components/atoms/Callout';
+import RichText from '@/ui/components/atoms/RichText';
+import Text from '@/ui/components/atoms/Text';
+import Title from '@/ui/components/atoms/Title';
 
 const StepList = ({ recipe }: { recipe: Recipe }) => (
   <div className="flex flex-col gap-8">
-    {recipe.steps.length === 0 && <p className="text-ink-muted">Aucune étape n’est notée sur la fiche.</p>}
+    {recipe.steps.length === 0 && <Text variant="muted">Aucune étape n’est notée sur la fiche.</Text>}
     <ol className="flex flex-col gap-6">
       {recipe.steps.map((step, index) => (
         <li key={index} className="grid grid-cols-[2.25rem_minmax(0,1fr)] gap-x-2">
-          <span className="font-display text-title font-extrabold leading-none text-accent tabular-nums">
+          <Text as="span" variant="counter">
             {index + 1}
-          </span>
-          <RichText text={step} className="max-w-[68ch] leading-relaxed" />
+          </Text>
+          <RichText text={step} />
         </li>
       ))}
     </ol>
     {recipe.adaptedSteps.length > 0 && (
-      <section className="flex flex-col gap-3 rounded-md border border-variant-line bg-variant-soft p-4">
-        <h3 className="font-semibold text-variant">Ce qui change dans votre variante</h3>
+      <Callout as="section" tone="variant" className="flex flex-col gap-3 p-4">
+        <Title level={3} size="group" tone="inherit">
+          Ce qui change dans votre variante
+        </Title>
         <ul className="flex flex-col gap-2">
           {recipe.adaptedSteps.map((step, index) => (
             <li key={index}>
-              <RichText text={step} className="max-w-[68ch]" />
+              <RichText text={step} />
             </li>
           ))}
         </ul>
-      </section>
+      </Callout>
     )}
   </div>
 );

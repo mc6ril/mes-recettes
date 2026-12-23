@@ -1,8 +1,8 @@
-import { ChevronLeft } from 'lucide-react';
-import { Link } from 'react-router';
 import type { Recipe } from '@/core/recettes/model';
 import { seasonLabel } from '@/core/recettes/season';
 import { durationLabel } from '@/core/shared/time';
+import BackLink from '@/ui/components/atoms/BackLink';
+import Text from '@/ui/components/atoms/Text';
 import Title from '@/ui/components/atoms/Title';
 import Torchon from '@/ui/components/atoms/Torchon';
 import { BALANCE_LABELS, lastCookedLabel, MEAL_LABELS } from '@/ui/labels/recipe';
@@ -33,25 +33,25 @@ const RecipeHeader = ({ recipe }: { recipe: Recipe }) => (
         transitionName="torchon"
         className="aspect-2/1 max-h-60 w-full sm:aspect-5/1"
       />
-      <Link
-        to={paths.recipes}
-        className="absolute top-4 left-4 z-10 inline-flex h-11 items-center gap-1 rounded-full bg-surface pr-4 pl-2.5 font-medium text-ink shadow-sm"
-      >
-        <ChevronLeft className="size-5" aria-hidden />
+      <BackLink to={paths.recipes} className="absolute top-4 left-4 z-10">
         Recettes
-      </Link>
+      </BackLink>
     </div>
     <div className="flex flex-col gap-2">
       <Title level={1} size="headline" className="max-w-[22ch]">
         {recipe.title}
       </Title>
-      <p className="text-ink-muted">{lastCookedLabel(recipe)}</p>
+      <Text variant="muted">{lastCookedLabel(recipe)}</Text>
     </div>
     <dl className="flex flex-wrap gap-x-8 gap-y-3">
       {factsOf(recipe).map(({ term, value }) => (
         <div key={term}>
-          <dt className="text-caption text-ink-muted">{term}</dt>
-          <dd className="font-semibold text-ink">{value}</dd>
+          <Text as="dt" variant="caption">
+            {term}
+          </Text>
+          <Text as="dd" variant="value">
+            {value}
+          </Text>
         </div>
       ))}
     </dl>

@@ -2,6 +2,8 @@ import { X } from 'lucide-react';
 import { type ReactNode, type PointerEvent as ReactPointerEvent, useEffect, useId, useRef } from 'react';
 import Button from '@/ui/components/atoms/Button';
 import Title from '@/ui/components/atoms/Title';
+import { cx } from '@/ui/design-system/cx';
+import { TEXT_ROLES } from '@/ui/design-system/typography';
 
 type ModalProps = {
   open: boolean;
@@ -50,7 +52,10 @@ const Modal = ({ open, title, onClose, children, footer }: ModalProps) => {
           ref.current?.close();
         }
       }}
-      className="sheet mx-auto mt-auto mb-0 max-h-[88dvh] w-[min(100%,36rem)] max-w-none flex-col overflow-hidden rounded-t-2xl bg-page text-ink-body shadow-float open:flex sm:my-auto sm:rounded-2xl"
+      className={cx(
+        'sheet mx-auto mt-auto mb-0 max-h-[88dvh] w-[min(100%,36rem)] max-w-none flex-col overflow-hidden rounded-t-2xl bg-page shadow-float open:flex sm:my-auto sm:rounded-2xl',
+        TEXT_ROLES.body,
+      )}
     >
       <header className="flex items-center justify-between gap-3 py-3 pr-3 pl-5">
         <Title level={2} size="title" id={titleId}>

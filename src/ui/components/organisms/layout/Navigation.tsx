@@ -2,7 +2,9 @@ import { BookOpen, House, type LucideIcon, ShoppingBasket } from 'lucide-react';
 import { motion } from 'motion/react';
 import { NavLink } from 'react-router';
 import { useShoppingList } from '@/hooks/useKitchen';
+import { CountBadge } from '@/ui/components/atoms/Badge';
 import { cx } from '@/ui/design-system/cx';
+import { ACTION_TEXT, ACTION_TEXT_SMALL, TAB_TEXT } from '@/ui/design-system/typography';
 import { paths } from '@/ui/routing/paths';
 
 const TABS: { to: string; label: string; icon: LucideIcon }[] = [
@@ -10,25 +12,6 @@ const TABS: { to: string; label: string; icon: LucideIcon }[] = [
   { to: paths.shopping, label: 'Courses', icon: ShoppingBasket },
   { to: paths.household, label: 'Foyer', icon: House },
 ];
-
-type RemainingProps = { count: number; className?: string };
-
-/** Articles encore à prendre ; rebondit quand le nombre change, même depuis un autre téléphone. */
-const Remaining = ({ count, className }: RemainingProps) =>
-  count === 0 ? null : (
-    <motion.span
-      key={count}
-      initial={{ scale: 1.4 }}
-      animate={{ scale: 1 }}
-      className={cx(
-        'flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1 text-[0.6875rem] font-bold text-inverse tabular-nums',
-        className,
-      )}
-    >
-      {count}
-      <span className="sr-only"> articles restants</span>
-    </motion.span>
-  );
 
 type NavigationProps = { placement: 'top' | 'bottom' };
 
@@ -54,9 +37,10 @@ const Navigation = ({ placement }: NavigationProps) => {
               end={to === paths.recipes}
               className={({ isActive }) =>
                 cx(
-                  'relative flex items-center justify-center font-medium',
-                  bottom ? 'h-16 flex-col gap-0.5 text-caption' : 'h-11 gap-2 rounded-md px-4',
-                  isActive ? 'text-accent' : 'text-ink-muted hover:text-ink',
+                  'relative flex items-center justify-center',
+                  bottom ? 'h-16 flex-col gap-0.5' : 'h-11 gap-2 rounded-md px-4',
+                  bottom ? ACTION_TEXT_SMALL : ACTION_TEXT,
+                  isActive ? TAB_TEXT.active : TAB_TEXT.idle,
                 )
               }
             >
@@ -71,14 +55,21 @@ const Navigation = ({ placement }: NavigationProps) => {
                       )}
                     />
                   )}
-                  <span className="relative">
+                  <div className="relative">
                     <Icon className="size-5.5" aria-hidden />
                     {bottom && to === paths.shopping && (
-                      <Remaining count={left} className="absolute -top-2 -right-3" />
+                      <CountBadge
+                        count={left}
+                        tone="accentSolid"
+                        label="articles restants"
+                        className="absolute -top-2 -right-3"
+                      />
                     )}
-                  </span>
+                  </div>
                   {label}
-                  {!bottom && to === paths.shopping && <Remaining count={left} />}
+                  {!bottom && to === paths.shopping && (
+                    <CountBadge count={left} tone="accentSolid" label="articles restants" />
+                  )}
                 </>
               )}
             </NavLink>

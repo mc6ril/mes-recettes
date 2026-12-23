@@ -40,7 +40,7 @@ const RecipeActions = ({ recipe, inShopping, onToggleShopping }: RecipeActionsPr
       >
         On l’a faite
       </Button>
-      <span className="flex gap-1">
+      <div className="flex gap-1">
         <Button
           variant="ghost"
           icon={Pencil}
@@ -53,7 +53,7 @@ const RecipeActions = ({ recipe, inShopping, onToggleShopping }: RecipeActionsPr
           label="Supprimer la recette"
           onClick={() => setConfirming(true)}
         />
-      </span>
+      </div>
       <ConfirmDialog
         open={confirming}
         title="Supprimer cette recette ?"

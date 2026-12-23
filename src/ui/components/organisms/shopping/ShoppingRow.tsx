@@ -3,7 +3,8 @@ import { AnimatePresence, motion } from 'motion/react';
 import { useState } from 'react';
 import type { ShoppingItem } from '@/core/courses/model';
 import CheckMark from '@/ui/components/atoms/CheckMark';
-import { cx } from '@/ui/design-system/cx';
+import IconButton from '@/ui/components/atoms/IconButton';
+import Text from '@/ui/components/atoms/Text';
 
 type ShoppingRowProps = {
   item: ShoppingItem;
@@ -12,9 +13,6 @@ type ShoppingRowProps = {
   onToggle: (item: ShoppingItem) => void;
   onRemove: (extraId: string) => void;
 };
-
-const SIDE_BUTTON =
-  'flex w-11 shrink-0 items-center justify-center self-stretch text-ink-muted hover:text-ink';
 
 /** Article à acheter : toute la ligne se coche, la flèche montre de quelles recettes il vient. */
 const ShoppingRow = ({ item, checkedByOther, onToggle, onRemove }: ShoppingRowProps) => {
@@ -32,42 +30,35 @@ const ShoppingRow = ({ item, checkedByOther, onToggle, onRemove }: ShoppingRowPr
             className="sr-only"
           />
           <CheckMark checked={item.checked} />
-          <span className="flex flex-1 flex-wrap items-baseline gap-x-2">
-            <span
-              className={cx(
-                'font-medium text-ink transition-colors',
-                item.checked && 'text-ink-muted line-through',
-              )}
+          <Text as="span" variant="inherit" className="flex flex-1 flex-wrap items-baseline gap-x-2">
+            <Text
+              as="span"
+              variant="label"
+              tone={item.checked ? 'muted' : undefined}
+              className={item.checked ? 'line-through' : undefined}
             >
               {item.name}
-            </span>
+            </Text>
             {checkedByOther && (
-              <span className="text-caption text-ink-muted">coché par {checkedByOther}</span>
+              <Text as="span" variant="caption">
+                coché par {checkedByOther}
+              </Text>
             )}
-          </span>
-          <span className={cx('font-semibold text-ink tabular-nums', item.checked && 'text-ink-muted')}>
+          </Text>
+          <Text as="span" variant="value" tone={item.checked ? 'muted' : undefined}>
             {item.label}
-          </span>
+          </Text>
         </label>
         {extraId ? (
-          <button
-            type="button"
-            aria-label={`Supprimer ${item.name}`}
-            onClick={() => onRemove(extraId)}
-            className={SIDE_BUTTON}
-          >
-            <X className="size-4" aria-hidden />
-          </button>
+          <IconButton icon={X} label={`Supprimer ${item.name}`} onClick={() => onRemove(extraId)} small />
         ) : (
-          <button
-            type="button"
-            aria-label={`Recettes qui utilisent ${item.name}`}
-            aria-expanded={open}
+          <IconButton
+            icon={ChevronDown}
+            label={`Recettes qui utilisent ${item.name}`}
+            expanded={open}
             onClick={() => setOpen(!open)}
-            className={SIDE_BUTTON}
-          >
-            <ChevronDown className={cx('size-4 transition-transform', open && 'rotate-180')} aria-hidden />
-          </button>
+            small
+          />
         )}
       </div>
       <AnimatePresence initial={false}>
@@ -76,12 +67,16 @@ const ShoppingRow = ({ item, checkedByOther, onToggle, onRemove }: ShoppingRowPr
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: 'auto', opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
-            className="overflow-hidden pl-9 text-caption text-ink-muted"
+            className="overflow-hidden pl-9"
           >
             {item.sources.map(({ recipeId, title, label }, index) => (
               <li key={`${recipeId}-${index}`} className="flex justify-between gap-4 pr-11 pb-2">
-                <span>{title}</span>
-                <span className="shrink-0 tabular-nums">{label}</span>
+                <Text as="span" variant="caption">
+                  {title}
+                </Text>
+                <Text as="span" variant="caption" className="shrink-0 tabular-nums">
+                  {label}
+                </Text>
               </li>
             ))}
           </motion.ul>

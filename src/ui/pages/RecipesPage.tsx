@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router';
 import { NO_FILTERS } from '@/core/recettes/filters';
 import { useBrowse, useListScroll, useVisibleRecipes } from '@/hooks/useBrowse';
 import Button from '@/ui/components/atoms/Button';
+import Text from '@/ui/components/atoms/Text';
 import Title from '@/ui/components/atoms/Title';
 import EmptyState from '@/ui/components/molecules/EmptyState';
 import ImportPanel from '@/ui/components/organisms/household/ImportPanel';
@@ -45,11 +46,11 @@ const RecipesPage = () => {
         </Button>
       </div>
       <RecipeFilters categories={categories} visible={visible} />
-      <p className="text-ink-muted" aria-live="polite">
+      <Text variant="muted" live>
         {visible.length === total
           ? `${total} recettes`
           : `${visible.length} recette${visible.length > 1 ? 's' : ''} sur ${total}`}
-      </p>
+      </Text>
       {visible.length > 0 ? (
         <RecipeGrid recipes={visible} />
       ) : (

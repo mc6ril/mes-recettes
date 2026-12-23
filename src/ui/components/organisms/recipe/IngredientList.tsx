@@ -1,7 +1,8 @@
 import type { IngredientLine, Recipe } from '@/core/recettes/model';
 import { capitalize } from '@/core/shared/text';
+import Badge from '@/ui/components/atoms/Badge';
 import Text from '@/ui/components/atoms/Text';
-import { cx } from '@/ui/design-system/cx';
+import Title from '@/ui/components/atoms/Title';
 import { adaptationLabel, quantityLabel } from '@/ui/labels/recipe';
 
 type Group = { name: string | null; lines: IngredientLine[] };
@@ -23,15 +24,22 @@ type IngredientRowProps = { line: IngredientLine; quantity: string };
 
 const IngredientRow = ({ line, quantity }: IngredientRowProps) => (
   <li className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 border-b py-2.5">
-    <span className={cx('text-ink', line.adaptation?.kind === 'add' && 'text-variant')}>
+    <Text as="span" tone={line.adaptation?.kind === 'add' ? 'variant' : 'ink'}>
       {capitalize(line.name)}
-      {line.note && <span className="text-ink-muted"> ({line.note})</span>}
-    </span>
-    <span className="font-semibold text-ink tabular-nums">{quantity}</span>
+      {line.note && (
+        <Text as="span" variant="muted">
+          {' '}
+          ({line.note})
+        </Text>
+      )}
+    </Text>
+    <Text as="span" variant="value">
+      {quantity}
+    </Text>
     {line.adaptation && (
-      <span className="col-span-2 mt-1.5 w-fit rounded-xs border border-variant-line bg-variant-soft px-2 py-0.5 text-caption font-medium text-variant">
+      <Badge tone="variant" className="col-span-2 mt-1.5">
         {adaptationLabel(line.adaptation, line.name)}
-      </span>
+      </Badge>
     )}
   </li>
 );
@@ -43,12 +51,19 @@ const IngredientList = ({ recipe, servings }: IngredientListProps) => (
     {recipe.ingredients.some(({ adaptation }) => adaptation) && (
       <Text variant="caption">
         Les quantités sont celles de la recette d’origine. Vos changements sont indiqués en{' '}
-        <strong className="font-semibold text-variant">orange</strong>.
+        <Text as="strong" variant="strong" tone="variant">
+          orange
+        </Text>
+        .
       </Text>
     )}
     {grouped(recipe.ingredients).map(({ name, lines }, index) => (
       <div key={name ?? index}>
-        {name && <h3 className="pb-1 font-semibold text-ink">{name}</h3>}
+        {name && (
+          <Title level={3} size="group" className="pb-1">
+            {name}
+          </Title>
+        )}
         <ul className="border-t">
           {lines.map((line, position) => (
             <IngredientRow
@@ -62,7 +77,9 @@ const IngredientList = ({ recipe, servings }: IngredientListProps) => (
     ))}
     {recipe.utensils.length > 0 && (
       <div>
-        <h3 className="pb-1 font-semibold text-ink">Matériel</h3>
+        <Title level={3} size="group" className="pb-1">
+          Matériel
+        </Title>
         <Text>{recipe.utensils.join(', ')}</Text>
       </div>
     )}

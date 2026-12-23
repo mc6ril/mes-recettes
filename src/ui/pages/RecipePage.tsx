@@ -5,6 +5,7 @@ import type { Recipe } from '@/core/recettes/model';
 import { useRecipe } from '@/hooks/useKitchen';
 import { useServings } from '@/hooks/useServings';
 import Button from '@/ui/components/atoms/Button';
+import Text from '@/ui/components/atoms/Text';
 import Title from '@/ui/components/atoms/Title';
 import EmptyState from '@/ui/components/molecules/EmptyState';
 import ServingsStepper from '@/ui/components/molecules/ServingsStepper';
@@ -12,6 +13,8 @@ import IngredientList from '@/ui/components/organisms/recipe/IngredientList';
 import RecipeActions from '@/ui/components/organisms/recipe/RecipeActions';
 import RecipeHeader from '@/ui/components/organisms/recipe/RecipeHeader';
 import StepList from '@/ui/components/organisms/recipe/StepList';
+import { cx } from '@/ui/design-system/cx';
+import { TEXT_TONES } from '@/ui/design-system/typography';
 import { paths } from '@/ui/routing/paths';
 
 const RecipeContent = ({ recipe }: { recipe: Recipe }) => {
@@ -42,13 +45,15 @@ const RecipeContent = ({ recipe }: { recipe: Recipe }) => {
           </Title>
           <StepList recipe={recipe} />
           {recipe.drink && (
-            <p className="mt-2 flex max-w-[68ch] gap-3 border-t pt-5">
-              <Wine className="mt-0.5 size-5 shrink-0 text-danger" aria-hidden />
-              <span>
-                <strong className="font-semibold text-ink">Dans la cave : </strong>
+            <div className="mt-2 flex gap-3 border-t pt-5">
+              <Wine className={cx('mt-0.5 size-5 shrink-0', TEXT_TONES.danger)} aria-hidden />
+              <Text variant="reading">
+                <Text as="strong" variant="strong">
+                  Dans la cave :
+                </Text>{' '}
                 {recipe.drink}
-              </span>
-            </p>
+              </Text>
+            </div>
           )}
         </section>
       </div>

@@ -3,7 +3,9 @@ import { useState } from 'react';
 import { useContainer } from '@/hooks/useContainer';
 import { useReport } from '@/hooks/useReport';
 import Button from '@/ui/components/atoms/Button';
+import Text from '@/ui/components/atoms/Text';
 import ConfirmDialog from '@/ui/components/molecules/ConfirmDialog';
+import { SHOPPING_MESSAGES } from '@/ui/labels/shopping';
 
 type ShoppingProgressProps = { done: number; total: number };
 
@@ -13,14 +15,14 @@ const ShoppingProgress = ({ done, total }: ShoppingProgressProps) => {
   const report = useReport();
   const [confirming, setConfirming] = useState(false);
   const finished = total > 0 && done === total;
-  const finish = () => report(shopping.finish(), 'Liste vidée');
+  const finish = () => report(shopping.finish(), SHOPPING_MESSAGES.finished);
 
   return (
     <div className="sticky top-0 z-20 -mx-4 flex items-center gap-4 bg-page/95 px-4 py-3 md:top-16">
       <div className="flex flex-1 flex-col gap-1.5">
-        <p className="font-medium text-ink tabular-nums" aria-live="polite">
+        <Text variant="label" live className="tabular-nums">
           {finished ? 'Tout y est !' : `${done} sur ${total} dans le panier`}
-        </p>
+        </Text>
         <div
           role="progressbar"
           aria-label="Avancement des courses"

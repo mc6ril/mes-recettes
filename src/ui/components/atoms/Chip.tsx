@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { cx } from '@/ui/design-system/cx';
+import { ACTION_TEXT } from '@/ui/design-system/typography';
 
 type ChipProps = { children: ReactNode; active: boolean; onClick: () => void; swatch?: ReactNode };
 
@@ -10,7 +11,8 @@ const Chip = ({ children, active, onClick, swatch }: ChipProps) => (
     aria-pressed={active}
     onClick={onClick}
     className={cx(
-      'inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-4 font-medium transition-colors',
+      'inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-4 transition-colors',
+      ACTION_TEXT,
       swatch ? 'pl-1.5' : null,
       active
         ? 'bg-ink text-page'

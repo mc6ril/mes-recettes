@@ -1,16 +1,14 @@
 import { type FormEvent, useState } from 'react';
-import { Link } from 'react-router';
 import { useFormAction } from '@/hooks/useAuth';
 import { useContainer } from '@/hooks/useContainer';
 import Button from '@/ui/components/atoms/Button';
 import { Input, PasswordInput } from '@/ui/components/atoms/fields';
+import TextLink from '@/ui/components/atoms/TextLink';
 import Field from '@/ui/components/molecules/Field';
 import GoogleButton from '@/ui/components/molecules/GoogleButton';
 import Notice from '@/ui/components/molecules/Notice';
 import WelcomeLayout from '@/ui/components/templates/WelcomeLayout';
 import { paths } from '@/ui/routing/paths';
-
-const LINK = 'font-medium text-accent hover:underline';
 
 const SignInPage = () => {
   const { auth } = useContainer();
@@ -32,10 +30,7 @@ const SignInPage = () => {
       text="Connecte-toi pour retrouver vos recettes et la liste de courses."
       footer={
         <>
-          Pas encore de compte ?{' '}
-          <Link to={paths.signUp} className={LINK}>
-            Créer un compte
-          </Link>
+          Pas encore de compte ? <TextLink to={paths.signUp}>Créer un compte</TextLink>
         </>
       }
     >
@@ -57,9 +52,7 @@ const SignInPage = () => {
         <Field label="Mot de passe">
           <PasswordInput value={password} onChange={setPassword} autoComplete="current-password" />
         </Field>
-        <Link to={paths.forgotPassword} className={LINK}>
-          Mot de passe oublié ?
-        </Link>
+        <TextLink to={paths.forgotPassword}>Mot de passe oublié ?</TextLink>
         {error && <Notice tone="error">{error}</Notice>}
         <Button type="submit" variant="primary" loading={form.pending} disabled={busy}>
           Se connecter

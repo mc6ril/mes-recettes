@@ -2,7 +2,10 @@ import { BellRing, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { clockLabel } from '@/core/shared/time';
 import type { Timer } from '@/hooks/useTimers';
+import IconButton from '@/ui/components/atoms/IconButton';
+import Text from '@/ui/components/atoms/Text';
 import { cx } from '@/ui/design-system/cx';
+import { SURFACE_TONES } from '@/ui/design-system/surfaces';
 
 type TimerBarProps = { timers: (Timer & { left: number })[]; onStop: (id: number) => void };
 
@@ -17,21 +20,24 @@ const TimerBar = ({ timers, onStop }: TimerBarProps) => (
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.9 }}
           className={cx(
-            'flex items-center gap-2 rounded-full py-1 pr-1 pl-4 font-medium',
-            rung ? 'bg-accent text-inverse' : 'bg-surface text-ink ring-1 ring-inset ring-line',
+            'flex items-center gap-2 rounded-full border py-1 pr-1 pl-4',
+            SURFACE_TONES[rung ? 'accentSolid' : 'neutral'],
           )}
         >
           {rung ? <BellRing className="size-4" aria-hidden /> : null}
-          <span className="tabular-nums">{rung ? 'C’est prêt' : clockLabel(left)}</span>
-          <span className={rung ? undefined : 'text-ink-muted'}>étape {step + 1}</span>
-          <button
-            type="button"
+          <Text as="span" variant="value" tone="inherit">
+            {rung ? 'C’est prêt' : clockLabel(left)}
+          </Text>
+          <Text as="span" variant="muted" tone={rung ? 'inherit' : undefined}>
+            étape {step + 1}
+          </Text>
+          <IconButton
+            icon={X}
+            label={`Arrêter le minuteur de l’étape ${step + 1}`}
+            variant="inherit"
             onClick={() => onStop(id)}
-            aria-label={`Arrêter le minuteur de l’étape ${step + 1}`}
-            className="flex size-9 items-center justify-center rounded-full hover:bg-black/10"
-          >
-            <X className="size-4" aria-hidden />
-          </button>
+            small
+          />
         </motion.li>
       ))}
     </AnimatePresence>

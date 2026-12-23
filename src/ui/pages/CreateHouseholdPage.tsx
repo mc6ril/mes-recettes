@@ -4,6 +4,7 @@ import { useCurrentUser, useFormAction } from '@/hooks/useAuth';
 import { useContainer } from '@/hooks/useContainer';
 import Button from '@/ui/components/atoms/Button';
 import { Input } from '@/ui/components/atoms/fields';
+import TextLink from '@/ui/components/atoms/TextLink';
 import Field from '@/ui/components/molecules/Field';
 import Notice from '@/ui/components/molecules/Notice';
 import WelcomeLayout from '@/ui/components/templates/WelcomeLayout';
@@ -23,15 +24,7 @@ const CreateHouseholdPage = () => {
     <WelcomeLayout
       title={`Bienvenue ${userLabel(user)}`}
       text="Crée votre foyer : les recettes et les courses y seront partagées. Si quelqu’un t’a invité, ouvre plutôt le lien reçu."
-      footer={
-        <button
-          type="button"
-          className="font-medium text-accent hover:underline"
-          onClick={() => void auth.signOut()}
-        >
-          Utiliser un autre compte
-        </button>
-      }
+      footer={<TextLink onClick={() => void auth.signOut()}>Utiliser un autre compte</TextLink>}
     >
       <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
         <Field label="Nom du foyer">

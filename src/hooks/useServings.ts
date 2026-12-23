@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { Recipe } from '@/core/recettes/model';
+import { SHOPPING_MESSAGES } from '@/ui/labels/shopping';
 import { useContainer } from './useContainer';
 import { useKitchen } from './useKitchen';
 import { useReport } from './useReport';
@@ -21,9 +22,9 @@ export const useServings = (recipe: Recipe) => {
 
   const toggleShopping = () => {
     if (selected) {
-      report(shopping.unselect(recipe.id), 'Retirée des courses');
+      report(shopping.unselect(recipe.id), SHOPPING_MESSAGES.removed);
     } else {
-      report(shopping.select(recipe.id, servings), 'Ajoutée aux courses');
+      report(shopping.select(recipe.id, servings), SHOPPING_MESSAGES.added);
     }
   };
 

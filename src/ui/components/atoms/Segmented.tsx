@@ -1,6 +1,7 @@
 import { motion } from 'motion/react';
 import { useId } from 'react';
 import { cx } from '@/ui/design-system/cx';
+import { ACTION_TEXT } from '@/ui/design-system/typography';
 
 type SegmentedProps<T extends string> = {
   label: string;
@@ -21,7 +22,8 @@ const Segmented = <T extends string>({ label, value, onChange, options }: Segmen
           aria-pressed={option.value === value}
           onClick={() => onChange(option.value)}
           className={cx(
-            'relative h-9 rounded-sm px-4 font-medium',
+            'relative h-9 rounded-sm px-4',
+            ACTION_TEXT,
             option.value === value ? 'text-ink' : 'text-ink-muted',
           )}
         >

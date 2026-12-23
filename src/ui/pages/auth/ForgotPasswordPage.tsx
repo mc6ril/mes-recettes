@@ -1,9 +1,9 @@
 import { type FormEvent, useState } from 'react';
-import { Link } from 'react-router';
 import { useFormAction } from '@/hooks/useAuth';
 import { useContainer } from '@/hooks/useContainer';
 import Button from '@/ui/components/atoms/Button';
 import { Input } from '@/ui/components/atoms/fields';
+import TextLink from '@/ui/components/atoms/TextLink';
 import Field from '@/ui/components/molecules/Field';
 import Notice from '@/ui/components/molecules/Notice';
 import WelcomeLayout from '@/ui/components/templates/WelcomeLayout';
@@ -24,11 +24,7 @@ const ForgotPasswordPage = () => {
     <WelcomeLayout
       title="Mot de passe oublié"
       text="Indique ton adresse pour recevoir un lien de réinitialisation."
-      footer={
-        <Link to={paths.signIn} className="font-medium text-accent hover:underline">
-          Revenir à la connexion
-        </Link>
-      }
+      footer={<TextLink to={paths.signIn}>Revenir à la connexion</TextLink>}
     >
       <form className="flex flex-col gap-4" onSubmit={(event) => void submit(event)} noValidate>
         <Field label="E-mail">

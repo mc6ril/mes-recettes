@@ -3,6 +3,7 @@ import type { Recipe } from '@/core/recettes/model';
 import { useContainer } from '@/hooks/useContainer';
 import { useKitchen } from '@/hooks/useKitchen';
 import { useReport } from '@/hooks/useReport';
+import { SHOPPING_MESSAGES } from '@/ui/labels/shopping';
 import RecipeCard from './RecipeCard';
 
 /** Cartes calculées tout de suite ; les suivantes le sont à l'approche du défilement. */
@@ -19,8 +20,8 @@ const RecipeGrid = ({ recipes }: { recipes: Recipe[] }) => {
   const toggle = useCallback(
     (recipeId: string) =>
       selectedRef.current.has(recipeId)
-        ? report(shopping.unselect(recipeId), 'Retirée des courses')
-        : report(shopping.select(recipeId, null), 'Ajoutée aux courses'),
+        ? report(shopping.unselect(recipeId), SHOPPING_MESSAGES.removed)
+        : report(shopping.select(recipeId, null), SHOPPING_MESSAGES.added),
     [report, shopping],
   );
 

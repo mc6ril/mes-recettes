@@ -1,12 +1,11 @@
-import { Loader2 } from 'lucide-react';
-import { cx } from '@/ui/design-system/cx';
+import Button from '@/ui/components/atoms/Button';
 
 /** Couleurs officielles du logo « G » (consignes de marque Google). */
 const GOOGLE_LOGO = { yellow: '#FFC107', red: '#FF3D00', green: '#4CAF50', blue: '#1976D2' };
 
 /** Logo officiel « G » (usage autorisé par les consignes de marque Google pour la connexion). */
-const GoogleLogo = () => (
-  <svg viewBox="0 0 48 48" className="h-4 w-4" aria-hidden>
+const GoogleLogo = ({ className }: { className?: string }) => (
+  <svg viewBox="0 0 48 48" className={className} aria-hidden>
     <path
       fill={GOOGLE_LOGO.yellow}
       d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.9z"
@@ -29,19 +28,9 @@ const GoogleLogo = () => (
 type GoogleButtonProps = { onClick: () => void; loading: boolean; disabled: boolean };
 
 const GoogleButton = ({ onClick, loading, disabled }: GoogleButtonProps) => (
-  <button
-    type="button"
-    onClick={onClick}
-    disabled={disabled || loading}
-    aria-busy={loading || undefined}
-    className={cx(
-      'inline-flex h-11 w-full items-center justify-center gap-2.5 rounded-md bg-surface px-4 font-medium text-ink ring-1 ring-inset ring-line-strong transition-colors hover:bg-surface-hover',
-      'disabled:cursor-not-allowed disabled:opacity-60',
-    )}
-  >
-    {loading ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <GoogleLogo />}
+  <Button icon={GoogleLogo} onClick={onClick} loading={loading} disabled={disabled}>
     Continuer avec Google
-  </button>
+  </Button>
 );
 
 export default GoogleButton;

@@ -1,21 +1,22 @@
 import type { ReactNode } from 'react';
 import { cx } from '@/ui/design-system/cx';
+import { TEXT_TONES, type TextTone, TITLE_ROLES, type TitleRole } from '@/ui/design-system/typography';
 
-type TitleSize = 'hero' | 'headline' | 'title' | 'small';
-
-const SIZES: Record<TitleSize, string> = {
-  hero: 'text-hero font-extrabold leading-[0.98] tracking-tight',
-  headline: 'text-headline font-extrabold leading-[1.02] tracking-tight',
-  title: 'text-title font-bold leading-tight',
-  small: 'text-lg font-bold leading-snug',
+type TitleProps = {
+  /** Niveau dans le plan de la page, indépendant de la taille. */
+  level: 1 | 2 | 3;
+  size: TitleRole;
+  tone?: TextTone;
+  children: ReactNode;
+  id?: string;
+  /** Placement seulement (marges, largeur…), jamais la typographie. */
+  className?: string;
 };
 
-type TitleProps = { level: 1 | 2 | 3; size: TitleSize; children: ReactNode; id?: string; className?: string };
-
-const Title = ({ level, size, children, id, className }: TitleProps) => {
+const Title = ({ level, size, tone, children, id, className }: TitleProps) => {
   const Tag = `h${level}` as const;
   return (
-    <Tag id={id} className={cx('font-display text-ink', SIZES[size], className)}>
+    <Tag id={id} className={cx(TITLE_ROLES[size], tone && TEXT_TONES[tone], className)}>
       {children}
     </Tag>
   );

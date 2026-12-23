@@ -1,21 +1,24 @@
-import { Loader2, type LucideIcon } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { Loader2 } from 'lucide-react';
+import type { ComponentType, ReactNode } from 'react';
 import { cx } from '@/ui/design-system/cx';
+import { ACTION_TEXT } from '@/ui/design-system/typography';
 
-type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
+type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'note';
 
 const VARIANTS: Record<ButtonVariant, string> = {
   primary: 'bg-accent text-inverse hover:bg-accent-hover',
   secondary: 'bg-surface text-ink ring-1 ring-inset ring-line-strong hover:bg-surface-hover',
   ghost: 'text-ink-body hover:bg-surface-sunken hover:text-ink',
   danger: 'bg-danger text-inverse hover:opacity-90',
+  /** Notes à lire. */
+  note: 'bg-note-soft text-note ring-1 ring-inset ring-note-line hover:brightness-97',
 };
 
 type ButtonProps = {
   children?: ReactNode;
   onClick?: () => void;
   variant?: ButtonVariant;
-  icon?: LucideIcon;
+  icon?: ComponentType<{ className?: string; 'aria-hidden'?: boolean }>;
   type?: 'button' | 'submit';
   disabled?: boolean;
   loading?: boolean;
@@ -53,7 +56,8 @@ const Button = ({
     aria-label={label}
     title={children ? undefined : label}
     className={cx(
-      'inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-md px-4 font-medium transition-[background-color,scale] active:scale-97 disabled:cursor-not-allowed disabled:opacity-55',
+      'inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-md px-4 transition-[background-color,scale] active:scale-97 disabled:cursor-not-allowed disabled:opacity-55',
+      ACTION_TEXT,
       !children && 'w-11 px-0',
       compact && 'max-sm:w-11 max-sm:px-0',
       VARIANTS[variant],

@@ -5,6 +5,7 @@ import { MONTH_NAMES } from '@/core/recettes/season';
 import { capitalize } from '@/core/shared/text';
 import Chip from '@/ui/components/atoms/Chip';
 import { Input, Select, Textarea } from '@/ui/components/atoms/fields';
+import Text from '@/ui/components/atoms/Text';
 import Field from '@/ui/components/molecules/Field';
 import { MEAL_LABELS } from '@/ui/labels/recipe';
 import IngredientPreview from './IngredientPreview';
@@ -90,7 +91,9 @@ const RecipeFormFields = ({ form, onChange, categories }: RecipeFormFieldsProps)
         />
       </Field>
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-2 font-medium text-ink">Saison (aucun mois : toute l’année)</legend>
+        <Text as="legend" variant="label" className="mb-2">
+          Saison (aucun mois : toute l’année)
+        </Text>
         <div className="flex flex-wrap gap-2">
           {MONTH_NAMES.map((name, index) => (
             <Chip
@@ -104,7 +107,9 @@ const RecipeFormFields = ({ form, onChange, categories }: RecipeFormFieldsProps)
         </div>
       </fieldset>
       <fieldset>
-        <legend className="mb-2 font-medium text-ink">Repas</legend>
+        <Text as="legend" variant="label" className="mb-2">
+          Repas
+        </Text>
         <div className="flex flex-wrap gap-2">
           {MEALS.map((meal) => (
             <Chip
