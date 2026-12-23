@@ -8,6 +8,7 @@ const INGREDIENTS: CatalogueIngredient[] = catalogue;
 const keyOf = (name: string): string =>
   fold(name)
     .replace(/["*«»(),]/g, ' ')
+    .replace(/\s+%/g, '%')
     .split(/\s+/)
     .filter(Boolean)
     .map((word) => word.replace(/([a-z]{2})[sx](?=-|$)/g, '$1'))

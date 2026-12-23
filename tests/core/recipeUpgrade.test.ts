@@ -55,6 +55,23 @@ describe('RecipeUpgrade', () => {
     );
   });
 
+  it('relie chaque ingrédient à l’entrée du catalogue qui porte son nom, variante comprise', () => {
+    const light = { ingredientId: 'creme-fraiche-fluide', name: 'crème fraîche fluide 15%' };
+    const linked = { ...light, ingredientId: 'creme-fraiche-fluide-15' };
+    const stored = recipe({
+      ingredients: [line(light), line({ variant: { kind: 'replace', by: [ingredient(light)] } })],
+    });
+    expect(new RecipeUpgrade(stored).recipe.ingredients).toEqual([
+      line(linked),
+      line({ variant: { kind: 'replace', by: [ingredient(linked)] } }),
+    ]);
+  });
+
+  it('garde un ingrédient absent du catalogue', () => {
+    const stored = recipe({ ingredients: [line({ ingredientId: 'kumquat', name: 'kumquats' })] });
+    expect(new RecipeUpgrade(stored).recipe).toEqual(stored);
+  });
+
   it('ne touche pas une recette à jour', () => {
     const current = recipe({ ingredients: [line({ variant: { kind: 'remove' } })] });
     expect(new RecipeUpgrade(current).recipe).toEqual(current);

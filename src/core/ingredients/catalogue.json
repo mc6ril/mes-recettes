@@ -185,25 +185,61 @@
     "id": "creme-fraiche",
     "name": "crème fraîche",
     "aisle": "Crèmerie et fromages",
-    "aliases": ["crème fraîche 15%"]
+    "aliases": ["crème entière", "crème fraîche entière"]
   },
   {
     "id": "creme-fraiche-epaisse",
     "name": "crème fraîche épaisse",
     "aisle": "Crèmerie et fromages",
-    "aliases": ["crème fraîche épaisse légère", "crème fraîche épaisse 15%"]
+    "aliases": ["crème épaisse", "crème fraîche épaisse 30%", "crème fraîche épaisse entière"]
+  },
+  {
+    "id": "creme-fraiche-epaisse-15",
+    "name": "crème fraîche épaisse 15%",
+    "aisle": "Crèmerie et fromages",
+    "aliases": [
+      "crème fraîche 15%",
+      "crème fraîche légère",
+      "crème épaisse 15%",
+      "crème épaisse légère",
+      "crème fraîche épaisse légère"
+    ]
   },
   {
     "id": "creme-fraiche-epaisse-5",
     "name": "crème fraîche épaisse 5%",
     "aisle": "Crèmerie et fromages",
-    "aliases": ["crème fraîche épaisse 5 %", "crème fraîche épaisse allégée 5%"]
+    "aliases": ["crème fraîche 5%", "crème épaisse 5%", "crème fraîche épaisse allégée 5%"]
   },
   {
     "id": "creme-fraiche-fluide",
     "name": "crème fraîche fluide",
     "aisle": "Crèmerie et fromages",
-    "aliases": ["crème liquide", "crème fraîche fluide légère", "crème fraîche fluide 15%"]
+    "aliases": [
+      "crème fluide",
+      "crème liquide",
+      "crème liquide 30%",
+      "crème liquide entière",
+      "crème fraîche fluide 30%",
+      "crème fraîche fluide entière"
+    ]
+  },
+  {
+    "id": "creme-fraiche-fluide-15",
+    "name": "crème fraîche fluide 15%",
+    "aisle": "Crèmerie et fromages",
+    "aliases": [
+      "crème fluide 15%",
+      "crème liquide 15%",
+      "crème liquide légère",
+      "crème fraîche fluide légère"
+    ]
+  },
+  {
+    "id": "creme-fraiche-fluide-5",
+    "name": "crème fraîche fluide 5%",
+    "aisle": "Crèmerie et fromages",
+    "aliases": ["crème fluide 5%", "crème liquide 5%", "crème fraîche fluide allégée 5%"]
   },
   { "id": "creme-vegetale", "name": "crème végétale", "aisle": "Autre" },
   { "id": "cresson", "name": "cresson", "aisle": "Fruits et légumes" },
