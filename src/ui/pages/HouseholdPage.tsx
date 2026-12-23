@@ -10,6 +10,7 @@ import Title from '@/ui/components/atoms/Title';
 import Notice from '@/ui/components/molecules/Notice';
 import ExportPanel from '@/ui/components/organisms/household/ExportPanel';
 import ImportPanel from '@/ui/components/organisms/household/ImportPanel';
+import InstallPanel from '@/ui/components/organisms/household/InstallPanel';
 import MembersPanel from '@/ui/components/organisms/household/MembersPanel';
 import Panel from '@/ui/components/organisms/household/Panel';
 
@@ -35,6 +36,12 @@ const HouseholdPage = () => {
       </Panel>
       <Panel title="Importer des recettes" text="Aucun doublon : une recette déjà présente est reconnue.">
         <ImportPanel replaceable />
+      </Panel>
+      <Panel
+        title="Installer l’app"
+        text="Une icône parmi tes applications, et le carnet s’ouvre en plein écran, même sans réseau."
+      >
+        <InstallPanel />
       </Panel>
       <Panel title="Apparence" text="Ce réglage ne concerne que cet appareil.">
         <Segmented label="Apparence" value={theme} onChange={setTheme} options={THEMES} />
