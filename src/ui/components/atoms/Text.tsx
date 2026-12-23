@@ -2,9 +2,10 @@ import type { AriaRole, ReactNode } from 'react';
 import { cx } from '@/ui/design-system/cx';
 import { TEXT_ROLES, TEXT_TONES, type TextRole, type TextTone } from '@/ui/design-system/typography';
 
-type TextTag = 'p' | 'span' | 'div' | 'strong' | 'dt' | 'dd' | 'legend';
+type TextTag = 'p' | 'span' | 'div' | 'strong' | 's' | 'dt' | 'dd' | 'legend';
 
 type TextProps = {
+  id?: string;
   children: ReactNode;
   /** Rôle du texte ; son allure est définie dans design-system/typography.ts. */
   variant?: TextRole;
@@ -20,6 +21,7 @@ type TextProps = {
 };
 
 const Text = ({
+  id,
   children,
   variant = 'body',
   tone,
@@ -30,6 +32,7 @@ const Text = ({
   className,
 }: TextProps) => (
   <Tag
+    id={id}
     role={role}
     aria-live={live ? 'polite' : undefined}
     className={cx(TEXT_ROLES[variant], tone && TEXT_TONES[tone], hidden && 'sr-only', className)}

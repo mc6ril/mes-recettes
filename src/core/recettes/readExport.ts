@@ -1,6 +1,8 @@
 import { fail, ok, type Result } from '../shared/errors';
+import type { StoredLine, StoredRecipe } from '../variantes/interface';
+import { RecipeUpgrade } from '../variantes/RecipeUpgrade';
 import { EXPORT_FORMAT, EXPORT_VERSION } from './exportRecipes';
-import type { Recipe } from './model';
+import type { Ingredient, Recipe } from './model';
 
 type Check = (value: unknown) => boolean;
 
@@ -11,6 +13,14 @@ const orNull =
   (check: Check): Check =>
   (value) =>
     value === null || check(value);
+const optional =
+  (check: Check): Check =>
+  (value) =>
+    value === undefined || check(value);
+const anyOf =
+  (...checks: Check[]): Check =>
+  (value) =>
+    checks.some((check) => check(value));
 const oneOf =
   (...allowed: string[]): Check =>
   (value) =>
@@ -26,18 +36,29 @@ const shape =
     value !== null &&
     Object.entries(checks).every(([key, check]) => check((value as Record<string, unknown>)[key]));
 
-const isLine = shape({
+const INGREDIENT = {
   ingredientId: filled,
   name: filled,
   quantity: orNull(number),
   quantityMax: orNull(number),
   unit: orNull(text),
   note: orNull(text),
-  adaptation: orNull(shape({ kind: oneOf('replace', 'remove', 'add'), text })),
-  group: orNull(text),
-} satisfies Record<keyof Recipe['ingredients'][number], Check>);
+} satisfies Record<keyof Ingredient, Check>;
 
-const isRecipe = shape({
+const isVariant = anyOf(
+  shape({ kind: oneOf('replace'), by: listOf(shape(INGREDIENT)) }),
+  shape({ kind: oneOf('remove', 'add') }),
+  shape({ kind: oneOf('unclear'), text }),
+);
+
+const isLine = shape({
+  ...INGREDIENT,
+  variant: optional(orNull(isVariant)),
+  adaptation: optional(orNull(shape({ kind: oneOf('replace', 'remove', 'add'), text }))),
+  group: orNull(text),
+} satisfies Record<keyof StoredLine, Check>);
+
+const isRecipeShape = shape({
   id: (value) => filled(value) && !(value as string).includes('/'),
   title: filled,
   category: filled,
@@ -64,6 +85,8 @@ const isRecipe = shape({
   cookedOn: listOf(text),
 } satisfies Record<keyof Recipe, Check>);
 
+const isRecipe = (value: unknown): value is StoredRecipe => isRecipeShape(value);
+
 export const isExport = (value: unknown): value is { version: unknown; recipes: unknown } =>
   shape({ format: oneOf(EXPORT_FORMAT) })(value);
 
@@ -79,6 +102,6 @@ export const readExport = ({
     return fail('import-too-recent');
   }
   return Array.isArray(recipes) && recipes.length > 0 && recipes.every(isRecipe)
-    ? ok(recipes as Recipe[])
+    ? ok(recipes.map((stored) => new RecipeUpgrade(stored).recipe))
     : fail('import-not-recognized');
 };

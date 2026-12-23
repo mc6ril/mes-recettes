@@ -1,6 +1,6 @@
 import { exportRecipes } from '@/core/recettes/exportRecipes';
 import { parseRecipeFile } from '@/core/recettes/importRecipes';
-import { line, recipe } from '../support/fixtures';
+import { ingredient, line, recipe } from '../support/fixtures';
 
 const source = {
   id: 'cake',
@@ -24,7 +24,7 @@ const source = {
       quantiteMax: null,
       unite: 'g',
       note: null,
-      adaptation: '40g ou 1cs max',
+      adaptation: '40g',
     },
     {
       ingredientId: 'miel',
@@ -76,9 +76,9 @@ describe('parseRecipeFile', () => {
             lastCooked: '2023-08',
             freeNote: '',
             ingredients: [
-              { adaptation: { kind: 'replace', text: '40 g ou 1 c. à s. max' } },
-              { adaptation: { kind: 'remove', text: '' } },
-              { adaptation: { kind: 'add', text: '' } },
+              { variant: { kind: 'replace', by: [{ ingredientId: 'sucre', quantity: 40, unit: 'g' }] } },
+              { variant: { kind: 'remove' } },
+              { variant: { kind: 'add' } },
             ],
           },
         ],
@@ -92,7 +92,7 @@ describe('parseRecipeFile', () => {
     ['[]', 'import-not-recognized'],
     ['[{"titre":"x"}]', 'import-not-recognized'],
     ['{"format":"mes-recettes","version":1,"recipes":[{"id":"x"}]}', 'import-not-recognized'],
-    ['{"format":"mes-recettes","version":2,"recipes":[]}', 'import-too-recent'],
+    ['{"format":"mes-recettes","version":3,"recipes":[]}', 'import-too-recent'],
   ])('refuse « %s »', (text, code) => {
     expect(parseRecipeFile(text)).toMatchObject({ ok: false, error: { code } });
   });
@@ -108,12 +108,21 @@ describe('exportRecipes', () => {
       cookedOn: ['2023-08', '2026-12-23'],
       lastCooked: '2026-12-23',
       nutrition: { kcal: 1, carbs: 2, protein: 3, fat: 4 },
-      ingredients: [line({ adaptation: { kind: 'replace', text: '40 g' } })],
+      ingredients: [line({ variant: { kind: 'replace', by: [ingredient({ quantity: 40 })] } })],
     });
     const cake = recipe({ id: 'cake', title: 'Cake' });
     expect(parseRecipeFile(exportRecipes([quiche, cake], new Date(2026, 11, 23)))).toEqual({
       ok: true,
       value: { complete: true, recipes: [cake, quiche] },
+    });
+  });
+
+  it('relit une sauvegarde faite avant les variantes structurées', () => {
+    const { variant: _variant, ...stored } = line();
+    const old = { ...recipe(), ingredients: [{ ...stored, adaptation: { kind: 'remove', text: '' } }] };
+    expect(parseRecipeFile(JSON.stringify({ format: 'mes-recettes', version: 1, recipes: [old] }))).toEqual({
+      ok: true,
+      value: { complete: true, recipes: [recipe({ ingredients: [line({ variant: { kind: 'remove' } })] })] },
     });
   });
 });

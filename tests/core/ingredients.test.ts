@@ -1,6 +1,6 @@
 import { findIngredient, searchIngredients } from '@/core/ingredients/catalogue';
 import { ingredientToText, parseIngredientLine } from '@/core/recettes/parseIngredient';
-import { line } from '../support/fixtures';
+import { ingredient } from '../support/fixtures';
 
 describe('findIngredient', () => {
   it.each([
@@ -57,7 +57,7 @@ describe('parseIngredientLine', () => {
   });
 
   it('se relit sans perte', () => {
-    const original = line({
+    const original = ingredient({
       name: 'pâte de tahin',
       ingredientId: 'pate-de-tahin',
       quantity: 0.5,

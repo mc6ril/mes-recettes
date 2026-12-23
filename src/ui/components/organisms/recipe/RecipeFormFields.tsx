@@ -8,7 +8,7 @@ import { Input, Select, Textarea } from '@/ui/components/atoms/fields';
 import Text from '@/ui/components/atoms/Text';
 import Field from '@/ui/components/molecules/Field';
 import { MEAL_LABELS } from '@/ui/labels/recipe';
-import IngredientPreview from './IngredientPreview';
+import IngredientEditor from './IngredientEditor';
 
 const MEALS = Object.keys(MEAL_LABELS) as Meal[];
 
@@ -65,20 +65,7 @@ const RecipeFormFields = ({ form, onChange, categories }: RecipeFormFieldsProps)
           <Input value={form.prepMinutes} onChange={set('prepMinutes')} inputMode="numeric" />
         </Field>
       </div>
-      <div className="grid gap-5 lg:grid-cols-2">
-        <Field
-          label="Ingrédients"
-          hint="Un par ligne, comme sur une fiche : 150 g farine, 1/2 botte de persil."
-        >
-          <Textarea
-            value={form.ingredients}
-            onChange={set('ingredients')}
-            rows={8}
-            placeholder={'150 g farine\n3 œufs'}
-          />
-        </Field>
-        <IngredientPreview text={form.ingredients} />
-      </div>
+      <IngredientEditor rows={form.ingredients} onChange={set('ingredients')} />
       <Field
         label="Étapes"
         hint="Laisse une ligne vide entre deux étapes. **Entre étoiles**, le texte passe en gras."

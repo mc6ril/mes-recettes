@@ -27,6 +27,8 @@ const MESSAGES: Record<AppErrorCode, string> = {
   'invitation-already-member': 'Tu fais déjà partie de ce foyer.',
   'recipe-title-empty': 'Donne un titre à la recette.',
   'recipe-ingredients-empty': 'Ajoute au moins un ingrédient.',
+  'recipe-variant-empty': 'Indique par quoi remplacer l’ingrédient, ou annule sa variante.',
+  'recipe-variant-unknown': 'Choisis l’ingrédient de la variante dans la liste proposée.',
   'recipe-steps-empty': 'Ajoute au moins une étape.',
   'recipe-number-invalid': 'Les portions et les temps s’écrivent en nombres entiers.',
   'recipe-not-found': 'Cette recette n’existe plus.',

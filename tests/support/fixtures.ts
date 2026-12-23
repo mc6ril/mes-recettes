@@ -1,13 +1,18 @@
-import type { IngredientLine, Recipe } from '@/core/recettes/model';
+import type { Ingredient, IngredientLine, Recipe } from '@/core/recettes/model';
 
-export const line = (overrides: Partial<IngredientLine> = {}): IngredientLine => ({
+export const ingredient = (overrides: Partial<Ingredient> = {}): Ingredient => ({
   ingredientId: 'farine',
   name: 'farine',
   quantity: 100,
   quantityMax: null,
   unit: 'g',
   note: null,
-  adaptation: null,
+  ...overrides,
+});
+
+export const line = (overrides: Partial<IngredientLine> = {}): IngredientLine => ({
+  ...ingredient(),
+  variant: null,
   group: null,
   ...overrides,
 });

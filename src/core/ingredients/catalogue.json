@@ -108,6 +108,7 @@
     "aliases": ["champignons"]
   },
   { "id": "chapelure", "name": "chapelure", "aisle": "Épicerie salée" },
+  { "id": "chapelure-complete", "name": "chapelure complète", "aisle": "Épicerie salée" },
   { "id": "cheddar", "name": "cheddar", "aisle": "Crèmerie et fromages", "aliases": ["cheddar râpé"] },
   {
     "id": "chevre-frais",
@@ -155,6 +156,12 @@
   { "id": "copeaux-de-noix-de-coco", "name": "copeaux de noix de coco", "aisle": "Épicerie sucrée" },
   { "id": "coppa", "name": "coppa", "aisle": "Viandes et charcuterie", "aliases": ["coppa corse"] },
   { "id": "coquillettes", "name": "coquillettes", "aisle": "Épicerie salée" },
+  {
+    "id": "coquillettes-completes",
+    "name": "coquillettes complètes",
+    "aisle": "Épicerie salée",
+    "aliases": ["coquillettes semi-complètes"]
+  },
   { "id": "coriandre", "name": "coriandre", "aisle": "Herbes fraîches" },
   { "id": "coriandre-en-poudre", "name": "coriandre en poudre", "aisle": "Épices et condiments" },
   { "id": "corn-flakes", "name": "corn-flakes", "aisle": "Épicerie salée" },
@@ -185,6 +192,12 @@
     "name": "crème fraîche épaisse",
     "aisle": "Crèmerie et fromages",
     "aliases": ["crème fraîche épaisse légère", "crème fraîche épaisse 15%"]
+  },
+  {
+    "id": "creme-fraiche-epaisse-5",
+    "name": "crème fraîche épaisse 5%",
+    "aisle": "Crèmerie et fromages",
+    "aliases": ["crème fraîche épaisse 5 %", "crème fraîche épaisse allégée 5%"]
   },
   {
     "id": "creme-fraiche-fluide",
@@ -256,6 +269,12 @@
   { "id": "estragon", "name": "estragon", "aisle": "Herbes fraîches", "aliases": ["estragon ou cerfeuil"] },
   { "id": "farine", "name": "farine", "aisle": "Épicerie salée", "aliases": ["farine t55"] },
   { "id": "farine-complete", "name": "farine complète", "aisle": "Épicerie salée" },
+  {
+    "id": "farine-d-epeautre-integrale",
+    "name": "farine d'épeautre intégrale",
+    "aisle": "Épicerie salée",
+    "aliases": ["farine d'épeautre", "farine d'épeautre complète"]
+  },
   { "id": "farine-de-pois-chiche", "name": "farine de pois chiche", "aisle": "Épicerie salée" },
   { "id": "farine-de-sarrasin", "name": "farine de sarrasin", "aisle": "Épicerie salée" },
   { "id": "fecule-de-mais", "name": "fécule de maïs", "aisle": "Épicerie salée", "aliases": ["maïzena"] },
@@ -592,6 +611,12 @@
     "aliases": ["orange non traitée", "oranges"]
   },
   { "id": "orecchiette", "name": "orecchiette", "aisle": "Épicerie salée", "aliases": ["pâtes orecchiette"] },
+  {
+    "id": "orecchiette-completes",
+    "name": "orecchiette complètes",
+    "aisle": "Épicerie salée",
+    "aliases": ["pâtes orecchiette complètes"]
+  },
   { "id": "orge-monde-precuit", "name": "orge mondé précuit", "aisle": "Épicerie salée" },
   { "id": "origan-frais", "name": "origan frais", "aisle": "Herbes fraîches" },
   { "id": "origan-seche", "name": "origan séché", "aisle": "Épices et condiments", "aliases": ["origan"] },
@@ -648,7 +673,7 @@
   },
   { "id": "pancetta", "name": "pancetta", "aisle": "Viandes et charcuterie", "aliases": ["pancetta séchée"] },
   { "id": "panisse", "name": "panisse", "aisle": "Crèmerie et fromages" },
-  { "id": "paprika", "name": "paprika", "aisle": "Épices et condiments" },
+  { "id": "paprika", "name": "paprika", "aisle": "Épices et condiments", "aliases": ["paprika doux"] },
   { "id": "paprika-fume", "name": "paprika fumé", "aisle": "Épices et condiments" },
   { "id": "parfum-au-choix", "name": "parfum au choix", "aisle": "Autre", "aliases": ["parfum à volonté"] },
   { "id": "parmesan", "name": "parmesan", "aisle": "Crèmerie et fromages", "aliases": ["parmesan râpé"] },
@@ -714,6 +739,18 @@
       "petit-suisses nature",
       "petit suisses"
     ]
+  },
+  {
+    "id": "petit-suisse-0",
+    "name": "petit-suisse 0%",
+    "aisle": "Crèmerie et fromages",
+    "aliases": ["petits-suisses 0%", "petit-suisse 0 %"]
+  },
+  {
+    "id": "petit-suisse-3",
+    "name": "petit-suisse 3%",
+    "aisle": "Crèmerie et fromages",
+    "aliases": ["petits-suisses 3%", "petit-suisse 3 %"]
   },
   {
     "id": "piece-de-boeuf",

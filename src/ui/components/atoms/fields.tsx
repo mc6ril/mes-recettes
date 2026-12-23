@@ -7,6 +7,7 @@ const CONTROL =
   'w-full rounded-md border border-line-strong bg-surface px-3.5 text-ink placeholder:text-ink-muted focus:border-accent focus:outline-2 focus:outline-offset-0 focus:outline-accent/40';
 
 type InputProps = {
+  id?: string;
   value: string;
   onChange: (value: string) => void;
   type?: 'text' | 'email' | 'search' | 'password';
@@ -16,17 +17,53 @@ type InputProps = {
   enterKeyHint?: 'done' | 'search' | 'next';
   list?: string;
   label?: string;
+  invalid?: boolean;
+  describedBy?: string;
+  onBlur?: () => void;
+  /** Remplace l'envoi du formulaire par la touche Entrée. */
+  onEnter?: () => void;
+  /** Reçoit un collage de plusieurs lignes, qu'un champ simple mettrait bout à bout. */
+  onPasteLines?: (lines: string[]) => void;
   className?: string;
 };
 
-export const Input = ({ value, onChange, type = 'text', label, className, ...rest }: InputProps) => (
+export const Input = ({
+  value,
+  onChange,
+  type = 'text',
+  label,
+  invalid,
+  describedBy,
+  onEnter,
+  onPasteLines,
+  className,
+  ...rest
+}: InputProps) => (
   <input
     {...rest}
     type={type}
     value={value}
     aria-label={label}
+    aria-invalid={invalid || undefined}
+    aria-describedby={describedBy}
     onChange={(event) => onChange(event.target.value)}
-    className={cx(CONTROL, 'h-11', className)}
+    onKeyDown={(event) => {
+      if (onEnter && event.key === 'Enter' && !event.nativeEvent.isComposing) {
+        event.preventDefault();
+        onEnter();
+      }
+    }}
+    onPaste={(event) => {
+      const lines = event.clipboardData
+        .getData('text')
+        .split(/\r?\n/)
+        .filter((line) => line.trim() !== '');
+      if (onPasteLines && lines.length > 1) {
+        event.preventDefault();
+        onPasteLines(lines);
+      }
+    }}
+    className={cx(CONTROL, 'h-11', invalid && 'border-danger', className)}
   />
 );
 

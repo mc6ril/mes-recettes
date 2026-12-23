@@ -28,7 +28,11 @@ const Segmented = <T extends string>({ label, value, onChange, options }: Segmen
           )}
         >
           {option.value === value && (
-            <motion.span layoutId={id} className="absolute inset-0 rounded-sm bg-surface shadow-xs" />
+            <motion.span
+              layoutId={id}
+              layoutDependency={value}
+              className="absolute inset-0 rounded-sm bg-surface shadow-xs"
+            />
           )}
           <span className="relative">{option.label}</span>
         </button>

@@ -1,5 +1,6 @@
 import type { RecipeSort } from '@/core/recettes/filters';
-import type { Adaptation, Balance, IngredientLine, Meal, Recipe } from '@/core/recettes/model';
+import type { VariantForm } from '@/core/recettes/form';
+import type { Balance, Ingredient, Meal, Recipe } from '@/core/recettes/model';
 import { MONTH_NAMES } from '@/core/recettes/season';
 import { formatRange, scale } from '@/core/shared/quantity';
 
@@ -24,16 +25,25 @@ export const BALANCE_LABELS: Record<Balance, string> = {
 export const servingsLabel = (servings: number, unit: string): string =>
   servings < 2 && unit.endsWith('s') ? unit.slice(0, -1) : unit;
 
-export const quantityLabel = (line: IngredientLine, servings: number, base: number | null): string =>
+export const quantityLabel = (line: Ingredient, servings: number, base: number | null): string =>
   formatRange(scale(line.quantity, servings, base), scale(line.quantityMax, servings, base), line.unit);
 
-/** « d'aneth », « de miel » après une unité ; le nom seul sinon. */
-export const adaptationLabel = ({ kind, text }: Adaptation, name: string): string => {
-  if (kind === 'add') {
-    return 'Seulement dans votre variante';
-  }
-  return kind === 'remove' ? `Votre variante : sans ${name.toLowerCase()}` : `Votre variante : ${text}`;
+export const STRUCK_LABELS = {
+  replaced: 'remplacé dans votre variante',
+  removed: 'retiré de votre variante',
 };
+
+export const VARIANT_CHOICES: { value: VariantForm['kind']; label: string }[] = [
+  { value: 'replace', label: 'Remplacer' },
+  { value: 'remove', label: 'Retirer' },
+  { value: 'add', label: 'Ajout' },
+];
+
+/** Lecture de la saisie : on voit tout de suite une quantité mal comprise. */
+export const entryHintLabel = (ingredient: Ingredient | null, aisle: string | null): string =>
+  ingredient
+    ? `${formatRange(ingredient.quantity, ingredient.quantityMax, ingredient.unit) || 'Sans quantité'} · ${aisle}`
+    : '';
 
 const monthYear = (key: string): string => {
   const [year, month] = key.split('-');

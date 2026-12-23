@@ -40,7 +40,7 @@ test('s’inscrire, importer ses fiches et lire une recette', async ({ page }) =
 
   await expect(page.getByRole('heading', { name: 'Cake au citron' })).toBeVisible();
   await expect(page.getByText('Faite pour la dernière fois en août 2023')).toBeVisible();
-  await expect(page.getByText('Votre variante : 40 g')).toBeVisible();
+  await expect(page.getByRole('listitem').filter({ hasText: 'au lieu de' })).toContainText('80 g 40 g');
   await expect(page.getByText('200 g', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Plus de portions' }).click();
   await expect(page.getByText('250 g', { exact: true })).toBeVisible();
@@ -122,7 +122,9 @@ test('écrire une recette puis la cuisiner', async ({ page }) => {
   await page.getByRole('button', { name: 'Nouvelle recette' }).click();
   await page.getByLabel('Titre').fill('Riz au lait');
   await page.getByLabel('Catégorie').fill('Desserts');
-  await page.getByLabel('Ingrédients').fill('100 g riz rond de Camargue\n1/2 l lait');
+  await page.getByLabel('Ingrédient 1', { exact: true }).fill('100 g riz rond de Camargue');
+  await page.keyboard.press('Enter');
+  await page.getByLabel('Ingrédient 2', { exact: true }).fill('1/2 l lait');
   await page.getByLabel('Étapes').fill('Portez le lait à ébullition.\n\nLaissez cuire 25 min.');
   await page.getByRole('button', { name: 'Enregistrer la recette' }).click();
 
@@ -134,6 +136,34 @@ test('écrire une recette puis la cuisiner', async ({ page }) => {
   await expect(page.getByText(/2[45]:\d\d/)).toBeVisible();
   await page.getByRole('button', { name: 'C’est prêt' }).click();
   await expect(page.getByText(/Faite pour la dernière fois le/)).toBeVisible();
+});
+
+test('remplacer un ingrédient par deux autres, jusque dans les courses', async ({ page }) => {
+  await openKitchen(page);
+  await page.getByRole('link', { name: 'Quiche aux poireaux' }).click();
+  await page.getByRole('button', { name: 'Modifier' }).click();
+  await page.getByRole('button', { name: 'Variante de l’ingrédient 2' }).click();
+  const first = page.getByLabel('Remplaçant 1 de l’ingrédient 2', { exact: true });
+  await expect(first).toHaveValue('50 g farine');
+  await first.fill('3 kumquats confits');
+  await page.getByRole('button', { name: 'Enregistrer la recette' }).click();
+  await expect(page.getByText('Choisis l’ingrédient de la variante dans la liste proposée.')).toBeVisible();
+  await first.fill('30 g farine complète');
+  await page.getByRole('button', { name: 'Ajouter un remplaçant' }).click();
+  await page.getByLabel('Remplaçant 2 de l’ingrédient 2', { exact: true }).fill('20 g poudre d’amandes');
+  await page.getByRole('button', { name: 'Enregistrer la recette' }).click();
+
+  await expect(page.getByRole('heading', { name: 'Quiche aux poireaux' })).toBeVisible();
+  await expect(page.getByText('remplacé dans votre variante')).toBeAttached();
+  await expect(page.getByRole('listitem').filter({ hasText: 'Farine complète' })).toContainText('30 g');
+  await page
+    .getByRole('button', { name: /courses/i })
+    .first()
+    .click();
+  await page.getByRole('link', { name: 'Courses' }).click();
+  await expect(page.getByRole('checkbox', { name: 'Farine complète, 30 g' })).toBeVisible();
+  await expect(page.getByRole('checkbox', { name: "Poudre d'amandes, 20 g" })).toBeVisible();
+  await expect(page.getByRole('checkbox', { name: 'Farine, 50 g' })).toHaveCount(0);
 });
 
 test('exporter, modifier, puis restaurer la sauvegarde', async ({ page }) => {

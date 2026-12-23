@@ -1,7 +1,7 @@
 import type { Recipe } from './model';
 
 export const EXPORT_FORMAT = 'mes-recettes';
-export const EXPORT_VERSION = 1;
+export const EXPORT_VERSION = 2;
 
 /** Sauvegarde complète, que l'import relit telle quelle. */
 export const exportRecipes = (recipes: Recipe[], now: Date): string =>

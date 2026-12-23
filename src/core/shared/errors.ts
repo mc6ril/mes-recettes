@@ -25,6 +25,8 @@ export const APP_ERROR_CODES = [
   'invitation-already-member',
   'recipe-title-empty',
   'recipe-ingredients-empty',
+  'recipe-variant-empty',
+  'recipe-variant-unknown',
   'recipe-steps-empty',
   'recipe-number-invalid',
   'recipe-not-found',
