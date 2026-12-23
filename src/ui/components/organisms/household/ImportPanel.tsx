@@ -1,13 +1,18 @@
 import { FileUp } from 'lucide-react';
 import { motion } from 'motion/react';
-import { type ChangeEvent, useRef } from 'react';
+import { type ChangeEvent, useRef, useState } from 'react';
 import { useImport } from '@/hooks/useImport';
 import Button from '@/ui/components/atoms/Button';
+import Checkbox from '@/ui/components/atoms/Checkbox';
 import Text from '@/ui/components/atoms/Text';
 import Notice from '@/ui/components/molecules/Notice';
+import { importedLabel } from '@/ui/labels/transfer';
 
-/** Import de recettes.json, avec avancement ; utilisable seul ou dans la page du foyer. */
-const ImportPanel = () => {
+type ImportPanelProps = { replaceable?: boolean };
+
+/** Import d'un fichier, avec avancement ; `replaceable` quand le carnet contient déjà des recettes. */
+const ImportPanel = ({ replaceable = false }: ImportPanelProps) => {
+  const [replace, setReplace] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const { pending, error, progress, report, importFile } = useImport();
 
@@ -15,7 +20,8 @@ const ImportPanel = () => {
     const file = event.target.files?.[0];
     event.target.value = '';
     if (file) {
-      importFile(file);
+      importFile(file, replace);
+      setReplace(false);
     }
   };
 
@@ -30,6 +36,21 @@ const ImportPanel = () => {
         tabIndex={-1}
         aria-label="Fichier de recettes"
       />
+      {replaceable && (
+        <div className="flex flex-col gap-1">
+          <Checkbox
+            label="Mettre à jour les recettes déjà présentes"
+            checked={replace}
+            onChange={setReplace}
+          />
+          {replace && (
+            <Text variant="muted">
+              Une sauvegarde de l’app remplace toute la recette, vos notes comprises. Le fichier des fiches
+              Word ne corrige que les titres.
+            </Text>
+          )}
+        </div>
+      )}
       <Button variant="primary" icon={FileUp} onClick={() => input.current?.click()} loading={pending}>
         Importer un fichier
       </Button>
@@ -47,12 +68,7 @@ const ImportPanel = () => {
           </Text>
         </div>
       )}
-      {report && (
-        <Notice tone="success">
-          {report.added} recettes importées
-          {report.skipped > 0 && `, ${report.skipped} déjà présentes et laissées telles quelles`}.
-        </Notice>
-      )}
+      {report && <Notice tone="success">{importedLabel(report)}</Notice>}
       {error && <Notice tone="error">{error}</Notice>}
     </div>
   );

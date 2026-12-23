@@ -103,7 +103,7 @@ export const fakeRecipes = () => {
       return ok(undefined);
     },
     saveAll: async (householdId, recipes, onProgress) => {
-      calls.push(['saveAll', householdId, recipes.length]);
+      calls.push(['saveAll', householdId, recipes]);
       onProgress(recipes.length);
       return ok(undefined);
     },

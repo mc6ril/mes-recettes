@@ -31,6 +31,7 @@ export const APP_ERROR_CODES = [
   'extra-name-empty',
   'import-not-json',
   'import-not-recognized',
+  'import-too-recent',
   'file-unreadable',
   'sync-offline',
   'sync-permission-denied',

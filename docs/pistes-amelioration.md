@@ -6,12 +6,11 @@ Légende : **Effort** S (< ½ journée), M (1 à 2 jours). **Priorité** 1 = à 
 
 ## 1. Données et sécurité
 
-| #   | Piste                 | Constat                                                                                             | Proposition                                                   | Effort | Priorité |
-| --- | --------------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- | ------ | -------- |
-| D1  | Export des recettes   | Plan Spark : la base n'est pas sauvegardée. Ce qui est ajouté depuis l'import n'existe qu'en ligne. | Bouton « Exporter » dans Foyer, au format que l'import relit. | S      | 1        |
-| D2  | Inscriptions ouvertes | N'importe qui peut créer un compte et consommer le quota gratuit. Il ne voit pas nos recettes.      | Fermer la création de comptes dans la console Firebase.       | S      | 1        |
-| D3  | Version des données   | Aucun numéro de version sur les recettes : un changement de forme casserait les anciennes fiches.   | `schemaVersion` et migrations, comme « Mes finances ».        | M      | 2        |
-| D4  | Suppression de compte | Impossible depuis l'app.                                                                            | Reprendre le parcours de « Mes finances ».                    | M      | 3        |
+| #   | Piste                 | Constat                                                                                           | Proposition                                             | Effort | Priorité |
+| --- | --------------------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------- | ------ | -------- |
+| D2  | Inscriptions ouvertes | N'importe qui peut créer un compte et consommer le quota gratuit. Il ne voit pas nos recettes.    | Fermer la création de comptes dans la console Firebase. | S      | 1        |
+| D3  | Version des données   | Aucun numéro de version sur les recettes : un changement de forme casserait les anciennes fiches. | `schemaVersion` et migrations, comme « Mes finances ».  | M      | 2        |
+| D4  | Suppression de compte | Impossible depuis l'app.                                                                          | Reprendre le parcours de « Mes finances ».              | M      | 3        |
 
 ## 2. Code
 

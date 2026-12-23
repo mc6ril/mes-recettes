@@ -1,4 +1,6 @@
+import { exportRecipes } from '@/core/recettes/exportRecipes';
 import { parseRecipeFile } from '@/core/recettes/importRecipes';
+import { line, recipe } from '../support/fixtures';
 
 const source = {
   id: 'cake',
@@ -60,24 +62,27 @@ describe('parseRecipeFile', () => {
     const result = parseRecipeFile(JSON.stringify([source]));
     expect(result).toMatchObject({
       ok: true,
-      value: [
-        {
-          title: 'Cake',
-          balance: 'mixte',
-          drink: 'un thé.',
-          healthNotes: ['À limiter'],
-          suggestions: ['80 g jambon'],
-          nutrition: { kcal: 1300, carbs: 150, protein: 80, fat: 30 },
-          cookedOn: ['2023-08'],
-          lastCooked: '2023-08',
-          freeNote: '',
-          ingredients: [
-            { adaptation: { kind: 'replace', text: '40 g ou 1 c. à s. max' } },
-            { adaptation: { kind: 'remove', text: '' } },
-            { adaptation: { kind: 'add', text: '' } },
-          ],
-        },
-      ],
+      value: {
+        complete: false,
+        recipes: [
+          {
+            title: 'Cake',
+            balance: 'mixte',
+            drink: 'un thé.',
+            healthNotes: ['À limiter'],
+            suggestions: ['80 g jambon'],
+            nutrition: { kcal: 1300, carbs: 150, protein: 80, fat: 30 },
+            cookedOn: ['2023-08'],
+            lastCooked: '2023-08',
+            freeNote: '',
+            ingredients: [
+              { adaptation: { kind: 'replace', text: '40 g ou 1 c. à s. max' } },
+              { adaptation: { kind: 'remove', text: '' } },
+              { adaptation: { kind: 'add', text: '' } },
+            ],
+          },
+        ],
+      },
     });
   });
 
@@ -86,7 +91,29 @@ describe('parseRecipeFile', () => {
     ['{}', 'import-not-recognized'],
     ['[]', 'import-not-recognized'],
     ['[{"titre":"x"}]', 'import-not-recognized'],
+    ['{"format":"mes-recettes","version":1,"recipes":[{"id":"x"}]}', 'import-not-recognized'],
+    ['{"format":"mes-recettes","version":2,"recipes":[]}', 'import-too-recent'],
   ])('refuse « %s »', (text, code) => {
     expect(parseRecipeFile(text)).toMatchObject({ ok: false, error: { code } });
+  });
+});
+
+describe('exportRecipes', () => {
+  it('se relit à l’identique, notes et réalisations comprises, dans l’ordre des titres', () => {
+    const quiche = recipe({
+      id: 'quiche',
+      title: 'Quiche',
+      freeNote: 'Moins de sel',
+      healthNotes: ['Petite part'],
+      cookedOn: ['2023-08', '2026-12-23'],
+      lastCooked: '2026-12-23',
+      nutrition: { kcal: 1, carbs: 2, protein: 3, fat: 4 },
+      ingredients: [line({ adaptation: { kind: 'replace', text: '40 g' } })],
+    });
+    const cake = recipe({ id: 'cake', title: 'Cake' });
+    expect(parseRecipeFile(exportRecipes([quiche, cake], new Date(2026, 11, 23)))).toEqual({
+      ok: true,
+      value: { complete: true, recipes: [cake, quiche] },
+    });
   });
 });

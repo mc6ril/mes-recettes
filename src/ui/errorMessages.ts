@@ -33,6 +33,8 @@ const MESSAGES: Record<AppErrorCode, string> = {
   'extra-name-empty': 'Écris l’article à ajouter.',
   'import-not-json': 'Ce fichier n’est pas un fichier JSON valide.',
   'import-not-recognized': 'Ce fichier ne contient pas de recettes au format attendu.',
+  'import-too-recent':
+    'Ce fichier vient d’une version plus récente de l’app. Recharge la page et recommence.',
   'file-unreadable': 'Impossible de lire ce fichier.',
   'sync-offline': 'Le serveur ne répond pas. Vérifie la connexion et recommence.',
   'sync-permission-denied': 'Accès refusé par la base. Les règles Firestore sont-elles déployées ?',

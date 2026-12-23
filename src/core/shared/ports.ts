@@ -19,6 +19,10 @@ export interface TextFileReaderInterface {
   read(file: Blob): Promise<Result<string>>;
 }
 
+export interface FileDownloadInterface {
+  save(file: { name: string; content: string }): void;
+}
+
 /** Partage d'un lien : feuille de partage du téléphone, sinon presse-papiers. */
 export interface LinkSharerInterface {
   share(link: { title: string; url: string }): Promise<'shared' | 'copied' | 'cancelled'>;
