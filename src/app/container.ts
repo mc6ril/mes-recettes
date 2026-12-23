@@ -1,6 +1,7 @@
 import { createFirebaseAuthGateway } from '@/adapters/auth/firebaseAuth';
 import { registerAppUpdate } from '@/adapters/browser/appUpdate';
 import { browserCookingDevice } from '@/adapters/browser/cookingDevice';
+import { browserFileDownload } from '@/adapters/browser/fileDownload';
 import { browserLinkSharer } from '@/adapters/browser/linkSharer';
 import { browserTextFileReader } from '@/adapters/browser/textFileReader';
 import { firebaseApp } from '@/adapters/firebase/firebaseApp';
@@ -60,6 +61,7 @@ export const createContainer = () => {
       store: kitchen,
       recipes: recipeRepository,
       shopping: shoppingRepository,
+      download: browserFileDownload,
       now,
     }),
     shopping: createShoppingUseCases({ store: kitchen, shopping: shoppingRepository, newId: randomId }),

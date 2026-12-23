@@ -1,4 +1,11 @@
-import { categoriesOf, filterRecipes, NO_FILTERS, sortRecipes } from '@/core/recettes/filters';
+import {
+  categoriesOf,
+  filterRecipes,
+  NO_FILTERS,
+  RECIPE_SORTS,
+  reversedSort,
+  sortRecipes,
+} from '@/core/recettes/filters';
 import { isInSeason, seasonLabel } from '@/core/recettes/season';
 import { line, recipe } from '../support/fixtures';
 
@@ -53,13 +60,25 @@ describe('filterRecipes', () => {
 });
 
 describe('sortRecipes', () => {
-  it('remonte les recettes oubliées, celles sans date à la fin', () => {
+  it.each([
+    ['title', ['cookies', 'gaspacho', 'veloute']],
+    ['titleReversed', ['veloute', 'gaspacho', 'cookies']],
+    ['quickest', ['gaspacho', 'veloute', 'cookies']],
+    ['longest', ['cookies', 'veloute', 'gaspacho']],
+  ] as const)('classe selon « %s »', (sort, expected) => {
+    expect(ids(sortRecipes(all, sort))).toEqual(expected);
+  });
+
+  it('garde les recettes sans date à la fin, dans les deux sens', () => {
+    expect(ids(sortRecipes(all, 'recent'))).toEqual(['veloute', 'cookies', 'gaspacho']);
     expect(ids(sortRecipes(all, 'forgotten'))).toEqual(['cookies', 'veloute', 'gaspacho']);
   });
 
-  it('classe par titre à la française et par durée', () => {
-    expect(ids(sortRecipes(all, 'title'))).toEqual(['cookies', 'gaspacho', 'veloute']);
-    expect(ids(sortRecipes(all, 'quickest'))).toEqual(['gaspacho', 'veloute', 'cookies']);
+  it('revient au tri de départ quand on inverse deux fois', () => {
+    for (const sort of RECIPE_SORTS) {
+      expect(reversedSort(sort)).not.toBe(sort);
+      expect(reversedSort(reversedSort(sort))).toBe(sort);
+    }
   });
 });
 

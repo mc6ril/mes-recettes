@@ -1,4 +1,5 @@
 import { adaptationLabel, lastCookedLabel, servingsLabel } from '@/ui/labels/recipe';
+import { importedLabel } from '@/ui/labels/transfer';
 import { recipe } from '../support/fixtures';
 
 it('dit quand la recette a été faite, avec ou sans le jour', () => {
@@ -18,4 +19,11 @@ it('explique la variante en toutes lettres', () => {
 it('accorde les portions', () => {
   expect(servingsLabel(1, 'personnes')).toBe('personne');
   expect(servingsLabel(4, 'personnes')).toBe('personnes');
+});
+
+it('résume un import sans parler de ce qui n’a pas eu lieu', () => {
+  expect(importedLabel({ added: 3, updated: 0, skipped: 0 })).toBe('3 recettes importées.');
+  expect(importedLabel({ added: 0, updated: 40, skipped: 1 })).toBe(
+    '40 recettes mises à jour, 1 recette inchangée.',
+  );
 });

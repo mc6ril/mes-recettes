@@ -1,5 +1,6 @@
 import { fail, ok, type Result } from '../shared/errors';
 import type { Adaptation, Balance, IngredientLine, Meal, Recipe } from './model';
+import { isExport, readExport } from './readExport';
 
 /** Fiche telle que produite par la conversion des fichiers Word (recettes.json). */
 type SourceIngredient = {
@@ -134,14 +135,21 @@ const parseJson = (text: string): Result<unknown> => {
   }
 };
 
+/** `complete` : sauvegarde de l'app, avec notes et modifications ; faux pour les fiches Word. */
+export type RecipeFile = { complete: boolean; recipes: Recipe[] };
+
 /** Tout ou rien : une seule fiche illisible refuse le fichier. */
-export const parseRecipeFile = (text: string): Result<Recipe[]> => {
+export const parseRecipeFile = (text: string): Result<RecipeFile> => {
   const parsed = parseJson(text);
   if (!parsed.ok) {
     return parsed;
   }
   const { value } = parsed;
+  if (isExport(value)) {
+    const recipes = readExport(value);
+    return recipes.ok ? ok({ complete: true, recipes: recipes.value }) : recipes;
+  }
   return Array.isArray(value) && value.length > 0 && value.every(isSource)
-    ? ok(value.map(toRecipe))
+    ? ok({ complete: false, recipes: value.map(toRecipe) })
     : fail('import-not-recognized');
 };

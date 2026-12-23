@@ -1,3 +1,4 @@
+import { exportRecipes } from '@/core/recettes/exportRecipes';
 import { emptyForm } from '@/core/recettes/form';
 import { KitchenStore } from '@/core/store/KitchenStore';
 import { createHouseholdUseCases } from '@/core/usecases/household';
@@ -31,11 +32,19 @@ const setup = (ready = true) => {
     });
   }
   const now = () => NOW;
+  const files: { name: string; content: string }[] = [];
   return {
     households,
     recipes,
     shopping,
-    recipe: createRecipeUseCases({ store, recipes: recipes.repository, shopping: shopping.repository, now }),
+    files,
+    recipe: createRecipeUseCases({
+      store,
+      recipes: recipes.repository,
+      shopping: shopping.repository,
+      download: { save: (file) => files.push(file) },
+      now,
+    }),
     courses: createShoppingUseCases({ store, shopping: shopping.repository, newId: () => 'n1' }),
     foyer: createHouseholdUseCases({
       store,
@@ -72,19 +81,58 @@ describe('recettes', () => {
     expect(shopping.calls).toEqual([['unselect', 'foyer', 'cake']]);
   });
 
-  it('importe seulement les recettes absentes, sauf demande contraire', async () => {
-    const { recipe: useCases, recipes } = setup();
-    const file = JSON.stringify(
-      ['cake', 'neuf'].map((id) => ({
-        id,
-        titre: id,
-        categorie: 'Desserts',
+  const wordFile = (...titles: string[]) =>
+    JSON.stringify(
+      titles.map((titre) => ({
+        id: titre.toLowerCase(),
+        titre,
+        categorie: 'Entrées',
         ingredients: [{ ingredientId: 'farine', nom: 'farine', quantite: 1, unite: 'g' }],
         etapes: ['x'],
       })),
     );
-    expect(await useCases.importFile(file, () => {})).toEqual({ ok: true, value: { added: 1, skipped: 1 } });
-    expect(recipes.calls).toEqual([['saveAll', 'foyer', 1]]);
+
+  it('importe seulement les recettes absentes, sauf demande contraire', async () => {
+    const { recipe: useCases, recipes } = setup();
+    expect(await useCases.importFile(wordFile('CAKE', 'Neuf'), { replace: false }, () => {})).toEqual({
+      ok: true,
+      value: { added: 1, updated: 0, skipped: 1 },
+    });
+    expect(recipes.calls).toMatchObject([['saveAll', 'foyer', [{ id: 'neuf' }]]]);
+  });
+
+  it('ne reprend que le titre d’une fiche Word déjà importée', async () => {
+    const { recipe: useCases, recipes } = setup();
+    expect(await useCases.importFile(wordFile('CAKE', 'Libre'), { replace: true }, () => {})).toMatchObject({
+      value: { added: 0, updated: 2, skipped: 0 },
+    });
+    expect(recipes.calls).toEqual([
+      [
+        'saveAll',
+        'foyer',
+        [
+          recipe({ id: 'cake', title: 'CAKE', servings: 6 }),
+          recipe({ id: 'libre', title: 'Libre', servings: null }),
+        ],
+      ],
+    ]);
+  });
+
+  it('restaure un export en entier et n’écrit que ce qui diffère', async () => {
+    const { recipe: useCases, recipes } = setup();
+    const cake = recipe({ id: 'cake', title: 'Cake', servings: 6, freeNote: 'Ancienne note' });
+    const file = exportRecipes([cake, recipe({ id: 'libre', servings: null })], NOW);
+    expect(await useCases.importFile(file, { replace: true }, () => {})).toMatchObject({
+      value: { added: 0, updated: 1, skipped: 1 },
+    });
+    expect(recipes.calls).toEqual([['saveAll', 'foyer', [cake]]]);
+  });
+
+  it('exporte les recettes du foyer dans un fichier daté', () => {
+    const { recipe: useCases, files } = setup();
+    expect(useCases.exportFile()).toEqual({ ok: true, value: 2 });
+    expect(files).toMatchObject([{ name: 'mes-recettes-2026-12-23.json' }]);
+    expect(setup(false).recipe.exportFile()).toMatchObject({ error: { code: 'household-not-ready' } });
   });
 
   it('échoue proprement avant l’ouverture du foyer', () => {

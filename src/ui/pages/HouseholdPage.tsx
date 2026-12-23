@@ -8,6 +8,7 @@ import Segmented from '@/ui/components/atoms/Segmented';
 import Text from '@/ui/components/atoms/Text';
 import Title from '@/ui/components/atoms/Title';
 import Notice from '@/ui/components/molecules/Notice';
+import ExportPanel from '@/ui/components/organisms/household/ExportPanel';
 import ImportPanel from '@/ui/components/organisms/household/ImportPanel';
 import MembersPanel from '@/ui/components/organisms/household/MembersPanel';
 import Panel from '@/ui/components/organisms/household/Panel';
@@ -29,8 +30,11 @@ const HouseholdPage = () => {
         Foyer
       </Title>
       <MembersPanel />
-      <Panel title="Importer des recettes" text="Les recettes déjà présentes ne sont pas remplacées.">
-        <ImportPanel />
+      <Panel title="Sauvegarder" text="Toutes vos recettes et vos notes dans un fichier à garder de côté.">
+        <ExportPanel />
+      </Panel>
+      <Panel title="Importer des recettes" text="Aucun doublon : une recette déjà présente est reconnue.">
+        <ImportPanel replaceable />
       </Panel>
       <Panel title="Apparence" text="Ce réglage ne concerne que cet appareil.">
         <Segmented label="Apparence" value={theme} onChange={setTheme} options={THEMES} />

@@ -27,6 +27,12 @@ test('s’inscrire, importer ses fiches et lire une recette', async ({ page }) =
   await createHousehold(page);
   await importRecipes(page);
 
+  const titles = page.getByRole('listitem').getByRole('heading', { level: 2 });
+  await expect(titles.first()).toHaveText('Cake au citron');
+  await page.getByRole('button', { name: 'Inverser le tri' }).click();
+  await expect(titles.first()).toHaveText('Salade de tomates');
+  await expect(page.getByLabel('Trier les recettes')).toHaveValue('titleReversed');
+
   await page.getByRole('searchbox').fill('citron');
   await expect(page.getByText('1 recette sur 3')).toBeVisible();
   await page.getByRole('link', { name: 'Cake au citron' }).click();
@@ -127,4 +133,32 @@ test('écrire une recette puis la cuisiner', async ({ page }) => {
   await expect(page.getByText(/2[45]:\d\d/)).toBeVisible();
   await page.getByRole('button', { name: 'C’est prêt' }).click();
   await expect(page.getByText(/Faite pour la dernière fois le/)).toBeVisible();
+});
+
+test('exporter, modifier, puis restaurer la sauvegarde', async ({ page }) => {
+  await openKitchen(page);
+  await page.getByRole('link', { name: 'Foyer' }).click();
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Exporter les recettes' }).click();
+  await expect(page.getByText('3 recettes exportées.')).toBeVisible();
+  const backup = await (await download).path();
+
+  await page.getByRole('link', { name: 'Recettes', exact: true }).click();
+  await page.getByRole('link', { name: 'Cake au citron' }).click();
+  await page.getByRole('button', { name: 'Modifier' }).click();
+  await page.getByLabel('Titre').fill('Cake raté');
+  await page.getByRole('button', { name: 'Enregistrer la recette' }).click();
+  await expect(page.getByRole('heading', { name: 'Cake raté' })).toBeVisible();
+
+  await page.getByRole('link', { name: 'Foyer' }).click();
+  await page.getByLabel('Fichier de recettes').setInputFiles(backup);
+  await expect(page.getByText('3 recettes inchangées.')).toBeVisible();
+  await page
+    .getByRole('checkbox', { name: 'Mettre à jour les recettes déjà présentes' })
+    .click({ force: true });
+  await page.getByLabel('Fichier de recettes').setInputFiles(backup);
+  await expect(page.getByText('1 recette mise à jour, 2 recettes inchangées.')).toBeVisible();
+
+  await page.getByRole('link', { name: 'Recettes', exact: true }).click();
+  await expect(page.getByRole('link', { name: 'Cake au citron' })).toBeVisible();
 });

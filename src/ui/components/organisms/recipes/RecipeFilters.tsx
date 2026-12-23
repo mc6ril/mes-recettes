@@ -1,5 +1,5 @@
 import { ArrowDownUp, Dices } from 'lucide-react';
-import { NO_FILTERS, type RecipeSort } from '@/core/recettes/filters';
+import { NO_FILTERS, RECIPE_SORTS, reversedSort } from '@/core/recettes/filters';
 import type { Recipe } from '@/core/recettes/model';
 import { useBrowse } from '@/hooks/useBrowse';
 import { useOpenRecipe } from '@/hooks/useOpenRecipe';
@@ -7,15 +7,11 @@ import Button from '@/ui/components/atoms/Button';
 import Chip from '@/ui/components/atoms/Chip';
 import { SearchInput, Select } from '@/ui/components/atoms/fields';
 import Swatch from '@/ui/components/atoms/Swatch';
+import { SORT_LABELS } from '@/ui/labels/recipe';
 
 const QUICK_MINUTES = 30;
 
-const SORTS: { value: RecipeSort; label: string }[] = [
-  { value: 'title', label: 'De A à Z' },
-  { value: 'forgotten', label: 'Pas faites depuis longtemps' },
-  { value: 'recent', label: 'Faites récemment' },
-  { value: 'quickest', label: 'Les plus rapides' },
-];
+const SORTS = RECIPE_SORTS.map((value) => ({ value, label: SORT_LABELS[value] }));
 
 type RecipeFiltersProps = { categories: { name: string; count: number }[]; visible: Recipe[] };
 
@@ -78,14 +74,16 @@ const RecipeFilters = ({ categories, visible }: RecipeFiltersProps) => {
         >
           30 min ou moins
         </Chip>
-        <Select
-          label="Trier les recettes"
-          value={sort}
-          onChange={setSort}
-          options={SORTS}
-          icon={<ArrowDownUp className="size-4" aria-hidden />}
-          className="sm:ml-auto"
-        />
+        <div className="flex min-w-0 gap-2 sm:ml-auto">
+          <Select
+            label="Trier les recettes"
+            value={sort}
+            onChange={setSort}
+            options={SORTS}
+            className="min-w-0"
+          />
+          <Button icon={ArrowDownUp} label="Inverser le tri" onClick={() => setSort(reversedSort(sort))} />
+        </div>
         {filters !== NO_FILTERS && (
           <Button variant="ghost" onClick={() => setFilters(NO_FILTERS)} className="h-10 px-3">
             Tout afficher

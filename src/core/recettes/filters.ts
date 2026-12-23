@@ -10,7 +10,21 @@ export type RecipeFilters = {
   meal: Meal | null;
 };
 
-export type RecipeSort = 'title' | 'forgotten' | 'recent' | 'quickest';
+/** Tris proposés, chacun suivi de son inverse. */
+export const RECIPE_SORTS = ['title', 'titleReversed', 'recent', 'forgotten', 'quickest', 'longest'] as const;
+
+export type RecipeSort = (typeof RECIPE_SORTS)[number];
+
+const REVERSED: Record<RecipeSort, RecipeSort> = {
+  title: 'titleReversed',
+  titleReversed: 'title',
+  recent: 'forgotten',
+  forgotten: 'recent',
+  quickest: 'longest',
+  longest: 'quickest',
+};
+
+export const reversedSort = (sort: RecipeSort): RecipeSort => REVERSED[sort];
 
 export const NO_FILTERS: RecipeFilters = {
   text: '',
@@ -68,15 +82,15 @@ const nullsLast =
   };
 
 const lastCooked = (recipe: Recipe) => recipe.lastCooked;
+const duration = (recipe: Recipe) => recipe.totalMinutes;
 
 const COMPARATORS: Record<RecipeSort, (a: Recipe, b: Recipe) => number> = {
   title: byTitle,
-  forgotten: nullsLast(lastCooked, (a, b) => a.localeCompare(b)),
+  titleReversed: (a, b) => byTitle(b, a),
   recent: nullsLast(lastCooked, (a, b) => b.localeCompare(a)),
-  quickest: nullsLast(
-    (recipe) => recipe.totalMinutes,
-    (a, b) => a - b,
-  ),
+  forgotten: nullsLast(lastCooked, (a, b) => a.localeCompare(b)),
+  quickest: nullsLast(duration, (a, b) => a - b),
+  longest: nullsLast(duration, (a, b) => b - a),
 };
 
 export const sortRecipes = (recipes: Recipe[], sort: RecipeSort): Recipe[] =>
