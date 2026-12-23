@@ -1,9 +1,18 @@
+import { findIngredient } from '../ingredients/catalogue';
 import { fail, ok, type Result } from '../shared/errors';
 import { slug, squeeze } from '../shared/text';
-import type { Balance, Meal, Recipe } from './model';
+import type { Balance, Ingredient, IngredientLine, Meal, Recipe, Variant } from './model';
 import { ingredientToText, parseIngredientLine } from './parseIngredient';
 
-/** Saisie telle qu'à l'écran : un ingrédient par ligne, une étape par paragraphe. */
+/** `known` : ingrédient enregistré, gardé tel quel tant que son texte n'a pas changé. */
+export type IngredientEntry = { text: string; known: Ingredient | null };
+
+export type VariantForm =
+  { kind: 'none' } | { kind: 'replace'; by: IngredientEntry[] } | Exclude<Variant, { kind: 'replace' }>;
+
+export type IngredientRow = IngredientEntry & { group: string | null; variant: VariantForm };
+
+/** Saisie telle qu'à l'écran : une ligne par ingrédient, une étape par paragraphe. */
 export type RecipeForm = {
   title: string;
   category: string;
@@ -15,9 +24,16 @@ export type RecipeForm = {
   totalMinutes: string;
   prepMinutes: string;
   drink: string;
-  ingredients: string;
+  ingredients: IngredientRow[];
   steps: string;
 };
+
+export const newRow = (text = ''): IngredientRow => ({
+  text,
+  known: null,
+  group: null,
+  variant: { kind: 'none' },
+});
 
 export const emptyForm = (): RecipeForm => ({
   title: '',
@@ -30,11 +46,26 @@ export const emptyForm = (): RecipeForm => ({
   totalMinutes: '',
   prepMinutes: '',
   drink: '',
-  ingredients: '',
+  ingredients: [newRow()],
   steps: '',
 });
 
 const numberField = (value: number | null): string => (value === null ? '' : String(value));
+
+const toEntry = (known: Ingredient): IngredientEntry => ({ text: ingredientToText(known), known });
+
+const toVariantForm = (variant: Variant | null): VariantForm => {
+  if (variant === null) {
+    return { kind: 'none' };
+  }
+  return variant.kind === 'replace' ? { kind: 'replace', by: variant.by.map(toEntry) } : variant;
+};
+
+const toRow = ({ variant, group, ...ingredient }: IngredientLine): IngredientRow => ({
+  ...toEntry(ingredient),
+  group,
+  variant: toVariantForm(variant),
+});
 
 export const toForm = (recipe: Recipe): RecipeForm => ({
   title: recipe.title,
@@ -47,7 +78,7 @@ export const toForm = (recipe: Recipe): RecipeForm => ({
   totalMinutes: numberField(recipe.totalMinutes),
   prepMinutes: numberField(recipe.prepMinutes),
   drink: recipe.drink ?? '',
-  ingredients: recipe.ingredients.map(ingredientToText).join('\n'),
+  ingredients: recipe.ingredients.map(toRow),
   steps: recipe.steps.join('\n\n'),
 });
 
@@ -91,10 +122,45 @@ const BLANK: Omit<Recipe, 'id' | 'title' | 'category' | 'ingredients' | 'steps'>
   cookedOn: [],
 };
 
-/** Une ligne d'ingrédient non modifiée garde sa variante et son groupe, que le formulaire ne montre pas. */
-const parseIngredients = (text: string, existing: Recipe | null) => {
-  const known = new Map(existing?.ingredients.map((line) => [ingredientToText(line), line]));
-  return text.split('\n').flatMap((line) => known.get(line.trim()) ?? parseIngredientLine(line) ?? []);
+const parseEntry = ({ text, known }: IngredientEntry): Ingredient | null =>
+  known && ingredientToText(known) === text.trim() ? known : parseIngredientLine(text);
+
+const parseVariant = (form: VariantForm, original: Ingredient): Result<Variant | null> => {
+  if (form.kind === 'none') {
+    return ok(null);
+  }
+  if (form.kind !== 'replace') {
+    return ok(form);
+  }
+  const by = form.by.flatMap((entry) => parseEntry(entry) ?? []);
+  if (by.length === 0) {
+    return fail('recipe-variant-empty');
+  }
+  const unknown = by.find(
+    ({ ingredientId, name }) => ingredientId !== original.ingredientId && !findIngredient(name),
+  );
+  if (unknown) {
+    return fail('recipe-variant-unknown', unknown.name);
+  }
+  const unchanged =
+    by.length === 1 && by.every((only) => ingredientToText(only) === ingredientToText(original));
+  return ok(unchanged ? null : { kind: 'replace', by });
+};
+
+const parseRows = (rows: IngredientRow[]): Result<IngredientLine[]> => {
+  const lines: IngredientLine[] = [];
+  for (const row of rows) {
+    const ingredient = parseEntry(row);
+    if (!ingredient) {
+      continue;
+    }
+    const variant = parseVariant(row.variant, ingredient);
+    if (!variant.ok) {
+      return variant;
+    }
+    lines.push({ ...ingredient, variant: variant.value, group: row.group });
+  }
+  return lines.length > 0 ? ok(lines) : fail('recipe-ingredients-empty');
 };
 
 type FormContext = { existing: Recipe | null; takenIds: string[] };
@@ -104,9 +170,9 @@ export const fromForm = (form: RecipeForm, { existing, takenIds }: FormContext):
   if (!title) {
     return fail('recipe-title-empty');
   }
-  const ingredients = parseIngredients(form.ingredients, existing);
-  if (ingredients.length === 0) {
-    return fail('recipe-ingredients-empty');
+  const ingredients = parseRows(form.ingredients);
+  if (!ingredients.ok) {
+    return ingredients;
   }
   const steps = form.steps
     .split(/\n\s*\n/)
@@ -140,7 +206,7 @@ export const fromForm = (form: RecipeForm, { existing, takenIds }: FormContext):
     totalMinutes: totalMinutes.value,
     prepMinutes: prepMinutes.value,
     drink: squeeze(form.drink) || null,
-    ingredients,
+    ingredients: ingredients.value,
     steps,
   });
 };

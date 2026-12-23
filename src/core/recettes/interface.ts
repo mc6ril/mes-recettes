@@ -1,5 +1,11 @@
 import type { AppError, Result } from '../shared/errors';
-import type { Recipe } from './model';
+import type { Ingredient, Recipe } from './model';
+
+export interface IngredientTextInterface {
+  readonly ingredient: Ingredient | null;
+  readonly known: boolean;
+  readonly suggestions: string[];
+}
 
 /** Recettes d'un foyer. Les écritures sont prises en compte aussitôt et envoyées en arrière-plan. */
 export interface RecipeRepositoryInterface {

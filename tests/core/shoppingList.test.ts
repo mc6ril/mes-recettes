@@ -1,5 +1,5 @@
 import { buildShoppingList } from '@/core/courses/shoppingList';
-import { line, recipe } from '../support/fixtures';
+import { ingredient, line, recipe } from '../support/fixtures';
 
 const cake = recipe({
   id: 'cake',
@@ -83,12 +83,17 @@ describe('buildShoppingList', () => {
     ]);
   });
 
-  it('écarte un ingrédient propre à la version adaptée', () => {
+  it('achète la variante, pas la recette d’origine', () => {
     const adapted = recipe({
       id: 'x',
-      ingredients: [line({ adaptation: { kind: 'add', text: '' } })],
+      ingredients: [
+        line({ variant: { kind: 'replace', by: [ingredient({ quantity: 40 })] } }),
+        line({ ingredientId: 'miel', name: 'miel', variant: { kind: 'remove' } }),
+      ],
     });
-    expect(build({ recipes: [adapted], selection: [{ recipeId: 'x', servings: 2 }] }).total).toBe(0);
+    const list = build({ recipes: [adapted], selection: [{ recipeId: 'x', servings: 2 }] });
+    expect(find(list, 'farine')?.label).toBe('40 g');
+    expect(list.total).toBe(1);
   });
 
   it('coche tant que la quantité n’a pas changé', () => {

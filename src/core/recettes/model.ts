@@ -2,22 +2,26 @@ export type Meal = 'dejeuner' | 'diner' | 'entree';
 
 export type Balance = 'equilibre' | 'plaisir' | 'mixte';
 
-/**
- * Écart de la version adaptée d'une fiche : texte de remplacement, ingrédient retiré, ou ingrédient
- * qui n'existe que dans cette version.
- */
-export type Adaptation = { kind: 'replace' | 'remove' | 'add'; text: string };
-
-export type IngredientLine = {
+export type Ingredient = {
   ingredientId: string;
   name: string;
   quantity: number | null;
   quantityMax: number | null;
   unit: string | null;
   note: string | null;
-  adaptation: Adaptation | null;
-  group: string | null;
 };
+
+/**
+ * Écart du foyer avec la recette d'origine. `unclear` : texte d'une ancienne fiche que l'app n'a pas su
+ * convertir, à préciser dans le formulaire.
+ */
+export type Variant =
+  | { kind: 'replace'; by: Ingredient[] }
+  | { kind: 'remove' }
+  | { kind: 'add' }
+  | { kind: 'unclear'; text: string };
+
+export type IngredientLine = Ingredient & { variant: Variant | null; group: string | null };
 
 export type Nutrition = { kcal: number; carbs: number; protein: number; fat: number };
 
@@ -50,9 +54,6 @@ export type Recipe = {
   lastCooked: string | null;
   cookedOn: string[];
 };
-
-export const hasAdaptation = (recipe: Recipe): boolean =>
-  recipe.adaptedSteps.length > 0 || recipe.ingredients.some(({ adaptation }) => adaptation !== null);
 
 /** Nombre de notes d'une fiche, toutes sources confondues. */
 export const noteCount = (recipe: Recipe): number =>

@@ -1,5 +1,5 @@
 import { exportRecipes } from '@/core/recettes/exportRecipes';
-import { emptyForm } from '@/core/recettes/form';
+import { emptyForm, newRow } from '@/core/recettes/form';
 import { KitchenStore } from '@/core/store/KitchenStore';
 import { createHouseholdUseCases } from '@/core/usecases/household';
 import { createRecipeUseCases } from '@/core/usecases/recipes';
@@ -61,7 +61,7 @@ describe('recettes', () => {
   it('enregistre une nouvelle recette sans écraser celle du même titre', () => {
     const { recipe: useCases, recipes } = setup();
     const saved = useCases.save(
-      { ...emptyForm(), title: 'Cake', ingredients: '1 œuf', steps: 'Battez.' },
+      { ...emptyForm(), title: 'Cake', ingredients: [newRow('1 œuf')], steps: 'Battez.' },
       null,
     );
     expect(saved).toEqual({ ok: true, value: 'cake-2' });

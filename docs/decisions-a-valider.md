@@ -7,3 +7,6 @@ Décisions prises en conversation. Elles s'appliquent au chantier en cours, pas 
 - Connexion Google dans une instance Firebase à part, préparée seulement sans session. Sur téléphone, Firebase attend ce module avant de reconnaître une session : chaque ouverture le payait.
 - On charge toutes les recettes, on n'en affiche que 24 au premier rendu ; le reste suit aussitôt. Paginer le chargement casserait recherche, filtres, courses et hors ligne.
 - Installation proposée dans Foyer, jamais par une fenêtre spontanée. Safari ne laisse pas l'app la déclencher : on y affiche la marche à suivre.
+- Variante faite de vrais ingrédients du catalogue, plus de texte libre : un texte ne se calcule pas (courses, bientôt calories). Remplace « Quantité d'origine d'abord… ».
+- La variante sert de référence partout : courses, mode cuisine, calories. La fiche barre l'original ; deux quantités différentes entre la fiche et les courses prêteraient à confusion.
+- Anciennes variantes converties à la lecture, sans migration de la base. Ce que l'app ne comprend pas reste affiché « à préciser » et suit l'original : mieux vaut demander que deviner.

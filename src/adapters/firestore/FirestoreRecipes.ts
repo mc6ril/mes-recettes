@@ -12,6 +12,8 @@ import {
 import type { RecipeRepositoryInterface } from '@/core/recettes/interface';
 import type { Recipe } from '@/core/recettes/model';
 import { type AppError, ok, type Result } from '@/core/shared/errors';
+import type { StoredRecipe } from '@/core/variantes/interface';
+import { RecipeUpgrade } from '@/core/variantes/RecipeUpgrade';
 import { confirmed } from './confirmed';
 import type { SyncMonitor } from './SyncMonitor';
 import { watchQuery } from './watchQuery';
@@ -41,7 +43,7 @@ export class FirestoreRecipes implements RecipeRepositoryInterface {
   watch(householdId: string, onChange: (recipes: Recipe[]) => void, onError: (error: AppError) => void) {
     return watchQuery(
       this.#recipes(householdId),
-      (document) => ({ ...document.data(), id: document.id }) as Recipe,
+      (document) => new RecipeUpgrade({ ...document.data(), id: document.id } as StoredRecipe).recipe,
       onChange,
       onError,
     );

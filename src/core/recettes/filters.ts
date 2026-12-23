@@ -1,4 +1,5 @@
 import { fold } from '../shared/text';
+import { RecipeVariant } from '../variantes/RecipeVariant';
 import type { Meal, Recipe } from './model';
 import { isInSeason } from './season';
 
@@ -47,6 +48,7 @@ const searchText = (recipe: Recipe): string => {
       recipe.category,
       recipe.subcategory ?? '',
       ...recipe.ingredients.map(({ name }) => name),
+      ...new RecipeVariant(recipe).used.map(({ name }) => name),
     ].join(' '),
   );
   searchable.set(recipe, text);

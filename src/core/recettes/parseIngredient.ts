@@ -1,6 +1,6 @@
 import { findIngredient } from '../ingredients/catalogue';
 import { slug, squeeze } from '../shared/text';
-import type { IngredientLine } from './model';
+import type { Ingredient } from './model';
 
 const GLYPHS: Record<string, string> = {
   '½': '1/2',
@@ -63,7 +63,7 @@ const takeUnit = (text: string): { unit: string | null; rest: string } => {
 };
 
 /** Lit « 1/2 botte de persil (plat) » ; null pour une ligne vide. */
-export const parseIngredientLine = (text: string): IngredientLine | null => {
+export const parseIngredientLine = (text: string): Ingredient | null => {
   const clean = squeeze(expandGlyphs(text)).replace(/^[-•]\s*/, '');
   if (!clean) {
     return null;
@@ -80,8 +80,6 @@ export const parseIngredientLine = (text: string): IngredientLine | null => {
     quantityMax: amount?.[2] ? toNumber(amount[2]) : null,
     unit,
     note: note?.[1] ?? null,
-    adaptation: null,
-    group: null,
   };
 };
 
@@ -98,7 +96,7 @@ const numberText = (value: number): string => {
 };
 
 /** Ligne telle qu'on la modifie dans le formulaire ; relue à l'identique par parseIngredientLine. */
-export const ingredientToText = ({ quantity, quantityMax, unit, name, note }: IngredientLine): string =>
+export const ingredientToText = ({ quantity, quantityMax, unit, name, note }: Ingredient): string =>
   [
     quantity === null
       ? ''

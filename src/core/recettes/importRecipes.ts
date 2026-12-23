@@ -1,5 +1,7 @@
 import { fail, ok, type Result } from '../shared/errors';
-import type { Adaptation, Balance, IngredientLine, Meal, Recipe } from './model';
+import type { LegacyAdaptation } from '../variantes/interface';
+import { LegacyVariant } from '../variantes/LegacyVariant';
+import type { Balance, Ingredient, IngredientLine, Meal, Recipe } from './model';
 import { isExport, readExport } from './readExport';
 
 /** Fiche telle que produite par la conversion des fichiers Word (recettes.json). */
@@ -50,7 +52,7 @@ const BALANCES: Record<string, Balance> = {
 const spacedUnits = (text: string): string =>
   text.replace(/(\d)\s*(g|cl|ml)\b/g, '$1 $2').replace(/(\d)\s*cs\b/g, '$1 c. à s.');
 
-const toAdaptation = (text: string | null | undefined): Adaptation | null => {
+const toAdaptation = (text: string | null | undefined): LegacyAdaptation | null => {
   if (!text) {
     return null;
   }
@@ -62,16 +64,22 @@ const toAdaptation = (text: string | null | undefined): Adaptation | null => {
     : { kind: 'replace', text: spacedUnits(text) };
 };
 
-const toLine = (source: SourceIngredient): IngredientLine => ({
-  ingredientId: source.ingredientId,
-  name: source.nom,
-  quantity: source.quantite,
-  quantityMax: source.quantiteMax ?? null,
-  unit: source.unite,
-  note: source.note ?? null,
-  adaptation: toAdaptation(source.adaptation),
-  group: source.groupe ?? null,
-});
+const toLine = (source: SourceIngredient): IngredientLine => {
+  const ingredient: Ingredient = {
+    ingredientId: source.ingredientId,
+    name: source.nom,
+    quantity: source.quantite,
+    quantityMax: source.quantiteMax ?? null,
+    unit: source.unite,
+    note: source.note ?? null,
+  };
+  const adaptation = toAdaptation(source.adaptation);
+  return {
+    ...ingredient,
+    variant: adaptation && new LegacyVariant(ingredient, adaptation).variant,
+    group: source.groupe ?? null,
+  };
+};
 
 const toRecipe = (source: SourceRecipe): Recipe => ({
   id: source.id,

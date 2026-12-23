@@ -1,10 +1,17 @@
-import { emptyForm, fromForm, toForm } from '@/core/recettes/form';
-import { line, recipe } from '../support/fixtures';
+import {
+  emptyForm,
+  fromForm,
+  type IngredientRow,
+  newRow,
+  toForm,
+  type VariantForm,
+} from '@/core/recettes/form';
+import { ingredient, line, recipe } from '../support/fixtures';
 
 const filled = {
   ...emptyForm(),
   title: '  Cake ',
-  ingredients: '150 g farine\n\n3 œufs',
+  ingredients: [newRow('150 g farine'), newRow(' '), newRow('3 œufs')],
   steps: 'Mélangez.\n\nEnfournez.',
 };
 
@@ -27,11 +34,11 @@ describe('fromForm', () => {
   });
 
   it.each([
-    ['title', 'recipe-title-empty'],
-    ['ingredients', 'recipe-ingredients-empty'],
-    ['steps', 'recipe-steps-empty'],
-  ] as const)('refuse sans %s', (field, code) => {
-    expect(fromForm({ ...filled, [field]: ' ' }, { existing: null, takenIds: [] })).toEqual({
+    ['titre', { title: ' ' }, 'recipe-title-empty'],
+    ['ingrédient', { ingredients: [newRow(' ')] }, 'recipe-ingredients-empty'],
+    ['étape', { steps: ' ' }, 'recipe-steps-empty'],
+  ])('refuse sans %s', (_, change, code) => {
+    expect(fromForm({ ...filled, ...change }, { existing: null, takenIds: [] })).toEqual({
       ok: false,
       error: { code },
     });
@@ -48,7 +55,8 @@ describe('fromForm', () => {
   it('garde ce que le formulaire ne montre pas', () => {
     const existing = recipe({
       ingredients: [
-        line({ adaptation: { kind: 'replace', text: '40 g' } }),
+        line({ group: 'Pâte', variant: { kind: 'replace', by: [ingredient({ quantity: 40 })] } }),
+        line({ name: 'farine de grand-mère', variant: { kind: 'unclear', text: 'complète' } }),
         line({ ingredientId: 'miel', name: 'miel' }),
       ],
       healthNotes: ['À limiter'],
@@ -57,5 +65,64 @@ describe('fromForm', () => {
     const form = { ...toForm(existing), title: 'Nouveau titre' };
     const result = fromForm(form, { existing, takenIds: [existing.id] });
     expect(result).toEqual({ ok: true, value: { ...existing, title: 'Nouveau titre' } });
+  });
+});
+
+describe('variantes', () => {
+  const saved = (variant: VariantForm, row: Partial<IngredientRow> = {}) =>
+    fromForm(
+      { ...filled, ingredients: [{ ...newRow('150 g farine'), variant, ...row }] },
+      { existing: null, takenIds: [] },
+    );
+  const by = (...texts: string[]): VariantForm => ({
+    kind: 'replace',
+    by: texts.map((text) => ({ text, known: null })),
+  });
+
+  it('remplace un ingrédient par plusieurs autres, lignes vides ignorées', () => {
+    expect(saved(by('100 g farine complète', '', '50 g poudre d’amandes'))).toMatchObject({
+      value: {
+        ingredients: [
+          {
+            ingredientId: 'farine',
+            variant: {
+              kind: 'replace',
+              by: [
+                { ingredientId: 'farine-complete', quantity: 100 },
+                { ingredientId: 'poudre-d-amandes', quantity: 50 },
+              ],
+            },
+          },
+        ],
+      },
+    });
+  });
+
+  it.each([['remove'], ['add']] as const)('enregistre « %s »', (kind) => {
+    expect(saved({ kind })).toMatchObject({ value: { ingredients: [{ variant: { kind } }] } });
+  });
+
+  it('ne garde pas une variante identique à l’original', () => {
+    expect(saved(by('150 g farine'))).toMatchObject({ value: { ingredients: [{ variant: null }] } });
+  });
+
+  it('refuse un remplacement sans ingrédient', () => {
+    expect(saved(by(' '))).toMatchObject({ error: { code: 'recipe-variant-empty' } });
+  });
+
+  it('refuse un ingrédient absent du catalogue', () => {
+    expect(saved(by('3 kumquats confits'))).toMatchObject({ error: { code: 'recipe-variant-unknown' } });
+  });
+
+  it('accepte une autre quantité d’un ingrédient d’origine hors catalogue', () => {
+    expect(saved(by('2 kumquats confits'), { text: '3 kumquats confits' })).toMatchObject({
+      value: { ingredients: [{ variant: { by: [{ quantity: 2 }] } }] },
+    });
+  });
+
+  it('garde le groupe d’une ligne modifiée', () => {
+    expect(saved({ kind: 'none' }, { group: 'Pâte' })).toMatchObject({
+      value: { ingredients: [{ group: 'Pâte' }] },
+    });
   });
 });

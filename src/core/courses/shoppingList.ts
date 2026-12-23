@@ -3,6 +3,7 @@ import { AISLES, OTHER_AISLE, PANTRY } from '../ingredients/model';
 import type { IngredientLine, Recipe } from '../recettes/model';
 import { formatAmount, scale } from '../shared/quantity';
 import { capitalize } from '../shared/text';
+import { RecipeVariant } from '../variantes/RecipeVariant';
 import type {
   ShoppingAisle,
   ShoppingCheck,
@@ -46,9 +47,6 @@ const purchaseLabel = (unit: string, quantity: number): string => {
   return formatAmount(DIVISIBLE.has(unit) ? quantity : Math.ceil(quantity - 0.01), unit || null);
 };
 
-/** Un ingrédient propre à la version adaptée n'est pas acheté pour la version d'origine. */
-const isBought = ({ adaptation }: IngredientLine): boolean => adaptation?.kind !== 'add';
-
 const addLine = (drafts: Map<string, Draft>, recipe: Recipe, servings: number, line: IngredientLine) => {
   const draft = drafts.get(line.ingredientId) ?? {
     key: line.ingredientId,
@@ -89,8 +87,11 @@ export const buildShoppingList = ({ recipes, selection, extras, checks }: Shoppi
   const drafts = new Map<string, Draft>();
   for (const { recipeId, servings } of selection) {
     const recipe = byId.get(recipeId);
-    for (const line of recipe?.ingredients.filter(isBought) ?? []) {
-      addLine(drafts, recipe as Recipe, servings, line);
+    if (!recipe) {
+      continue;
+    }
+    for (const line of new RecipeVariant(recipe).used) {
+      addLine(drafts, recipe, servings, line);
     }
   }
 
