@@ -1,8 +1,18 @@
+import type { RecipeSort } from '@/core/recettes/filters';
 import type { Adaptation, Balance, IngredientLine, Meal, Recipe } from '@/core/recettes/model';
 import { MONTH_NAMES } from '@/core/recettes/season';
 import { formatRange, scale } from '@/core/shared/quantity';
 
 export const MEAL_LABELS: Record<Meal, string> = { dejeuner: 'Déjeuner', diner: 'Dîner', entree: 'Entrée' };
+
+export const SORT_LABELS: Record<RecipeSort, string> = {
+  title: 'De A à Z',
+  titleReversed: 'De Z à A',
+  recent: 'Faites récemment',
+  forgotten: 'Pas faites depuis longtemps',
+  quickest: 'Les plus rapides',
+  longest: 'Les plus longues',
+};
 
 export const BALANCE_LABELS: Record<Balance, string> = {
   equilibre: 'Équilibrée',
