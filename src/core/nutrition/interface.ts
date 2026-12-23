@@ -40,12 +40,20 @@ export type Macros = { protein: number; carbs: number; fat: number };
 /** Apports d'une portion ; `produce` : grammes de fruits et légumes. */
 export type Intake = Nutrition & { saturated: number; fiber: number; produce: number };
 
+/** Grammes apportés par un ingrédient. */
+export type Contribution = { name: string; grams: number };
+
+/** Part d'un ingrédient dans le total, en pour cent. */
+export type Cause = { name: string; share: number };
+
 /** `produce` et `fiber` en grammes, `protein` et `saturated` en pour cent des calories. */
 export type Benchmark = {
   key: 'produce' | 'fiber' | 'protein' | 'saturated';
   value: number;
   target: number;
   level: 'good' | 'low' | 'high';
+  /** Ingrédients qui pèsent le plus, si la valeur est trop haute. */
+  causes: Cause[];
 };
 
 export interface DishBenchmarksInterface {

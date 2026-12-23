@@ -18,3 +18,4 @@ Décisions prises en conversation. Elles s'appliquent au chantier en cours, pas 
 - Repères d'un plat, jamais de verdict « équilibré » : comparé à nos propres étiquettes, le calcul se trompe trop souvent. « Équilibre » reste notre avis.
 - Seuils de l'OMS, confirmés à la source ; ceux de l'Anses n'ont pas pu l'être. Part d'un plat choisie par nous (150 g de légumes et fruits, 7 g de fibres), avec 10 % de tolérance car les quantités sont approximatives.
 - Pas de repères pour un dessert, un apéro, un basique, un fromage ou un petit-déjeuner : ce n'est pas un plat. Pas de sel : rarement chiffré, le résultat tromperait.
+- Graisses saturées trop hautes : on nomme les ingrédients qui pèsent le plus (trois au maximum), pour savoir quoi remplacer. Seuil gardé strict même si beaucoup de plats le dépassent : c'est ce qu'on cherche à améliorer.

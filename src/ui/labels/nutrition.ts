@@ -42,6 +42,9 @@ export const benchmarkLabel = ({ key, value, target }: Benchmark): { name: strin
   };
 };
 
+export const causesLabel = (causes: Benchmark['causes']): string =>
+  `Surtout : ${causes.map(({ name, share }) => `${name.toLowerCase()} (${share}\u00a0%)`).join(', ')}`;
+
 type ReadyNutrition = Extract<NutritionSummary, { status: 'ready' }>;
 
 export const energyLabel = ({ kcal, scope }: ReadyNutrition, unit: string): string =>
