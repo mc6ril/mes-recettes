@@ -30,6 +30,9 @@ for (const ingredient of INGREDIENTS) {
 
 export const findIngredient = (name: string): CatalogueIngredient | null => byKey.get(keyOf(name)) ?? null;
 
+export const allIngredients = (): CatalogueIngredient[] =>
+  [...INGREDIENTS].sort((a, b) => a.name.localeCompare(b.name, 'fr'));
+
 export const ingredientById = (id: string): CatalogueIngredient | null => byId.get(id) ?? null;
 
 export const aisleOf = (id: string): string => byId.get(id)?.aisle ?? OTHER_AISLE;

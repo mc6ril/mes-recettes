@@ -5,6 +5,7 @@ export const paths = {
   editRecipe: (id: string) => `/recettes/${id}/modifier`,
   cook: (id: string) => `/recettes/${id}/cuisine`,
   shopping: '/courses',
+  ingredients: '/ingredients',
   household: '/foyer',
   join: (token: string) => `/rejoindre/${token}`,
   signIn: '/connexion',

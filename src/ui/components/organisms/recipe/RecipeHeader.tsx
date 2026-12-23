@@ -1,3 +1,4 @@
+import { lazy, type ReactNode, Suspense } from 'react';
 import type { Recipe } from '@/core/recettes/model';
 import { seasonLabel } from '@/core/recettes/season';
 import { durationLabel } from '@/core/shared/time';
@@ -7,6 +8,8 @@ import Title from '@/ui/components/atoms/Title';
 import Torchon from '@/ui/components/atoms/Torchon';
 import { BALANCE_LABELS, lastCookedLabel, MEAL_LABELS } from '@/ui/labels/recipe';
 import { paths } from '@/ui/routing/paths';
+
+const NutritionOverview = lazy(() => import('./NutritionOverview'));
 
 const factsOf = (recipe: Recipe): { term: string; value: string }[] =>
   [
@@ -18,13 +21,11 @@ const factsOf = (recipe: Recipe): { term: string; value: string }[] =>
     { term: 'Saison', value: seasonLabel(recipe.months) },
     { term: 'Repas', value: recipe.meals.map((meal) => MEAL_LABELS[meal]).join(' ou ') || null },
     { term: 'Équilibre', value: recipe.balance && BALANCE_LABELS[recipe.balance] },
-    {
-      term: 'Pour toute la recette',
-      value: recipe.nutrition && `${recipe.nutrition.kcal} kcal, ${recipe.nutrition.protein} g de protéines`,
-    },
   ].flatMap(({ term, value }) => (value ? [{ term, value }] : []));
 
-const RecipeHeader = ({ recipe }: { recipe: Recipe }) => (
+type RecipeHeaderProps = { recipe: Recipe; actions: ReactNode };
+
+const RecipeHeader = ({ recipe, actions }: RecipeHeaderProps) => (
   <header className="flex flex-col gap-6">
     <div className="relative">
       <Torchon
@@ -37,11 +38,19 @@ const RecipeHeader = ({ recipe }: { recipe: Recipe }) => (
         Recettes
       </BackLink>
     </div>
-    <div className="flex flex-col gap-2">
-      <Title level={1} size="headline" className="max-w-[22ch]">
-        {recipe.title}
-      </Title>
-      <Text variant="muted">{lastCookedLabel(recipe)}</Text>
+    <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between lg:gap-8">
+      <div className="flex flex-col gap-2">
+        <Title level={1} size="headline" className="max-w-[22ch]">
+          {recipe.title}
+        </Title>
+        <Text variant="muted">{lastCookedLabel(recipe)}</Text>
+      </div>
+      {actions}
+    </div>
+    <div className="min-h-18 max-w-xl">
+      <Suspense>
+        <NutritionOverview recipe={recipe} />
+      </Suspense>
     </div>
     <dl className="flex flex-wrap gap-x-8 gap-y-3">
       {factsOf(recipe).map(({ term, value }) => (
