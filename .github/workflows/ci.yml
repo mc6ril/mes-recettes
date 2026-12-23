@@ -36,7 +36,7 @@ jobs:
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: 21
+          java-version: 25
       - run: npm ci
       - name: Règles Firestore et adapter (émulateur)
         run: npm run test:emulator
@@ -52,7 +52,7 @@ jobs:
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: 21
+          java-version: 25
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - name: Parcours sur ordinateur et téléphone (émulateurs)
