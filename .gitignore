@@ -1,0 +1,18 @@
+node_modules
+dist
+dist-e2e
+.DS_Store
+*.local
+coverage
+tsconfig.tsbuildinfo
+test-results
+playwright-report
+
+# Recettes personnelles (dont des notes de santé) : jamais dans le dépôt
+private/
+recettes.json
+
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+.firebase/
