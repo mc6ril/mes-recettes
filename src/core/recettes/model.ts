@@ -61,3 +61,6 @@ export const noteCount = (recipe: Recipe): number =>
   recipe.healthNotes.length +
   recipe.suggestions.length +
   (recipe.freeNote.trim() ? 1 : 0);
+
+/** Ce qu'il faut d'une recette pour calculer ses apports, même en cours de saisie. */
+export type Dish = Pick<Recipe, 'category' | 'servings' | 'servingsUnit' | 'ingredients' | 'nutrition'>;

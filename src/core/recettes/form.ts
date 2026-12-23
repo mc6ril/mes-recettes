@@ -82,7 +82,7 @@ export const toForm = (recipe: Recipe): RecipeForm => ({
   steps: recipe.steps.join('\n\n'),
 });
 
-const parseCount = (text: string): Result<number | null> => {
+export const parseCount = (text: string): Result<number | null> => {
   const clean = text.trim();
   if (!clean) {
     return ok(null);
@@ -122,10 +122,10 @@ const BLANK: Omit<Recipe, 'id' | 'title' | 'category' | 'ingredients' | 'steps'>
   cookedOn: [],
 };
 
-const parseEntry = ({ text, known }: IngredientEntry): Ingredient | null =>
+export const parseEntry = ({ text, known }: IngredientEntry): Ingredient | null =>
   known && ingredientToText(known) === text.trim() ? known : parseIngredientLine(text);
 
-const parseVariant = (form: VariantForm, original: Ingredient): Result<Variant | null> => {
+export const parseVariant = (form: VariantForm, original: Ingredient): Result<Variant | null> => {
   if (form.kind === 'none') {
     return ok(null);
   }

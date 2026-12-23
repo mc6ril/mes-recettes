@@ -39,12 +39,6 @@ export const VARIANT_CHOICES: { value: VariantForm['kind']; label: string }[] = 
   { value: 'add', label: 'Ajout' },
 ];
 
-/** Lecture de la saisie : on voit tout de suite une quantité mal comprise. */
-export const entryHintLabel = (ingredient: Ingredient | null, aisle: string | null): string =>
-  ingredient
-    ? `${formatRange(ingredient.quantity, ingredient.quantityMax, ingredient.unit) || 'Sans quantité'} · ${aisle}`
-    : '';
-
 const monthYear = (key: string): string => {
   const [year, month] = key.split('-');
   return `${MONTH_NAMES[Number(month) - 1] ?? ''} ${year}`;

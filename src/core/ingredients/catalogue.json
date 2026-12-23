@@ -203,7 +203,7 @@
     "id": "creme-fraiche-fluide",
     "name": "crème fraîche fluide",
     "aisle": "Crèmerie et fromages",
-    "aliases": ["crème fraîche fluide légère", "crème fraîche fluide 15%"]
+    "aliases": ["crème liquide", "crème fraîche fluide légère", "crème fraîche fluide 15%"]
   },
   { "id": "creme-vegetale", "name": "crème végétale", "aisle": "Autre" },
   { "id": "cresson", "name": "cresson", "aisle": "Fruits et légumes" },

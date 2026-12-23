@@ -1,4 +1,4 @@
-import type { IngredientLine, Recipe } from '../recettes/model';
+import type { Dish, IngredientLine } from '../recettes/model';
 import { slug } from '../shared/text';
 import { RecipeVariant } from '../variantes/RecipeVariant';
 import { DishBenchmarks } from './DishBenchmarks';
@@ -34,10 +34,10 @@ const NOT_A_DISH = new Set([
 type Count = { total: Intake; saturatedBy: Contribution[]; estimated: string[]; missing: string[] };
 
 export class RecipeNutrition implements RecipeNutritionInterface {
-  readonly #recipe: Recipe;
+  readonly #recipe: Dish;
   readonly #table: NutritionTableInterface;
 
-  constructor(recipe: Recipe, table: NutritionTableInterface) {
+  constructor(recipe: Dish, table: NutritionTableInterface) {
     this.#recipe = recipe;
     this.#table = table;
   }

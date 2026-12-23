@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { type ReactNode, useId } from 'react';
 import type { RecipeForm } from '@/core/recettes/form';
 import type { Balance, Meal } from '@/core/recettes/model';
 import { MONTH_NAMES } from '@/core/recettes/season';
@@ -7,6 +7,7 @@ import Chip from '@/ui/components/atoms/Chip';
 import { Input, Select, Textarea } from '@/ui/components/atoms/fields';
 import Text from '@/ui/components/atoms/Text';
 import Field from '@/ui/components/molecules/Field';
+import FormSection from '@/ui/components/molecules/FormSection';
 import { MEAL_LABELS } from '@/ui/labels/recipe';
 import IngredientEditor from './IngredientEditor';
 
@@ -22,9 +23,15 @@ const BALANCES: { value: Balance | ''; label: string }[] = [
 const toggled = <T,>(values: T[], value: T): T[] =>
   values.includes(value) ? values.filter((other) => other !== value) : [...values, value];
 
-type RecipeFormFieldsProps = { form: RecipeForm; onChange: (form: RecipeForm) => void; categories: string[] };
+type RecipeFormFieldsProps = {
+  form: RecipeForm;
+  onChange: (form: RecipeForm) => void;
+  categories: string[];
+  /** Affiché à côté des ingrédients. */
+  aside: ReactNode;
+};
 
-const RecipeFormFields = ({ form, onChange, categories }: RecipeFormFieldsProps) => {
+const RecipeFormFields = ({ form, onChange, categories, aside }: RecipeFormFieldsProps) => {
   const categoriesId = useId();
   const set =
     <K extends keyof RecipeForm>(key: K) =>
@@ -32,97 +39,114 @@ const RecipeFormFields = ({ form, onChange, categories }: RecipeFormFieldsProps)
       onChange({ ...form, [key]: value });
 
   return (
-    <div className="flex flex-col gap-7">
-      <div className="grid grid-fit-64 gap-5">
-        <Field label="Titre">
-          <Input value={form.title} onChange={set('title')} placeholder="Tarte aux prunes" />
-        </Field>
-        <Field label="Catégorie">
-          <Input
-            value={form.category}
-            onChange={set('category')}
-            list={categoriesId}
-            placeholder="Desserts"
-          />
-        </Field>
-        <datalist id={categoriesId}>
-          {categories.map((name) => (
-            <option key={name} value={name} />
-          ))}
-        </datalist>
-      </div>
-      <div className="grid grid-fit-40 gap-5">
-        <Field label="Portions">
-          <Input value={form.servings} onChange={set('servings')} inputMode="numeric" />
-        </Field>
-        <Field label="Comptées en">
-          <Input value={form.servingsUnit} onChange={set('servingsUnit')} placeholder="personnes" />
-        </Field>
-        <Field label="Temps total (min)">
-          <Input value={form.totalMinutes} onChange={set('totalMinutes')} inputMode="numeric" />
-        </Field>
-        <Field label="Dont préparation (min)">
-          <Input value={form.prepMinutes} onChange={set('prepMinutes')} inputMode="numeric" />
-        </Field>
-      </div>
-      <IngredientEditor rows={form.ingredients} onChange={set('ingredients')} />
-      <Field
-        label="Étapes"
-        hint="Laisse une ligne vide entre deux étapes. **Entre étoiles**, le texte passe en gras."
-      >
-        <Textarea
-          value={form.steps}
-          onChange={set('steps')}
-          rows={10}
-          placeholder="Préchauffez le four à 180°."
-        />
-      </Field>
-      <fieldset className="flex flex-col gap-2">
-        <Text as="legend" variant="label" className="mb-2">
-          Saison (aucun mois : toute l’année)
-        </Text>
-        <div className="flex flex-wrap gap-2">
-          {MONTH_NAMES.map((name, index) => (
-            <Chip
-              key={name}
-              active={form.months.includes(index + 1)}
-              onClick={() => set('months')(toggled(form.months, index + 1))}
-            >
-              {capitalize(name)}
-            </Chip>
-          ))}
+    <div className="flex flex-col gap-10">
+      <FormSection title="La recette">
+        <div className="flex max-w-3xl flex-col gap-6">
+          <div className="grid grid-fit-64 gap-5">
+            <Field label="Titre">
+              <Input value={form.title} onChange={set('title')} placeholder="Tarte aux prunes" />
+            </Field>
+            <Field label="Catégorie">
+              <Input
+                value={form.category}
+                onChange={set('category')}
+                list={categoriesId}
+                placeholder="Desserts"
+              />
+            </Field>
+            <datalist id={categoriesId}>
+              {categories.map((name) => (
+                <option key={name} value={name} />
+              ))}
+            </datalist>
+          </div>
+          <div className="grid grid-fit-40 gap-5">
+            <Field label="Portions">
+              <Input value={form.servings} onChange={set('servings')} inputMode="numeric" />
+            </Field>
+            <Field label="Comptées en">
+              <Input value={form.servingsUnit} onChange={set('servingsUnit')} placeholder="personnes" />
+            </Field>
+            <Field label="Temps total (min)">
+              <Input value={form.totalMinutes} onChange={set('totalMinutes')} inputMode="numeric" />
+            </Field>
+            <Field label="Dont préparation (min)">
+              <Input value={form.prepMinutes} onChange={set('prepMinutes')} inputMode="numeric" />
+            </Field>
+          </div>
         </div>
-      </fieldset>
-      <fieldset>
-        <Text as="legend" variant="label" className="mb-2">
-          Repas
-        </Text>
-        <div className="flex flex-wrap gap-2">
-          {MEALS.map((meal) => (
-            <Chip
-              key={meal}
-              active={form.meals.includes(meal)}
-              onClick={() => set('meals')(toggled(form.meals, meal))}
-            >
-              {MEAL_LABELS[meal]}
-            </Chip>
-          ))}
+      </FormSection>
+      <FormSection title="Ingrédients" hint="Tu peux coller toute une liste d’un coup.">
+        <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-14">
+          <IngredientEditor rows={form.ingredients} onChange={set('ingredients')} />
+          {aside}
         </div>
-      </fieldset>
-      <div className="grid grid-fit-64 gap-5">
-        <Field label="Équilibre">
-          <Select
-            label="Équilibre"
-            value={form.balance ?? ''}
-            onChange={(value) => set('balance')(value || null)}
-            options={BALANCES}
-            className="w-full"
-          />
-        </Field>
-        <Field label="Accord">
-          <Input value={form.drink} onChange={set('drink')} placeholder="Un cidre brut" />
-        </Field>
-      </div>
+      </FormSection>
+      <FormSection title="Préparation">
+        <div className="max-w-3xl">
+          <Field
+            label="Étapes"
+            hint="Laisse une ligne vide entre deux étapes. **Entre étoiles**, le texte passe en gras."
+          >
+            <Textarea
+              value={form.steps}
+              onChange={set('steps')}
+              rows={10}
+              placeholder="Préchauffez le four à 180°."
+            />
+          </Field>
+        </div>
+      </FormSection>
+      <FormSection title="Pour la retrouver">
+        <div className="flex max-w-3xl flex-col gap-7">
+          <fieldset className="flex flex-col gap-2">
+            <Text as="legend" variant="label" className="mb-2">
+              Saison (aucun mois : toute l’année)
+            </Text>
+            <div className="flex flex-wrap gap-2">
+              {MONTH_NAMES.map((name, index) => (
+                <Chip
+                  key={name}
+                  active={form.months.includes(index + 1)}
+                  onClick={() => set('months')(toggled(form.months, index + 1))}
+                >
+                  {capitalize(name)}
+                </Chip>
+              ))}
+            </div>
+          </fieldset>
+          <fieldset>
+            <Text as="legend" variant="label" className="mb-2">
+              Repas
+            </Text>
+            <div className="flex flex-wrap gap-2">
+              {MEALS.map((meal) => (
+                <Chip
+                  key={meal}
+                  active={form.meals.includes(meal)}
+                  onClick={() => set('meals')(toggled(form.meals, meal))}
+                >
+                  {MEAL_LABELS[meal]}
+                </Chip>
+              ))}
+            </div>
+          </fieldset>
+          <div className="grid grid-fit-64 gap-5">
+            <Field label="Équilibre">
+              <Select
+                label="Équilibre"
+                value={form.balance ?? ''}
+                onChange={(value) => set('balance')(value || null)}
+                options={BALANCES}
+                className="w-full"
+              />
+            </Field>
+            <Field label="Accord">
+              <Input value={form.drink} onChange={set('drink')} placeholder="Un cidre brut" />
+            </Field>
+          </div>
+        </div>
+      </FormSection>
     </div>
   );
 };

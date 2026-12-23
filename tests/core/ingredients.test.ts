@@ -32,6 +32,20 @@ describe('parseIngredientLine', () => {
     ['1 œuf', 1, null, 'oeuf'],
     ['Sel', null, null, 'sel'],
     ['1 1/2 citron', 1.5, null, 'citron'],
+    ['110g polenta', 110, 'g', 'polenta'],
+    ['110g de polenta', 110, 'g', 'polenta'],
+    ['110 g. polenta', 110, 'g', 'polenta'],
+    ['polenta 110g', 110, 'g', 'polenta'],
+    ['Polenta : 110 grammes', 110, 'g', 'polenta'],
+    ['ail, 1 gousse', 1, 'gousse', 'ail'],
+    ['œufs 2', 2, null, 'oeuf'],
+    ['un oignon', 1, null, 'oignon'],
+    ['une pincée de sel', 1, 'pincée', 'sel'],
+    ['1 c. à soupe de miel', 1, 'cs', 'miel'],
+    ['1 c. à café de miel', 1, 'cc', 'miel'],
+    ['20 cl crème liquide', 20, 'cl', 'creme-fraiche-fluide'],
+    ['farine T55', null, null, 'farine'],
+    ['crème fraîche épaisse 5%', null, null, 'creme-fraiche-epaisse-5'],
   ])('lit « %s »', (text, quantity, unit, id) => {
     expect(parseIngredientLine(text)).toMatchObject({ quantity, unit, ingredientId: id });
   });
@@ -42,6 +56,22 @@ describe('parseIngredientLine', () => {
       quantityMax: 3,
       note: 'bien mûres',
       ingredientId: 'poire',
+    });
+  });
+
+  it('lit une fourchette et une précision en fin de ligne', () => {
+    expect(parseIngredientLine('poires 2 à 3 (bien mûres)')).toMatchObject({
+      quantity: 2,
+      quantityMax: 3,
+      note: 'bien mûres',
+      ingredientId: 'poire',
+    });
+  });
+
+  it('ne prend pas pour une quantité le numéro d’un nom inconnu', () => {
+    expect(parseIngredientLine('biscuits numéro 5')).toMatchObject({
+      name: 'biscuits numéro 5',
+      quantity: null,
     });
   });
 

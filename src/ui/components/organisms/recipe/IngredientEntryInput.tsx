@@ -1,12 +1,12 @@
 import { useId, useState } from 'react';
-import { useIngredientText } from '@/hooks/useIngredientText';
+import { useIngredientEntry } from '@/hooks/useIngredientEntry';
 import { Input } from '@/ui/components/atoms/fields';
 import Text from '@/ui/components/atoms/Text';
-import { entryHintLabel } from '@/ui/labels/recipe';
 
 type IngredientEntryInputProps = {
   id?: string;
   label: string;
+  amountLabel: string;
   value: string;
   onChange: (value: string) => void;
   onEnter?: () => void;
@@ -18,48 +18,68 @@ type IngredientEntryInputProps = {
 const IngredientEntryInput = ({
   id,
   label,
+  amountLabel,
   value,
   onChange,
   onEnter,
   onPasteLines,
   catalogueExcept,
 }: IngredientEntryInputProps) => {
-  const { ingredient, aisle, known, suggestions } = useIngredientText(value);
+  const entry = useIngredientEntry({ text: value, onChange });
   const [left, setLeft] = useState(false);
   const listId = useId();
   const hintId = useId();
-  const refused =
-    left &&
-    catalogueExcept !== undefined &&
-    ingredient !== null &&
-    !known &&
-    ingredient.ingredientId !== catalogueExcept;
+  const unknown = left && entry.ingredientId !== null && !entry.known;
+  const refused = unknown && catalogueExcept !== undefined && entry.ingredientId !== catalogueExcept;
 
   return (
-    <div className="flex min-w-0 flex-1 flex-col gap-1">
-      <Input
-        id={id}
-        label={label}
-        value={value}
-        onChange={onChange}
-        onBlur={() => setLeft(true)}
-        onEnter={onEnter}
-        onPasteLines={onPasteLines}
-        placeholder="150 g farine"
-        list={listId}
-        autoComplete="off"
-        enterKeyHint="next"
-        invalid={refused}
-        describedBy={hintId}
-      />
+    <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+      <div className="entry-columns">
+        <Input
+          label={amountLabel}
+          value={entry.amount}
+          onChange={entry.setAmount}
+          placeholder={entry.name ? undefined : '150 g'}
+          autoComplete="off"
+          enterKeyHint="next"
+          onEnter={onEnter}
+        />
+        <Input
+          id={id}
+          label={label}
+          value={entry.name}
+          onChange={(name) => {
+            setLeft(false);
+            entry.setName(name);
+          }}
+          onBlur={() => {
+            setLeft(true);
+            entry.tidy();
+          }}
+          onEnter={onEnter}
+          onPasteLines={onPasteLines}
+          placeholder="farine"
+          list={listId}
+          autoComplete="off"
+          enterKeyHint="next"
+          invalid={refused}
+          describedBy={hintId}
+        />
+      </div>
       <datalist id={listId}>
-        {suggestions.map((suggestion) => (
+        {entry.suggestions.map((suggestion) => (
           <option key={suggestion} value={suggestion} />
         ))}
       </datalist>
-      <Text id={hintId} variant="caption" tone={refused ? 'danger' : undefined} className="px-1 empty:hidden">
-        {refused ? 'Choisis un ingrédient de la liste proposée.' : entryHintLabel(ingredient, aisle)}
-      </Text>
+      <div id={hintId} className="empty:hidden">
+        {unknown && (
+          <Text variant="caption" tone={refused ? 'danger' : 'note'}>
+            {refused
+              ? 'Choisis un ingrédient de la liste proposée.'
+              : 'Ingrédient non reconnu : il ne comptera pas dans les repères.'}
+          </Text>
+        )}
+      </div>
     </div>
   );
 };
