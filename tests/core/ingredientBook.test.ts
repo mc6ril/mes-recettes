@@ -2,7 +2,7 @@ import { IngredientBook } from '@/core/nutrition/IngredientBook';
 import type { NutritionTableInterface } from '@/core/nutrition/interface';
 
 const table: NutritionTableInterface = {
-  find: (id) => ({ id, ciqual: null, kcal: 1, protein: 0, carbs: 0, fat: 0 }),
+  find: (id) => ({ id, ciqual: null, kcal: 1, protein: 0, carbs: 0, fat: 0, saturated: 0, fiber: 0 }),
 };
 const names = (text: string) => new IngredientBook(table).search(text).map(({ name }) => name);
 

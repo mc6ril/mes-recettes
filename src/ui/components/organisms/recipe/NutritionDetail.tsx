@@ -2,6 +2,7 @@ import type { NutritionSummary } from '@/core/nutrition/interface';
 import Text from '@/ui/components/atoms/Text';
 import CiqualSource from '@/ui/components/molecules/CiqualSource';
 import { energyLabel, gramsLabel, MACRO_LABELS, namesLabel } from '@/ui/labels/nutrition';
+import DishBenchmarkList from './DishBenchmarkList';
 
 type NutritionDetailProps = { summary: NutritionSummary; servingsUnit: string };
 
@@ -14,7 +15,7 @@ const NutritionDetail = ({ summary, servingsUnit }: NutritionDetailProps) => {
       </Text>
     );
   }
-  const { shares, grams, estimated, missing, unclear, source } = summary;
+  const { shares, grams, estimated, missing, unclear, source, benchmarks } = summary;
   return (
     <div className="flex flex-col gap-4">
       <Text variant="value">{energyLabel(summary, servingsUnit)}</Text>
@@ -41,6 +42,7 @@ const NutritionDetail = ({ summary, servingsUnit }: NutritionDetailProps) => {
           </Text>
         )}
       </div>
+      {benchmarks.length > 0 && <DishBenchmarkList benchmarks={benchmarks} />}
       {source === 'sheet' ? (
         <Text variant="caption">Source : apports notés sur la fiche.</Text>
       ) : (

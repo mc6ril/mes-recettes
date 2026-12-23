@@ -15,3 +15,6 @@ Décisions prises en conversation. Elles s'appliquent au chantier en cours, pas 
 - Répartition en part des calories, pas du poids : l'eau fausserait la comparaison.
 - Matière grasse ou sucre sans quantité : dose supposée par portion, annoncée. L'ignorer sous-estimerait la plupart des recettes. Pas de total si plus d'un ingrédient sur quatre manque.
 - Fiche : à droite du titre, seules les actions courantes. Celles qu'un clic à côté rendrait gênantes (date de cuisson, modification, suppression) sont dans « … », avec leur texte. Une icône seule garde un mot dessous sur écran tactile : pas de survol pour l'expliquer.
+- Repères d'un plat, jamais de verdict « équilibré » : comparé à nos propres étiquettes, le calcul se trompe trop souvent. « Équilibre » reste notre avis.
+- Seuils de l'OMS, confirmés à la source ; ceux de l'Anses n'ont pas pu l'être. Part d'un plat choisie par nous (150 g de légumes et fruits, 7 g de fibres), avec 10 % de tolérance car les quantités sont approximatives.
+- Pas de repères pour un dessert, un apéro, un basique, un fromage ou un petit-déjeuner : ce n'est pas un plat. Pas de sel : rarement chiffré, le résultat tromperait.

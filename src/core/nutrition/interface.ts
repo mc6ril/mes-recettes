@@ -1,4 +1,5 @@
 import type { CatalogueIngredient } from '../ingredients/model';
+import type { Nutrition } from '../recettes/model';
 
 /** Apports pour 100 g ; `ciqual` : aliment choisi dans la table de l'Anses, null si estimé à la main. */
 export type IngredientNutrition = {
@@ -8,6 +9,10 @@ export type IngredientNutrition = {
   protein: number;
   carbs: number;
   fat: number;
+  saturated: number;
+  fiber: number;
+  /** Compte dans les fruits et légumes, selon les groupes de Ciqual. */
+  produce?: boolean;
   /** Grammes par millilitre, pour les cuillères et les centilitres. */
   density?: number;
   /** Grammes par unité comptée : pièce, botte, tranche… */
@@ -32,6 +37,21 @@ export interface IngredientWeightInterface {
 
 export type Macros = { protein: number; carbs: number; fat: number };
 
+/** Apports d'une portion ; `produce` : grammes de fruits et légumes. */
+export type Intake = Nutrition & { saturated: number; fiber: number; produce: number };
+
+/** `produce` et `fiber` en grammes, `protein` et `saturated` en pour cent des calories. */
+export type Benchmark = {
+  key: 'produce' | 'fiber' | 'protein' | 'saturated';
+  value: number;
+  target: number;
+  level: 'good' | 'low' | 'high';
+};
+
+export interface DishBenchmarksInterface {
+  readonly all: Benchmark[];
+}
+
 export type NutritionSummary =
   | { status: 'incomplete'; missing: string[] }
   | {
@@ -46,6 +66,8 @@ export type NutritionSummary =
       estimated: string[];
       missing: string[];
       unclear: string[];
+      /** Vide si la recette n'est pas un plat ou si trop d'ingrédients manquent. */
+      benchmarks: Benchmark[];
     };
 
 export interface RecipeNutritionInterface {

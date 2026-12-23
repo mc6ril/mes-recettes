@@ -1,4 +1,4 @@
-import type { IngredientNutrition, Macros, NutritionSummary } from '@/core/nutrition/interface';
+import type { Benchmark, IngredientNutrition, Macros, NutritionSummary } from '@/core/nutrition/interface';
 import { servingsLabel } from './recipe';
 
 export const MACRO_LABELS: { key: keyof Macros; label: string; fill: string }[] = [
@@ -15,6 +15,32 @@ export const CIQUAL = {
 
 const rounded = (value: number, step: number): string =>
   (Math.round(value / step) * step).toLocaleString('fr-FR');
+
+export const WHO_DIET = 'https://www.who.int/fr/news-room/fact-sheets/detail/healthy-diet';
+
+export const LEVEL_LABELS: Record<Benchmark['level'], string> = {
+  good: 'bien',
+  low: 'un peu juste',
+  high: 'élevé',
+};
+
+const BENCHMARK_LABELS: Record<
+  Benchmark['key'],
+  { name: string; unit: string; bound: string; step: number }
+> = {
+  produce: { name: 'Légumes et fruits', unit: 'g', bound: 'au moins', step: 10 },
+  fiber: { name: 'Fibres', unit: 'g', bound: 'au moins', step: 1 },
+  protein: { name: 'Protéines', unit: '% des calories', bound: 'au moins', step: 1 },
+  saturated: { name: 'Graisses saturées', unit: '% des calories', bound: 'au plus', step: 1 },
+};
+
+export const benchmarkLabel = ({ key, value, target }: Benchmark): { name: string; detail: string } => {
+  const { name, unit, bound, step } = BENCHMARK_LABELS[key];
+  return {
+    name,
+    detail: `${rounded(value, step)}\u00a0${unit}, repère : ${bound} ${target}\u00a0${unit.charAt(0)}`,
+  };
+};
 
 type ReadyNutrition = Extract<NutritionSummary, { status: 'ready' }>;
 
