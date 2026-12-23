@@ -1,0 +1,130 @@
+import { expect, test } from '@playwright/test';
+import {
+  confirmEmail,
+  createAccount,
+  createHousehold,
+  importRecipes,
+  newDevice,
+  openKitchen,
+  PASSWORD,
+  resetEmulators,
+  signIn,
+} from './support';
+
+test.beforeEach(resetEmulators);
+
+test('s’inscrire, importer ses fiches et lire une recette', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('link', { name: 'Créer un compte' }).click();
+  await page.getByLabel('Prénom').fill('Anne');
+  await page.getByLabel('E-mail').fill('anne@exemple.fr');
+  await page.getByLabel('Mot de passe', { exact: true }).fill(PASSWORD);
+  await page.getByLabel('Confirmer le mot de passe', { exact: true }).fill(PASSWORD);
+  await page.getByRole('button', { name: 'Créer mon compte' }).click();
+  await expect(page.getByRole('heading', { name: 'Confirme ton adresse' })).toBeVisible();
+  await confirmEmail('anne@exemple.fr');
+  await page.getByRole('button', { name: 'J’ai confirmé mon adresse' }).click();
+  await createHousehold(page);
+  await importRecipes(page);
+
+  await page.getByRole('searchbox').fill('citron');
+  await expect(page.getByText('1 recette sur 3')).toBeVisible();
+  await page.getByRole('link', { name: 'Cake au citron' }).click();
+
+  await expect(page.getByRole('heading', { name: 'Cake au citron' })).toBeVisible();
+  await expect(page.getByText('Faite pour la dernière fois en août 2023')).toBeVisible();
+  await expect(page.getByText('Votre variante : 40 g')).toBeVisible();
+  await expect(page.getByText('200 g', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Plus de portions' }).click();
+  await expect(page.getByText('250 g', { exact: true })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Notes (2)' }).click();
+  await expect(page.getByText('Servir une petite part')).toBeVisible();
+  await page.getByLabel('Votre note').fill('Moins de sucre la prochaine fois');
+  await page.getByRole('button', { name: 'Enregistrer la note' }).click();
+  await expect(page.getByRole('button', { name: 'Notes (3)' })).toBeVisible();
+
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Notes (3)' })).toBeVisible();
+});
+
+test('créer une liste de courses à partir de deux recettes', async ({ page }) => {
+  await openKitchen(page);
+  await page.getByRole('button', { name: 'Ajouter Cake au citron aux courses' }).click();
+  await page.getByRole('button', { name: 'Ajouter Quiche aux poireaux aux courses' }).click();
+  await page.getByRole('link', { name: 'Courses' }).click();
+
+  await expect(page.getByRole('checkbox', { name: 'Farine, 250 g' })).toBeVisible();
+  await expect(page.getByRole('checkbox', { name: 'Œuf, 5' })).toBeVisible();
+  await expect(
+    page.getByRole('region', { name: 'Dans le placard' }).getByRole('checkbox', { name: 'Sel' }),
+  ).toBeVisible();
+
+  await page.getByRole('button', { name: 'Plus de portions pour Quiche aux poireaux' }).click();
+  await expect(page.getByRole('checkbox', { name: 'Farine, 275 g' })).toBeVisible();
+
+  await page.getByLabel('Ajouter un article').fill('Éponges');
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('checkbox', { name: 'Éponges' })).toBeVisible();
+
+  await page.getByRole('checkbox', { name: 'Farine, 275 g' }).click({ force: true });
+  await expect(page.getByText('1 sur 5 dans le panier')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Terminer' }).click();
+  await page.getByRole('button', { name: 'Vider la liste' }).click();
+  await expect(page.getByRole('heading', { name: 'Rien à acheter pour l’instant' })).toBeVisible();
+});
+
+test('inviter quelqu’un et cocher à deux en temps réel', async ({ page, browser, contextOptions }) => {
+  await openKitchen(page);
+  await page.getByRole('link', { name: 'Foyer' }).click();
+  await page.getByRole('button', { name: 'Inviter quelqu’un' }).click();
+  const link = await page.getByLabel('Lien d’invitation').inputValue();
+
+  await createAccount('bruno@exemple.fr', 'Bruno');
+  const other = await newDevice(browser, contextOptions);
+  await other.goto(link);
+  await signIn(other, 'bruno@exemple.fr');
+  await other.getByRole('button', { name: 'Rejoindre le foyer' }).click();
+  await expect(other.getByText('3 recettes', { exact: true })).toBeVisible();
+  await expect(page.getByText('Bruno')).toBeVisible();
+
+  await other.getByRole('button', { name: 'Ajouter Salade de tomates aux courses' }).click();
+  await page.getByRole('link', { name: 'Courses' }).click();
+  const tomatoes = page.getByRole('checkbox', { name: 'Tomate, 500 g' });
+  await expect(tomatoes).toBeVisible();
+
+  await other.getByRole('link', { name: 'Courses' }).click();
+  await other.getByRole('checkbox', { name: 'Tomate, 500 g' }).click({ force: true });
+  await expect(tomatoes).toBeChecked();
+  await expect(page.getByText('coché par Bruno')).toBeVisible();
+  await expect(page.getByText('Tout y est !')).toBeVisible();
+
+  // Coupure au fond du magasin : on décoche hors ligne, l'autre le voit au retour du réseau.
+  await other.context().setOffline(true);
+  await expect(other.getByText('Hors ligne.')).toBeVisible();
+  await other.getByRole('checkbox', { name: 'Tomate, 500 g' }).click({ force: true });
+  await expect(other.getByRole('checkbox', { name: 'Tomate, 500 g' })).not.toBeChecked();
+  await expect(tomatoes).toBeChecked();
+  await other.context().setOffline(false);
+  await expect(tomatoes).not.toBeChecked({ timeout: 25_000 });
+});
+
+test('écrire une recette puis la cuisiner', async ({ page }) => {
+  await openKitchen(page);
+  await page.getByRole('button', { name: 'Nouvelle recette' }).click();
+  await page.getByLabel('Titre').fill('Riz au lait');
+  await page.getByLabel('Catégorie').fill('Desserts');
+  await page.getByLabel('Ingrédients').fill('100 g riz rond de Camargue\n1/2 l lait');
+  await page.getByLabel('Étapes').fill('Portez le lait à ébullition.\n\nLaissez cuire 25 min.');
+  await page.getByRole('button', { name: 'Enregistrer la recette' }).click();
+
+  await expect(page.getByRole('heading', { name: 'Riz au lait' })).toBeVisible();
+  await page.getByRole('button', { name: 'Cuisiner' }).click();
+  await expect(page.getByText('Étape 1 sur 2')).toBeVisible();
+  await page.getByRole('button', { name: 'Suivante' }).click();
+  await page.getByRole('button', { name: 'Lancer 25 min' }).click();
+  await expect(page.getByText(/2[45]:\d\d/)).toBeVisible();
+  await page.getByRole('button', { name: 'C’est prêt' }).click();
+  await expect(page.getByText(/Faite pour la dernière fois le/)).toBeVisible();
+});

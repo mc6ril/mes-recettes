@@ -1,0 +1,55 @@
+[
+  {
+    "id": "cake-au-citron",
+    "titre": "Cake au citron",
+    "categorie": "Desserts",
+    "saisonMois": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+    "repas": [],
+    "equilibre": "plaisir",
+    "portions": 4,
+    "portionsUnite": "personnes",
+    "tempsTotalMin": 60,
+    "tempsPreparationMin": 15,
+    "cave": "Un thé noir.",
+    "ingredients": [
+      { "ingredientId": "farine", "nom": "farine", "quantite": 200, "unite": "g" },
+      { "ingredientId": "sucre", "nom": "sucre", "quantite": 80, "unite": "g", "adaptation": "40 g" },
+      { "ingredientId": "oeuf", "nom": "œufs", "quantite": 3, "unite": null },
+      { "ingredientId": "sel", "nom": "sel", "quantite": null, "unite": null }
+    ],
+    "etapes": ["Mélangez la **farine** et le **sucre**.", "Enfournez pour 45 min. à 180°."],
+    "ajouts": ["Un glaçage"],
+    "notes": [],
+    "notesSante": ["Servir une petite part"],
+    "derniereRealisation": "2023-08",
+    "realisations": [{ "date": "2023-08" }]
+  },
+  {
+    "id": "quiche-aux-poireaux",
+    "titre": "Quiche aux poireaux",
+    "categorie": "Végétarien",
+    "saisonMois": [1, 2, 3, 10, 11, 12],
+    "repas": ["diner"],
+    "equilibre": "equilibre",
+    "portions": 2,
+    "portionsUnite": "personnes",
+    "tempsTotalMin": 30,
+    "ingredients": [
+      { "ingredientId": "poireau", "nom": "poireaux", "quantite": 300, "unite": "g" },
+      { "ingredientId": "farine", "nom": "farine", "quantite": 50, "unite": "g" },
+      { "ingredientId": "oeuf", "nom": "œufs", "quantite": 2, "unite": null }
+    ],
+    "etapes": ["Émincez les poireaux."]
+  },
+  {
+    "id": "salade-de-tomates",
+    "titre": "Salade de tomates",
+    "categorie": "Salades & bowls",
+    "saisonMois": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+    "portions": 2,
+    "portionsUnite": "personnes",
+    "tempsTotalMin": 10,
+    "ingredients": [{ "ingredientId": "tomate", "nom": "tomates", "quantite": 500, "unite": "g" }],
+    "etapes": ["Coupez les tomates."]
+  }
+]

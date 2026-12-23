@@ -1,0 +1,70 @@
+import { type Browser, expect, type Page } from '@playwright/test';
+
+const PROJECT = 'demo-recettes';
+const AUTH = 'http://127.0.0.1:9099';
+const FIRESTORE = 'http://127.0.0.1:8080';
+const ADMIN = { authorization: 'Bearer owner', 'content-type': 'application/json' };
+
+export const PASSWORD = 'secret-123';
+
+export const resetEmulators = async () => {
+  await fetch(`${AUTH}/emulator/v1/projects/${PROJECT}/accounts`, { method: 'DELETE', headers: ADMIN });
+  await fetch(`${FIRESTORE}/emulator/v1/projects/${PROJECT}/databases/(default)/documents`, {
+    method: 'DELETE',
+  });
+};
+
+const verificationLink = async (email: string): Promise<string | undefined> => {
+  const response = await fetch(`${AUTH}/emulator/v1/projects/${PROJECT}/oobCodes`);
+  const { oobCodes } = (await response.json()) as { oobCodes: { email: string; oobLink: string }[] };
+  return oobCodes.filter((code) => code.email === email).at(-1)?.oobLink;
+};
+
+/** Suit le lien de confirmation que l'émulateur aurait envoyé par e-mail. */
+export const confirmEmail = async (email: string) => {
+  await expect.poll(() => verificationLink(email)).toBeTruthy();
+  await fetch((await verificationLink(email)) as string);
+};
+
+export const createAccount = async (email: string, displayName: string) => {
+  const call = async (path: string, body: object) => {
+    const response = await fetch(`${AUTH}/identitytoolkit.googleapis.com/v1/${path}`, {
+      method: 'POST',
+      headers: ADMIN,
+      body: JSON.stringify(body),
+    });
+    return (await response.json()) as { localId: string };
+  };
+  const { localId } = await call('accounts:signUp?key=demo', { email, password: PASSWORD, displayName });
+  await call(`projects/${PROJECT}/accounts:update`, { localId, emailVerified: true });
+};
+
+export const signIn = async (page: Page, email: string) => {
+  await page.getByLabel('E-mail').fill(email);
+  await page.getByLabel('Mot de passe', { exact: true }).fill(PASSWORD);
+  await page.getByRole('button', { name: 'Se connecter' }).click();
+};
+
+export const createHousehold = async (page: Page) => {
+  await page.getByLabel('Nom du foyer').fill('Chez nous');
+  await page.getByRole('button', { name: 'Créer le foyer' }).click();
+  await expect(page.getByRole('heading', { name: 'Votre carnet est vide' })).toBeVisible();
+};
+
+export const importRecipes = async (page: Page) => {
+  await page.getByLabel('Fichier de recettes').setInputFiles('tests/e2e/recettes-fictives.json');
+  await expect(page.getByText('3 recettes', { exact: true })).toBeVisible();
+};
+
+/** Foyer prêt avec trois recettes fictives. */
+export const openKitchen = async (page: Page) => {
+  await createAccount('anne@exemple.fr', 'Anne');
+  await page.goto('/');
+  await signIn(page, 'anne@exemple.fr');
+  await createHousehold(page);
+  await importRecipes(page);
+};
+
+/** Second appareil, avec sa propre session. */
+export const newDevice = async (browser: Browser, options: object): Promise<Page> =>
+  (await browser.newContext(options)).newPage();
