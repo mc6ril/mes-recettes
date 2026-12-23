@@ -131,7 +131,9 @@ test('écrire une recette puis la cuisiner', async ({ page }) => {
   await page.getByLabel('Ingrédient 1', { exact: true }).fill('100 g riz rond de Camargue');
   await page.keyboard.press('Enter');
   await page.getByLabel('Ingrédient 2', { exact: true }).fill('1/2 l lait');
-  await page.getByLabel('Étapes').fill('Portez le lait à ébullition.\n\nLaissez cuire 25 min.');
+  await page
+    .getByLabel('Étapes', { exact: true })
+    .fill('Portez le lait à ébullition.\n\nLaissez cuire 25 min.');
   await page.getByRole('button', { name: 'Enregistrer la recette' }).click();
 
   await expect(page.getByRole('heading', { name: 'Riz au lait' })).toBeVisible();
@@ -205,6 +207,27 @@ test('chercher les apports d’un ingrédient', async ({ page }) => {
   await expect(page.getByText('1 ingrédient, apports pour 100 g')).toBeVisible();
   await expect(page.getByRole('listitem').filter({ hasText: 'Courgette' })).toContainText('kcal');
   await expect(page.getByRole('link', { name: 'CC BY 4.0' })).toBeVisible();
+});
+
+test('importer des variantes, puis retrouver qui a changé quoi', async ({ page }) => {
+  await openKitchen(page);
+  await page.getByRole('link', { name: 'Foyer' }).click();
+  await page.getByLabel('Fichier de recettes').setInputFiles('tests/e2e/variantes-fictives.json');
+  await expect(page.getByText('1 recette mise à jour, 1 recette inchangée.')).toBeVisible();
+
+  await page.getByRole('link', { name: 'Recettes', exact: true }).click();
+  await page.getByRole('link', { name: 'Salade de tomates' }).click();
+  await expect(page.getByText(/Dernière modification par Claude AI/)).toBeVisible();
+  await expect(page.getByText('Servez avec le pain complet grillé.')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Plus d’actions' }).click();
+  await page.getByRole('menuitem', { name: 'Modifier' }).click();
+  const history = page.getByRole('region', { name: 'Historique' });
+  await expect(history.getByText(/par Claude AI/)).toBeVisible();
+  await expect(history.getByText('Ajouté : pain complet, 2 tranches')).toBeVisible();
+  await page.getByLabel('Titre').fill('Salade du dimanche');
+  await page.getByRole('button', { name: 'Enregistrer la recette' }).click();
+  await expect(page.getByText(/Dernière modification par Anne/)).toBeVisible();
 });
 
 test('exporter, modifier, puis restaurer la sauvegarde', async ({ page }) => {

@@ -7,8 +7,10 @@ import { useKitchen, useRecipe } from '@/hooks/useKitchen';
 import { useDraftNutrition } from '@/hooks/useNutrition';
 import Button from '@/ui/components/atoms/Button';
 import Title from '@/ui/components/atoms/Title';
+import FormSection from '@/ui/components/molecules/FormSection';
 import Notice from '@/ui/components/molecules/Notice';
 import DraftNutrition from '@/ui/components/organisms/recipe/DraftNutrition';
+import EditHistory from '@/ui/components/organisms/recipe/EditHistory';
 import RecipeFormFields from '@/ui/components/organisms/recipe/RecipeFormFields';
 import { errorMessage } from '@/ui/errorMessages';
 import { paths } from '@/ui/routing/paths';
@@ -44,6 +46,11 @@ const RecipeFormPage = () => {
         categories={categoriesOf(known).map(({ name }) => name)}
         aside={<DraftNutrition {...nutrition} servingsUnit={form.servingsUnit} />}
       />
+      {existing && existing.history.length > 0 && (
+        <FormSection title="Historique" hint="Qui a changé quoi, du plus récent au plus ancien.">
+          <EditHistory history={existing.history} />
+        </FormSection>
+      )}
       {error && <Notice tone="error">{error}</Notice>}
       <div className="flex flex-wrap gap-3 border-t pt-8">
         <Button type="submit" variant="primary">

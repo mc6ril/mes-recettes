@@ -11,7 +11,8 @@ export class RecipeUpgrade implements RecipeUpgradeInterface {
   }
 
   get recipe(): Recipe {
-    return { ...this.#stored, ingredients: this.#stored.ingredients.map((line) => this.#line(line)) };
+    const { ingredients, history = [], ...stored } = this.#stored;
+    return { ...stored, history, ingredients: ingredients.map((line) => this.#line(line)) };
   }
 
   #line({ adaptation, variant, group, ...ingredient }: StoredLine): IngredientLine {

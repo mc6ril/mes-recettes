@@ -1,4 +1,5 @@
-import type { Ingredient, IngredientLine, Recipe, Variant } from '../recettes/model';
+import type { Ingredient, IngredientLine, Recipe, RecipeEdit, Variant } from '../recettes/model';
+import type { ImportPlan } from '../recettes/planImport';
 
 export type VariantRow =
   | { kind: 'plain' | 'replaced' | 'removed' | 'new'; line: IngredientLine }
@@ -21,7 +22,28 @@ export type StoredLine = Omit<IngredientLine, 'variant'> & {
   adaptation?: LegacyAdaptation | null;
 };
 
-export type StoredRecipe = Omit<Recipe, 'ingredients'> & { ingredients: StoredLine[] };
+export type StoredRecipe = Omit<Recipe, 'ingredients' | 'history'> & {
+  ingredients: StoredLine[];
+  history?: RecipeEdit[];
+};
+
+export type ProposalContent = {
+  id: string;
+  ingredients: Ingredient[];
+  changes: { index: number; variant: Variant }[];
+  added: Ingredient[];
+  steps: string[];
+};
+
+export type VariantFile = { author: string; proposals: ProposalContent[] };
+
+export interface VariantProposalInterface {
+  appliedTo(recipe: Recipe): Recipe | null;
+}
+
+export interface VariantPlanInterface {
+  readonly plan: ImportPlan;
+}
 
 export interface RecipeUpgradeInterface {
   readonly recipe: Recipe;

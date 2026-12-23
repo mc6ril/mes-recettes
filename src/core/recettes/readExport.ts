@@ -1,55 +1,34 @@
+import {
+  anyOf,
+  type Check,
+  filled,
+  listOf,
+  number,
+  oneOf,
+  optional,
+  orNull,
+  shape,
+  text,
+} from '../shared/checks';
 import { fail, ok, type Result } from '../shared/errors';
 import type { StoredLine, StoredRecipe } from '../variantes/interface';
 import { RecipeUpgrade } from '../variantes/RecipeUpgrade';
 import { EXPORT_FORMAT, EXPORT_VERSION } from './exportRecipes';
-import type { Ingredient, Recipe } from './model';
+import { INGREDIENT, isIngredient, isVariant } from './ingredientChecks';
+import type { Recipe, RecipeEdit } from './model';
 
-type Check = (value: unknown) => boolean;
-
-const text: Check = (value) => typeof value === 'string';
-const filled: Check = (value) => typeof value === 'string' && value.trim() !== '';
-const number: Check = (value) => typeof value === 'number';
-const orNull =
-  (check: Check): Check =>
-  (value) =>
-    value === null || check(value);
-const optional =
-  (check: Check): Check =>
-  (value) =>
-    value === undefined || check(value);
-const anyOf =
-  (...checks: Check[]): Check =>
-  (value) =>
-    checks.some((check) => check(value));
-const oneOf =
-  (...allowed: string[]): Check =>
-  (value) =>
-    allowed.includes(value as string);
-const listOf =
-  (check: Check): Check =>
-  (value) =>
-    Array.isArray(value) && value.every(check);
-const shape =
-  (checks: Record<string, Check>): Check =>
-  (value) =>
-    typeof value === 'object' &&
-    value !== null &&
-    Object.entries(checks).every(([key, check]) => check((value as Record<string, unknown>)[key]));
-
-const INGREDIENT = {
-  ingredientId: filled,
-  name: filled,
-  quantity: orNull(number),
-  quantityMax: orNull(number),
-  unit: orNull(text),
-  note: orNull(text),
-} satisfies Record<keyof Ingredient, Check>;
-
-const isVariant = anyOf(
-  shape({ kind: oneOf('replace'), by: listOf(shape(INGREDIENT)) }),
-  shape({ kind: oneOf('remove', 'add') }),
-  shape({ kind: oneOf('unclear'), text }),
-);
+const EDIT = {
+  at: filled,
+  by: filled,
+  changes: listOf(
+    anyOf(
+      shape({ kind: oneOf('created') }),
+      shape({ kind: oneOf('added', 'removed'), ingredient: isIngredient }),
+      shape({ kind: oneOf('changed'), from: isIngredient, to: isIngredient }),
+      shape({ kind: oneOf('field'), field: filled }),
+    ),
+  ),
+} satisfies Record<keyof RecipeEdit, Check>;
 
 const isLine = shape({
   ...INGREDIENT,
@@ -83,6 +62,7 @@ const isRecipeShape = shape({
   nutrition: orNull(shape({ kcal: number, carbs: number, protein: number, fat: number })),
   lastCooked: orNull(text),
   cookedOn: listOf(text),
+  history: optional(listOf(shape(EDIT))),
 } satisfies Record<keyof Recipe, Check>);
 
 const isRecipe = (value: unknown): value is StoredRecipe => isRecipeShape(value);

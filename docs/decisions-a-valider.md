@@ -22,3 +22,7 @@ Décisions prises en conversation. Elles s'appliquent au chantier en cours, pas 
 - Saisie d'un ingrédient en deux champs, quantité et nom : deux colonnes se lisent d'un coup d'œil. Une ligne entière tapée ou collée se range seule, quantité devant ou derrière.
 - Repères visibles pendant la modification, avec la valeur enregistrée à côté de la nouvelle : on voit si un changement rapproche du but.
 - Le nom d'un ingrédient fait foi : à la lecture, une ligne rejoint l'entrée du catalogue qui porte ce nom. Affiner le catalogue (crèmes 15 % et 5 %) corrige ainsi les recettes déjà enregistrées, sans migration.
+- Historique dans la recette : qui, quand, et l'écart sur les ingrédients réellement utilisés. Cinquante modifications au plus, sans les notes ni les réalisations.
+- Un fichier de variantes ne s'applique qu'à une recette sans variante et inchangée depuis : vos choix passent avant ceux de Claude AI. L'original reste, barré.
+- Équilibrer sans dénaturer : agir d'abord sur les quantités présentes, puis remplacer, enfin ajouter. Pas de crème allégée là où elle doit monter en chantilly.
+- Aucune épice ne « brûle » assez de calories pour compter. Elle sert à garder du goût quand on retire du gras.

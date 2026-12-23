@@ -1,7 +1,8 @@
 import { fail, ok, type Result } from '../shared/errors';
-import type { LegacyAdaptation } from '../variantes/interface';
+import type { LegacyAdaptation, VariantFile } from '../variantes/interface';
 import { LegacyVariant } from '../variantes/LegacyVariant';
 import { RecipeUpgrade } from '../variantes/RecipeUpgrade';
+import { isVariantFile, readVariants } from '../variantes/readVariants';
 import type { Balance, Ingredient, IngredientLine, Meal, Recipe } from './model';
 import { isExport, readExport } from './readExport';
 
@@ -114,6 +115,7 @@ const toRecipe = (source: SourceRecipe): Recipe => ({
     : null,
   lastCooked: source.derniereRealisation ?? null,
   cookedOn: (source.realisations ?? []).map(({ date }) => date),
+  history: [],
 });
 
 const isText = (value: unknown): value is string => typeof value === 'string' && value.trim() !== '';
@@ -148,12 +150,15 @@ const parseJson = (text: string): Result<unknown> => {
 export type RecipeFile = { complete: boolean; recipes: Recipe[] };
 
 /** Tout ou rien : une seule fiche illisible refuse le fichier. */
-export const parseRecipeFile = (text: string): Result<RecipeFile> => {
+export const parseRecipeFile = (text: string): Result<RecipeFile | VariantFile> => {
   const parsed = parseJson(text);
   if (!parsed.ok) {
     return parsed;
   }
   const { value } = parsed;
+  if (isVariantFile(value)) {
+    return readVariants(value);
+  }
   if (isExport(value)) {
     const recipes = readExport(value);
     return recipes.ok ? ok({ complete: true, recipes: recipes.value }) : recipes;

@@ -16,6 +16,7 @@ import Modal from '@/ui/components/molecules/Modal';
 import StepSlide from '@/ui/components/organisms/cooking/StepSlide';
 import TimerBar from '@/ui/components/organisms/cooking/TimerBar';
 import IngredientList from '@/ui/components/organisms/recipe/IngredientList';
+import VariantSteps from '@/ui/components/organisms/recipe/VariantSteps';
 import { cx } from '@/ui/design-system/cx';
 import { paths } from '@/ui/routing/paths';
 
@@ -84,6 +85,7 @@ const Cooking = ({ recipe }: { recipe: Recipe }) => {
           onMove={move}
           onStartTimer={(minutes) => start(minutes, index)}
         />
+        {index === 0 && <VariantSteps steps={recipe.adaptedSteps} />}
       </main>
       <footer className="page-width flex flex-col gap-4 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
         <TimerBar timers={timers} onStop={stop} />
