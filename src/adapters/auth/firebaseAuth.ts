@@ -1,16 +1,32 @@
 import type { FirebaseApp } from 'firebase/app';
-import { connectAuthEmulator, getAuth } from 'firebase/auth';
+import {
+  type Auth,
+  browserLocalPersistence,
+  browserSessionPersistence,
+  connectAuthEmulator,
+  indexedDBLocalPersistence,
+  initializeAuth,
+} from 'firebase/auth';
 import type { AuthGatewayInterface } from '@/core/auth/interface';
 import { FirebaseAuthGateway } from './FirebaseAuthGateway';
+import { prepareGoogleWindow } from './googleWindow';
 
 const EMULATOR_URL = 'http://127.0.0.1:9099';
 
 /** Firebase Auth (session conservée dans le navigateur, e-mails en français). */
 export const createFirebaseAuthGateway = (app: FirebaseApp, emulated: boolean): AuthGatewayInterface => {
-  const auth = getAuth(app);
-  auth.languageCode = 'fr';
-  if (emulated) {
-    connectAuthEmulator(auth, EMULATOR_URL, { disableWarnings: true });
-  }
-  return new FirebaseAuthGateway(auth);
+  const configure = (auth: Auth): Auth => {
+    auth.languageCode = 'fr';
+    if (emulated) {
+      connectAuthEmulator(auth, EMULATOR_URL, { disableWarnings: true });
+    }
+    return auth;
+  };
+  // Comme getAuth, sans le module Google (voir googleWindow).
+  const auth = configure(
+    initializeAuth(app, {
+      persistence: [indexedDBLocalPersistence, browserLocalPersistence, browserSessionPersistence],
+    }),
+  );
+  return new FirebaseAuthGateway(auth, () => prepareGoogleWindow(app, configure));
 };

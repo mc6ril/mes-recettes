@@ -3,7 +3,7 @@ import { HashRouter, Navigate, Route, Routes } from 'react-router';
 import type { Container } from '@/app/container';
 import { useAuthState } from '@/hooks/useAuth';
 import { useApplyTheme } from '@/hooks/useTheme';
-import PageLoader from '@/ui/components/atoms/PageLoader';
+import StartLoader from '@/ui/components/atoms/StartLoader';
 import EmptyState from '@/ui/components/molecules/EmptyState';
 import { errorMessage } from '@/ui/errorMessages';
 import ForgotPasswordPage from '@/ui/pages/auth/ForgotPasswordPage';
@@ -33,7 +33,7 @@ const AuthGate = () => {
   useApplyTheme();
   switch (status) {
     case 'checking':
-      return <PageLoader />;
+      return <StartLoader />;
     case 'unavailable':
       return (
         <main className="page-width">

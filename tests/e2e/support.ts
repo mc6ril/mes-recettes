@@ -56,6 +56,18 @@ export const importRecipes = async (page: Page) => {
   await expect(page.getByText('3 recettes', { exact: true })).toBeVisible();
 };
 
+/** Fichier de fiches fictives « Plat 0 », « Plat 1 »… */
+export const manyRecipes = (count: number): string =>
+  JSON.stringify(
+    Array.from({ length: count }, (_, index) => ({
+      id: `plat-${index}`,
+      titre: `Plat ${index}`,
+      categorie: 'Viande',
+      ingredients: [{ ingredientId: 'riz', nom: 'riz', quantite: 100, unite: 'g' }],
+      etapes: ['Faites cuire.'],
+    })),
+  );
+
 /** Foyer prêt avec trois recettes fictives. */
 export const openKitchen = async (page: Page) => {
   await createAccount('anne@exemple.fr', 'Anne');

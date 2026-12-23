@@ -4,6 +4,7 @@ import {
   createAccount,
   createHousehold,
   importRecipes,
+  manyRecipes,
   newDevice,
   openKitchen,
   PASSWORD,
@@ -161,4 +162,43 @@ test('exporter, modifier, puis restaurer la sauvegarde', async ({ page }) => {
 
   await page.getByRole('link', { name: 'Recettes', exact: true }).click();
   await expect(page.getByRole('link', { name: 'Cake au citron' })).toBeVisible();
+});
+
+test('rouvrir l’app sans attendre Google, retrouver sa place dans la liste', async ({ page }) => {
+  const google: string[] = [];
+  page.on('request', (request) => {
+    if (new URL(request.url()).hostname === 'apis.google.com') {
+      google.push(request.url());
+    }
+  });
+  await openKitchen(page);
+  // Safari n'ouvre la fenêtre Google que si le module est prêt avant le clic.
+  if (test.info().project.name === 'téléphone') {
+    expect(google.length).toBeGreaterThan(0);
+  }
+
+  google.length = 0;
+  await page.reload();
+  await expect(page.getByText('3 recettes', { exact: true })).toBeVisible();
+  expect(google).toEqual([]);
+
+  await page.getByRole('link', { name: 'Foyer' }).click();
+  await page.getByLabel('Fichier de recettes').setInputFiles({
+    name: 'beaucoup.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(manyRecipes(80)),
+  });
+  await expect(page.getByText('80 recettes importées.')).toBeVisible();
+  await page.getByRole('link', { name: 'Recettes', exact: true }).click();
+  await expect(page.getByRole('listitem').getByRole('heading', { level: 2 })).toHaveCount(83);
+  await page.getByRole('searchbox').fill('plat 79');
+  await expect(page.getByText('1 recette sur 83')).toBeVisible();
+  await page.getByRole('searchbox').fill('');
+
+  const far = page.getByRole('link', { name: 'Plat 60', exact: true });
+  await far.scrollIntoViewIfNeeded();
+  await far.click();
+  await expect(page.getByRole('heading', { name: 'Plat 60' })).toBeVisible();
+  await page.goBack();
+  await expect(far).toBeInViewport();
 });

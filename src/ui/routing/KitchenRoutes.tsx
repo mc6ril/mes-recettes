@@ -4,6 +4,7 @@ import { useContainer } from '@/hooks/useContainer';
 import { useKitchen } from '@/hooks/useKitchen';
 import Button from '@/ui/components/atoms/Button';
 import PageLoader from '@/ui/components/atoms/PageLoader';
+import StartLoader from '@/ui/components/atoms/StartLoader';
 import EmptyState from '@/ui/components/molecules/EmptyState';
 import AppShell from '@/ui/components/templates/AppShell';
 import { errorMessage } from '@/ui/errorMessages';
@@ -41,7 +42,7 @@ const Home = () => {
     );
   }
   if (status === 'loading') {
-    return <PageLoader label="Chargement des recettes" />;
+    return <StartLoader />;
   }
   return status === 'no-household' ? <CreateHouseholdPage /> : <Outlet />;
 };

@@ -1,5 +1,6 @@
-import { useCallback, useMemo, useRef } from 'react';
+import { useCallback, useDeferredValue, useMemo, useRef } from 'react';
 import type { Recipe } from '@/core/recettes/model';
+import { useBrowse } from '@/hooks/useBrowse';
 import { useContainer } from '@/hooks/useContainer';
 import { useKitchen } from '@/hooks/useKitchen';
 import { useReport } from '@/hooks/useReport';
@@ -9,7 +10,13 @@ import RecipeCard from './RecipeCard';
 /** Cartes calculées tout de suite ; les suivantes le sont à l'approche du défilement. */
 const EAGER_CARDS = 12;
 
+/** Cartes du premier affichage : assez pour remplir l'écran, le reste suit sans le retarder. */
+const FIRST_CARDS = 24;
+
 const RecipeGrid = ({ recipes }: { recipes: Recipe[] }) => {
+  const { scroll } = useBrowse();
+  // Au retour d'une fiche, toute la liste est là d'emblée : sinon la page serait trop courte pour y revenir.
+  const shown = useDeferredValue(recipes, scroll.current > 0 ? recipes : recipes.slice(0, FIRST_CARDS));
   const { shopping } = useContainer();
   const report = useReport();
   const { selection } = useKitchen().shopping;
@@ -27,7 +34,7 @@ const RecipeGrid = ({ recipes }: { recipes: Recipe[] }) => {
 
   return (
     <ul className="grid grid-fill-40 gap-x-4 gap-y-7 sm:grid-fill-56 sm:gap-x-6 sm:gap-y-9">
-      {recipes.map((recipe, index) => (
+      {shown.map((recipe, index) => (
         <RecipeCard
           key={recipe.id}
           recipe={recipe}
