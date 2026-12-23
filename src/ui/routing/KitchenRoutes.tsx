@@ -1,0 +1,80 @@
+import { lazy, Suspense } from 'react';
+import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router';
+import { useContainer } from '@/hooks/useContainer';
+import { useKitchen } from '@/hooks/useKitchen';
+import Button from '@/ui/components/atoms/Button';
+import PageLoader from '@/ui/components/atoms/PageLoader';
+import EmptyState from '@/ui/components/molecules/EmptyState';
+import AppShell from '@/ui/components/templates/AppShell';
+import { errorMessage } from '@/ui/errorMessages';
+import CreateHouseholdPage from '@/ui/pages/CreateHouseholdPage';
+import JoinPage from '@/ui/pages/JoinPage';
+import RecipePage from '@/ui/pages/RecipePage';
+import RecipesPage from '@/ui/pages/RecipesPage';
+import ShoppingPage from '@/ui/pages/ShoppingPage';
+import { paths } from './paths';
+
+const CookPage = lazy(() => import('@/ui/pages/CookPage'));
+const HouseholdPage = lazy(() => import('@/ui/pages/HouseholdPage'));
+const RecipeFormPage = lazy(() => import('@/ui/pages/RecipeFormPage'));
+
+const Shell = () => (
+  <AppShell>
+    <Suspense fallback={<PageLoader />}>
+      <Outlet />
+    </Suspense>
+  </AppShell>
+);
+
+/** Selon l'état du foyer : chargement, erreur, création, ou l'application. */
+const Home = () => {
+  const { status, error } = useKitchen();
+  if (status === 'error') {
+    return (
+      <main className="page-width">
+        <EmptyState
+          title="Impossible d’ouvrir vos recettes"
+          text={error ? errorMessage(error) : ''}
+          action={<Button onClick={() => window.location.reload()}>Réessayer</Button>}
+        />
+      </main>
+    );
+  }
+  if (status === 'loading') {
+    return <PageLoader label="Chargement des recettes" />;
+  }
+  return status === 'no-household' ? <CreateHouseholdPage /> : <Outlet />;
+};
+
+const KitchenRoutes = () => {
+  const { pendingInvitation } = useContainer();
+  const { pathname } = useLocation();
+  const token = pendingInvitation.pending();
+
+  // Lien ouvert avant la connexion : on y revient ; JoinPage l'oublie une fois affichée.
+  if (token && pathname !== paths.join(token)) {
+    return <Navigate to={paths.join(token)} replace />;
+  }
+
+  return (
+    <Suspense fallback={<PageLoader />}>
+      <Routes>
+        <Route path={paths.join(':token')} element={<JoinPage />} />
+        <Route element={<Home />}>
+          <Route path={paths.cook(':id')} element={<CookPage />} />
+          <Route element={<Shell />}>
+            <Route path={paths.recipes} element={<RecipesPage />} />
+            <Route path={paths.newRecipe} element={<RecipeFormPage key="nouvelle" />} />
+            <Route path={paths.recipe(':id')} element={<RecipePage />} />
+            <Route path={paths.editRecipe(':id')} element={<RecipeFormPage key="modifier" />} />
+            <Route path={paths.shopping} element={<ShoppingPage />} />
+            <Route path={paths.household} element={<HouseholdPage />} />
+          </Route>
+        </Route>
+        <Route path="*" element={<Navigate to={paths.recipes} replace />} />
+      </Routes>
+    </Suspense>
+  );
+};
+
+export default KitchenRoutes;

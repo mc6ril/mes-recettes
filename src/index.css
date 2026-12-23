@@ -1,0 +1,170 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/instrument-sans/index.css';
+@import '@fontsource-variable/bricolage-grotesque/index.css';
+@import './ui/design-system/tokens.css';
+
+@layer base {
+  :root {
+    color-scheme: light dark;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html,
+  body,
+  #root {
+    min-height: 100dvh;
+  }
+
+  body {
+    @apply bg-page font-sans text-ink-body antialiased;
+    overflow-wrap: break-word;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  *,
+  ::before,
+  ::after,
+  ::backdrop {
+    border-color: var(--color-line);
+  }
+
+  button:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  /* Le défilement reste dans la fenêtre ouverte. */
+  dialog:modal,
+  dialog::backdrop {
+    overscroll-behavior: contain;
+  }
+
+  dialog::backdrop {
+    overflow: hidden;
+    background: var(--color-scrim);
+  }
+}
+
+/* Safari iOS zoome sur un champ sous 16 px et ne dézoome pas en le quittant. */
+@media (pointer: coarse) {
+  input,
+  select,
+  textarea {
+    font-size: 1rem;
+  }
+}
+
+/* Autant de colonnes que la place en permet, chacune d'au moins N (échelle d'espacement). */
+@utility grid-fill-* {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--spacing) * --value(integer))), 1fr));
+}
+
+@utility grid-fit-* {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--spacing) * --value(integer))), 1fr));
+}
+
+/* Largeur de page : pleine sur téléphone, plafonnée ailleurs, marges comprises. */
+@utility page-width {
+  width: min(100% - 2rem, 76rem);
+  margin-inline: auto;
+}
+
+/* Carte hors de l'écran : le navigateur ne la calcule qu'à l'approche. */
+@utility render-lazily {
+  content-visibility: auto;
+  contain-intrinsic-size: auto none auto 17rem;
+}
+
+@utility scrollbar-none {
+  scrollbar-width: none;
+}
+
+/* Ourlet piqué d'un torchon */
+@utility stitched {
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0.4rem;
+    border: 1px dashed rgb(255 255 255 / 70%);
+    border-radius: inherit;
+    pointer-events: none;
+  }
+}
+
+/* Fenêtre : monte du bas sur téléphone, apparaît au centre ailleurs. */
+.sheet {
+  transition:
+    translate 260ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 200ms ease-out,
+    overlay 260ms,
+    display 260ms;
+  transition-behavior: allow-discrete;
+  opacity: 0;
+
+  &[open] {
+    opacity: 1;
+  }
+
+  &::backdrop {
+    transition:
+      opacity 200ms,
+      overlay 200ms,
+      display 200ms;
+    transition-behavior: allow-discrete;
+    opacity: 0;
+  }
+
+  &[open]::backdrop {
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    translate: 0 2rem;
+
+    &[open] {
+      translate: 0 0;
+    }
+  }
+}
+
+@starting-style {
+  .sheet[open] {
+    opacity: 0;
+
+    @media (prefers-reduced-motion: no-preference) {
+      translate: 0 2rem;
+    }
+  }
+
+  .sheet[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+/* Le torchon de la carte devient celui de la fiche (voir useOpenRecipe). */
+::view-transition-group(torchon) {
+  animation-duration: 320ms;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+::view-transition-old(torchon),
+::view-transition-new(torchon) {
+  height: 100%;
+  object-fit: cover;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*) {
+    animation-duration: 0s;
+  }
+}

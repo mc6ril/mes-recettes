@@ -1,0 +1,83 @@
+import { createFirebaseAuthGateway } from '@/adapters/auth/firebaseAuth';
+import { registerAppUpdate } from '@/adapters/browser/appUpdate';
+import { browserCookingDevice } from '@/adapters/browser/cookingDevice';
+import { browserLinkSharer } from '@/adapters/browser/linkSharer';
+import { browserTextFileReader } from '@/adapters/browser/textFileReader';
+import { firebaseApp } from '@/adapters/firebase/firebaseApp';
+import { BrowserDatabase } from '@/adapters/firestore/BrowserDatabase';
+import { watchBrowserNetwork } from '@/adapters/firestore/browserNetwork';
+import { FirestoreHouseholds } from '@/adapters/firestore/FirestoreHouseholds';
+import { FirestoreRecipes } from '@/adapters/firestore/FirestoreRecipes';
+import { FirestoreShopping } from '@/adapters/firestore/FirestoreShopping';
+import { SyncMonitor } from '@/adapters/firestore/SyncMonitor';
+import { randomId } from '@/adapters/ids/randomIdGenerator';
+import { randomToken } from '@/adapters/ids/randomToken';
+import { browserDevicePreferences } from '@/adapters/storage/devicePreferences';
+import { browserPendingInvitation } from '@/adapters/storage/pendingInvitation';
+import { AuthSession } from '@/core/store/AuthSession';
+import { KitchenStore } from '@/core/store/KitchenStore';
+import { createAuthUseCases } from '@/core/usecases/auth';
+import { createHouseholdUseCases } from '@/core/usecases/household';
+import { createRecipeUseCases } from '@/core/usecases/recipes';
+import { createShoppingUseCases } from '@/core/usecases/shopping';
+import { bindUserData } from '@/core/usecases/userData';
+
+const SIGN_OUT_FLUSH_MS = 5000;
+
+/** Seul endroit qui associe les ports du core à leurs adapters. */
+export const createContainer = () => {
+  const emulated = import.meta.env.VITE_USE_EMULATORS === 'true';
+  const app = firebaseApp(import.meta.env);
+  const database = new BrowserDatabase(app, emulated);
+  const sync = new SyncMonitor();
+  watchBrowserNetwork(sync);
+
+  const households = new FirestoreHouseholds(database.open);
+  const recipeRepository = new FirestoreRecipes(database.open, sync);
+  const shoppingRepository = new FirestoreShopping(database.open, sync);
+
+  const session = new AuthSession(app ? createFirebaseAuthGateway(app, emulated) : null);
+  const kitchen = new KitchenStore({ households, recipes: recipeRepository, shopping: shoppingRepository });
+  const now = () => new Date();
+
+  const start = () => {
+    bindUserData({
+      session,
+      store: kitchen,
+      localData: database,
+      onClearError: (error) => console.warn('Données locales non effacées', error),
+    });
+    session.start();
+  };
+
+  return {
+    start,
+    session,
+    kitchen,
+    sync,
+    auth: createAuthUseCases({ gateway: session, flush: () => sync.flush(SIGN_OUT_FLUSH_MS) }),
+    recipes: createRecipeUseCases({
+      store: kitchen,
+      recipes: recipeRepository,
+      shopping: shoppingRepository,
+      now,
+    }),
+    shopping: createShoppingUseCases({ store: kitchen, shopping: shoppingRepository, newId: randomId }),
+    household: createHouseholdUseCases({
+      store: kitchen,
+      households,
+      currentUser: () => session.getSnapshot().user,
+      newId: randomId,
+      newToken: randomToken,
+      now,
+    }),
+    pendingInvitation: browserPendingInvitation(window.localStorage),
+    preferences: browserDevicePreferences(window.localStorage),
+    cookingDevice: browserCookingDevice,
+    files: browserTextFileReader,
+    links: browserLinkSharer,
+    appUpdate: registerAppUpdate(import.meta.env.PROD),
+  };
+};
+
+export type Container = ReturnType<typeof createContainer>;

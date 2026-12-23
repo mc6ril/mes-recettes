@@ -1,0 +1,53 @@
+/*
+  Tokens du design system : toute couleur et toute taille de texte vient d'ici. Chaque token porte un
+  rôle ; light-dark() donne sa valeur claire puis sombre, selon color-scheme (voir useTheme).
+*/
+@theme {
+  --font-sans: 'Instrument Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Bricolage Grotesque Variable', 'Instrument Sans Variable', ui-sans-serif, sans-serif;
+
+  /* Typographie fluide, en rem + vw pour suivre aussi le zoom du navigateur */
+  --text-caption: 0.8125rem;
+  --text-title: clamp(1.25rem, 1.1rem + 0.7vw, 1.625rem);
+  --text-headline: clamp(1.875rem, 1.35rem + 2.4vw, 3rem);
+  --text-hero: clamp(2.25rem, 1.5rem + 3.6vw, 4rem);
+  --text-step: clamp(1.375rem, 1.1rem + 1.5vw, 2rem);
+
+  /* Surfaces : lin blanchi le jour, vert bouteille la nuit */
+  --color-page: light-dark(#f1f4ef, #15201a);
+  --color-surface: light-dark(#ffffff, #1e2b24);
+  --color-surface-sunken: light-dark(#e7ece5, #111a15);
+  --color-surface-hover: light-dark(#f6f8f5, #26362d);
+  --color-scrim: light-dark(rgb(20 32 26 / 45%), rgb(6 10 8 / 65%));
+
+  /* Textes */
+  --color-ink: light-dark(#17261e, #e9f0ea);
+  --color-ink-body: light-dark(#33443a, #cbd7ce);
+  --color-ink-muted: light-dark(#56675d, #9fb1a5);
+  --color-inverse: light-dark(#ffffff, #0f1b15);
+
+  /* Traits */
+  --color-line: light-dark(#d5ddd3, #33453b);
+  --color-line-strong: light-dark(#b3c0b4, #4b6155);
+
+  /* Persil : actions */
+  --color-accent: light-dark(#1b6a43, #7bcf9f);
+  --color-accent-hover: light-dark(#14543a, #97ddb4);
+  --color-accent-soft: light-dark(#ddeee2, #234434);
+
+  /* Tomate : erreurs, suppression */
+  --color-danger: light-dark(#b3301c, #f4907d);
+  --color-danger-soft: light-dark(#fae4df, #4a251e);
+
+  /* Orange : variante d'une recette, comme dans les fiches Word d'origine */
+  --color-variant: light-dark(#a84a08, #f6a866);
+  --color-variant-soft: light-dark(#fdebdb, #462b15);
+  --color-variant-line: light-dark(#f0b788, #7d4d24);
+
+  /* Moutarde : notes */
+  --color-note: light-dark(#7d5a00, #ebc761);
+  --color-note-soft: light-dark(#fbf0cc, #3f3513);
+  --color-note-line: light-dark(#e3c767, #6d5a1f);
+
+  --shadow-float: 0 0.5rem 2rem light-dark(rgb(23 38 30 / 14%), rgb(0 0 0 / 45%));
+}

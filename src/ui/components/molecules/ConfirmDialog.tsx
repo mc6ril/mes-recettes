@@ -1,0 +1,40 @@
+import Button from '@/ui/components/atoms/Button';
+import Text from '@/ui/components/atoms/Text';
+import Modal from './Modal';
+
+type ConfirmDialogProps = {
+  open: boolean;
+  title: string;
+  message: string;
+  confirmLabel: string;
+  onConfirm: () => void;
+  onClose: () => void;
+};
+
+const ConfirmDialog = ({ open, title, message, confirmLabel, onConfirm, onClose }: ConfirmDialogProps) => (
+  <Modal
+    open={open}
+    title={title}
+    onClose={onClose}
+    footer={
+      <>
+        <Button onClick={onClose} autoFocus>
+          Annuler
+        </Button>
+        <Button
+          variant="danger"
+          onClick={() => {
+            onClose();
+            onConfirm();
+          }}
+        >
+          {confirmLabel}
+        </Button>
+      </>
+    }
+  >
+    <Text>{message}</Text>
+  </Modal>
+);
+
+export default ConfirmDialog;

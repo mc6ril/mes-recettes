@@ -1,0 +1,42 @@
+import { useCallback, useMemo, useRef } from 'react';
+import type { Recipe } from '@/core/recettes/model';
+import { useContainer } from '@/hooks/useContainer';
+import { useKitchen } from '@/hooks/useKitchen';
+import { useReport } from '@/hooks/useReport';
+import RecipeCard from './RecipeCard';
+
+/** Cartes calculées tout de suite ; les suivantes le sont à l'approche du défilement. */
+const EAGER_CARDS = 12;
+
+const RecipeGrid = ({ recipes }: { recipes: Recipe[] }) => {
+  const { shopping } = useContainer();
+  const report = useReport();
+  const { selection } = useKitchen().shopping;
+  const selected = useMemo(() => new Set(selection.map(({ recipeId }) => recipeId)), [selection]);
+  const selectedRef = useRef(selected);
+  selectedRef.current = selected;
+
+  const toggle = useCallback(
+    (recipeId: string) =>
+      selectedRef.current.has(recipeId)
+        ? report(shopping.unselect(recipeId), 'Retirée des courses')
+        : report(shopping.select(recipeId, null), 'Ajoutée aux courses'),
+    [report, shopping],
+  );
+
+  return (
+    <ul className="grid grid-fill-40 gap-x-4 gap-y-7 sm:grid-fill-56 sm:gap-x-6 sm:gap-y-9">
+      {recipes.map((recipe, index) => (
+        <RecipeCard
+          key={recipe.id}
+          recipe={recipe}
+          inShopping={selected.has(recipe.id)}
+          onToggle={toggle}
+          lazy={index >= EAGER_CARDS}
+        />
+      ))}
+    </ul>
+  );
+};
+
+export default RecipeGrid;

@@ -1,0 +1,70 @@
+import { MotionConfig } from 'motion/react';
+import { HashRouter, Navigate, Route, Routes } from 'react-router';
+import type { Container } from '@/app/container';
+import { useAuthState } from '@/hooks/useAuth';
+import { useApplyTheme } from '@/hooks/useTheme';
+import PageLoader from '@/ui/components/atoms/PageLoader';
+import EmptyState from '@/ui/components/molecules/EmptyState';
+import { errorMessage } from '@/ui/errorMessages';
+import ForgotPasswordPage from '@/ui/pages/auth/ForgotPasswordPage';
+import SignInPage from '@/ui/pages/auth/SignInPage';
+import SignUpPage from '@/ui/pages/auth/SignUpPage';
+import VerifyEmailPage from '@/ui/pages/auth/VerifyEmailPage';
+import BrowseProvider from '@/ui/providers/BrowseProvider';
+import ContainerProvider from '@/ui/providers/ContainerProvider';
+import ErrorBoundary from '@/ui/providers/ErrorBoundary';
+import ToastProvider from '@/ui/providers/ToastProvider';
+import KitchenRoutes from '@/ui/routing/KitchenRoutes';
+import { paths } from '@/ui/routing/paths';
+import RememberInvitation from '@/ui/routing/RememberInvitation';
+
+const SignedOutRoutes = () => (
+  <Routes>
+    <Route path={paths.signIn} element={<SignInPage />} />
+    <Route path={paths.signUp} element={<SignUpPage />} />
+    <Route path={paths.forgotPassword} element={<ForgotPasswordPage />} />
+    <Route path={paths.join(':token')} element={<RememberInvitation />} />
+    <Route path="*" element={<Navigate to={paths.signIn} replace />} />
+  </Routes>
+);
+
+const AuthGate = () => {
+  const { status, error } = useAuthState();
+  useApplyTheme();
+  switch (status) {
+    case 'checking':
+      return <PageLoader />;
+    case 'unavailable':
+      return (
+        <main className="page-width">
+          <EmptyState title="Connexion indisponible" text={error ? errorMessage(error) : ''} />
+        </main>
+      );
+    case 'signed-out':
+      return <SignedOutRoutes />;
+    case 'unverified':
+      return <VerifyEmailPage />;
+    case 'signed-in':
+      return (
+        <BrowseProvider>
+          <KitchenRoutes />
+        </BrowseProvider>
+      );
+  }
+};
+
+const App = ({ container }: { container: Container }) => (
+  <MotionConfig reducedMotion="user">
+    <ErrorBoundary>
+      <ContainerProvider container={container}>
+        <ToastProvider>
+          <HashRouter>
+            <AuthGate />
+          </HashRouter>
+        </ToastProvider>
+      </ContainerProvider>
+    </ErrorBoundary>
+  </MotionConfig>
+);
+
+export default App;

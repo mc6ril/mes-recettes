@@ -1,0 +1,72 @@
+import { Loader2, type LucideIcon } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { cx } from '@/ui/design-system/cx';
+
+type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
+
+const VARIANTS: Record<ButtonVariant, string> = {
+  primary: 'bg-accent text-inverse hover:bg-accent-hover',
+  secondary: 'bg-surface text-ink ring-1 ring-inset ring-line-strong hover:bg-surface-hover',
+  ghost: 'text-ink-body hover:bg-surface-sunken hover:text-ink',
+  danger: 'bg-danger text-inverse hover:opacity-90',
+};
+
+type ButtonProps = {
+  children?: ReactNode;
+  onClick?: () => void;
+  variant?: ButtonVariant;
+  icon?: LucideIcon;
+  type?: 'button' | 'submit';
+  disabled?: boolean;
+  loading?: boolean;
+  autoFocus?: boolean;
+  pressed?: boolean;
+  /** Nom accessible, obligatoire pour un bouton réduit à son icône. */
+  label?: string;
+  /** Sur téléphone, seule l'icône reste ; le nom accessible vient de `label`. */
+  compact?: boolean;
+  className?: string;
+};
+
+const Button = ({
+  children,
+  onClick,
+  variant = 'secondary',
+  icon: Icon,
+  type = 'button',
+  disabled,
+  loading = false,
+  autoFocus,
+  pressed,
+  label,
+  compact = false,
+  className,
+}: ButtonProps) => (
+  <button
+    type={type}
+    onClick={onClick}
+    disabled={disabled || loading}
+    // biome-ignore lint/a11y/noAutofocus: action sûre d'une fenêtre qui s'ouvre.
+    autoFocus={autoFocus}
+    aria-busy={loading || undefined}
+    aria-pressed={pressed}
+    aria-label={label}
+    title={children ? undefined : label}
+    className={cx(
+      'inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-md px-4 font-medium transition-[background-color,scale] active:scale-97 disabled:cursor-not-allowed disabled:opacity-55',
+      !children && 'w-11 px-0',
+      compact && 'max-sm:w-11 max-sm:px-0',
+      VARIANTS[variant],
+      className,
+    )}
+  >
+    {loading ? (
+      <Loader2 className="size-5 animate-spin" aria-hidden />
+    ) : (
+      Icon && <Icon className="size-5" aria-hidden />
+    )}
+    {compact ? <span className="max-sm:hidden">{children}</span> : children}
+  </button>
+);
+
+export default Button;

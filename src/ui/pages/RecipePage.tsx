@@ -1,0 +1,74 @@
+import { Wine } from 'lucide-react';
+import { useLayoutEffect } from 'react';
+import { useNavigate, useParams } from 'react-router';
+import type { Recipe } from '@/core/recettes/model';
+import { useRecipe } from '@/hooks/useKitchen';
+import { useServings } from '@/hooks/useServings';
+import Button from '@/ui/components/atoms/Button';
+import Title from '@/ui/components/atoms/Title';
+import EmptyState from '@/ui/components/molecules/EmptyState';
+import ServingsStepper from '@/ui/components/molecules/ServingsStepper';
+import IngredientList from '@/ui/components/organisms/recipe/IngredientList';
+import RecipeActions from '@/ui/components/organisms/recipe/RecipeActions';
+import RecipeHeader from '@/ui/components/organisms/recipe/RecipeHeader';
+import StepList from '@/ui/components/organisms/recipe/StepList';
+import { paths } from '@/ui/routing/paths';
+
+const RecipeContent = ({ recipe }: { recipe: Recipe }) => {
+  const { servings, setServings, inShopping, toggleShopping } = useServings(recipe);
+  useLayoutEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
+  return (
+    <article className="flex flex-col gap-8">
+      <RecipeHeader recipe={recipe} />
+      <RecipeActions recipe={recipe} inShopping={inShopping} onToggleShopping={toggleShopping} />
+      <div className="grid gap-10 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:gap-16">
+        <section
+          className="flex flex-col gap-4 lg:sticky lg:top-24 lg:self-start"
+          aria-labelledby="ingredients"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <Title level={2} size="title" id="ingredients">
+              Ingrédients
+            </Title>
+            <ServingsStepper value={servings} unit={recipe.servingsUnit} onChange={setServings} />
+          </div>
+          <IngredientList recipe={recipe} servings={servings} />
+        </section>
+        <section className="flex flex-col gap-5" aria-labelledby="preparation">
+          <Title level={2} size="title" id="preparation">
+            Préparation
+          </Title>
+          <StepList recipe={recipe} />
+          {recipe.drink && (
+            <p className="mt-2 flex max-w-[68ch] gap-3 border-t pt-5">
+              <Wine className="mt-0.5 size-5 shrink-0 text-danger" aria-hidden />
+              <span>
+                <strong className="font-semibold text-ink">Dans la cave : </strong>
+                {recipe.drink}
+              </span>
+            </p>
+          )}
+        </section>
+      </div>
+    </article>
+  );
+};
+
+const RecipePage = () => {
+  const { id } = useParams();
+  const recipe = useRecipe(id);
+  const navigate = useNavigate();
+  return recipe ? (
+    <RecipeContent key={recipe.id} recipe={recipe} />
+  ) : (
+    <EmptyState
+      title="Cette recette n’existe plus"
+      text="Elle a peut-être été supprimée par un autre membre du foyer."
+      action={<Button onClick={() => navigate(paths.recipes)}>Voir toutes les recettes</Button>}
+    />
+  );
+};
+
+export default RecipePage;

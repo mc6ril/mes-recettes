@@ -1,0 +1,45 @@
+import { Plus } from 'lucide-react';
+import { type FormEvent, useId, useState } from 'react';
+import { searchIngredients } from '@/core/ingredients/catalogue';
+import { useContainer } from '@/hooks/useContainer';
+import { useReport } from '@/hooks/useReport';
+import Button from '@/ui/components/atoms/Button';
+import { Input } from '@/ui/components/atoms/fields';
+
+const SUGGESTIONS = 6;
+
+const AddExtraForm = () => {
+  const { shopping } = useContainer();
+  const report = useReport();
+  const [text, setText] = useState('');
+  const listId = useId();
+
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    if (report(shopping.addExtra(text))) {
+      setText('');
+    }
+  };
+
+  return (
+    <form onSubmit={submit} className="flex gap-2">
+      <Input
+        value={text}
+        onChange={setText}
+        label="Ajouter un article"
+        placeholder="Ajouter un article : éponges, café…"
+        list={listId}
+        enterKeyHint="done"
+        autoComplete="off"
+      />
+      <datalist id={listId}>
+        {searchIngredients(text, SUGGESTIONS).map(({ id, name }) => (
+          <option key={id} value={name} />
+        ))}
+      </datalist>
+      <Button type="submit" icon={Plus} label="Ajouter à la liste" />
+    </form>
+  );
+};
+
+export default AddExtraForm;

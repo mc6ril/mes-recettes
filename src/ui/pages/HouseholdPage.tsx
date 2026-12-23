@@ -1,0 +1,50 @@
+import { LogOut } from 'lucide-react';
+import type { ThemePreference } from '@/core/shared/ports';
+import { useCurrentUser, useFormAction } from '@/hooks/useAuth';
+import { useContainer } from '@/hooks/useContainer';
+import { useTheme } from '@/hooks/useTheme';
+import Button from '@/ui/components/atoms/Button';
+import Text from '@/ui/components/atoms/Text';
+import Title from '@/ui/components/atoms/Title';
+import Notice from '@/ui/components/molecules/Notice';
+import Segmented from '@/ui/components/molecules/Segmented';
+import ImportPanel from '@/ui/components/organisms/household/ImportPanel';
+import MembersPanel from '@/ui/components/organisms/household/MembersPanel';
+import Panel from '@/ui/components/organisms/household/Panel';
+
+const THEMES: { value: ThemePreference; label: string }[] = [
+  { value: 'auto', label: 'Automatique' },
+  { value: 'light', label: 'Clair' },
+  { value: 'dark', label: 'Sombre' },
+];
+
+const HouseholdPage = () => {
+  const { auth } = useContainer();
+  const user = useCurrentUser();
+  const { theme, setTheme } = useTheme();
+  const { pending, error, run } = useFormAction();
+  return (
+    <div className="flex flex-col">
+      <Title level={1} size="hero" className="pb-8">
+        Foyer
+      </Title>
+      <MembersPanel />
+      <Panel title="Importer des recettes" text="Les recettes déjà présentes ne sont pas remplacées.">
+        <ImportPanel />
+      </Panel>
+      <Panel title="Apparence" text="Ce réglage ne concerne que cet appareil.">
+        <Segmented label="Apparence" value={theme} onChange={setTheme} options={THEMES} />
+      </Panel>
+      <Panel title="Mon compte">
+        <Text>{user.email}</Text>
+        <Button icon={LogOut} onClick={() => void run(auth.signOut)} loading={pending}>
+          Se déconnecter
+        </Button>
+        {error && <Notice tone="error">{error}</Notice>}
+        <Text variant="caption">Version {__APP_VERSION__}</Text>
+      </Panel>
+    </div>
+  );
+};
+
+export default HouseholdPage;
