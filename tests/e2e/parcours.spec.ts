@@ -292,8 +292,12 @@ test('rouvrir l’app sans attendre Google, retrouver sa place dans la liste', a
 
   const far = page.getByRole('link', { name: 'Plat 60', exact: true });
   await far.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(500);
+  const topOf = async () => (await far.boundingBox())?.y ?? Number.NaN;
+  const before = await topOf();
   await far.click();
   await expect(page.getByRole('heading', { name: 'Plat 60', level: 1 })).toBeVisible();
   await page.goBack();
   await expect(far).toBeInViewport();
+  await expect.poll(async () => Math.abs((await topOf()) - before)).toBeLessThan(5);
 });
