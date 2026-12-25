@@ -136,6 +136,35 @@ describe('suivi des changements d’une recette', () => {
   });
 });
 
+describe('carnet du foyer', () => {
+  const page = (uid: string) => doc(as(uid), 'households/foyer/notebook/cake');
+  const note = (overrides = {}) => ({
+    freeNote: 'Moins de sucre',
+    updatedAt: serverTimestamp(),
+    ...overrides,
+  });
+
+  it('les membres y écrivent, un inconnu non', async () => {
+    await assertSucceeds(setDoc(page(B), note()));
+    await assertSucceeds(getDocs(collection(as(A), 'households/foyer/notebook')));
+    await assertFails(setDoc(page(C), note()));
+    await assertFails(getDocs(collection(as(C), 'households/foyer/notebook')));
+  });
+
+  it('n’accepte que des notes et des cuissons, datées par le serveur', async () => {
+    await assertFails(setDoc(page(A), { freeNote: 'x' }));
+    await assertFails(setDoc(page(A), note({ title: 'Cake' })));
+    await assertFails(setDoc(page(A), note({ freeNote: 'x'.repeat(5001) })));
+    await assertFails(setDoc(page(A), note({ cookedOn: 'hier' })));
+    await assertSucceeds(setDoc(page(A), { deleted: true, updatedAt: serverTimestamp() }));
+  });
+
+  it('une recette s’enregistre sans note', async () => {
+    const { freeNote: _freeNote, ...content } = recipeDoc();
+    await assertSucceeds(setDoc(doc(as(A), 'households/foyer/recipes/cake'), content));
+  });
+});
+
 describe('foyer', () => {
   const fresh = (uid: string, overrides = {}) => ({
     name: 'Nouveau',

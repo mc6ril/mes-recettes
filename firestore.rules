@@ -2,7 +2,7 @@ rules_version = '2';
 
 // Règles Firestore de « Mes recettes ». Tout ce qui n'est pas explicitement permis est refusé.
 // - households/{id} : foyer (propriétaire + membres invités) ;
-// - households/{id}/recipes, selection, extras, checks : données partagées par ses membres ;
+// - households/{id}/recipes, notebook, selection, extras, checks : données partagées par ses membres ;
 // - invitations/{token} : lien d'invitation à usage unique, valable 7 jours au plus.
 // Tests : tests/emulator/firestoreRules.test.ts (npm run test:emulator).
 service cloud.firestore {
@@ -94,6 +94,17 @@ service cloud.firestore {
         return signedIn() && uid() in get(householdPath(householdId)).data.memberIds;
       }
 
+      // Date du serveur obligatoire : les autres appareils ne demandent que ce qui a changé depuis.
+      function dated() {
+        return request.resource.data.updatedAt == request.time;
+      }
+
+      // Une suppression laisse cette marque ; un document effacé passerait inaperçu.
+      function removed() {
+        return request.resource.data.keys().hasOnly(['deleted', 'updatedAt'])
+          && request.resource.data.deleted == true;
+      }
+
       match /recipes/{recipeId} {
         function validRecipe() {
           let data = request.resource.data;
@@ -101,22 +112,32 @@ service cloud.firestore {
             && data.category is string
             && data.ingredients is list && data.ingredients.size() <= 200
             && data.steps is list && data.steps.size() <= 100
-            && data.freeNote is string && data.freeNote.size() <= 5000;
-        }
-
-        // Date du serveur obligatoire : les autres appareils ne demandent que ce qui a changé depuis.
-        function dated() {
-          return request.resource.data.updatedAt == request.time;
-        }
-
-        // Une suppression laisse cette marque ; un document effacé passerait inaperçu.
-        function removed() {
-          return request.resource.data.keys().hasOnly(['deleted', 'updatedAt'])
-            && request.resource.data.deleted == true;
+            && data.get('freeNote', '') is string && data.get('freeNote', '').size() <= 5000;
         }
 
         allow read: if belongs();
         allow create, update: if belongs() && dated() && (removed() || validRecipe());
+      }
+
+      match /notebook/{recipeId} {
+        function validList(key) {
+          let items = request.resource.data.get(key, []);
+          return items is list && items.size() <= 1000;
+        }
+
+        function validNotebook() {
+          let data = request.resource.data;
+          return data.keys().hasOnly(['notes', 'healthNotes', 'suggestions', 'freeNote', 'lastCooked', 'cookedOn', 'updatedAt'])
+            && data.get('freeNote', '') is string
+            && data.get('freeNote', '').size() <= 5000
+            && validList('notes')
+            && validList('healthNotes')
+            && validList('suggestions')
+            && validList('cookedOn');
+        }
+
+        allow read: if belongs();
+        allow create, update: if belongs() && dated() && (removed() || validNotebook());
       }
 
       match /selection/{recipeId} {
