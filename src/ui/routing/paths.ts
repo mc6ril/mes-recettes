@@ -7,6 +7,8 @@ export const paths = {
   shopping: '/courses',
   ingredients: '/ingredients',
   household: '/foyer',
+  base: '/foyer/base',
+  editBase: (id: string) => `/foyer/base/${id}/modifier`,
   join: (token: string) => `/rejoindre/${token}`,
   signIn: '/connexion',
   signUp: '/inscription',

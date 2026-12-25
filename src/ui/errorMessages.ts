@@ -32,6 +32,7 @@ const MESSAGES: Record<AppErrorCode, string> = {
   'recipe-steps-empty': 'Ajoute au moins une étape.',
   'recipe-number-invalid': 'Les portions et les temps s’écrivent en nombres entiers.',
   'recipe-not-found': 'Cette recette n’existe plus.',
+  'recipe-already-shared': 'Cette recette est déjà dans la base commune.',
   'extra-name-empty': 'Écris l’article à ajouter.',
   'import-not-json': 'Ce fichier n’est pas un fichier JSON valide.',
   'import-not-recognized': 'Ce fichier ne contient pas de recettes au format attendu.',

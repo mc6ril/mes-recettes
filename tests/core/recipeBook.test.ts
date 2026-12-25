@@ -1,3 +1,4 @@
+import { BaseCandidates } from '@/core/base/BaseCandidates';
 import { BaseMatch } from '@/core/base/BaseMatch';
 import { BasePublication } from '@/core/base/BasePublication';
 import { RecipeBook } from '@/core/base/RecipeBook';
@@ -55,4 +56,19 @@ it('compare une recette à la base sans tenir compte des notes ni de l’histori
     false,
   );
   expect(match.matches(recipe({ id: 'b' }))).toBe(false);
+});
+
+it('propose à la base les seules recettes que le foyer est seul à avoir', () => {
+  const [shared, changed, own] = [
+    recipe({ id: 'a' }),
+    recipe({ id: 'b', title: 'Maison' }),
+    recipe({ id: 'c' }),
+  ];
+  const collection = {
+    recipes: [shared, changed, own],
+    base: [shared, recipe({ id: 'b' })],
+    ownIds: ['b', 'c'],
+    hiddenIds: [],
+  };
+  expect(new BaseCandidates(collection).recipes).toEqual([own]);
 });

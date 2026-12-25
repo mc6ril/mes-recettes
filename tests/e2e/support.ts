@@ -64,6 +64,12 @@ export const importRecipes = async (page: Page) => {
   await expect(page.getByText('3 recettes', { exact: true })).toBeVisible();
 };
 
+export const openBase = async (page: Page) => {
+  await page.getByRole('link', { name: 'Foyer', exact: true }).click();
+  await page.getByRole('link', { name: 'Gérer la base commune' }).click();
+  await expect(page.getByRole('heading', { name: 'Base commune', level: 1 })).toBeVisible();
+};
+
 /** Fichier de fiches fictives « Plat 0 », « Plat 1 »… */
 export const manyRecipes = (count: number): string =>
   JSON.stringify(

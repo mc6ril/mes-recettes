@@ -12,7 +12,7 @@ export type KitchenState = RecipeCollection & {
   status: KitchenStatus;
   household: Household | null;
   shopping: ShoppingData;
-  admin: boolean;
+  admin: boolean | null;
   error: AppError | null;
 };
 
@@ -33,7 +33,7 @@ const INITIAL: KitchenState = {
   ownIds: [],
   hiddenIds: [],
   shopping: NO_SHOPPING,
-  admin: false,
+  admin: null,
   error: null,
 };
 
@@ -43,7 +43,7 @@ export class KitchenStore {
   readonly #listeners = new Set<() => void>();
   #state = INITIAL;
   #userId: string | null = null;
-  #admin = false;
+  #admin: boolean | null = null;
   #loaded = { recipes: false, shopping: false };
   #closeHousehold: (() => void) | null = null;
   #closeData: (() => void)[] = [];
@@ -76,7 +76,7 @@ export class KitchenStore {
     this.#closeHousehold = null;
     this.#stopData();
     this.#userId = null;
-    this.#admin = false;
+    this.#admin = null;
     this.#set(INITIAL);
   }
 

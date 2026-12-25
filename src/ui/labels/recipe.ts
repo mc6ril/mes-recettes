@@ -62,3 +62,13 @@ export const removalLabel = (title: string, inBase: boolean): string =>
   inBase
     ? `« ${title} » ne sera plus affichée dans votre foyer. Les autres foyers la gardent.`
     : `« ${title} » disparaîtra pour tout le foyer. Cette action est définitive.`;
+
+export const withdrawalLabel = (title: string, owned: boolean): string =>
+  owned
+    ? `L’originale de « ${title} » disparaîtra des foyers qui n’ont pas leur propre version. La vôtre reste dans votre foyer.`
+    : `« ${title} » disparaîtra de votre foyer et de tous ceux qui n’ont pas leur propre version. Cette action est définitive.`;
+
+export const foundLabel = (visible: number, total: number): string => {
+  const recipes = `${visible} recette${visible > 1 ? 's' : ''}`;
+  return visible === total ? recipes : `${recipes} sur ${total}`;
+};

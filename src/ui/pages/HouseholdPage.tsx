@@ -7,6 +7,7 @@ import { useTheme } from '@/hooks/useTheme';
 import Button from '@/ui/components/atoms/Button';
 import Segmented from '@/ui/components/atoms/Segmented';
 import Text from '@/ui/components/atoms/Text';
+import TextLink from '@/ui/components/atoms/TextLink';
 import Title from '@/ui/components/atoms/Title';
 import Notice from '@/ui/components/molecules/Notice';
 import BaseAdoptionPanel from '@/ui/components/organisms/household/BaseAdoptionPanel';
@@ -16,6 +17,7 @@ import ImportPanel from '@/ui/components/organisms/household/ImportPanel';
 import InstallPanel from '@/ui/components/organisms/household/InstallPanel';
 import MembersPanel from '@/ui/components/organisms/household/MembersPanel';
 import Panel from '@/ui/components/organisms/household/Panel';
+import { paths } from '@/ui/routing/paths';
 
 const THEMES: { value: ThemePreference; label: string }[] = [
   { value: 'auto', label: 'Automatique' },
@@ -46,9 +48,9 @@ const HouseholdPage = () => {
       {admin && (
         <Panel
           title="Base commune"
-          text="Visible par tous les foyers. Notes, variantes et dates de cuisson n’y sont jamais publiées."
+          text="Les recettes d’origine, visibles par tous les foyers. Elles se gèrent à part des vôtres."
         >
-          <ImportPanel target="base" />
+          <TextLink to={paths.base}>Gérer la base commune</TextLink>
         </Panel>
       )}
       <Panel
