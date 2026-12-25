@@ -1,3 +1,4 @@
+import type { RecipeCollection } from '../base/interface';
 import type { AppError, Result } from '../shared/errors';
 import type { Dish, Ingredient, Recipe } from './model';
 
@@ -24,11 +25,13 @@ export interface RecipeDraftInterface {
 export interface RecipeRepositoryInterface {
   watch(
     householdId: string,
-    onChange: (recipes: Recipe[]) => void,
+    onChange: (collection: RecipeCollection) => void,
     onError: (error: AppError) => void,
   ): () => void;
   save(householdId: string, recipe: Recipe): Result<void>;
   remove(householdId: string, recipeId: string): Result<void>;
+  /** Masque une recette de la base pour ce foyer ; ses notes sont gardées. */
+  hide(householdId: string, recipeId: string): Result<void>;
   setFreeNote(householdId: string, recipeId: string, text: string): Result<void>;
   addCooked(householdId: string, recipeId: string, day: string): Result<void>;
   /** Import : attend la confirmation du serveur, lot par lot. */

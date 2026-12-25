@@ -1,10 +1,10 @@
 import { KitchenStore } from '@/core/store/KitchenStore';
-import { fakeHouseholds, fakeRecipes, fakeShopping, household } from '../support/fakes';
+import { fakeBase, fakeHouseholds, fakeRecipes, fakeShopping, household, shelves } from '../support/fakes';
 import { recipe } from '../support/fixtures';
 
 const EMPTY = { selection: [], extras: [], checks: [] };
 
-const setup = () => {
+const setup = (admin = false) => {
   const households = fakeHouseholds();
   const recipes = fakeRecipes();
   const shopping = fakeShopping();
@@ -12,6 +12,7 @@ const setup = () => {
     households: households.gateway,
     recipes: recipes.repository,
     shopping: shopping.repository,
+    base: fakeBase(admin).repository,
   });
   return { households, recipes, shopping, store };
 };
@@ -22,7 +23,7 @@ describe('KitchenStore', () => {
     store.open('jean');
     expect(store.getSnapshot().status).toBe('loading');
     households.watches[0]?.emit(household());
-    recipes.watches[0]?.emit([recipe()]);
+    recipes.watches[0]?.emit(shelves([recipe()]));
     expect(store.getSnapshot().status).toBe('loading');
     shopping.watches[0]?.emit(EMPTY);
     expect(store.getSnapshot()).toMatchObject({
@@ -37,6 +38,16 @@ describe('KitchenStore', () => {
     store.open('jean');
     households.watches[0]?.emit(null);
     expect(store.getSnapshot().status).toBe('no-household');
+  });
+
+  it('reconnaît l’administrateur de la base, et l’oublie à la déconnexion', async () => {
+    const { households, store } = setup(true);
+    store.open('jean');
+    await Promise.resolve();
+    households.watches[0]?.emit(household());
+    expect(store.getSnapshot().admin).toBe(true);
+    store.close();
+    expect(store.getSnapshot().admin).toBe(false);
   });
 
   it('n’ouvre pas deux fois les données du même foyer', () => {

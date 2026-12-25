@@ -6,8 +6,10 @@ import { useContainer } from './useContainer';
 type Progress = { done: number; total: number };
 
 /** Import d'un fichier de recettes : avancement, puis bilan. */
-export const useImport = () => {
-  const { files, recipes } = useContainer();
+export type ImportTarget = 'household' | 'base';
+
+export const useImport = (target: ImportTarget) => {
+  const { files, recipes, base } = useContainer();
   const { pending, error, run } = useFormAction();
   const [progress, setProgress] = useState<Progress | null>(null);
   const [report, setReport] = useState<ImportReport | null>(null);
@@ -20,9 +22,11 @@ export const useImport = () => {
       if (!text.ok) {
         return text;
       }
-      const imported = await recipes.importFile(text.value, { replace }, (done, total) =>
-        setProgress({ done, total }),
-      );
+      const advance = (done: number, total: number) => setProgress({ done, total });
+      const imported =
+        target === 'base'
+          ? await base.importFile(text.value, advance)
+          : await recipes.importFile(text.value, { replace }, advance);
       if (imported.ok) {
         setReport(imported.value);
       }

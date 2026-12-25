@@ -4,6 +4,7 @@ import {
   createAccount,
   createHousehold,
   importRecipes,
+  makeAdmin,
   manyRecipes,
   newDevice,
   openKitchen,
@@ -300,4 +301,39 @@ test('rouvrir l’app sans attendre Google, retrouver sa place dans la liste', a
   await page.goBack();
   await expect(far).toBeInViewport();
   await expect.poll(async () => Math.abs((await topOf()) - before)).toBeLessThan(5);
+});
+
+test('la base commune arrive chez un nouveau foyer, qui la change chez lui seul', async ({
+  page,
+  browser,
+  contextOptions,
+}) => {
+  await makeAdmin(await createAccount('anne@exemple.fr', 'Anne'));
+  await page.goto('/');
+  await signIn(page, 'anne@exemple.fr');
+  await createHousehold(page);
+  await page.getByRole('link', { name: 'Foyer' }).click();
+  await page.getByLabel('Fichier de la base commune').setInputFiles('tests/e2e/recettes-fictives.json');
+  await expect(page.getByText('3 recettes importées.')).toBeVisible();
+
+  await createAccount('bruno@exemple.fr', 'Bruno');
+  const other = await newDevice(browser, contextOptions);
+  await other.goto('/');
+  await signIn(other, 'bruno@exemple.fr');
+  await createHousehold(other);
+  await expect(other.getByText('3 recettes', { exact: true })).toBeVisible();
+  await other.getByRole('link', { name: 'Foyer' }).click();
+  await expect(other.getByLabel('Fichier de la base commune')).toHaveCount(0);
+  await other.getByRole('link', { name: 'Recettes', exact: true }).click();
+
+  await other.getByRole('link', { name: 'Cake au citron' }).click();
+  await expect(other.getByRole('button', { name: 'Ajouter une note' })).toBeVisible();
+  await other.getByRole('button', { name: 'Plus d’actions' }).click();
+  await other.getByRole('menuitem', { name: 'Supprimer' }).click();
+  await expect(other.getByText('Les autres foyers la gardent.')).toBeVisible();
+  await other.getByRole('button', { name: 'Supprimer la recette' }).last().click();
+  await expect(other.getByText('2 recettes', { exact: true })).toBeVisible();
+
+  await page.getByRole('link', { name: 'Recettes', exact: true }).click();
+  await expect(page.getByText('3 recettes', { exact: true })).toBeVisible();
 });

@@ -37,7 +37,15 @@ export const createAccount = async (email: string, displayName: string) => {
   };
   const { localId } = await call('accounts:signUp?key=demo', { email, password: PASSWORD, displayName });
   await call(`projects/${PROJECT}/accounts:update`, { localId, emailVerified: true });
+  return localId;
 };
+
+export const makeAdmin = (userId: string) =>
+  fetch(`${FIRESTORE}/v1/projects/${PROJECT}/databases/(default)/documents/admins?documentId=${userId}`, {
+    method: 'POST',
+    headers: ADMIN,
+    body: '{}',
+  });
 
 export const signIn = async (page: Page, email: string) => {
   await page.getByLabel('E-mail').fill(email);
@@ -48,10 +56,10 @@ export const signIn = async (page: Page, email: string) => {
 export const createHousehold = async (page: Page) => {
   await page.getByLabel('Nom du foyer').fill('Chez nous');
   await page.getByRole('button', { name: 'Créer le foyer' }).click();
-  await expect(page.getByRole('heading', { name: 'Votre carnet est vide' })).toBeVisible();
 };
 
 export const importRecipes = async (page: Page) => {
+  await expect(page.getByRole('heading', { name: 'Votre carnet est vide' })).toBeVisible();
   await page.getByLabel('Fichier de recettes').setInputFiles('tests/e2e/recettes-fictives.json');
   await expect(page.getByText('3 recettes', { exact: true })).toBeVisible();
 };

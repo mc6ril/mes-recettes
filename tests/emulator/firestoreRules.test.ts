@@ -165,6 +165,35 @@ describe('carnet du foyer', () => {
   });
 });
 
+describe('base commune', () => {
+  const { freeNote: _freeNote, ...content } = recipeDoc();
+  const shared = (uid: string, verified = true) => doc(as(uid, verified), 'baseRecipes/cake');
+
+  beforeEach(() => seed((db) => setDoc(doc(db, 'admins', C), {})));
+
+  it('tout compte confirmé la lit, seul l’administrateur l’écrit', async () => {
+    await assertSucceeds(setDoc(shared(C), content));
+    await assertSucceeds(getDocs(collection(as(A), 'baseRecipes')));
+    await assertFails(getDoc(shared(A, false)));
+    await assertFails(setDoc(shared(A), content));
+    await assertFails(setDoc(shared(A), { deleted: true, updatedAt: serverTimestamp() }));
+    await assertFails(deleteDoc(shared(A)));
+    await assertSucceeds(setDoc(shared(C), { deleted: true, updatedAt: serverTimestamp() }));
+  });
+
+  it('refuse toute donnée personnelle, même de l’administrateur', async () => {
+    for (const key of ['notes', 'healthNotes', 'suggestions', 'freeNote', 'cookedOn', 'history']) {
+      await assertFails(setDoc(shared(C), { ...content, [key]: [] }));
+    }
+  });
+
+  it('personne ne se nomme administrateur', async () => {
+    await assertFails(setDoc(doc(as(A), 'admins', A), {}));
+    await assertFails(getDoc(doc(as(A), 'admins', C)));
+    await assertSucceeds(getDoc(doc(as(A), 'admins', A)));
+  });
+});
+
 describe('foyer', () => {
   const fresh = (uid: string, overrides = {}) => ({
     name: 'Nouveau',

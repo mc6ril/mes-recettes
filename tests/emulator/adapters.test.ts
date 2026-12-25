@@ -9,11 +9,13 @@ import {
   setDoc,
   updateDoc,
 } from 'firebase/firestore';
+import { FirestoreBase } from '@/adapters/firestore/FirestoreBase';
 import { FirestoreHouseholds } from '@/adapters/firestore/FirestoreHouseholds';
 import { FirestoreRecipes } from '@/adapters/firestore/FirestoreRecipes';
 import { FirestoreShopping } from '@/adapters/firestore/FirestoreShopping';
 import { SyncMonitor } from '@/adapters/firestore/SyncMonitor';
 import { BrowserSyncMarks } from '@/adapters/storage/BrowserSyncMarks';
+import type { RecipeCollection } from '@/core/base/interface';
 import type { ShoppingData } from '@/core/courses/model';
 import type { Household } from '@/core/foyer/model';
 import type { Recipe } from '@/core/recettes/model';
@@ -47,6 +49,7 @@ const device = (uid: string, now = () => new Date()) => {
   const open = () => db;
   return {
     monitor,
+    base: new FirestoreBase(open),
     households: new FirestoreHouseholds(open),
     recipes: new FirestoreRecipes(open, monitor, new BrowserSyncMarks(memoryStorage()), now),
     shopping: new FirestoreShopping(open, monitor),
@@ -114,7 +117,11 @@ it('n’annonce un foyer qu’une fois connu du serveur : ses données s’ouvre
     (found) => {
       if (found && !opened) {
         opened = true;
-        anne.recipes.watch(found.id, recipes.set, (error) => errors.push(error));
+        anne.recipes.watch(
+          found.id,
+          ({ recipes: all }) => recipes.set(all),
+          (error) => errors.push(error),
+        );
       }
     },
     unexpected,
@@ -131,7 +138,7 @@ it('partage recettes et courses en temps réel entre deux appareils', async () =
   const recipes = latest<Recipe[]>();
   const shopping = latest<ShoppingData>();
   const stops = [
-    bruno.recipes.watch('foyer', recipes.set, unexpected),
+    bruno.recipes.watch('foyer', ({ recipes: all }) => recipes.set(all), unexpected),
     bruno.shopping.watch('foyer', shopping.set, unexpected),
   ];
   await vi.waitFor(() => expect(shopping.get()).toEqual({ selection: [], extras: [], checks: [] }));
@@ -202,7 +209,7 @@ describe('lecture des seuls changements', () => {
 
   const read = async (recipes: FirestoreRecipes, expected: string[]) => {
     const seen = latest<Recipe[]>();
-    const stop = recipes.watch('foyer', seen.set, unexpected);
+    const stop = recipes.watch('foyer', ({ recipes: all }) => seen.set(all), unexpected);
     await vi.waitFor(() => expect(titles(seen.get())).toEqual(expected));
     return { seen, stop };
   };
@@ -325,8 +332,46 @@ describe('lecture des seuls changements', () => {
     const cake = recipe({ id: 'cake' });
     anne.recipes.save('foyer', cake);
     const seen = latest<Recipe[]>();
-    const stop = bruno.recipes.watch('foyer', seen.set, unexpected);
+    const stop = bruno.recipes.watch('foyer', ({ recipes: all }) => seen.set(all), unexpected);
     await vi.waitFor(() => expect(seen.get()).toEqual([cake]));
+    stop();
+  });
+});
+
+describe('base commune', () => {
+  const makeAdmin = (uid: string) =>
+    env.withSecurityRulesDisabled((context) =>
+      setDoc(doc(context.firestore() as unknown as Firestore, 'admins', uid), {}),
+    );
+
+  it('un autre foyer la voit, la modifie ou la masque chez lui seul', async () => {
+    await makeAdmin('carla');
+    const carla = device('carla');
+    const { anne } = await createShared();
+    expect(await carla.base.isAdmin('carla')).toBe(true);
+    expect(await anne.base.isAdmin('anne')).toBe(false);
+    const [a, b] = [recipe({ id: 'a', title: 'A' }), recipe({ id: 'b', title: 'B' })];
+    expect(await carla.base.publish([a, b], () => {})).toMatchObject({ ok: true });
+    expect(await anne.base.publish([a], () => {})).toMatchObject({ ok: false });
+
+    const seen = latest<RecipeCollection>();
+    const stop = anne.recipes.watch('foyer', seen.set, unexpected);
+    await vi.waitFor(() => expect(seen.get()).toMatchObject({ recipes: [a, b], ownIds: [] }));
+
+    anne.recipes.save('foyer', { ...a, title: 'A maison' });
+    anne.recipes.hide('foyer', 'b');
+    anne.recipes.setFreeNote('foyer', 'a', 'Bien');
+    await vi.waitFor(() =>
+      expect(seen.get()).toEqual({
+        recipes: [{ ...a, title: 'A maison', freeNote: 'Bien' }],
+        base: [a, b],
+        ownIds: ['a'],
+        hiddenIds: ['b'],
+      }),
+    );
+
+    await carla.base.withdraw('b');
+    await vi.waitFor(() => expect(seen.get()).toMatchObject({ base: [a], hiddenIds: [] }));
     stop();
   });
 });

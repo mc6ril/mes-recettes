@@ -1,46 +1,41 @@
 import {
   arrayUnion,
+  type CollectionReference,
   collection,
   type DocumentData,
   deleteField,
   doc,
   type Firestore,
-  type QueryDocumentSnapshot,
   serverTimestamp,
   setDoc,
   type WriteBatch,
   writeBatch,
 } from 'firebase/firestore';
-import type { Notebook } from '@/core/carnet/interface';
-import { NotedRecipe } from '@/core/carnet/NotedRecipe';
+import type { RecipeCollection, RecipeSources } from '@/core/base/interface';
+import { RecipeBook } from '@/core/base/RecipeBook';
 import { RecipeParts } from '@/core/carnet/RecipeParts';
 import type { RecipeRepositoryInterface } from '@/core/recettes/interface';
 import type { Recipe } from '@/core/recettes/model';
-import { type AppError, ok, type Result } from '@/core/shared/errors';
-import type { StoredRecipe } from '@/core/variantes/interface';
-import { RecipeUpgrade } from '@/core/variantes/RecipeUpgrade';
+import type { AppError, Result } from '@/core/shared/errors';
 import { ChangeFeed } from './ChangeFeed';
-import { confirmed } from './confirmed';
+import {
+  fieldsOf,
+  isKept,
+  put,
+  putRemoved,
+  type StoredDocument,
+  toRecipe,
+  writeInBatches,
+} from './documents';
 import type { SyncMonitor } from './SyncMonitor';
 import type { SyncMarksInterface } from './type';
 
-const BATCH_SIZE = 100;
-
 type Shelf = 'recipes' | 'notebook';
 
-type StoredDocument = QueryDocumentSnapshot<DocumentData>;
-
-const isKept = (document: StoredDocument): boolean => document.get('deleted') !== true;
-
-const fieldsOf = (document: StoredDocument): DocumentData => {
-  const { updatedAt: _updatedAt, ...fields } = document.data();
-  return fields;
-};
-
-const toRecipe = (document: StoredDocument): Recipe =>
-  new RecipeUpgrade({ ...fieldsOf(document), id: document.id } as StoredRecipe).recipe;
-
-/** Un document par recette dans households/{id}/recipes, et ce que le foyer en note dans notebook. */
+/**
+ * Recettes vues par un foyer : la base commune (baseRecipes), les siennes (households/{id}/recipes) et ce
+ * qu'il en note (households/{id}/notebook), un document par recette.
+ */
 export class FirestoreRecipes implements RecipeRepositoryInterface {
   readonly #open: () => Firestore;
   readonly #monitor: SyncMonitor;
@@ -58,33 +53,34 @@ export class FirestoreRecipes implements RecipeRepositoryInterface {
     return collection(this.#open(), 'households', householdId, shelf);
   }
 
-  watch(householdId: string, onChange: (recipes: Recipe[]) => void, onError: (error: AppError) => void) {
-    let recipes: Recipe[] | null = null;
-    let notebooks: Map<string, Partial<Notebook>> | null = null;
-    const announce = () => {
-      if (recipes && notebooks) {
-        const noted = notebooks;
-        onChange(recipes.map((recipe) => new NotedRecipe(recipe, noted.get(recipe.id) ?? {}).recipe));
+  watch(
+    householdId: string,
+    onChange: (collection: RecipeCollection) => void,
+    onError: (error: AppError) => void,
+  ) {
+    const sources: Partial<RecipeSources> = {};
+    const receive = (part: Partial<RecipeSources>) => {
+      Object.assign(sources, part);
+      const { base, own, removedIds, notebooks } = sources;
+      if (base && own && removedIds && notebooks) {
+        onChange(new RecipeBook({ base, own, removedIds, notebooks }).collection);
       }
     };
-    const follow = (shelf: Shelf, receive: (documents: StoredDocument[]) => void) =>
-      new ChangeFeed(
-        this.#shelf(householdId, shelf),
-        this.#marks,
-        this.#now,
-        (documents) => {
-          receive(documents.filter(isKept));
-          announce();
-        },
-        onError,
-      );
+    const follow = (
+      shelf: CollectionReference,
+      read: (documents: StoredDocument[]) => Partial<RecipeSources>,
+    ) => new ChangeFeed(shelf, this.#marks, this.#now, (documents) => receive(read(documents)), onError);
     const feeds = [
-      follow('recipes', (documents) => {
-        recipes = documents.map(toRecipe);
-      }),
-      follow('notebook', (documents) => {
-        notebooks = new Map(documents.map((document) => [document.id, fieldsOf(document)]));
-      }),
+      follow(collection(this.#open(), 'baseRecipes'), (documents) => ({
+        base: documents.filter(isKept).map(toRecipe),
+      })),
+      follow(this.#shelf(householdId, 'recipes'), (documents) => ({
+        own: documents.filter(isKept).map(toRecipe),
+        removedIds: documents.filter((document) => !isKept(document)).map(({ id }) => id),
+      })),
+      follow(this.#shelf(householdId, 'notebook'), (documents) => ({
+        notebooks: new Map(documents.filter(isKept).map((document) => [document.id, fieldsOf(document)])),
+      })),
     ];
     feeds.forEach((feed) => feed.start());
     return () => feeds.forEach((feed) => feed.stop());
@@ -96,10 +92,13 @@ export class FirestoreRecipes implements RecipeRepositoryInterface {
 
   remove(householdId: string, recipeId: string): Result<void> {
     return this.#write((batch) => {
-      const removed = { deleted: true, updatedAt: serverTimestamp() };
-      batch.set(doc(this.#shelf(householdId, 'recipes'), recipeId), removed);
-      batch.set(doc(this.#shelf(householdId, 'notebook'), recipeId), removed);
+      putRemoved(batch, this.#shelf(householdId, 'recipes'), recipeId);
+      putRemoved(batch, this.#shelf(householdId, 'notebook'), recipeId);
     });
+  }
+
+  hide(householdId: string, recipeId: string): Result<void> {
+    return this.#write((batch) => putRemoved(batch, this.#shelf(householdId, 'recipes'), recipeId));
   }
 
   setFreeNote(householdId: string, recipeId: string, text: string): Result<void> {
@@ -110,24 +109,13 @@ export class FirestoreRecipes implements RecipeRepositoryInterface {
     return this.#note(householdId, recipeId, { lastCooked: day, cookedOn: arrayUnion(day) });
   }
 
-  async saveAll(
-    householdId: string,
-    recipes: Recipe[],
-    onProgress: (done: number) => void,
-  ): Promise<Result<void>> {
-    for (let start = 0; start < recipes.length; start += BATCH_SIZE) {
-      const part = recipes.slice(start, start + BATCH_SIZE);
-      const saved = await confirmed(() => {
-        const batch = writeBatch(this.#open());
-        part.forEach((recipe) => this.#put(batch, householdId, recipe));
-        return batch.commit();
-      });
-      if (!saved.ok) {
-        return saved;
-      }
-      onProgress(start + part.length);
-    }
-    return ok(undefined);
+  saveAll(householdId: string, recipes: Recipe[], onProgress: (done: number) => void): Promise<Result<void>> {
+    return writeInBatches(
+      this.#open(),
+      recipes,
+      (batch, recipe) => this.#put(batch, householdId, recipe),
+      onProgress,
+    );
   }
 
   #write(fill: (batch: WriteBatch) => void): Result<void> {
@@ -141,8 +129,8 @@ export class FirestoreRecipes implements RecipeRepositoryInterface {
   #put(batch: WriteBatch, householdId: string, recipe: Recipe) {
     const { content, notebook } = new RecipeParts(recipe);
     const { id, ...fields } = content;
-    batch.set(doc(this.#shelf(householdId, 'recipes'), id), { ...fields, updatedAt: serverTimestamp() });
-    batch.set(doc(this.#shelf(householdId, 'notebook'), id), { ...notebook, updatedAt: serverTimestamp() });
+    put(batch, this.#shelf(householdId, 'recipes'), id, fields);
+    put(batch, this.#shelf(householdId, 'notebook'), id, notebook);
   }
 
   #note(householdId: string, recipeId: string, fields: DocumentData): Result<void> {

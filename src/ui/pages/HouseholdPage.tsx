@@ -2,6 +2,7 @@ import { LogOut } from 'lucide-react';
 import type { ThemePreference } from '@/core/shared/ports';
 import { useCurrentUser, useFormAction } from '@/hooks/useAuth';
 import { useContainer } from '@/hooks/useContainer';
+import { useKitchen } from '@/hooks/useKitchen';
 import { useTheme } from '@/hooks/useTheme';
 import Button from '@/ui/components/atoms/Button';
 import Segmented from '@/ui/components/atoms/Segmented';
@@ -23,6 +24,7 @@ const THEMES: { value: ThemePreference; label: string }[] = [
 const HouseholdPage = () => {
   const { auth } = useContainer();
   const user = useCurrentUser();
+  const { admin } = useKitchen();
   const { theme, setTheme } = useTheme();
   const { pending, error, run } = useFormAction();
   return (
@@ -37,6 +39,14 @@ const HouseholdPage = () => {
       <Panel title="Importer des recettes" text="Aucun doublon : une recette déjà présente est reconnue.">
         <ImportPanel replaceable />
       </Panel>
+      {admin && (
+        <Panel
+          title="Base commune"
+          text="Visible par tous les foyers. Notes, variantes et dates de cuisson n’y sont jamais publiées."
+        >
+          <ImportPanel target="base" />
+        </Panel>
+      )}
       <Panel
         title="Installer l’app"
         text="Une icône parmi tes applications, et le carnet s’ouvre en plein écran, même sans réseau."
