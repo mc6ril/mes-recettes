@@ -14,6 +14,7 @@ import { FirestoreShopping } from '@/adapters/firestore/FirestoreShopping';
 import { SyncMonitor } from '@/adapters/firestore/SyncMonitor';
 import { randomId } from '@/adapters/ids/randomIdGenerator';
 import { randomToken } from '@/adapters/ids/randomToken';
+import { BrowserSyncMarks } from '@/adapters/storage/BrowserSyncMarks';
 import { browserDevicePreferences } from '@/adapters/storage/devicePreferences';
 import { browserPendingInvitation } from '@/adapters/storage/pendingInvitation';
 import { AppInstall } from '@/core/install/AppInstall';
@@ -31,17 +32,18 @@ const SIGN_OUT_FLUSH_MS = 5000;
 export const createContainer = () => {
   const emulated = import.meta.env.VITE_USE_EMULATORS === 'true';
   const app = firebaseApp(import.meta.env);
-  const database = new BrowserDatabase(app, emulated);
+  const now = () => new Date();
+  const marks = new BrowserSyncMarks(window.localStorage);
+  const database = new BrowserDatabase(app, emulated, marks);
   const sync = new SyncMonitor();
   watchBrowserNetwork(sync);
 
   const households = new FirestoreHouseholds(database.open);
-  const recipeRepository = new FirestoreRecipes(database.open, sync);
+  const recipeRepository = new FirestoreRecipes(database.open, sync, marks, now);
   const shoppingRepository = new FirestoreShopping(database.open, sync);
 
   const session = new AuthSession(app ? createFirebaseAuthGateway(app, emulated) : null);
   const kitchen = new KitchenStore({ households, recipes: recipeRepository, shopping: shoppingRepository });
-  const now = () => new Date();
 
   const start = () => {
     bindUserData({

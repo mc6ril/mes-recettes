@@ -1,10 +1,18 @@
 import { readFileSync } from 'node:fs';
 import { initializeTestEnvironment, type RulesTestEnvironment } from '@firebase/rules-unit-testing';
-import type { Firestore } from 'firebase/firestore';
+import {
+  doc,
+  type Firestore,
+  memoryLocalCache,
+  memoryLruGarbageCollector,
+  setDoc,
+  updateDoc,
+} from 'firebase/firestore';
 import { FirestoreHouseholds } from '@/adapters/firestore/FirestoreHouseholds';
 import { FirestoreRecipes } from '@/adapters/firestore/FirestoreRecipes';
 import { FirestoreShopping } from '@/adapters/firestore/FirestoreShopping';
 import { SyncMonitor } from '@/adapters/firestore/SyncMonitor';
+import { BrowserSyncMarks } from '@/adapters/storage/BrowserSyncMarks';
 import type { ShoppingData } from '@/core/courses/model';
 import type { Household } from '@/core/foyer/model';
 import type { Recipe } from '@/core/recettes/model';
@@ -14,15 +22,32 @@ const TOKEN = 'k3Jd9xQ2mZ7vN4pL8sT1wY6bR0cF5hGa';
 
 let env: RulesTestEnvironment;
 
+const DAY_MS = 24 * 3600 * 1000;
+
+const memoryStorage = () => {
+  const values = new Map<string, string>();
+  return {
+    getItem: (key: string) => values.get(key) ?? null,
+    setItem: (key: string, value: string) => void values.set(key, value),
+    removeItem: (key: string) => void values.delete(key),
+  };
+};
+
 /** Un appareil connecté : mêmes adapters que l'application. */
-const device = (uid: string) => {
-  const db = env.authenticatedContext(uid, { email_verified: true }).firestore() as unknown as Firestore;
+const device = (uid: string, now = () => new Date()) => {
+  const settings = {
+    merge: true,
+    localCache: memoryLocalCache({ garbageCollector: memoryLruGarbageCollector() }),
+  };
+  const db = env
+    .authenticatedContext(uid, { email_verified: true })
+    .firestore(settings) as unknown as Firestore;
   const monitor = new SyncMonitor();
   const open = () => db;
   return {
     monitor,
     households: new FirestoreHouseholds(open),
-    recipes: new FirestoreRecipes(open, monitor),
+    recipes: new FirestoreRecipes(open, monitor, new BrowserSyncMarks(memoryStorage()), now),
     shopping: new FirestoreShopping(open, monitor),
   };
 };
@@ -163,4 +188,99 @@ it('traduit un refus des règles et le signale', async () => {
     expect(carla.monitor.getSnapshot().error).toEqual({ code: 'sync-permission-denied' }),
   );
   stop();
+});
+
+describe('lecture des seuls changements', () => {
+  const titles = (recipes: Recipe[] | undefined) => recipes?.map(({ title }) => title).sort();
+
+  /** Modification que le suivi ignore : la voir prouve que tout a été relu. */
+  const changeUnseen = (id: string, title: string) =>
+    env.withSecurityRulesDisabled((context) =>
+      updateDoc(doc(context.firestore() as unknown as Firestore, 'households/foyer/recipes', id), { title }),
+    );
+
+  const read = async (recipes: FirestoreRecipes, expected: string[]) => {
+    const seen = latest<Recipe[]>();
+    const stop = recipes.watch('foyer', seen.set, unexpected);
+    await vi.waitFor(() => expect(titles(seen.get())).toEqual(expected));
+    return { seen, stop };
+  };
+
+  const settle = () => new Promise((resolve) => setTimeout(resolve, 500));
+
+  it('à la réouverture, ne relit pas ce qui n’a pas changé et reçoit le reste', async () => {
+    const { anne, bruno } = await createShared();
+    await anne.recipes.saveAll(
+      'foyer',
+      [recipe({ id: 'a', title: 'A' }), recipe({ id: 'b', title: 'B' }), recipe({ id: 'c', title: 'C' })],
+      () => {},
+    );
+    const first = await read(bruno.recipes, ['A', 'B', 'C']);
+    await settle();
+    first.stop();
+
+    await changeUnseen('a', 'A relu');
+    anne.recipes.save('foyer', recipe({ id: 'b', title: 'B modifié' }));
+    anne.recipes.remove('foyer', 'c');
+    anne.recipes.save('foyer', recipe({ id: 'd', title: 'D' }));
+    await anne.monitor.flush(5000);
+
+    const second = await read(bruno.recipes, ['A', 'B modifié', 'D']);
+    second.stop();
+  });
+
+  it('lit les recettes enregistrées avant le suivi, une seule fois', async () => {
+    const { bruno } = await createShared();
+    const { id: _id, ...stored } = recipe({ id: 'a', title: 'A' });
+    await env.withSecurityRulesDisabled((context) =>
+      setDoc(doc(context.firestore() as unknown as Firestore, 'households/foyer/recipes/a'), stored),
+    );
+    const first = await read(bruno.recipes, ['A']);
+    await settle();
+    first.stop();
+    await changeUnseen('a', 'A relu');
+    const second = await read(bruno.recipes, ['A']);
+    await settle();
+    expect(titles(second.seen.get())).toEqual(['A']);
+    second.stop();
+  });
+
+  it('une longue liste reçue, continue de suivre les changements', async () => {
+    const { anne, bruno } = await createShared();
+    const many = Array.from({ length: 60 }, (_, index) => recipe({ id: `r${index}`, title: `R${index}` }));
+    await anne.recipes.saveAll('foyer', many, () => {});
+    const { seen, stop } = await read(bruno.recipes, many.map(({ title }) => title).sort());
+    await settle();
+    anne.recipes.remove('foyer', 'r0');
+    anne.recipes.save('foyer', recipe({ id: 'r1', title: 'Modifiée' }));
+    await vi.waitFor(() => {
+      expect(seen.get()).toHaveLength(59);
+      expect(titles(seen.get())).toContain('Modifiée');
+    });
+    stop();
+  });
+
+  it('relit tout une fois par mois', async () => {
+    let today = new Date();
+    const anne = device('anne', () => today);
+    await anne.households.create(household('anne'));
+    await anne.recipes.saveAll('foyer', [recipe({ id: 'a', title: 'A' })], () => {});
+    const first = await read(anne.recipes, ['A']);
+    await settle();
+    first.stop();
+    await changeUnseen('a', 'A relu');
+    today = new Date(today.getTime() + 31 * DAY_MS);
+    const second = await read(anne.recipes, ['A relu']);
+    second.stop();
+  });
+
+  it('ne laisse rien du suivi dans les recettes', async () => {
+    const { anne, bruno } = await createShared();
+    const cake = recipe({ id: 'cake' });
+    anne.recipes.save('foyer', cake);
+    const seen = latest<Recipe[]>();
+    const stop = bruno.recipes.watch('foyer', seen.set, unexpected);
+    await vi.waitFor(() => expect(seen.get()).toEqual([cake]));
+    stop();
+  });
 });

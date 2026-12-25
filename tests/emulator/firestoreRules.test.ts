@@ -42,6 +42,7 @@ const recipeDoc = (overrides = {}) => ({
   ingredients: [],
   steps: [],
   freeNote: '',
+  updatedAt: serverTimestamp(),
   ...overrides,
 });
 
@@ -83,7 +84,10 @@ describe('données du foyer', () => {
     for (const uid of [A, B]) {
       await assertSucceeds(getDocs(collection(as(uid), 'households/foyer/recipes')));
       await assertSucceeds(
-        updateDoc(doc(as(uid), 'households/foyer/recipes/cake'), { freeNote: 'Moins de sucre' }),
+        updateDoc(doc(as(uid), 'households/foyer/recipes/cake'), {
+          freeNote: 'Moins de sucre',
+          updatedAt: serverTimestamp(),
+        }),
       );
       await assertSucceeds(
         setDoc(doc(as(uid), 'households/foyer/checks/farine'), { signature: '150 g', by: uid }),
@@ -107,6 +111,28 @@ describe('données du foyer', () => {
     await assertFails(setDoc(doc(db, 'households/foyer/selection/x'), { servings: 0 }));
     await assertFails(setDoc(doc(db, 'households/foyer/extras/x'), { name: 'x'.repeat(81) }));
     await assertFails(setDoc(doc(db, 'households/foyer/checks/x'), { signature: '', by: B }));
+  });
+});
+
+describe('suivi des changements d’une recette', () => {
+  const cake = (uid: string) => doc(as(uid), 'households/foyer/recipes/cake');
+
+  it('refuse une écriture sans la date du serveur', async () => {
+    await assertFails(updateDoc(cake(A), { freeNote: 'Moins de sucre' }));
+    await assertFails(updateDoc(cake(A), { freeNote: 'Moins de sucre', updatedAt: Timestamp.fromMillis(0) }));
+  });
+
+  it('une suppression laisse une marque datée, sans contenu', async () => {
+    await assertFails(deleteDoc(cake(A)));
+    await assertFails(setDoc(cake(A), { deleted: true }));
+    await assertFails(setDoc(cake(A), { deleted: true, title: 'Cake', updatedAt: serverTimestamp() }));
+    await assertFails(setDoc(cake(C), { deleted: true, updatedAt: serverTimestamp() }));
+    await assertSucceeds(setDoc(cake(A), { deleted: true, updatedAt: serverTimestamp() }));
+  });
+
+  it('une recette supprimée peut être restaurée', async () => {
+    await assertSucceeds(setDoc(cake(A), { deleted: true, updatedAt: serverTimestamp() }));
+    await assertSucceeds(setDoc(cake(A), recipeDoc()));
   });
 });
 

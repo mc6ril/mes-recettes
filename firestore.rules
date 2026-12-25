@@ -104,8 +104,19 @@ service cloud.firestore {
             && data.freeNote is string && data.freeNote.size() <= 5000;
         }
 
-        allow read, delete: if belongs();
-        allow create, update: if belongs() && validRecipe();
+        // Date du serveur obligatoire : les autres appareils ne demandent que ce qui a changé depuis.
+        function dated() {
+          return request.resource.data.updatedAt == request.time;
+        }
+
+        // Une suppression laisse cette marque ; un document effacé passerait inaperçu.
+        function removed() {
+          return request.resource.data.keys().hasOnly(['deleted', 'updatedAt'])
+            && request.resource.data.deleted == true;
+        }
+
+        allow read: if belongs();
+        allow create, update: if belongs() && dated() && (removed() || validRecipe());
       }
 
       match /selection/{recipeId} {
