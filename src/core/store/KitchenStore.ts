@@ -1,18 +1,18 @@
+import type { BaseRepositoryInterface, RecipeCollection } from '../base/interface';
 import type { ShoppingRepositoryInterface } from '../courses/interface';
 import type { ShoppingData } from '../courses/model';
 import type { HouseholdGatewayInterface } from '../foyer/interface';
 import type { Household } from '../foyer/model';
 import type { RecipeRepositoryInterface } from '../recettes/interface';
-import type { Recipe } from '../recettes/model';
 import type { AppError } from '../shared/errors';
 
 export type KitchenStatus = 'loading' | 'no-household' | 'ready' | 'error';
 
-export type KitchenState = {
+export type KitchenState = RecipeCollection & {
   status: KitchenStatus;
   household: Household | null;
-  recipes: Recipe[];
   shopping: ShoppingData;
+  admin: boolean;
   error: AppError | null;
 };
 
@@ -20,6 +20,7 @@ type KitchenPorts = {
   households: HouseholdGatewayInterface;
   recipes: RecipeRepositoryInterface;
   shopping: ShoppingRepositoryInterface;
+  base: Pick<BaseRepositoryInterface, 'isAdmin'>;
 };
 
 const NO_SHOPPING: ShoppingData = { selection: [], extras: [], checks: [] };
@@ -28,7 +29,11 @@ const INITIAL: KitchenState = {
   status: 'loading',
   household: null,
   recipes: [],
+  base: [],
+  ownIds: [],
+  hiddenIds: [],
   shopping: NO_SHOPPING,
+  admin: false,
   error: null,
 };
 
@@ -37,6 +42,8 @@ export class KitchenStore {
   readonly #ports: KitchenPorts;
   readonly #listeners = new Set<() => void>();
   #state = INITIAL;
+  #userId: string | null = null;
+  #admin = false;
   #loaded = { recipes: false, shopping: false };
   #closeHousehold: (() => void) | null = null;
   #closeData: (() => void)[] = [];
@@ -54,18 +61,27 @@ export class KitchenStore {
 
   open(userId: string): void {
     this.close();
+    this.#userId = userId;
     this.#closeHousehold = this.#ports.households.watch(userId, this.#onHousehold, this.#onError);
+    void this.#ports.base.isAdmin(userId).then((admin) => {
+      if (this.#userId === userId) {
+        this.#admin = admin;
+        this.#set(this.#state);
+      }
+    });
   }
 
   close(): void {
     this.#closeHousehold?.();
     this.#closeHousehold = null;
     this.#stopData();
+    this.#userId = null;
+    this.#admin = false;
     this.#set(INITIAL);
   }
 
   #set(state: KitchenState) {
-    this.#state = state;
+    this.#state = { ...state, admin: this.#admin };
     this.#listeners.forEach((listener) => listener());
   }
 
@@ -91,7 +107,7 @@ export class KitchenStore {
     this.#closeData = [
       this.#ports.recipes.watch(
         household.id,
-        (recipes) => this.#receive('recipes', { recipes }),
+        (collection) => this.#receive('recipes', collection),
         this.#onError,
       ),
       this.#ports.shopping.watch(

@@ -1,30 +1,44 @@
 import { exportRecipes } from '@/core/recettes/exportRecipes';
 import { emptyForm, newRow } from '@/core/recettes/form';
+import type { Recipe } from '@/core/recettes/model';
 import { KitchenStore } from '@/core/store/KitchenStore';
+import { createBaseUseCases } from '@/core/usecases/base';
 import { createHouseholdUseCases } from '@/core/usecases/household';
 import { createRecipeUseCases } from '@/core/usecases/recipes';
 import { createShoppingUseCases } from '@/core/usecases/shopping';
-import { fakeHouseholds, fakeRecipes, fakeShopping, household, user } from '../support/fakes';
+import {
+  fakeBase,
+  fakeHouseholds,
+  fakeRecipes,
+  fakeShopping,
+  household,
+  shelves,
+  user,
+} from '../support/fakes';
 import { ingredient, recipe } from '../support/fixtures';
 
 const NOW = new Date(2026, 11, 23, 12);
 
-const setup = (ready = true) => {
+const setup = (ready = true, base: Recipe[] = [], hiddenIds: string[] = []) => {
   const households = fakeHouseholds();
   const recipes = fakeRecipes();
   const shopping = fakeShopping();
+  const shared = fakeBase();
   const store = new KitchenStore({
     households: households.gateway,
     recipes: recipes.repository,
     shopping: shopping.repository,
+    base: shared.repository,
   });
   store.open('jean');
   if (ready) {
     households.watches[0]?.emit(household());
-    recipes.watches[0]?.emit([
-      recipe({ id: 'cake', title: 'Cake', servings: 6 }),
-      recipe({ id: 'libre', servings: null }),
-    ]);
+    recipes.watches[0]?.emit(
+      shelves([recipe({ id: 'cake', title: 'Cake', servings: 6 }), recipe({ id: 'libre', servings: null })], {
+        base,
+        hiddenIds,
+      }),
+    );
     shopping.watches[0]?.emit({
       selection: [{ recipeId: 'cake', servings: 6 }],
       extras: [{ id: 'a', name: 'Éponges' }],
@@ -38,6 +52,8 @@ const setup = (ready = true) => {
     recipes,
     shopping,
     files,
+    shared,
+    base: createBaseUseCases({ store, base: shared.repository }),
     recipe: createRecipeUseCases({
       store,
       recipes: recipes.repository,
@@ -84,6 +100,19 @@ describe('recettes', () => {
     expect(useCases.remove('cake').ok).toBe(true);
     expect(recipes.calls).toEqual([['remove', 'foyer', 'cake']]);
     expect(shopping.calls).toEqual([['unselect', 'foyer', 'cake']]);
+  });
+
+  it('masque une recette de la base au lieu de la supprimer', () => {
+    const { recipe: useCases, recipes, shopping } = setup(true, [recipe({ id: 'cake' })]);
+    useCases.remove('cake');
+    expect(recipes.calls).toEqual([['hide', 'foyer', 'cake']]);
+    expect(shopping.calls).toEqual([['unselect', 'foyer', 'cake']]);
+  });
+
+  it('une nouvelle recette ne prend pas la place d’une recette masquée', () => {
+    const { recipe: useCases } = setup(true, [recipe({ id: 'riz' })], ['riz']);
+    const form = { ...emptyForm(), title: 'Riz', ingredients: [newRow('100 g riz')], steps: 'Cuisez.' };
+    expect(useCases.save(form, null)).toEqual({ ok: true, value: 'riz-2' });
   });
 
   const wordFile = (...titles: string[]) =>
@@ -178,6 +207,37 @@ describe('recettes', () => {
 
   it('échoue proprement avant l’ouverture du foyer', () => {
     expect(setup(false).recipe.markCooked('cake')).toMatchObject({ error: { code: 'household-not-ready' } });
+  });
+});
+
+describe('base commune', () => {
+  const personal = recipe({ id: 'cake', title: 'Cake', servings: 6 });
+
+  it('publie une recette affichée', async () => {
+    const { base, shared } = setup();
+    expect((await base.publish('cake')).ok).toBe(true);
+    expect(shared.calls).toEqual([['publish', [personal]]]);
+    expect(await base.publish('absente')).toMatchObject({ error: { code: 'recipe-not-found' } });
+  });
+
+  it('n’envoie d’un fichier que les recettes nouvelles ou corrigées', async () => {
+    const same = recipe({ id: 'pareille' });
+    const { base, shared } = setup(true, [same, recipe({ id: 'corrigee', title: 'Avant' })]);
+    const file = exportRecipes(
+      [
+        recipe({ id: 'pareille', freeNote: 'À nous', cookedOn: ['2026-12-24'] }),
+        recipe({ id: 'corrigee', title: 'Après' }),
+        recipe({ id: 'neuve' }),
+      ],
+      NOW,
+    );
+    expect(await base.importFile(file, () => {})).toEqual({
+      ok: true,
+      value: { added: 1, updated: 1, skipped: 1 },
+    });
+    expect(shared.calls).toEqual([
+      ['publish', [recipe({ id: 'neuve' }), recipe({ id: 'corrigee', title: 'Après' })]],
+    ]);
   });
 });
 

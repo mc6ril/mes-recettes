@@ -3,6 +3,7 @@ rules_version = '2';
 // Règles Firestore de « Mes recettes ». Tout ce qui n'est pas explicitement permis est refusé.
 // - households/{id} : foyer (propriétaire + membres invités) ;
 // - households/{id}/recipes, notebook, selection, extras, checks : données partagées par ses membres ;
+// - baseRecipes/{id} : base commune, lue par tous, écrite par l'administrateur (admins/{uid}) ;
 // - invitations/{token} : lien d'invitation à usage unique, valable 7 jours au plus.
 // Tests : tests/emulator/firestoreRules.test.ts (npm run test:emulator).
 service cloud.firestore {
@@ -30,6 +31,45 @@ service cloud.firestore {
 
     function validName(name) {
       return name is string && name.size() > 0 && name.size() <= 80;
+    }
+
+    // Date du serveur obligatoire : les autres appareils ne demandent que ce qui a changé depuis.
+    function dated() {
+      return request.resource.data.updatedAt == request.time;
+    }
+
+    // Une suppression laisse cette marque ; un document effacé passerait inaperçu.
+    function removed() {
+      return request.resource.data.keys().hasOnly(['deleted', 'updatedAt'])
+        && request.resource.data.deleted == true;
+    }
+
+    function validRecipe() {
+      let data = request.resource.data;
+      return data.title is string && data.title.size() > 0 && data.title.size() <= 200
+        && data.category is string
+        && data.ingredients is list && data.ingredients.size() <= 200
+        && data.steps is list && data.steps.size() <= 100
+        && data.get('freeNote', '') is string && data.get('freeNote', '').size() <= 5000;
+    }
+
+    // Administrateur de la base commune : document créé à la main dans la console, jamais par l'app.
+    function isAdmin() {
+      return signedIn() && exists(/databases/$(database)/documents/admins/$(uid()));
+    }
+
+    function isImpersonal() {
+      return !request.resource.data.keys().hasAny(
+        ['notes', 'healthNotes', 'suggestions', 'freeNote', 'lastCooked', 'cookedOn', 'history']);
+    }
+
+    match /admins/{userId} {
+      allow get: if signedIn() && userId == uid();
+    }
+
+    match /baseRecipes/{recipeId} {
+      allow read: if signedIn();
+      allow create, update: if isAdmin() && dated() && (removed() || (validRecipe() && isImpersonal()));
     }
 
     match /households/{householdId} {
@@ -94,27 +134,7 @@ service cloud.firestore {
         return signedIn() && uid() in get(householdPath(householdId)).data.memberIds;
       }
 
-      // Date du serveur obligatoire : les autres appareils ne demandent que ce qui a changé depuis.
-      function dated() {
-        return request.resource.data.updatedAt == request.time;
-      }
-
-      // Une suppression laisse cette marque ; un document effacé passerait inaperçu.
-      function removed() {
-        return request.resource.data.keys().hasOnly(['deleted', 'updatedAt'])
-          && request.resource.data.deleted == true;
-      }
-
       match /recipes/{recipeId} {
-        function validRecipe() {
-          let data = request.resource.data;
-          return data.title is string && data.title.size() > 0 && data.title.size() <= 200
-            && data.category is string
-            && data.ingredients is list && data.ingredients.size() <= 200
-            && data.steps is list && data.steps.size() <= 100
-            && data.get('freeNote', '') is string && data.get('freeNote', '').size() <= 5000;
-        }
-
         allow read: if belongs();
         allow create, update: if belongs() && dated() && (removed() || validRecipe());
       }

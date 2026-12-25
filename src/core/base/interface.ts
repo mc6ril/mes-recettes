@@ -1,0 +1,31 @@
+import type { Notebook } from '../carnet/interface';
+import type { Recipe } from '../recettes/model';
+import type { Result } from '../shared/errors';
+
+export type RecipeSources = {
+  base: Recipe[];
+  own: Recipe[];
+  removedIds: string[];
+  notebooks: Map<string, Partial<Notebook>>;
+};
+
+export type RecipeCollection = {
+  recipes: Recipe[];
+  base: Recipe[];
+  ownIds: string[];
+  hiddenIds: string[];
+};
+
+export interface RecipeBookInterface {
+  readonly collection: RecipeCollection;
+}
+
+export interface BasePublicationInterface {
+  readonly recipe: Recipe;
+}
+
+export interface BaseRepositoryInterface {
+  isAdmin(userId: string): Promise<boolean>;
+  publish(recipes: Recipe[], onProgress: (done: number) => void): Promise<Result<void>>;
+  withdraw(recipeId: string): Promise<Result<void>>;
+}

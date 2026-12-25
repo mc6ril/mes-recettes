@@ -37,11 +37,11 @@ export const createRecipeUseCases = ({
     if (!householdId.ok) {
       return householdId;
     }
-    const known = store.getSnapshot().recipes;
+    const { recipes: known, base, hiddenIds } = store.getSnapshot();
     const existing = known.find(({ id }) => id === recipeId) ?? null;
     const recipe = fromForm(form, {
       existing,
-      takenIds: known.map(({ id }) => id),
+      takenIds: [...[...known, ...base].map(({ id }) => id), ...hiddenIds],
     });
     if (!recipe.ok) {
       return recipe;
@@ -60,8 +60,11 @@ export const createRecipeUseCases = ({
     if (!householdId.ok) {
       return householdId;
     }
-    const removed = recipes.remove(householdId.value, recipeId);
-    const selected = store.getSnapshot().shopping.selection.some((choice) => choice.recipeId === recipeId);
+    const { base, shopping: courses } = store.getSnapshot();
+    const removed = base.some(({ id }) => id === recipeId)
+      ? recipes.hide(householdId.value, recipeId)
+      : recipes.remove(householdId.value, recipeId);
+    const selected = courses.selection.some((choice) => choice.recipeId === recipeId);
     return removed.ok && selected ? shopping.unselect(householdId.value, recipeId) : removed;
   },
 

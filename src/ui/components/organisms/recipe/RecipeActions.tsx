@@ -1,13 +1,15 @@
-import { Check, ChefHat, CookingPot, Pencil, ShoppingBasket, Trash2 } from 'lucide-react';
+import { Check, ChefHat, CookingPot, Globe, GlobeLock, Pencil, ShoppingBasket, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import type { Recipe } from '@/core/recettes/model';
 import { useContainer } from '@/hooks/useContainer';
 import { useReport } from '@/hooks/useReport';
+import { useSharing } from '@/hooks/useSharing';
 import Button from '@/ui/components/atoms/Button';
 import ActionMenu from '@/ui/components/molecules/ActionMenu';
 import ConfirmDialog from '@/ui/components/molecules/ConfirmDialog';
 import IconAction from '@/ui/components/molecules/IconAction';
+import { removalLabel } from '@/ui/labels/recipe';
 import { paths } from '@/ui/routing/paths';
 import NotesButton from './NotesPanel';
 
@@ -24,6 +26,13 @@ const RecipeActions = ({ recipe, inShopping, onToggleShopping }: RecipeActionsPr
   const report = useReport();
   const navigate = useNavigate();
   const [confirming, setConfirming] = useState(false);
+  const { admin, inBase, publish, withdraw } = useSharing(recipe);
+  const baseActions = [
+    { label: 'Publier dans la base commune', icon: Globe, onSelect: () => void publish() },
+    ...(inBase
+      ? [{ label: 'Retirer de la base commune', icon: GlobeLock, onSelect: () => void withdraw() }]
+      : []),
+  ];
 
   const remove = () => {
     if (report(recipes.remove(recipe.id), 'Recette supprimée')) {
@@ -61,6 +70,7 @@ const RecipeActions = ({ recipe, inShopping, onToggleShopping }: RecipeActionsPr
             icon: Pencil,
             onSelect: () => navigate(paths.editRecipe(recipe.id)),
           },
+          ...(admin ? baseActions : []),
           {
             label: 'Supprimer la recette',
             icon: Trash2,
@@ -72,7 +82,7 @@ const RecipeActions = ({ recipe, inShopping, onToggleShopping }: RecipeActionsPr
       <ConfirmDialog
         open={confirming}
         title="Supprimer cette recette ?"
-        message={`« ${recipe.title} » disparaîtra pour tout le foyer. Cette action est définitive.`}
+        message={removalLabel(recipe.title, inBase)}
         confirmLabel="Supprimer la recette"
         onConfirm={remove}
         onClose={() => setConfirming(false)}

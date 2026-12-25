@@ -1,5 +1,6 @@
 import type { AuthGatewayInterface, AuthListener } from '@/core/auth/interface';
 import type { AuthUser } from '@/core/auth/model';
+import type { BaseRepositoryInterface, RecipeCollection } from '@/core/base/interface';
 import type { ShoppingRepositoryInterface } from '@/core/courses/interface';
 import type { ShoppingData } from '@/core/courses/model';
 import type { HouseholdGatewayInterface } from '@/core/foyer/interface';
@@ -82,7 +83,7 @@ const watcher = <T>() => {
 };
 
 export const fakeRecipes = () => {
-  const { watches, watch } = watcher<Recipe[]>();
+  const { watches, watch } = watcher<RecipeCollection>();
   const calls: unknown[][] = [];
   const repository: RecipeRepositoryInterface = {
     watch,
@@ -92,6 +93,10 @@ export const fakeRecipes = () => {
     },
     remove: (...args) => {
       calls.push(['remove', ...args]);
+      return ok(undefined);
+    },
+    hide: (...args) => {
+      calls.push(['hide', ...args]);
       return ok(undefined);
     },
     setFreeNote: (...args) => {
@@ -109,6 +114,30 @@ export const fakeRecipes = () => {
     },
   };
   return { watches, calls, repository };
+};
+
+export const shelves = (recipes: Recipe[], overrides: Partial<RecipeCollection> = {}): RecipeCollection => ({
+  recipes,
+  base: [],
+  ownIds: recipes.map(({ id }) => id),
+  hiddenIds: [],
+  ...overrides,
+});
+
+export const fakeBase = (admin = false) => {
+  const calls: unknown[][] = [];
+  const repository: BaseRepositoryInterface = {
+    isAdmin: async () => admin,
+    publish: async (recipes) => {
+      calls.push(['publish', recipes]);
+      return ok(undefined);
+    },
+    withdraw: async (recipeId) => {
+      calls.push(['withdraw', recipeId]);
+      return ok(undefined);
+    },
+  };
+  return { calls, repository };
 };
 
 export const fakeShopping = () => {

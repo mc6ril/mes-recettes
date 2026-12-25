@@ -8,6 +8,7 @@ import { browserTextFileReader } from '@/adapters/browser/textFileReader';
 import { firebaseApp } from '@/adapters/firebase/firebaseApp';
 import { BrowserDatabase } from '@/adapters/firestore/BrowserDatabase';
 import { watchBrowserNetwork } from '@/adapters/firestore/browserNetwork';
+import { FirestoreBase } from '@/adapters/firestore/FirestoreBase';
 import { FirestoreHouseholds } from '@/adapters/firestore/FirestoreHouseholds';
 import { FirestoreRecipes } from '@/adapters/firestore/FirestoreRecipes';
 import { FirestoreShopping } from '@/adapters/firestore/FirestoreShopping';
@@ -21,6 +22,7 @@ import { AppInstall } from '@/core/install/AppInstall';
 import { AuthSession } from '@/core/store/AuthSession';
 import { KitchenStore } from '@/core/store/KitchenStore';
 import { createAuthUseCases } from '@/core/usecases/auth';
+import { createBaseUseCases } from '@/core/usecases/base';
 import { createHouseholdUseCases } from '@/core/usecases/household';
 import { createRecipeUseCases } from '@/core/usecases/recipes';
 import { createShoppingUseCases } from '@/core/usecases/shopping';
@@ -38,12 +40,18 @@ export const createContainer = () => {
   const sync = new SyncMonitor();
   watchBrowserNetwork(sync);
 
+  const base = new FirestoreBase(database.open);
   const households = new FirestoreHouseholds(database.open);
   const recipeRepository = new FirestoreRecipes(database.open, sync, marks, now);
   const shoppingRepository = new FirestoreShopping(database.open, sync);
 
   const session = new AuthSession(app ? createFirebaseAuthGateway(app, emulated) : null);
-  const kitchen = new KitchenStore({ households, recipes: recipeRepository, shopping: shoppingRepository });
+  const kitchen = new KitchenStore({
+    households,
+    recipes: recipeRepository,
+    shopping: shoppingRepository,
+    base,
+  });
 
   const start = () => {
     bindUserData({
@@ -69,6 +77,7 @@ export const createContainer = () => {
       currentUser: () => session.getSnapshot().user,
       now,
     }),
+    base: createBaseUseCases({ store: kitchen, base }),
     shopping: createShoppingUseCases({ store: kitchen, shopping: shoppingRepository, newId: randomId }),
     household: createHouseholdUseCases({
       store: kitchen,
