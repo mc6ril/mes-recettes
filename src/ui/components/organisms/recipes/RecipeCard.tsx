@@ -24,7 +24,10 @@ const RecipeCard = ({ recipe, inShopping, onToggle, lazy }: RecipeCardProps) => 
   const torchon = useRef<HTMLDivElement>(null);
   const openRecipe = useOpenRecipe();
   return (
-    <li className={cx('group relative flex flex-col gap-3', lazy && 'render-lazily')}>
+    <li
+      data-recipe-id={recipe.id}
+      className={cx('group relative flex flex-col gap-3', lazy && 'render-lazily')}
+    >
       <Torchon ref={torchon} category={recipe.category} seed={recipe.id} className="aspect-4/3">
         {recipe.totalMinutes !== null && (
           <Badge tone="tag" className="absolute bottom-3 left-3">
