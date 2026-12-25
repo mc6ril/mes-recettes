@@ -20,6 +20,8 @@ export type StoredDocument = QueryDocumentSnapshot<DocumentData>;
 
 export const isKept = (document: StoredDocument): boolean => document.get('deleted') !== true;
 
+export const isReturned = (document: StoredDocument): boolean => document.get('returned') === true;
+
 export const fieldsOf = (document: StoredDocument): DocumentData => {
   const { updatedAt: _updatedAt, ...fields } = document.data();
   return fields;
@@ -33,6 +35,9 @@ export const put = (batch: WriteBatch, shelf: CollectionReference, id: string, f
 
 export const putRemoved = (batch: WriteBatch, shelf: CollectionReference, id: string) =>
   put(batch, shelf, id, { deleted: true });
+
+export const putReturned = (batch: WriteBatch, shelf: CollectionReference, id: string) =>
+  put(batch, shelf, id, { returned: true });
 
 export const writeInBatches = async (
   db: Firestore,

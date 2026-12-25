@@ -1,4 +1,14 @@
-import { Check, ChefHat, CookingPot, Globe, GlobeLock, Pencil, ShoppingBasket, Trash2 } from 'lucide-react';
+import {
+  Check,
+  ChefHat,
+  CookingPot,
+  Globe,
+  GlobeLock,
+  Pencil,
+  ShoppingBasket,
+  Trash2,
+  Undo2,
+} from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import type { Recipe } from '@/core/recettes/model';
@@ -26,7 +36,8 @@ const RecipeActions = ({ recipe, inShopping, onToggleShopping }: RecipeActionsPr
   const report = useReport();
   const navigate = useNavigate();
   const [confirming, setConfirming] = useState(false);
-  const { admin, inBase, publish, withdraw } = useSharing(recipe);
+  const [reverting, setReverting] = useState(false);
+  const { admin, inBase, copied, revert, publish, withdraw } = useSharing(recipe);
   const baseActions = [
     { label: 'Publier dans la base commune', icon: Globe, onSelect: () => void publish() },
     ...(inBase
@@ -70,6 +81,9 @@ const RecipeActions = ({ recipe, inShopping, onToggleShopping }: RecipeActionsPr
             icon: Pencil,
             onSelect: () => navigate(paths.editRecipe(recipe.id)),
           },
+          ...(copied
+            ? [{ label: 'Revenir à l’originale', icon: Undo2, onSelect: () => setReverting(true) }]
+            : []),
           ...(admin ? baseActions : []),
           {
             label: 'Supprimer la recette',
@@ -86,6 +100,14 @@ const RecipeActions = ({ recipe, inShopping, onToggleShopping }: RecipeActionsPr
         confirmLabel="Supprimer la recette"
         onConfirm={remove}
         onClose={() => setConfirming(false)}
+      />
+      <ConfirmDialog
+        open={reverting}
+        title="Revenir à la recette d’origine ?"
+        message="Vos modifications et vos variantes seront perdues. Vos notes et vos dates de cuisson restent."
+        confirmLabel="Revenir à l’originale"
+        onConfirm={revert}
+        onClose={() => setReverting(false)}
       />
     </div>
   );

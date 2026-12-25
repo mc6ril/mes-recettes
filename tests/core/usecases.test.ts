@@ -1,5 +1,5 @@
 import { exportRecipes } from '@/core/recettes/exportRecipes';
-import { emptyForm, newRow } from '@/core/recettes/form';
+import { emptyForm, newRow, toForm } from '@/core/recettes/form';
 import type { Recipe } from '@/core/recettes/model';
 import { KitchenStore } from '@/core/store/KitchenStore';
 import { createBaseUseCases } from '@/core/usecases/base';
@@ -19,7 +19,7 @@ import { ingredient, recipe } from '../support/fixtures';
 
 const NOW = new Date(2026, 11, 23, 12);
 
-const setup = (ready = true, base: Recipe[] = [], hiddenIds: string[] = []) => {
+const setup = (ready = true, base: Recipe[] = [], ownIds = ['cake', 'libre'], freeNote = '') => {
   const households = fakeHouseholds();
   const recipes = fakeRecipes();
   const shopping = fakeShopping();
@@ -34,10 +34,16 @@ const setup = (ready = true, base: Recipe[] = [], hiddenIds: string[] = []) => {
   if (ready) {
     households.watches[0]?.emit(household());
     recipes.watches[0]?.emit(
-      shelves([recipe({ id: 'cake', title: 'Cake', servings: 6 }), recipe({ id: 'libre', servings: null })], {
-        base,
-        hiddenIds,
-      }),
+      shelves(
+        [
+          recipe({ id: 'cake', title: 'Cake', servings: 6, freeNote }),
+          recipe({ id: 'libre', servings: null }),
+        ],
+        {
+          base,
+          ownIds,
+        },
+      ),
     );
     shopping.watches[0]?.emit({
       selection: [{ recipeId: 'cake', servings: 6 }],
@@ -59,6 +65,7 @@ const setup = (ready = true, base: Recipe[] = [], hiddenIds: string[] = []) => {
       recipes: recipes.repository,
       shopping: shopping.repository,
       download: { save: (file) => files.push(file) },
+      newId: () => 'n1',
       currentUser: () => user(),
       now,
     }),
@@ -81,11 +88,11 @@ describe('recettes', () => {
       { ...emptyForm(), title: 'Cake', ingredients: [newRow('1 œuf')], steps: 'Battez.' },
       null,
     );
-    expect(saved).toEqual({ ok: true, value: 'cake-2' });
+    expect(saved).toEqual({ ok: true, value: 'cake-n1' });
     expect(recipes.calls[0]).toMatchObject([
       'save',
       'foyer',
-      { id: 'cake-2', history: [{ by: 'Jean', at: NOW.toISOString(), changes: [{ kind: 'created' }] }] },
+      { id: 'cake-n1', history: [{ by: 'Jean', at: NOW.toISOString(), changes: [{ kind: 'created' }] }] },
     ]);
   });
 
@@ -109,10 +116,47 @@ describe('recettes', () => {
     expect(shopping.calls).toEqual([['unselect', 'foyer', 'cake']]);
   });
 
-  it('une nouvelle recette ne prend pas la place d’une recette masquée', () => {
-    const { recipe: useCases } = setup(true, [recipe({ id: 'riz' })], ['riz']);
-    const form = { ...emptyForm(), title: 'Riz', ingredients: [newRow('100 g riz')], steps: 'Cuisez.' };
-    expect(useCases.save(form, null)).toEqual({ ok: true, value: 'riz-2' });
+  const original = recipe({ id: 'cake', title: 'Cake', servings: 4, steps: ['Battez.'] });
+
+  it('modifier une recette crée une copie ; la remettre comme la base l’abandonne', () => {
+    const { recipe: useCases, recipes } = setup(true, [original]);
+    useCases.save({ ...toForm(original), title: 'Cake maison' }, 'cake');
+    useCases.save(toForm(original), 'cake');
+    expect(recipes.calls).toMatchObject([
+      ['save', 'foyer', { id: 'cake', title: 'Cake maison' }],
+      ['restore', 'foyer', { id: 'cake', title: 'Cake', servings: 4 }],
+    ]);
+  });
+
+  it('enregistrer une recette de la base sans rien changer n’écrit rien', () => {
+    const { recipe: useCases, recipes } = setup(
+      true,
+      [recipe({ id: 'cake', title: 'Cake', servings: 6 })],
+      [],
+    );
+    expect(useCases.save(toForm(recipe({ id: 'cake', title: 'Cake', servings: 6 })), 'cake').ok).toBe(true);
+    expect(recipes.calls).toEqual([]);
+  });
+
+  it('revient à l’originale en gardant ce que le foyer a noté', () => {
+    const { recipe: useCases, recipes } = setup(true, [original], ['cake', 'libre'], 'À nous');
+    expect(useCases.revert('cake').ok).toBe(true);
+    expect(recipes.calls).toEqual([['restore', 'foyer', { ...original, freeNote: 'À nous' }]]);
+    expect(useCases.revert('libre')).toMatchObject({ error: { code: 'recipe-not-found' } });
+  });
+
+  it('un import n’écrit pas de copie pour une recette identique à la base', async () => {
+    const { recipe: useCases, recipes } = setup(true, [recipe({ id: 'pareille' })]);
+    const same = recipe({ id: 'pareille', freeNote: 'Notée' });
+    await useCases.importFile(
+      exportRecipes([same, recipe({ id: 'neuve' })], NOW),
+      { replace: true },
+      () => {},
+    );
+    expect(recipes.calls).toEqual([
+      ['saveAll', 'foyer', [recipe({ id: 'neuve' })]],
+      ['restoreAll', 'foyer', [same]],
+    ]);
   });
 
   const wordFile = (...titles: string[]) =>

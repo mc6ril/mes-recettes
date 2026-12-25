@@ -32,6 +32,14 @@ export interface RecipeRepositoryInterface {
   remove(householdId: string, recipeId: string): Result<void>;
   /** Masque une recette de la base pour ce foyer ; ses notes sont gardées. */
   hide(householdId: string, recipeId: string): Result<void>;
+  show(householdId: string, recipeId: string): Result<void>;
+  /** Reprend la version de la base ; ce que le foyer a noté est gardé. */
+  restore(householdId: string, recipe: Recipe): Result<void>;
+  restoreAll(
+    householdId: string,
+    recipes: Recipe[],
+    onProgress: (done: number) => void,
+  ): Promise<Result<void>>;
   setFreeNote(householdId: string, recipeId: string, text: string): Result<void>;
   addCooked(householdId: string, recipeId: string, day: string): Result<void>;
   /** Import : attend la confirmation du serveur, lot par lot. */

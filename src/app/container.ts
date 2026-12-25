@@ -74,6 +74,7 @@ export const createContainer = () => {
       recipes: recipeRepository,
       shopping: shoppingRepository,
       download: browserFileDownload,
+      newId: randomId,
       currentUser: () => session.getSnapshot().user,
       now,
     }),

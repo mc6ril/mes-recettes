@@ -334,6 +334,24 @@ test('la base commune arrive chez un nouveau foyer, qui la change chez lui seul'
   await other.getByRole('button', { name: 'Supprimer la recette' }).last().click();
   await expect(other.getByText('2 recettes', { exact: true })).toBeVisible();
 
+  await other.getByRole('link', { name: 'Foyer' }).click();
+  await other.getByRole('button', { name: 'Réafficher Cake au citron' }).click();
+  await other.getByRole('link', { name: 'Recettes', exact: true }).click();
+  await expect(other.getByText('3 recettes', { exact: true })).toBeVisible();
+
+  await other.getByRole('link', { name: 'Quiche aux poireaux' }).click();
+  await other.getByRole('button', { name: 'Plus d’actions' }).click();
+  await other.getByRole('menuitem', { name: 'Modifier' }).click();
+  await other.getByLabel('Titre').fill('Quiche maison');
+  await other.getByRole('button', { name: 'Enregistrer la recette' }).click();
+  await expect(other.getByRole('heading', { name: 'Quiche maison' })).toBeVisible();
+
   await page.getByRole('link', { name: 'Recettes', exact: true }).click();
   await expect(page.getByText('3 recettes', { exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Quiche aux poireaux' })).toBeVisible();
+
+  await other.getByRole('button', { name: 'Plus d’actions' }).click();
+  await other.getByRole('menuitem', { name: 'Revenir à l’originale' }).click();
+  await other.getByRole('button', { name: 'Revenir à l’originale' }).last().click();
+  await expect(other.getByRole('heading', { name: 'Quiche aux poireaux' })).toBeVisible();
 });

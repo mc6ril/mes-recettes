@@ -370,8 +370,24 @@ describe('base commune', () => {
       }),
     );
 
+    anne.recipes.show('foyer', 'b');
+    anne.recipes.restore('foyer', { ...a, freeNote: 'Bien' });
+    await vi.waitFor(() =>
+      expect(seen.get()).toEqual({
+        recipes: [{ ...a, freeNote: 'Bien' }, b],
+        base: [a, b],
+        ownIds: [],
+        hiddenIds: [],
+      }),
+    );
+
+    await carla.base.publish([{ ...a, title: 'A corrigé' }], () => {});
+    await vi.waitFor(() => expect(seen.get()?.recipes[0]?.title).toBe('A corrigé'));
+
+    anne.recipes.hide('foyer', 'b');
+    await vi.waitFor(() => expect(seen.get()?.hiddenIds).toEqual(['b']));
     await carla.base.withdraw('b');
-    await vi.waitFor(() => expect(seen.get()).toMatchObject({ base: [a], hiddenIds: [] }));
+    await vi.waitFor(() => expect(seen.get()).toMatchObject({ base: [{ id: 'a' }], hiddenIds: [] }));
     stop();
   });
 });

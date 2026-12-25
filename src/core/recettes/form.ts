@@ -94,14 +94,7 @@ export const parseCount = (text: string): Result<number | null> => {
   return Number.isInteger(value) && value > 0 && value < 10000 ? ok(value) : fail('recipe-number-invalid');
 };
 
-const newId = (title: string, takenIds: string[]): string => {
-  const base = slug(title) || 'recette';
-  let id = base;
-  for (let copy = 2; takenIds.includes(id); copy += 1) {
-    id = `${base}-${copy}`;
-  }
-  return id;
-};
+const newId = (title: string, suffix: string): string => `${slug(title) || 'recette'}-${suffix}`;
 
 const BLANK: Omit<Recipe, 'id' | 'title' | 'category' | 'ingredients' | 'steps' | 'adaptedSteps'> = {
   subcategory: null,
@@ -172,9 +165,9 @@ const parseSteps = (text: string): string[] =>
     .map((step) => step.trim())
     .filter(Boolean);
 
-type FormContext = { existing: Recipe | null; takenIds: string[] };
+type FormContext = { existing: Recipe | null; suffix: string };
 
-export const fromForm = (form: RecipeForm, { existing, takenIds }: FormContext): Result<Recipe> => {
+export const fromForm = (form: RecipeForm, { existing, suffix }: FormContext): Result<Recipe> => {
   const title = squeeze(form.title);
   if (!title) {
     return fail('recipe-title-empty');
@@ -201,7 +194,7 @@ export const fromForm = (form: RecipeForm, { existing, takenIds }: FormContext):
   }
   return ok({
     ...(existing ?? BLANK),
-    id: existing?.id ?? newId(title, takenIds),
+    id: existing?.id ?? newId(title, suffix),
     title,
     category: squeeze(form.category) || 'Autres',
     months: [...form.months].sort((a, b) => a - b),

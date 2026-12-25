@@ -20,6 +20,10 @@ export interface RecipeBookInterface {
   readonly collection: RecipeCollection;
 }
 
+export interface BaseMatchInterface {
+  matches(recipe: Recipe): boolean;
+}
+
 export interface BasePublicationInterface {
   readonly recipe: Recipe;
 }

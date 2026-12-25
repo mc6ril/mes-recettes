@@ -17,10 +17,10 @@ const filled = {
 
 describe('fromForm', () => {
   it('crée une recette avec un identifiant tiré du titre', () => {
-    const result = fromForm(filled, { existing: null, takenIds: [] });
+    const result = fromForm(filled, { existing: null, suffix: 'x1' });
     expect(result).toMatchObject({
       ok: true,
-      value: { id: 'cake', title: 'Cake', steps: ['Mélangez.', 'Enfournez.'] },
+      value: { id: 'cake-x1', title: 'Cake', steps: ['Mélangez.', 'Enfournez.'] },
     });
     expect(result.ok && result.value.ingredients.map(({ ingredientId }) => ingredientId)).toEqual([
       'farine',
@@ -28,17 +28,12 @@ describe('fromForm', () => {
     ]);
   });
 
-  it('ne prend pas l’identifiant d’une autre recette', () => {
-    const result = fromForm(filled, { existing: null, takenIds: ['cake', 'cake-2'] });
-    expect(result.ok && result.value.id).toBe('cake-3');
-  });
-
   it.each([
     ['titre', { title: ' ' }, 'recipe-title-empty'],
     ['ingrédient', { ingredients: [newRow(' ')] }, 'recipe-ingredients-empty'],
     ['étape', { steps: ' ' }, 'recipe-steps-empty'],
   ])('refuse sans %s', (_, change, code) => {
-    expect(fromForm({ ...filled, ...change }, { existing: null, takenIds: [] })).toEqual({
+    expect(fromForm({ ...filled, ...change }, { existing: null, suffix: 'x1' })).toEqual({
       ok: false,
       error: { code },
     });
@@ -46,14 +41,14 @@ describe('fromForm', () => {
 
   it('lit les étapes de la variante, ou aucune', () => {
     const read = (adaptedSteps: string) =>
-      fromForm({ ...filled, adaptedSteps }, { existing: null, takenIds: [] });
+      fromForm({ ...filled, adaptedSteps }, { existing: null, suffix: 'x1' });
     expect(read('Un.\n\nDeux.')).toMatchObject({ value: { adaptedSteps: ['Un.', 'Deux.'] } });
     expect(read(' ')).toMatchObject({ value: { adaptedSteps: [] } });
   });
 
   it('refuse un temps qui n’est pas un nombre', () => {
     expect(
-      fromForm({ ...filled, totalMinutes: 'une heure' }, { existing: null, takenIds: [] }),
+      fromForm({ ...filled, totalMinutes: 'une heure' }, { existing: null, suffix: 'x1' }),
     ).toMatchObject({
       error: { code: 'recipe-number-invalid' },
     });
@@ -71,7 +66,7 @@ describe('fromForm', () => {
       cookedOn: ['2023-08'],
     });
     const form = { ...toForm(existing), title: 'Nouveau titre' };
-    const result = fromForm(form, { existing, takenIds: [existing.id] });
+    const result = fromForm(form, { existing, suffix: 'x1' });
     expect(result).toEqual({ ok: true, value: { ...existing, title: 'Nouveau titre' } });
   });
 });
@@ -80,7 +75,7 @@ describe('variantes', () => {
   const saved = (variant: VariantForm, row: Partial<IngredientRow> = {}) =>
     fromForm(
       { ...filled, ingredients: [{ ...newRow('150 g farine'), variant, ...row }] },
-      { existing: null, takenIds: [] },
+      { existing: null, suffix: 'x1' },
     );
   const by = (...texts: string[]): VariantForm => ({
     kind: 'replace',

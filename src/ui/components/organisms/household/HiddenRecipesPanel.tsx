@@ -1,0 +1,26 @@
+import { useHiddenRecipes } from '@/hooks/useHiddenRecipes';
+import Button from '@/ui/components/atoms/Button';
+import Text from '@/ui/components/atoms/Text';
+import Panel from './Panel';
+
+const HiddenRecipesPanel = () => {
+  const { hidden, show } = useHiddenRecipes();
+  return hidden.length === 0 ? null : (
+    <Panel title="Recettes masquées" text="Supprimées de votre foyer, toujours dans la base commune.">
+      <ul className="w-full">
+        {hidden.map(({ id, title }) => (
+          <li key={id} className="flex min-h-12 items-center justify-between gap-3 border-b">
+            <Text as="span" variant="label">
+              {title}
+            </Text>
+            <Button variant="ghost" onClick={() => show(id)} label={`Réafficher ${title}`}>
+              Réafficher
+            </Button>
+          </li>
+        ))}
+      </ul>
+    </Panel>
+  );
+};
+
+export default HiddenRecipesPanel;

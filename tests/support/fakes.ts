@@ -99,6 +99,18 @@ export const fakeRecipes = () => {
       calls.push(['hide', ...args]);
       return ok(undefined);
     },
+    show: (...args) => {
+      calls.push(['show', ...args]);
+      return ok(undefined);
+    },
+    restore: (...args) => {
+      calls.push(['restore', ...args]);
+      return ok(undefined);
+    },
+    restoreAll: async (householdId, recipes) => {
+      calls.push(['restoreAll', householdId, recipes]);
+      return ok(undefined);
+    },
     setFreeNote: (...args) => {
       calls.push(['setFreeNote', ...args]);
       return ok(undefined);
