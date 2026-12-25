@@ -2,6 +2,7 @@ import type { FirebaseApp } from 'firebase/app';
 import { connectFirestoreEmulator, type Firestore } from 'firebase/firestore';
 import type { LocalDataInterface } from '@/core/sync/interface';
 import { closeBrowserFirestore, openBrowserFirestore } from './browserFirestore';
+import type { SyncMarksInterface } from './type';
 
 const EMULATOR = { host: '127.0.0.1', port: 8080 };
 
@@ -9,11 +10,13 @@ const EMULATOR = { host: '127.0.0.1', port: 8080 };
 export class BrowserDatabase implements LocalDataInterface {
   readonly #app: FirebaseApp | null;
   readonly #emulated: boolean;
+  readonly #marks: SyncMarksInterface;
   #db: Firestore | null = null;
 
-  constructor(app: FirebaseApp | null, emulated: boolean) {
+  constructor(app: FirebaseApp | null, emulated: boolean, marks: SyncMarksInterface) {
     this.#app = app;
     this.#emulated = emulated;
+    this.#marks = marks;
   }
 
   open = (): Firestore => {
@@ -32,6 +35,7 @@ export class BrowserDatabase implements LocalDataInterface {
   async clear(): Promise<void> {
     const db = this.#db;
     this.#db = null;
+    this.#marks.clear();
     if (db) {
       await closeBrowserFirestore(db);
     }

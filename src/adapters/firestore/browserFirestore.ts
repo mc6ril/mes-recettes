@@ -1,5 +1,6 @@
 import type { FirebaseApp } from 'firebase/app';
 import {
+  CACHE_SIZE_UNLIMITED,
   clearIndexedDbPersistence,
   type Firestore,
   getFirestore,
@@ -13,7 +14,10 @@ import {
 export const openBrowserFirestore = (app: FirebaseApp): Firestore => {
   try {
     return initializeFirestore(app, {
-      localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }),
+      localCache: persistentLocalCache({
+        cacheSizeBytes: CACHE_SIZE_UNLIMITED,
+        tabManager: persistentMultipleTabManager(),
+      }),
     });
   } catch {
     // Déjà initialisée pour cette application (rechargement à chaud).
