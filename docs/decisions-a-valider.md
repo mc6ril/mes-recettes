@@ -26,3 +26,10 @@ Décisions prises en conversation. Elles s'appliquent au chantier en cours, pas 
 - Un fichier de variantes ne s'applique qu'à une recette sans variante et inchangée depuis : vos choix passent avant ceux de Claude AI. L'original reste, barré.
 - Équilibrer sans dénaturer : agir d'abord sur les quantités présentes, puis remplacer, enfin ajouter. Pas de crème allégée là où elle doit monter en chantilly.
 - Aucune épice ne « brûle » assez de calories pour compter. Elle sert à garder du goût quand on retire du gras.
+- Base commune de recettes, lue par tout compte à l'adresse confirmée : un nouveau foyer ne part pas de zéro. Les courses restent propres au foyer. Écarte la fermeture des inscriptions (piste D2).
+- Modifier une recette de base en crée une copie pour le foyer, qui la remplace chez lui seul ; la supprimer la masque. Une correction de la base atteint ainsi tous ceux qui n'y ont pas touché.
+- Notes et dates de cuisson enregistrées à part de la recette : noter une cuisson ne doit pas créer de copie. La base n'en contient aucune, ni historique.
+- Une seule personne modifie la base, l'administrateur : une erreur s'y verrait chez tous.
+- Nouvelle recette privée par défaut, partagée par un geste explicite : un brouillon ou une recette de famille ne s'expose pas par oubli.
+- « J'aime » plus tard, un par personne : à deux ou trois foyers, un classement ne dit rien.
+- À l'ouverture, on ne demande au serveur que les recettes changées depuis la dernière fois ; le reste vient de l'appareil. Après une demi-heure d'absence, Firebase refacture sinon toute la liste. Une suppression laisse donc une marque, pour que les autres appareils la voient.
