@@ -1,14 +1,4 @@
-import {
-  Check,
-  ChefHat,
-  CookingPot,
-  Globe,
-  GlobeLock,
-  Pencil,
-  ShoppingBasket,
-  Trash2,
-  Undo2,
-} from 'lucide-react';
+import { Check, ChefHat, CookingPot, Pencil, ShoppingBasket, Trash2, Undo2 } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import type { Recipe } from '@/core/recettes/model';
@@ -37,13 +27,7 @@ const RecipeActions = ({ recipe, inShopping, onToggleShopping }: RecipeActionsPr
   const navigate = useNavigate();
   const [confirming, setConfirming] = useState(false);
   const [reverting, setReverting] = useState(false);
-  const { admin, inBase, copied, revert, publish, withdraw } = useSharing(recipe);
-  const baseActions = [
-    { label: 'Publier dans la base commune', icon: Globe, onSelect: () => void publish() },
-    ...(inBase
-      ? [{ label: 'Retirer de la base commune', icon: GlobeLock, onSelect: () => void withdraw() }]
-      : []),
-  ];
+  const { inBase, copied, revert } = useSharing(recipe);
 
   const remove = () => {
     if (report(recipes.remove(recipe.id), 'Recette supprimée')) {
@@ -84,7 +68,6 @@ const RecipeActions = ({ recipe, inShopping, onToggleShopping }: RecipeActionsPr
           ...(copied
             ? [{ label: 'Revenir à l’originale', icon: Undo2, onSelect: () => setReverting(true) }]
             : []),
-          ...(admin ? baseActions : []),
           {
             label: 'Supprimer la recette',
             icon: Trash2,

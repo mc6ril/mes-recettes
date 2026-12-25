@@ -265,11 +265,38 @@ describe('recettes', () => {
 describe('base commune', () => {
   const personal = recipe({ id: 'cake', title: 'Cake', servings: 6 });
 
-  it('publie une recette affichée', async () => {
+  it('ajoute une recette du foyer absente de la base', async () => {
     const { base, shared } = setup();
-    expect((await base.publish('cake')).ok).toBe(true);
+    expect((await base.add('cake')).ok).toBe(true);
     expect(shared.calls).toEqual([['publish', [personal]]]);
-    expect(await base.publish('absente')).toMatchObject({ error: { code: 'recipe-not-found' } });
+    expect(await base.add('absente')).toMatchObject({ error: { code: 'recipe-not-found' } });
+  });
+
+  it('la version du foyer ne remplace jamais l’originale', async () => {
+    const { base, shared } = setup(true, [recipe({ id: 'cake', title: 'Original' })]);
+    expect(await base.add('cake')).toMatchObject({ error: { code: 'recipe-already-shared' } });
+    expect(shared.calls).toEqual([]);
+  });
+
+  it('corrige l’originale, pas la version du foyer', async () => {
+    const original = recipe({ id: 'cake', title: 'Original', servings: 8 });
+    const { base, shared, recipes } = setup(true, [original]);
+    expect(
+      await base.save({ ...toForm(original), title: 'Corrigé', adaptedSteps: 'À nous.' }, 'cake'),
+    ).toEqual({ ok: true, value: undefined });
+    expect(shared.calls).toEqual([['publish', [{ ...original, title: 'Corrigé' }]]]);
+    expect(recipes.calls).toEqual([]);
+  });
+
+  it('n’écrit rien si l’originale est inchangée, et refuse une saisie incomplète', async () => {
+    const original = recipe({ id: 'cake' });
+    const { base, shared } = setup(true, [original]);
+    expect((await base.save(toForm(original), 'cake')).ok).toBe(true);
+    expect(await base.save({ ...toForm(original), title: ' ' }, 'cake')).toMatchObject({
+      error: { code: 'recipe-title-empty' },
+    });
+    expect(await base.save(toForm(original), 'libre')).toMatchObject({ error: { code: 'recipe-not-found' } });
+    expect(shared.calls).toEqual([]);
   });
 
   it('n’envoie d’un fichier que les recettes nouvelles ou corrigées', async () => {

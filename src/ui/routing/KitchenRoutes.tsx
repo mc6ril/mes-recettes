@@ -15,6 +15,8 @@ import RecipesPage from '@/ui/pages/RecipesPage';
 import ShoppingPage from '@/ui/pages/ShoppingPage';
 import { paths } from './paths';
 
+const BasePage = lazy(() => import('@/ui/pages/BasePage'));
+const BaseRecipePage = lazy(() => import('@/ui/pages/BaseRecipePage'));
 const CookPage = lazy(() => import('@/ui/pages/CookPage'));
 const HouseholdPage = lazy(() => import('@/ui/pages/HouseholdPage'));
 const IngredientsPage = lazy(() => import('@/ui/pages/IngredientsPage'));
@@ -48,6 +50,14 @@ const Home = () => {
   return status === 'no-household' ? <CreateHouseholdPage /> : <Outlet />;
 };
 
+const AdminOnly = () => {
+  const { admin } = useKitchen();
+  if (admin === null) {
+    return <PageLoader />;
+  }
+  return admin ? <Outlet /> : <Navigate to={paths.household} replace />;
+};
+
 const KitchenRoutes = () => {
   const { pendingInvitation } = useContainer();
   const { pathname } = useLocation();
@@ -72,6 +82,10 @@ const KitchenRoutes = () => {
             <Route path={paths.shopping} element={<ShoppingPage />} />
             <Route path={paths.ingredients} element={<IngredientsPage />} />
             <Route path={paths.household} element={<HouseholdPage />} />
+            <Route element={<AdminOnly />}>
+              <Route path={paths.base} element={<BasePage />} />
+              <Route path={paths.editBase(':id')} element={<BaseRecipePage />} />
+            </Route>
           </Route>
         </Route>
         <Route path="*" element={<Navigate to={paths.recipes} replace />} />

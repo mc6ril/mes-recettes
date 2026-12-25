@@ -9,6 +9,7 @@ import EmptyState from '@/ui/components/molecules/EmptyState';
 import ImportPanel from '@/ui/components/organisms/household/ImportPanel';
 import RecipeFilters from '@/ui/components/organisms/recipes/RecipeFilters';
 import RecipeGrid from '@/ui/components/organisms/recipes/RecipeGrid';
+import { foundLabel } from '@/ui/labels/recipe';
 import { paths } from '@/ui/routing/paths';
 
 const RecipesPage = () => {
@@ -47,9 +48,7 @@ const RecipesPage = () => {
       </div>
       <RecipeFilters categories={categories} visible={visible} />
       <Text variant="muted" live>
-        {visible.length === total
-          ? `${total} recettes`
-          : `${visible.length} recette${visible.length > 1 ? 's' : ''} sur ${total}`}
+        {foundLabel(visible.length, total)}
       </Text>
       {visible.length > 0 ? (
         <RecipeGrid recipes={visible} />

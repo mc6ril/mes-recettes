@@ -28,6 +28,10 @@ export interface BaseAdoptionInterface {
   readonly recipes: Recipe[];
 }
 
+export interface BaseCandidatesInterface {
+  readonly recipes: Recipe[];
+}
+
 export interface BasePublicationInterface {
   readonly recipe: Recipe;
 }

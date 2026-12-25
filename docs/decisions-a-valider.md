@@ -30,6 +30,7 @@ Décisions prises en conversation. Elles s'appliquent au chantier en cours, pas 
 - Modifier une recette de base en crée une copie pour le foyer, qui la remplace chez lui seul ; la supprimer la masque. Une correction de la base atteint ainsi tous ceux qui n'y ont pas touché.
 - Notes et dates de cuisson enregistrées à part de la recette : noter une cuisson ne doit pas créer de copie. La base n'en contient aucune, ni historique.
 - Une seule personne modifie la base, l'administrateur : une erreur s'y verrait chez tous.
+- La base se gère sur sa propre page, jamais depuis la fiche d'une recette : la fiche montre la version du foyer, on ne savait plus laquelle on publiait ou retirait. Une version du foyer ne remplace donc plus une originale ; on corrige l'originale.
 - Nouvelle recette privée par défaut, partagée par un geste explicite : un brouillon ou une recette de famille ne s'expose pas par oubli.
 - « J'aime » plus tard, un par personne : à deux ou trois foyers, un classement ne dit rien.
 - À l'ouverture, on ne demande au serveur que les recettes changées depuis la dernière fois ; le reste vient de l'appareil. Après une demi-heure d'absence, Firebase refacture sinon toute la liste. Une suppression laisse donc une marque, pour que les autres appareils la voient.

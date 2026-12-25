@@ -7,9 +7,13 @@ import ActionMenu from '@/ui/components/molecules/ActionMenu';
 import IngredientEntryInput from './IngredientEntryInput';
 import VariantEditor from './VariantEditor';
 
-type IngredientEditorProps = { rows: IngredientRow[]; onChange: (rows: IngredientRow[]) => void };
+type IngredientEditorProps = {
+  rows: IngredientRow[];
+  onChange: (rows: IngredientRow[]) => void;
+  withVariant: boolean;
+};
 
-const IngredientEditor = ({ rows, onChange }: IngredientEditorProps) => {
+const IngredientEditor = ({ rows, onChange, withVariant }: IngredientEditorProps) => {
   const { inputId, update, addAfter, remove, pasteLines } = useIngredientEditor({ rows, onChange });
 
   const addVariant = (row: IngredientRow, index: number) =>
@@ -34,7 +38,7 @@ const IngredientEditor = ({ rows, onChange }: IngredientEditorProps) => {
                 onEnter={() => addAfter(index)}
                 onPasteLines={(lines) => pasteLines(index, lines)}
               />
-              {row.variant.kind === 'none' && row.text.trim() !== '' ? (
+              {withVariant && row.variant.kind === 'none' && row.text.trim() !== '' ? (
                 <ActionMenu
                   label={`Actions de l’ingrédient ${index + 1}`}
                   actions={[

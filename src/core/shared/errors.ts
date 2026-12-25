@@ -30,6 +30,7 @@ export const APP_ERROR_CODES = [
   'recipe-steps-empty',
   'recipe-number-invalid',
   'recipe-not-found',
+  'recipe-already-shared',
   'extra-name-empty',
   'import-not-json',
   'import-not-recognized',

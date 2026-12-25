@@ -43,11 +43,12 @@ describe('KitchenStore', () => {
   it('reconnaît l’administrateur de la base, et l’oublie à la déconnexion', async () => {
     const { households, store } = setup(true);
     store.open('jean');
+    expect(store.getSnapshot().admin).toBeNull();
     await Promise.resolve();
     households.watches[0]?.emit(household());
     expect(store.getSnapshot().admin).toBe(true);
     store.close();
-    expect(store.getSnapshot().admin).toBe(false);
+    expect(store.getSnapshot().admin).toBeNull();
   });
 
   it('n’ouvre pas deux fois les données du même foyer', () => {
