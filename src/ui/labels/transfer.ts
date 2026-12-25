@@ -16,3 +16,9 @@ export const importedLabel = ({ added, updated, skipped }: ImportReport): string
 };
 
 export const exportedLabel = (count: number): string => `${recipes(count, 'exportée')}.`;
+
+export const adoptLabel = (count: number): string =>
+  count > 1 ? `Suivre la base pour ${count} recettes` : 'Suivre la base pour 1 recette';
+
+export const adoptedLabel = (count: number): string =>
+  count > 1 ? `${count} recettes suivent la base commune.` : '1 recette suit la base commune.';

@@ -355,3 +355,25 @@ test('la base commune arrive chez un nouveau foyer, qui la change chez lui seul'
   await other.getByRole('button', { name: 'Revenir à l’originale' }).last().click();
   await expect(other.getByRole('heading', { name: 'Quiche aux poireaux' })).toBeVisible();
 });
+
+test('suivre la base commune sans perdre ses notes', async ({ page }) => {
+  await makeAdmin(await createAccount('anne@exemple.fr', 'Anne'));
+  await page.goto('/');
+  await signIn(page, 'anne@exemple.fr');
+  await createHousehold(page);
+  await importRecipes(page);
+  await page.getByRole('link', { name: 'Foyer' }).click();
+  await page.getByLabel('Fichier de la base commune').setInputFiles('tests/e2e/recettes-fictives.json');
+  await expect(page.getByText('3 recettes importées.')).toBeVisible();
+
+  await page.getByRole('button', { name: /^Suivre la base pour/ }).click();
+  await expect(page.getByText(/suivent? la base commune\./)).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Suivre la base pour/ })).toHaveCount(0);
+
+  await page.reload();
+  await page.getByRole('link', { name: 'Recettes', exact: true }).click();
+  await expect(page.getByText('3 recettes', { exact: true })).toBeVisible();
+  await page.getByRole('link', { name: 'Cake au citron' }).click();
+  await expect(page.getByRole('button', { name: 'Notes (2)' })).toBeVisible();
+  await expect(page.getByText('Faite pour la dernière fois en août 2023')).toBeVisible();
+});

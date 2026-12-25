@@ -145,6 +145,14 @@ describe('recettes', () => {
     expect(useCases.revert('libre')).toMatchObject({ error: { code: 'recipe-not-found' } });
   });
 
+  it('rend à la base les recettes inchangées, avec leurs notes, et garde les autres', async () => {
+    const same = recipe({ id: 'cake', title: 'Cake', servings: 6 });
+    const base = [same, recipe({ id: 'libre', title: 'Autre' }), recipe({ id: 'non-copiee' })];
+    const { recipe: useCases, recipes } = setup(true, base, ['cake', 'libre'], 'À nous');
+    expect(await useCases.adoptBase()).toEqual({ ok: true, value: 1 });
+    expect(recipes.calls).toEqual([['restoreAll', 'foyer', [{ ...same, freeNote: 'À nous' }]]]);
+  });
+
   it('un import n’écrit pas de copie pour une recette identique à la base', async () => {
     const { recipe: useCases, recipes } = setup(true, [recipe({ id: 'pareille' })]);
     const same = recipe({ id: 'pareille', freeNote: 'Notée' });

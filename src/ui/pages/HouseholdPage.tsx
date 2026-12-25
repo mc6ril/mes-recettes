@@ -9,6 +9,7 @@ import Segmented from '@/ui/components/atoms/Segmented';
 import Text from '@/ui/components/atoms/Text';
 import Title from '@/ui/components/atoms/Title';
 import Notice from '@/ui/components/molecules/Notice';
+import BaseAdoptionPanel from '@/ui/components/organisms/household/BaseAdoptionPanel';
 import ExportPanel from '@/ui/components/organisms/household/ExportPanel';
 import HiddenRecipesPanel from '@/ui/components/organisms/household/HiddenRecipesPanel';
 import ImportPanel from '@/ui/components/organisms/household/ImportPanel';
@@ -40,6 +41,7 @@ const HouseholdPage = () => {
       <Panel title="Importer des recettes" text="Aucun doublon : une recette déjà présente est reconnue.">
         <ImportPanel replaceable />
       </Panel>
+      <BaseAdoptionPanel />
       <HiddenRecipesPanel />
       {admin && (
         <Panel
