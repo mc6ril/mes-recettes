@@ -1,4 +1,5 @@
 import { type AuthUser, userLabel } from '../auth/model';
+import { BaseAdoption } from '../base/BaseAdoption';
 import { BaseMatch } from '../base/BaseMatch';
 import { RecipeParts } from '../carnet/RecipeParts';
 import type { ShoppingRepositoryInterface } from '../courses/interface';
@@ -94,6 +95,17 @@ export const createRecipeUseCases = ({
     return original && current
       ? recipes.restore(householdId.value, { ...original, ...new RecipeParts(current).notebook })
       : fail('recipe-not-found');
+  },
+
+  /** Rend à la base commune les recettes que le foyer n'a pas changées ; renvoie leur nombre. */
+  adoptBase: async (): Promise<Result<number>> => {
+    const householdId = currentHouseholdId(store);
+    if (!householdId.ok) {
+      return householdId;
+    }
+    const same = new BaseAdoption(store.getSnapshot()).recipes;
+    const restored = await recipes.restoreAll(householdId.value, same, () => {});
+    return restored.ok ? ok(same.length) : restored;
   },
 
   setFreeNote: (recipeId: string, text: string): Result<void> => {

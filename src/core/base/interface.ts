@@ -24,6 +24,10 @@ export interface BaseMatchInterface {
   matches(recipe: Recipe): boolean;
 }
 
+export interface BaseAdoptionInterface {
+  readonly recipes: Recipe[];
+}
+
 export interface BasePublicationInterface {
   readonly recipe: Recipe;
 }
