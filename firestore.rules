@@ -135,8 +135,14 @@ service cloud.firestore {
       }
 
       match /recipes/{recipeId} {
+        // Le foyer a repris la version de la base commune.
+        function returned() {
+          return request.resource.data.keys().hasOnly(['returned', 'updatedAt'])
+            && request.resource.data.returned == true;
+        }
+
         allow read: if belongs();
-        allow create, update: if belongs() && dated() && (removed() || validRecipe());
+        allow create, update: if belongs() && dated() && (removed() || returned() || validRecipe());
       }
 
       match /notebook/{recipeId} {

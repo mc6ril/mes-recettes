@@ -21,8 +21,10 @@ import { ChangeFeed } from './ChangeFeed';
 import {
   fieldsOf,
   isKept,
+  isReturned,
   put,
   putRemoved,
+  putReturned,
   type StoredDocument,
   toRecipe,
   writeInBatches,
@@ -75,7 +77,7 @@ export class FirestoreRecipes implements RecipeRepositoryInterface {
         base: documents.filter(isKept).map(toRecipe),
       })),
       follow(this.#shelf(householdId, 'recipes'), (documents) => ({
-        own: documents.filter(isKept).map(toRecipe),
+        own: documents.filter((document) => isKept(document) && !isReturned(document)).map(toRecipe),
         removedIds: documents.filter((document) => !isKept(document)).map(({ id }) => id),
       })),
       follow(this.#shelf(householdId, 'notebook'), (documents) => ({
@@ -99,6 +101,27 @@ export class FirestoreRecipes implements RecipeRepositoryInterface {
 
   hide(householdId: string, recipeId: string): Result<void> {
     return this.#write((batch) => putRemoved(batch, this.#shelf(householdId, 'recipes'), recipeId));
+  }
+
+  show(householdId: string, recipeId: string): Result<void> {
+    return this.#write((batch) => putReturned(batch, this.#shelf(householdId, 'recipes'), recipeId));
+  }
+
+  restore(householdId: string, recipe: Recipe): Result<void> {
+    return this.#write((batch) => this.#putBack(batch, householdId, recipe));
+  }
+
+  restoreAll(
+    householdId: string,
+    recipes: Recipe[],
+    onProgress: (done: number) => void,
+  ): Promise<Result<void>> {
+    return writeInBatches(
+      this.#open(),
+      recipes,
+      (batch, recipe) => this.#putBack(batch, householdId, recipe),
+      onProgress,
+    );
   }
 
   setFreeNote(householdId: string, recipeId: string, text: string): Result<void> {
@@ -131,6 +154,11 @@ export class FirestoreRecipes implements RecipeRepositoryInterface {
     const { id, ...fields } = content;
     put(batch, this.#shelf(householdId, 'recipes'), id, fields);
     put(batch, this.#shelf(householdId, 'notebook'), id, notebook);
+  }
+
+  #putBack(batch: WriteBatch, householdId: string, recipe: Recipe) {
+    putReturned(batch, this.#shelf(householdId, 'recipes'), recipe.id);
+    put(batch, this.#shelf(householdId, 'notebook'), recipe.id, new RecipeParts(recipe).notebook);
   }
 
   #note(householdId: string, recipeId: string, fields: DocumentData): Result<void> {

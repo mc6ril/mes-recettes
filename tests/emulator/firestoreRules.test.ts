@@ -130,6 +130,12 @@ describe('suivi des changements d’une recette', () => {
     await assertSucceeds(setDoc(cake(A), { deleted: true, updatedAt: serverTimestamp() }));
   });
 
+  it('un foyer peut reprendre la version de la base', async () => {
+    await assertSucceeds(setDoc(cake(A), { returned: true, updatedAt: serverTimestamp() }));
+    await assertFails(setDoc(cake(A), { returned: true, title: 'Cake', updatedAt: serverTimestamp() }));
+    await assertFails(setDoc(cake(C), { returned: true, updatedAt: serverTimestamp() }));
+  });
+
   it('une recette supprimée peut être restaurée', async () => {
     await assertSucceeds(setDoc(cake(A), { deleted: true, updatedAt: serverTimestamp() }));
     await assertSucceeds(setDoc(cake(A), recipeDoc()));

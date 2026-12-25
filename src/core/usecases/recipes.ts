@@ -1,4 +1,6 @@
 import { type AuthUser, userLabel } from '../auth/model';
+import { BaseMatch } from '../base/BaseMatch';
+import { RecipeParts } from '../carnet/RecipeParts';
 import type { ShoppingRepositoryInterface } from '../courses/interface';
 import { RecipeHistory } from '../historique/RecipeHistory';
 import { exportRecipes } from '../recettes/exportRecipes';
@@ -17,9 +19,12 @@ type RecipePorts = {
   recipes: RecipeRepositoryInterface;
   shopping: ShoppingRepositoryInterface;
   download: FileDownloadInterface;
+  newId: () => string;
   currentUser: () => AuthUser | null;
   now: () => Date;
 };
+
+const SUFFIX_LENGTH = 8;
 
 export type ImportReport = { added: number; updated: number; skipped: number };
 
@@ -28,6 +33,7 @@ export const createRecipeUseCases = ({
   recipes,
   shopping,
   download,
+  newId,
   currentUser,
   now,
 }: RecipePorts) => ({
@@ -37,14 +43,17 @@ export const createRecipeUseCases = ({
     if (!householdId.ok) {
       return householdId;
     }
-    const { recipes: known, base, hiddenIds } = store.getSnapshot();
+    const { recipes: known, base, ownIds } = store.getSnapshot();
     const existing = known.find(({ id }) => id === recipeId) ?? null;
-    const recipe = fromForm(form, {
-      existing,
-      takenIds: [...[...known, ...base].map(({ id }) => id), ...hiddenIds],
-    });
+    const recipe = fromForm(form, { existing, suffix: newId().slice(0, SUFFIX_LENGTH) });
     if (!recipe.ok) {
       return recipe;
+    }
+    if (new BaseMatch(base).matches(recipe.value)) {
+      const restored = ownIds.includes(recipe.value.id)
+        ? recipes.restore(householdId.value, recipe.value)
+        : ok(undefined);
+      return restored.ok ? ok(recipe.value.id) : restored;
     }
     const user = currentUser();
     const signed = new RecipeHistory(existing, recipe.value).signed({
@@ -66,6 +75,25 @@ export const createRecipeUseCases = ({
       : recipes.remove(householdId.value, recipeId);
     const selected = courses.selection.some((choice) => choice.recipeId === recipeId);
     return removed.ok && selected ? shopping.unselect(householdId.value, recipeId) : removed;
+  },
+
+  show: (recipeId: string): Result<void> => {
+    const householdId = currentHouseholdId(store);
+    return householdId.ok ? recipes.show(householdId.value, recipeId) : householdId;
+  },
+
+  /** Abandonne la version du foyer pour celle de la base commune. */
+  revert: (recipeId: string): Result<void> => {
+    const householdId = currentHouseholdId(store);
+    if (!householdId.ok) {
+      return householdId;
+    }
+    const { base, recipes: known } = store.getSnapshot();
+    const original = base.find(({ id }) => id === recipeId);
+    const current = known.find(({ id }) => id === recipeId);
+    return original && current
+      ? recipes.restore(householdId.value, { ...original, ...new RecipeParts(current).notebook })
+      : fail('recipe-not-found');
   },
 
   setFreeNote: (recipeId: string, text: string): Result<void> => {
@@ -92,15 +120,22 @@ export const createRecipeUseCases = ({
     if (!file.ok) {
       return file;
     }
-    const known = store.getSnapshot().recipes;
+    const { recipes: known, base } = store.getSnapshot();
     const { added, updated, skipped } =
       'proposals' in file.value
         ? new VariantPlan(file.value, known, now().toISOString()).plan
         : planImport(file.value, known, replace);
     const changed = [...added, ...updated];
-    const saved = await recipes.saveAll(householdId.value, changed, (done) =>
-      onProgress(done, changed.length),
-    );
+    const match = new BaseMatch(base);
+    const own = changed.filter((recipe) => !match.matches(recipe));
+    const shared = changed.filter((recipe) => match.matches(recipe));
+    const kept = await recipes.saveAll(householdId.value, own, (done) => onProgress(done, changed.length));
+    const saved =
+      kept.ok && shared.length > 0
+        ? await recipes.restoreAll(householdId.value, shared, (done) =>
+            onProgress(own.length + done, changed.length),
+          )
+        : kept;
     return saved.ok ? ok({ added: added.length, updated: updated.length, skipped }) : saved;
   },
 

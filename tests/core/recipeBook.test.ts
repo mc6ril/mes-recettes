@@ -1,3 +1,4 @@
+import { BaseMatch } from '@/core/base/BaseMatch';
 import { BasePublication } from '@/core/base/BasePublication';
 import { RecipeBook } from '@/core/base/RecipeBook';
 import { line, recipe } from '../support/fixtures';
@@ -44,4 +45,14 @@ it('publie la recette d’origine, sans variante ni rien de personnel', () => {
     history: [{ at: '2026-12-24', by: 'Jean', changes: [{ kind: 'created' }] }],
   });
   expect(new BasePublication(personal).recipe).toEqual(recipe({ ingredients: [line()] }));
+});
+
+it('compare une recette à la base sans tenir compte des notes ni de l’historique', () => {
+  const match = new BaseMatch([recipe({ id: 'a' })]);
+  const history = [{ at: '2026-12-24', by: 'Jean', changes: [{ kind: 'created' as const }] }];
+  expect(match.matches(recipe({ id: 'a', freeNote: 'Bien', cookedOn: ['2026-12-24'], history }))).toBe(true);
+  expect(match.matches(recipe({ id: 'a', ingredients: [line({ variant: { kind: 'remove' } })] }))).toBe(
+    false,
+  );
+  expect(match.matches(recipe({ id: 'b' }))).toBe(false);
 });
