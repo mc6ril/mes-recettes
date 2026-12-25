@@ -48,12 +48,14 @@ export class ChangeFeed implements ChangeFeedInterface {
       { source: 'cache' },
       ({ docs }) => {
         const opening = this.#local === null;
+        const mark = opening ? this.#usableMark(docs.length) : null;
         this.#local = docs;
+        this.#confirmed ||= mark !== null;
         if (docs.length > 0 || this.#confirmed) {
           this.#announce();
         }
         if (opening) {
-          this.#follow(this.#usableMark(docs.length));
+          this.#follow(mark);
         }
       },
       (error) => this.#onError(toSyncFailure(error).error),
@@ -66,7 +68,7 @@ export class ChangeFeed implements ChangeFeedInterface {
   }
 
   #announce() {
-    this.#onChange((this.#local ?? []).filter((document) => document.get('deleted') !== true));
+    this.#onChange(this.#local ?? []);
   }
 
   #usableMark(cachedCount: number): SyncMark | null {

@@ -1,7 +1,17 @@
+import type { Notebook } from '../carnet/interface';
 import { findIngredient } from '../ingredients/catalogue';
 import type { Ingredient, IngredientLine, Recipe, Variant } from '../recettes/model';
 import type { RecipeUpgradeInterface, StoredLine, StoredRecipe } from './interface';
 import { LegacyVariant } from './LegacyVariant';
+
+const EMPTY_NOTEBOOK: Notebook = {
+  notes: [],
+  healthNotes: [],
+  suggestions: [],
+  freeNote: '',
+  lastCooked: null,
+  cookedOn: [],
+};
 
 export class RecipeUpgrade implements RecipeUpgradeInterface {
   readonly #stored: StoredRecipe;
@@ -12,7 +22,12 @@ export class RecipeUpgrade implements RecipeUpgradeInterface {
 
   get recipe(): Recipe {
     const { ingredients, history = [], ...stored } = this.#stored;
-    return { ...stored, history, ingredients: ingredients.map((line) => this.#line(line)) };
+    return {
+      ...EMPTY_NOTEBOOK,
+      ...stored,
+      history,
+      ingredients: ingredients.map((line) => this.#line(line)),
+    };
   }
 
   #line({ adaptation, variant, group, ...ingredient }: StoredLine): IngredientLine {

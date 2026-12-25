@@ -3,6 +3,7 @@ import { initializeTestEnvironment, type RulesTestEnvironment } from '@firebase/
 import {
   doc,
   type Firestore,
+  getDoc,
   memoryLocalCache,
   memoryLruGarbageCollector,
   setDoc,
@@ -272,6 +273,51 @@ describe('lecture des seuls changements', () => {
     today = new Date(today.getTime() + 31 * DAY_MS);
     const second = await read(anne.recipes, ['A relu']);
     second.stop();
+  });
+
+  it('garde les notes des anciennes fiches quand on en ajoute, puis les range à part', async () => {
+    const { anne, bruno } = await createShared();
+    const old = recipe({
+      id: 'a',
+      title: 'A',
+      notes: ['Fiche'],
+      lastCooked: '2023-08',
+      cookedOn: ['2023-08'],
+    });
+    const { id: _id, ...stored } = old;
+    const path = 'households/foyer/recipes/a';
+    await env.withSecurityRulesDisabled((context) =>
+      setDoc(doc(context.firestore() as unknown as Firestore, path), stored),
+    );
+    const { seen, stop } = await read(bruno.recipes, ['A']);
+    anne.recipes.addCooked('foyer', 'a', '2026-12-25');
+    anne.recipes.setFreeNote('foyer', 'a', 'Bien');
+    const expected = {
+      ...old,
+      freeNote: 'Bien',
+      lastCooked: '2026-12-25',
+      cookedOn: ['2023-08', '2026-12-25'],
+    };
+    await vi.waitFor(() => expect(seen.get()).toEqual([expected]));
+
+    anne.recipes.save('foyer', { ...expected, title: 'A2' });
+    await vi.waitFor(() => expect(seen.get()).toEqual([{ ...expected, title: 'A2' }]));
+    await env.withSecurityRulesDisabled(async (context) => {
+      const saved = await getDoc(doc(context.firestore() as unknown as Firestore, path));
+      expect(saved.get('notes')).toBeUndefined();
+    });
+    stop();
+  });
+
+  it('une recette supprimée puis restaurée ne retrouve pas ses anciennes notes', async () => {
+    const { anne, bruno } = await createShared();
+    anne.recipes.save('foyer', recipe({ id: 'a', title: 'A', freeNote: 'Ancienne' }));
+    const { seen, stop } = await read(bruno.recipes, ['A']);
+    anne.recipes.remove('foyer', 'a');
+    await vi.waitFor(() => expect(seen.get()).toEqual([]));
+    anne.recipes.save('foyer', recipe({ id: 'a', title: 'A' }));
+    await vi.waitFor(() => expect(seen.get()).toEqual([recipe({ id: 'a', title: 'A' })]));
+    stop();
   });
 
   it('ne laisse rien du suivi dans les recettes', async () => {

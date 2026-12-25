@@ -1,3 +1,4 @@
+import type { Notebook, RecipeContent } from '../carnet/interface';
 import type { Ingredient, IngredientLine, Recipe, RecipeEdit, Variant } from '../recettes/model';
 import type { ImportPlan } from '../recettes/planImport';
 
@@ -22,10 +23,11 @@ export type StoredLine = Omit<IngredientLine, 'variant'> & {
   adaptation?: LegacyAdaptation | null;
 };
 
-export type StoredRecipe = Omit<Recipe, 'ingredients' | 'history'> & {
-  ingredients: StoredLine[];
-  history?: RecipeEdit[];
-};
+export type StoredRecipe = Omit<RecipeContent, 'ingredients' | 'history'> &
+  Partial<Notebook> & {
+    ingredients: StoredLine[];
+    history?: RecipeEdit[];
+  };
 
 export type ProposalContent = {
   id: string;
