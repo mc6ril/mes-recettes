@@ -7,11 +7,20 @@ type ConfirmDialogProps = {
   title: string;
   message: string;
   confirmLabel: string;
+  tone?: 'danger' | 'primary';
   onConfirm: () => void;
   onClose: () => void;
 };
 
-const ConfirmDialog = ({ open, title, message, confirmLabel, onConfirm, onClose }: ConfirmDialogProps) => (
+const ConfirmDialog = ({
+  open,
+  title,
+  message,
+  confirmLabel,
+  tone = 'danger',
+  onConfirm,
+  onClose,
+}: ConfirmDialogProps) => (
   <Modal
     open={open}
     title={title}
@@ -22,7 +31,7 @@ const ConfirmDialog = ({ open, title, message, confirmLabel, onConfirm, onClose 
           Annuler
         </Button>
         <Button
-          variant="danger"
+          variant={tone}
           onClick={() => {
             onClose();
             onConfirm();

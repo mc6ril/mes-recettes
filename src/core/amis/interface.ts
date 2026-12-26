@@ -50,6 +50,7 @@ export interface RecipeOriginsInterface {
   original(recipeId: string): Recipe | null;
   friendOf(recipeId: string): FriendRecipe | null;
   sharedBy(friendId: string): Recipe[];
+  from(friendId: string | null): Recipe[];
 }
 
 export interface FriendGatewayInterface {

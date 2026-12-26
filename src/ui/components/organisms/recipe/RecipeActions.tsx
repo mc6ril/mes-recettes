@@ -27,7 +27,7 @@ const RecipeActions = ({ recipe, inShopping, onToggleShopping }: RecipeActionsPr
   const navigate = useNavigate();
   const [confirming, setConfirming] = useState(false);
   const [reverting, setReverting] = useState(false);
-  const { inBase, copied, revert } = useSharing(recipe);
+  const { followed, copied, revert } = useSharing(recipe);
 
   const remove = () => {
     if (report(recipes.remove(recipe.id), 'Recette supprimée')) {
@@ -79,7 +79,7 @@ const RecipeActions = ({ recipe, inShopping, onToggleShopping }: RecipeActionsPr
       <ConfirmDialog
         open={confirming}
         title="Supprimer cette recette ?"
-        message={removalLabel(recipe.title, inBase)}
+        message={removalLabel(recipe.title, followed)}
         confirmLabel="Supprimer la recette"
         onConfirm={remove}
         onClose={() => setConfirming(false)}

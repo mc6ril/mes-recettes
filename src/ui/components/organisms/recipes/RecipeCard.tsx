@@ -10,17 +10,19 @@ import Text from '@/ui/components/atoms/Text';
 import Title from '@/ui/components/atoms/Title';
 import Torchon from '@/ui/components/atoms/Torchon';
 import { cx } from '@/ui/design-system/cx';
+import { captionLabel } from '@/ui/labels/friends';
 import { paths } from '@/ui/routing/paths';
 
 type RecipeCardProps = {
   recipe: Recipe;
+  friendName: string | null;
   inShopping: boolean;
   onToggle: (recipeId: string) => void;
   lazy: boolean;
 };
 
 /** Carte d'une recette ; tout le torchon ouvre la fiche, le panier l'ajoute aux courses sans l'ouvrir. */
-const RecipeCard = ({ recipe, inShopping, onToggle, lazy }: RecipeCardProps) => {
+const RecipeCard = ({ recipe, friendName, inShopping, onToggle, lazy }: RecipeCardProps) => {
   const torchon = useRef<HTMLDivElement>(null);
   const openRecipe = useOpenRecipe();
   return (
@@ -44,7 +46,9 @@ const RecipeCard = ({ recipe, inShopping, onToggle, lazy }: RecipeCardProps) => 
             {recipe.title}
           </CardLink>
         </Title>
-        <Text variant="caption">{recipe.category}</Text>
+        <Text variant="caption" className="wrap-anywhere">
+          {captionLabel(recipe.category, friendName)}
+        </Text>
       </div>
       <IconButton
         icon={inShopping ? Check : ShoppingBasket}

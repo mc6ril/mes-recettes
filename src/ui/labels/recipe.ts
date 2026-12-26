@@ -58,8 +58,8 @@ export const lastCookedLabel = ({ lastCooked, cookedOn }: Recipe): string => {
   return `Faite pour la dernière fois en ${cookedLabel(lastCooked)}${times}`.replace(/en (\d)/, 'le $1');
 };
 
-export const removalLabel = (title: string, inBase: boolean): string =>
-  inBase
+export const removalLabel = (title: string, shared: boolean): string =>
+  shared
     ? `« ${title} » ne sera plus affichée dans votre foyer. Les autres foyers la gardent.`
     : `« ${title} » disparaîtra pour tout le foyer. Cette action est définitive.`;
 

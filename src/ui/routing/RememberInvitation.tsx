@@ -2,12 +2,14 @@ import { Navigate, useParams } from 'react-router';
 import { useContainer } from '@/hooks/useContainer';
 import { paths } from './paths';
 
+type RememberInvitationProps = { kind: 'pendingInvitation' | 'pendingFriendInvitation' };
+
 /** Lien d'invitation ouvert sans être connecté : gardé, puis retrouvé après la connexion. */
-const RememberInvitation = () => {
+const RememberInvitation = ({ kind }: RememberInvitationProps) => {
   const { token } = useParams();
-  const { pendingInvitation } = useContainer();
+  const container = useContainer();
   if (token) {
-    pendingInvitation.remember(token);
+    container[kind].remember(token);
   }
   return <Navigate to={paths.signIn} replace />;
 };

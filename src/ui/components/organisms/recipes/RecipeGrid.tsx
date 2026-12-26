@@ -3,6 +3,7 @@ import type { Recipe } from '@/core/recettes/model';
 import { useBrowse } from '@/hooks/useBrowse';
 import { useContainer } from '@/hooks/useContainer';
 import { useKitchen } from '@/hooks/useKitchen';
+import { useRecipeOrigins } from '@/hooks/useRecipeOrigins';
 import { useReport } from '@/hooks/useReport';
 import { SHOPPING_MESSAGES } from '@/ui/labels/shopping';
 import RecipeCard from './RecipeCard';
@@ -18,6 +19,7 @@ const RecipeGrid = ({ recipes }: { recipes: Recipe[] }) => {
   // Au retour d'une fiche, toute la liste est là d'emblée : sinon la page serait trop courte pour y revenir.
   const shown = useDeferredValue(recipes, scroll.current > 0 ? recipes : recipes.slice(0, FIRST_CARDS));
   const { shopping } = useContainer();
+  const origins = useRecipeOrigins();
   const report = useReport();
   const { selection } = useKitchen().shopping;
   const selected = useMemo(() => new Set(selection.map(({ recipeId }) => recipeId)), [selection]);
@@ -38,6 +40,7 @@ const RecipeGrid = ({ recipes }: { recipes: Recipe[] }) => {
         <RecipeCard
           key={recipe.id}
           recipe={recipe}
+          friendName={origins.friendOf(recipe.id)?.householdName ?? null}
           inShopping={selected.has(recipe.id)}
           onToggle={toggle}
           lazy={index >= EAGER_CARDS}

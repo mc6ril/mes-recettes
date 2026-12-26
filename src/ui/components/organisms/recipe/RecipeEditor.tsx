@@ -7,8 +7,10 @@ import type { Result } from '@/core/shared/errors';
 import { useFormAction } from '@/hooks/useAuth';
 import { useDraftNutrition } from '@/hooks/useNutrition';
 import Button from '@/ui/components/atoms/Button';
+import Checkbox from '@/ui/components/atoms/Checkbox';
 import Text from '@/ui/components/atoms/Text';
 import Title from '@/ui/components/atoms/Title';
+import FormSection from '@/ui/components/molecules/FormSection';
 import Notice from '@/ui/components/molecules/Notice';
 import DraftNutrition from './DraftNutrition';
 import RecipeFormFields from './RecipeFormFields';
@@ -19,6 +21,7 @@ type RecipeEditorProps = {
   existing: Recipe | null;
   known: Recipe[];
   withVariant?: boolean;
+  shareable?: boolean;
   onSave: (form: RecipeForm) => Promise<Result<unknown>>;
   children?: ReactNode;
 };
@@ -29,6 +32,7 @@ const RecipeEditor = ({
   existing,
   known,
   withVariant = true,
+  shareable = false,
   onSave,
   children,
 }: RecipeEditorProps) => {
@@ -57,6 +61,18 @@ const RecipeEditor = ({
         withVariant={withVariant}
         aside={<DraftNutrition {...nutrition} servingsUnit={form.servingsUnit} />}
       />
+      {shareable && (
+        <FormSection
+          title="Partage"
+          hint="Vos foyers amis voient les recettes créées ou importées ici, sauf celles que vous gardez."
+        >
+          <Checkbox
+            label="Garder pour mon foyer"
+            checked={form.keepPrivate}
+            onChange={(keepPrivate) => setForm({ ...form, keepPrivate })}
+          />
+        </FormSection>
+      )}
       {children}
       {error && <Notice tone="error">{error}</Notice>}
       <div className="flex flex-wrap gap-3 border-t pt-8">

@@ -9,6 +9,7 @@ export type RecipeFilters = {
   inSeason: boolean;
   maxMinutes: number | null;
   meal: Meal | null;
+  friendId: string | null;
 };
 
 /** Tris proposés, chacun suivi de son inverse. */
@@ -33,6 +34,7 @@ export const NO_FILTERS: RecipeFilters = {
   inSeason: false,
   maxMinutes: null,
   meal: null,
+  friendId: null,
 };
 
 const searchable = new WeakMap<Recipe, string>();

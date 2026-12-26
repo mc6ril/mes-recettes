@@ -23,7 +23,7 @@ const CreateHouseholdPage = () => {
   return (
     <WelcomeLayout
       title={`Bienvenue ${userLabel(user)}`}
-      text="Crée votre foyer : les recettes et les courses y seront partagées. Si quelqu’un t’a invité, ouvre plutôt le lien reçu."
+      text="Crée votre foyer : les recettes et les courses y seront partagées. Si quelqu’un t’a invité dans son foyer, ouvre plutôt le lien reçu."
       footer={<TextLink onClick={() => void auth.signOut()}>Utiliser un autre compte</TextLink>}
     >
       <form onSubmit={submit} className="flex flex-col gap-4" noValidate>

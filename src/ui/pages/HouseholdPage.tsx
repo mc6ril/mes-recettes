@@ -12,6 +12,7 @@ import Title from '@/ui/components/atoms/Title';
 import Notice from '@/ui/components/molecules/Notice';
 import BaseAdoptionPanel from '@/ui/components/organisms/household/BaseAdoptionPanel';
 import ExportPanel from '@/ui/components/organisms/household/ExportPanel';
+import FriendsPanel from '@/ui/components/organisms/household/FriendsPanel';
 import HiddenRecipesPanel from '@/ui/components/organisms/household/HiddenRecipesPanel';
 import ImportPanel from '@/ui/components/organisms/household/ImportPanel';
 import InstallPanel from '@/ui/components/organisms/household/InstallPanel';
@@ -37,6 +38,7 @@ const HouseholdPage = () => {
         Foyer
       </Title>
       <MembersPanel />
+      <FriendsPanel />
       <Panel title="Sauvegarder" text="Toutes vos recettes et vos notes dans un fichier à garder de côté.">
         <ExportPanel />
       </Panel>

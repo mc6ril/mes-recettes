@@ -1,14 +1,16 @@
 import { useContainer } from './useContainer';
 import { useKitchen } from './useKitchen';
+import { useRecipeOrigins } from './useRecipeOrigins';
 import { useReport } from './useReport';
 
 export const useHiddenRecipes = () => {
   const { recipes } = useContainer();
-  const { base, hiddenIds } = useKitchen();
+  const { hiddenIds } = useKitchen();
+  const origins = useRecipeOrigins();
   const report = useReport();
   return {
-    hidden: base
-      .filter(({ id }) => hiddenIds.includes(id))
+    hidden: hiddenIds
+      .flatMap((id) => origins.original(id) ?? [])
       .sort((a, b) => a.title.localeCompare(b.title, 'fr')),
     show: (recipeId: string) => report(recipes.show(recipeId), 'Recette affichée de nouveau'),
   };

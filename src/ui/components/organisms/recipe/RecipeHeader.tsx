@@ -24,9 +24,9 @@ const factsOf = (recipe: Recipe): { term: string; value: string }[] =>
     { term: 'Équilibre', value: recipe.balance && BALANCE_LABELS[recipe.balance] },
   ].flatMap(({ term, value }) => (value ? [{ term, value }] : []));
 
-type RecipeHeaderProps = { recipe: Recipe; actions: ReactNode };
+type RecipeHeaderProps = { recipe: Recipe; friendName: string | null; actions: ReactNode };
 
-const RecipeHeader = ({ recipe, actions }: RecipeHeaderProps) => {
+const RecipeHeader = ({ recipe, friendName, actions }: RecipeHeaderProps) => {
   const lastEdit = recipe.history.at(-1);
   return (
     <header className="flex flex-col gap-6">
@@ -46,6 +46,7 @@ const RecipeHeader = ({ recipe, actions }: RecipeHeaderProps) => {
           <Title level={1} size="headline" className="max-w-[22ch]">
             {recipe.title}
           </Title>
+          {friendName && <Text variant="label">Partagée par {friendName}</Text>}
           <Text variant="muted">{lastCookedLabel(recipe)}</Text>
           {lastEdit && <Text variant="caption">{lastEditLabel(lastEdit)}</Text>}
         </div>
