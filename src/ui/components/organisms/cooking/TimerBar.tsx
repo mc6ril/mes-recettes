@@ -1,9 +1,9 @@
 import { BellRing, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { clockLabel } from '@/core/shared/time';
-import type { Timer } from '@/hooks/useTimers';
-import IconButton from '@/ui/components/atoms/IconButton';
-import Text from '@/ui/components/atoms/Text';
+import type { Timer } from '@/hooks/cooking/useTimers';
+import IconButton from '@/ui/components/atoms/action/IconButton';
+import Text from '@/ui/components/atoms/text/Text';
 import { cx } from '@/ui/design-system/cx';
 import { SURFACE_TONES } from '@/ui/design-system/surfaces';
 

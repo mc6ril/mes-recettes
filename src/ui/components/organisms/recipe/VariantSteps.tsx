@@ -1,6 +1,6 @@
-import Callout from '@/ui/components/atoms/Callout';
-import RichText from '@/ui/components/atoms/RichText';
-import Title from '@/ui/components/atoms/Title';
+import Callout from '@/ui/components/atoms/display/Callout';
+import RichText from '@/ui/components/atoms/text/RichText';
+import Title from '@/ui/components/atoms/text/Title';
 
 const VariantSteps = ({ steps }: { steps: string[] }) =>
   steps.length === 0 ? null : (

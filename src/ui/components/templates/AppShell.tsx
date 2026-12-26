@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
-import { useSyncErrors } from '@/hooks/useSync';
-import Brand from '@/ui/components/atoms/Brand';
+import { useSyncErrors } from '@/hooks/app/useSync';
+import Brand from '@/ui/components/atoms/display/Brand';
 import Navigation from '@/ui/components/organisms/layout/Navigation';
 import SyncBanner from '@/ui/components/organisms/layout/SyncBanner';
 import { paths } from '@/ui/routing/paths';

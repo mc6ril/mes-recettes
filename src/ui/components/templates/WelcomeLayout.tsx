@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
-import Brand from '@/ui/components/atoms/Brand';
-import Text from '@/ui/components/atoms/Text';
-import Title from '@/ui/components/atoms/Title';
-import Torchon from '@/ui/components/atoms/Torchon';
+import Brand from '@/ui/components/atoms/display/Brand';
+import Torchon from '@/ui/components/atoms/display/Torchon';
+import Text from '@/ui/components/atoms/text/Text';
+import Title from '@/ui/components/atoms/text/Title';
 
 /** Torchons suspendus : chacun annonce une catégorie. */
 const HUNG = ['Desserts', 'Végétarien', 'Poisson', 'Pâtes', 'Apéro', 'Salades & bowls'];

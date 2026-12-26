@@ -1,9 +1,9 @@
 import { ArrowDown, ArrowUp, Check, type LucideIcon } from 'lucide-react';
 import { useId } from 'react';
 import type { Benchmark } from '@/core/nutrition/interface';
-import Text from '@/ui/components/atoms/Text';
-import TextLink from '@/ui/components/atoms/TextLink';
-import Title from '@/ui/components/atoms/Title';
+import TextLink from '@/ui/components/atoms/link/TextLink';
+import Text from '@/ui/components/atoms/text/Text';
+import Title from '@/ui/components/atoms/text/Title';
 import type { TextTone } from '@/ui/design-system/typography';
 import { benchmarkLabel, causesLabel, LEVEL_LABELS, WHO_DIET } from '@/ui/labels/nutrition';
 

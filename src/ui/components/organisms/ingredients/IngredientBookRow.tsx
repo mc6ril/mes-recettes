@@ -1,6 +1,6 @@
 import type { IngredientSheet } from '@/core/nutrition/interface';
 import { capitalize } from '@/core/shared/text';
-import Text from '@/ui/components/atoms/Text';
+import Text from '@/ui/components/atoms/text/Text';
 import { per100Label } from '@/ui/labels/nutrition';
 
 const IngredientBookRow = ({ name, aisle, nutrition }: IngredientSheet) => (

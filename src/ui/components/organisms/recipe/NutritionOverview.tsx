@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import type { Recipe } from '@/core/recettes/model';
-import { useRecipeNutrition } from '@/hooks/useNutrition';
-import Text from '@/ui/components/atoms/Text';
-import TextLink from '@/ui/components/atoms/TextLink';
-import Modal from '@/ui/components/molecules/Modal';
+import { useRecipeNutrition } from '@/hooks/nutrition/useNutrition';
+import TextLink from '@/ui/components/atoms/link/TextLink';
+import Text from '@/ui/components/atoms/text/Text';
+import Modal from '@/ui/components/molecules/dialog/Modal';
 import { cx } from '@/ui/design-system/cx';
 import { energyLabel, isPartial, MACRO_LABELS } from '@/ui/labels/nutrition';
 import NutritionDetail from './NutritionDetail';

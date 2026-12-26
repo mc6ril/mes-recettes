@@ -1,6 +1,6 @@
 import type { NutritionSummary } from '@/core/nutrition/interface';
-import Text from '@/ui/components/atoms/Text';
-import CiqualSource from '@/ui/components/molecules/CiqualSource';
+import Text from '@/ui/components/atoms/text/Text';
+import CiqualSource from '@/ui/components/molecules/nutrition/CiqualSource';
 import { energyLabel, gramsLabel, MACRO_LABELS, namesLabel } from '@/ui/labels/nutrition';
 import DishBenchmarkList from './DishBenchmarkList';
 

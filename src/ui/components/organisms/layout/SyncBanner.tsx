@@ -1,8 +1,8 @@
 import { CloudOff, RefreshCw } from 'lucide-react';
-import { useAppUpdate, useSyncState } from '@/hooks/useSync';
-import Button from '@/ui/components/atoms/Button';
-import Callout from '@/ui/components/atoms/Callout';
-import Text from '@/ui/components/atoms/Text';
+import { useAppUpdate, useSyncState } from '@/hooks/app/useSync';
+import Button from '@/ui/components/atoms/action/Button';
+import Callout from '@/ui/components/atoms/display/Callout';
+import Text from '@/ui/components/atoms/text/Text';
 
 const BAND = 'flex items-center justify-center gap-3 px-4 py-2';
 

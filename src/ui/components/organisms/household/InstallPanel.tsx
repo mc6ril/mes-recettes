@@ -1,7 +1,7 @@
 import { Download } from 'lucide-react';
-import { useAppInstall } from '@/hooks/useAppInstall';
-import Button from '@/ui/components/atoms/Button';
-import Text from '@/ui/components/atoms/Text';
+import { useAppInstall } from '@/hooks/app/useAppInstall';
+import Button from '@/ui/components/atoms/action/Button';
+import Text from '@/ui/components/atoms/text/Text';
 import { INSTALL_LABELS } from '@/ui/labels/install';
 
 const InstallPanel = () => {

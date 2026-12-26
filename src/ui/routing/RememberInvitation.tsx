@@ -1,5 +1,5 @@
 import { Navigate, useParams } from 'react-router';
-import { useContainer } from '@/hooks/useContainer';
+import { useContainer } from '@/hooks/app/useContainer';
 import { paths } from './paths';
 
 type RememberInvitationProps = { kind: 'pendingInvitation' | 'pendingFriendInvitation' };

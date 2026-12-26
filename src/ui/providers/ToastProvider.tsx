@@ -1,5 +1,5 @@
 import { createContext, type ReactNode, useCallback, useRef, useState } from 'react';
-import Toasts from '@/ui/components/molecules/Toasts';
+import Toasts from '@/ui/components/molecules/feedback/Toasts';
 
 export type ToastTone = 'success' | 'error';
 export type Toast = { id: number; tone: ToastTone; message: string };

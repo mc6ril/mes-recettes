@@ -3,11 +3,11 @@ import type { RecipeForm } from '@/core/recettes/form';
 import type { Balance, Meal } from '@/core/recettes/model';
 import { MONTH_NAMES } from '@/core/recettes/season';
 import { capitalize } from '@/core/shared/text';
-import Chip from '@/ui/components/atoms/Chip';
-import { Input, Select, Textarea } from '@/ui/components/atoms/fields';
-import Text from '@/ui/components/atoms/Text';
-import Field from '@/ui/components/molecules/Field';
-import FormSection from '@/ui/components/molecules/FormSection';
+import Chip from '@/ui/components/atoms/action/Chip';
+import { Input, Select, Textarea } from '@/ui/components/atoms/form/fields';
+import Text from '@/ui/components/atoms/text/Text';
+import Field from '@/ui/components/molecules/form/Field';
+import FormSection from '@/ui/components/molecules/form/FormSection';
 import { MEAL_LABELS } from '@/ui/labels/recipe';
 import IngredientEditor from './IngredientEditor';
 

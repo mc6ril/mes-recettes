@@ -2,11 +2,11 @@ import { Plus, X } from 'lucide-react';
 import type { IngredientEntry, IngredientRow, VariantForm } from '@/core/recettes/form';
 import { IngredientText } from '@/core/recettes/IngredientText';
 import { spliced } from '@/core/shared/list';
-import Button from '@/ui/components/atoms/Button';
-import Callout from '@/ui/components/atoms/Callout';
-import IconButton from '@/ui/components/atoms/IconButton';
-import Segmented from '@/ui/components/atoms/Segmented';
-import Text from '@/ui/components/atoms/Text';
+import Button from '@/ui/components/atoms/action/Button';
+import IconButton from '@/ui/components/atoms/action/IconButton';
+import Segmented from '@/ui/components/atoms/action/Segmented';
+import Callout from '@/ui/components/atoms/display/Callout';
+import Text from '@/ui/components/atoms/text/Text';
 import { VARIANT_CHOICES } from '@/ui/labels/recipe';
 import IngredientEntryInput from './IngredientEntryInput';
 

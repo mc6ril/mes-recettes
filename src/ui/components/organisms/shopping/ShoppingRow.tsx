@@ -2,9 +2,9 @@ import { ChevronDown, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useState } from 'react';
 import type { ShoppingItem } from '@/core/courses/model';
-import CheckMark from '@/ui/components/atoms/CheckMark';
-import IconButton from '@/ui/components/atoms/IconButton';
-import Text from '@/ui/components/atoms/Text';
+import IconButton from '@/ui/components/atoms/action/IconButton';
+import CheckMark from '@/ui/components/atoms/form/CheckMark';
+import Text from '@/ui/components/atoms/text/Text';
 
 type ShoppingRowProps = {
   item: ShoppingItem;

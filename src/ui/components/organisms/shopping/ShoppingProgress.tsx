@@ -1,10 +1,10 @@
 import { motion } from 'motion/react';
 import { useState } from 'react';
-import { useContainer } from '@/hooks/useContainer';
-import { useReport } from '@/hooks/useReport';
-import Button from '@/ui/components/atoms/Button';
-import Text from '@/ui/components/atoms/Text';
-import ConfirmDialog from '@/ui/components/molecules/ConfirmDialog';
+import { useContainer } from '@/hooks/app/useContainer';
+import { useReport } from '@/hooks/app/useReport';
+import Button from '@/ui/components/atoms/action/Button';
+import Text from '@/ui/components/atoms/text/Text';
+import ConfirmDialog from '@/ui/components/molecules/dialog/ConfirmDialog';
 import { SHOPPING_MESSAGES } from '@/ui/labels/shopping';
 
 type ShoppingProgressProps = { done: number; total: number };

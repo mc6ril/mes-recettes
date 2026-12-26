@@ -1,6 +1,6 @@
-import { useBaseAdoption } from '@/hooks/useBaseAdoption';
-import Button from '@/ui/components/atoms/Button';
-import Notice from '@/ui/components/molecules/Notice';
+import { useBaseAdoption } from '@/hooks/base/useBaseAdoption';
+import Button from '@/ui/components/atoms/action/Button';
+import Notice from '@/ui/components/molecules/feedback/Notice';
 import { adoptedLabel, adoptLabel } from '@/ui/labels/transfer';
 import Panel from './Panel';
 

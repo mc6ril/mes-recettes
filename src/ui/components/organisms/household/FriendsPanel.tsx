@@ -1,10 +1,10 @@
 import { Link2 } from 'lucide-react';
 import { useState } from 'react';
-import { useFriends } from '@/hooks/useFriends';
-import Button from '@/ui/components/atoms/Button';
-import Text from '@/ui/components/atoms/Text';
-import ConfirmDialog from '@/ui/components/molecules/ConfirmDialog';
-import Notice from '@/ui/components/molecules/Notice';
+import { useFriends } from '@/hooks/household/useFriends';
+import Button from '@/ui/components/atoms/action/Button';
+import Text from '@/ui/components/atoms/text/Text';
+import ConfirmDialog from '@/ui/components/molecules/dialog/ConfirmDialog';
+import Notice from '@/ui/components/molecules/feedback/Notice';
 import { FRIENDSHIP_TERMS, receivedLabel, unsharedLabel } from '@/ui/labels/friends';
 import InvitationLink from './InvitationLink';
 import Panel from './Panel';

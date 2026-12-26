@@ -1,8 +1,8 @@
 import { BookOpen, Carrot, House, type LucideIcon, ShoppingBasket } from 'lucide-react';
 import { motion } from 'motion/react';
 import { NavLink } from 'react-router';
-import { useShoppingList } from '@/hooks/useKitchen';
-import { CountBadge } from '@/ui/components/atoms/Badge';
+import { useShoppingList } from '@/hooks/app/useKitchen';
+import { CountBadge } from '@/ui/components/atoms/display/Badge';
 import { cx } from '@/ui/design-system/cx';
 import { ACTION_TEXT, ACTION_TEXT_SMALL, TAB_TEXT } from '@/ui/design-system/typography';
 import { paths } from '@/ui/routing/paths';

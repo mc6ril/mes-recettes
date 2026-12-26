@@ -1,8 +1,8 @@
 import { ArrowDown, ArrowUp, Check, type LucideIcon } from 'lucide-react';
 import { useId } from 'react';
 import type { Benchmark, NutritionSummary } from '@/core/nutrition/interface';
-import Text from '@/ui/components/atoms/Text';
-import Title from '@/ui/components/atoms/Title';
+import Text from '@/ui/components/atoms/text/Text';
+import Title from '@/ui/components/atoms/text/Title';
 import { cx } from '@/ui/design-system/cx';
 import type { TextTone } from '@/ui/design-system/typography';
 import {

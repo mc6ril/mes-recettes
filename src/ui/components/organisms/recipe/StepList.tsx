@@ -1,6 +1,6 @@
 import type { Recipe } from '@/core/recettes/model';
-import RichText from '@/ui/components/atoms/RichText';
-import Text from '@/ui/components/atoms/Text';
+import RichText from '@/ui/components/atoms/text/RichText';
+import Text from '@/ui/components/atoms/text/Text';
 import VariantSteps from './VariantSteps';
 
 const StepList = ({ recipe }: { recipe: Recipe }) => (

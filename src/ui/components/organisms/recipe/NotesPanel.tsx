@@ -1,17 +1,17 @@
 import { HeartPulse, Lightbulb, StickyNote } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
 import { noteCount, type Recipe } from '@/core/recettes/model';
-import { useContainer } from '@/hooks/useContainer';
-import { useReport } from '@/hooks/useReport';
-import { CountBadge } from '@/ui/components/atoms/Badge';
-import Button from '@/ui/components/atoms/Button';
-import Callout from '@/ui/components/atoms/Callout';
-import { Textarea } from '@/ui/components/atoms/fields';
-import Text from '@/ui/components/atoms/Text';
-import Title from '@/ui/components/atoms/Title';
-import Field from '@/ui/components/molecules/Field';
-import IconAction from '@/ui/components/molecules/IconAction';
-import Modal from '@/ui/components/molecules/Modal';
+import { useContainer } from '@/hooks/app/useContainer';
+import { useReport } from '@/hooks/app/useReport';
+import Button from '@/ui/components/atoms/action/Button';
+import { CountBadge } from '@/ui/components/atoms/display/Badge';
+import Callout from '@/ui/components/atoms/display/Callout';
+import { Textarea } from '@/ui/components/atoms/form/fields';
+import Text from '@/ui/components/atoms/text/Text';
+import Title from '@/ui/components/atoms/text/Title';
+import IconAction from '@/ui/components/molecules/action/IconAction';
+import Modal from '@/ui/components/molecules/dialog/Modal';
+import Field from '@/ui/components/molecules/form/Field';
 
 type NoteGroupProps = { icon: ReactNode; title: string; notes: string[] };
 

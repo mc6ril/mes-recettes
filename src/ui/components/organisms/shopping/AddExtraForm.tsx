@@ -1,10 +1,10 @@
 import { Plus } from 'lucide-react';
 import { type FormEvent, useId, useState } from 'react';
 import { searchIngredients } from '@/core/ingredients/catalogue';
-import { useContainer } from '@/hooks/useContainer';
-import { useReport } from '@/hooks/useReport';
-import Button from '@/ui/components/atoms/Button';
-import { Input } from '@/ui/components/atoms/fields';
+import { useContainer } from '@/hooks/app/useContainer';
+import { useReport } from '@/hooks/app/useReport';
+import Button from '@/ui/components/atoms/action/Button';
+import { Input } from '@/ui/components/atoms/form/fields';
 
 const SUGGESTIONS = 6;
 

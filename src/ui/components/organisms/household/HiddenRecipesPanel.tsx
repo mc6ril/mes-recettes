@@ -1,6 +1,6 @@
-import { useHiddenRecipes } from '@/hooks/useHiddenRecipes';
-import Button from '@/ui/components/atoms/Button';
-import Text from '@/ui/components/atoms/Text';
+import { useHiddenRecipes } from '@/hooks/household/useHiddenRecipes';
+import Button from '@/ui/components/atoms/action/Button';
+import Text from '@/ui/components/atoms/text/Text';
 import Panel from './Panel';
 
 const HiddenRecipesPanel = () => {

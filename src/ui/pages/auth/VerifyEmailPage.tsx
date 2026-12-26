@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { useCurrentUser, useFormAction } from '@/hooks/useAuth';
-import { useContainer } from '@/hooks/useContainer';
-import Button from '@/ui/components/atoms/Button';
-import TextLink from '@/ui/components/atoms/TextLink';
-import Notice from '@/ui/components/molecules/Notice';
+import { useContainer } from '@/hooks/app/useContainer';
+import { useCurrentUser, useFormAction } from '@/hooks/auth/useAuth';
+import Button from '@/ui/components/atoms/action/Button';
+import TextLink from '@/ui/components/atoms/link/TextLink';
+import Notice from '@/ui/components/molecules/feedback/Notice';
 import WelcomeLayout from '@/ui/components/templates/WelcomeLayout';
 
 /** Affiché tant qu'un compte par e-mail n'a pas confirmé son adresse. */

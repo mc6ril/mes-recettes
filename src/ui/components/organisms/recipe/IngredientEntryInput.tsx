@@ -1,7 +1,7 @@
 import { useId, useState } from 'react';
-import { useIngredientEntry } from '@/hooks/useIngredientEntry';
-import { Input } from '@/ui/components/atoms/fields';
-import Text from '@/ui/components/atoms/Text';
+import { useIngredientEntry } from '@/hooks/ingredients/useIngredientEntry';
+import { Input } from '@/ui/components/atoms/form/fields';
+import Text from '@/ui/components/atoms/text/Text';
 
 type IngredientEntryInputProps = {
   id?: string;

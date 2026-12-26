@@ -1,5 +1,5 @@
-import { Input } from '@/ui/components/atoms/fields';
-import Text from '@/ui/components/atoms/Text';
+import { Input } from '@/ui/components/atoms/form/fields';
+import Text from '@/ui/components/atoms/text/Text';
 
 type InvitationLinkProps = { label: string; url: string };
 

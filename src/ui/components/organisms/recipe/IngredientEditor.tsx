@@ -1,9 +1,9 @@
 import { Plus, Replace, Trash2 } from 'lucide-react';
 import type { IngredientRow } from '@/core/recettes/form';
-import { useIngredientEditor } from '@/hooks/useIngredientEditor';
-import Button from '@/ui/components/atoms/Button';
-import Text from '@/ui/components/atoms/Text';
-import ActionMenu from '@/ui/components/molecules/ActionMenu';
+import { useIngredientEditor } from '@/hooks/ingredients/useIngredientEditor';
+import Button from '@/ui/components/atoms/action/Button';
+import Text from '@/ui/components/atoms/text/Text';
+import ActionMenu from '@/ui/components/molecules/action/ActionMenu';
 import IngredientEntryInput from './IngredientEntryInput';
 import VariantEditor from './VariantEditor';
 

@@ -1,27 +1,27 @@
 import { lazy, Suspense } from 'react';
 import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router';
-import { useContainer } from '@/hooks/useContainer';
-import { useKitchen } from '@/hooks/useKitchen';
-import Button from '@/ui/components/atoms/Button';
-import PageLoader from '@/ui/components/atoms/PageLoader';
-import StartLoader from '@/ui/components/atoms/StartLoader';
-import EmptyState from '@/ui/components/molecules/EmptyState';
+import { useContainer } from '@/hooks/app/useContainer';
+import { useKitchen } from '@/hooks/app/useKitchen';
+import Button from '@/ui/components/atoms/action/Button';
+import PageLoader from '@/ui/components/atoms/loading/PageLoader';
+import StartLoader from '@/ui/components/atoms/loading/StartLoader';
+import EmptyState from '@/ui/components/molecules/feedback/EmptyState';
 import AppShell from '@/ui/components/templates/AppShell';
 import { errorMessage } from '@/ui/errorMessages';
-import CreateHouseholdPage from '@/ui/pages/CreateHouseholdPage';
-import JoinPage from '@/ui/pages/JoinPage';
-import RecipePage from '@/ui/pages/RecipePage';
-import RecipesPage from '@/ui/pages/RecipesPage';
-import ShoppingPage from '@/ui/pages/ShoppingPage';
+import CreateHouseholdPage from '@/ui/pages/household/CreateHouseholdPage';
+import JoinPage from '@/ui/pages/household/JoinPage';
+import RecipePage from '@/ui/pages/recipe/RecipePage';
+import RecipesPage from '@/ui/pages/recipes/RecipesPage';
+import ShoppingPage from '@/ui/pages/shopping/ShoppingPage';
 import { paths } from './paths';
 
-const BasePage = lazy(() => import('@/ui/pages/BasePage'));
-const BaseRecipePage = lazy(() => import('@/ui/pages/BaseRecipePage'));
-const CookPage = lazy(() => import('@/ui/pages/CookPage'));
-const FriendInvitationPage = lazy(() => import('@/ui/pages/FriendInvitationPage'));
-const HouseholdPage = lazy(() => import('@/ui/pages/HouseholdPage'));
-const IngredientsPage = lazy(() => import('@/ui/pages/IngredientsPage'));
-const RecipeFormPage = lazy(() => import('@/ui/pages/RecipeFormPage'));
+const BasePage = lazy(() => import('@/ui/pages/base/BasePage'));
+const BaseRecipePage = lazy(() => import('@/ui/pages/base/BaseRecipePage'));
+const CookPage = lazy(() => import('@/ui/pages/cooking/CookPage'));
+const FriendInvitationPage = lazy(() => import('@/ui/pages/household/FriendInvitationPage'));
+const HouseholdPage = lazy(() => import('@/ui/pages/household/HouseholdPage'));
+const IngredientsPage = lazy(() => import('@/ui/pages/ingredients/IngredientsPage'));
+const RecipeFormPage = lazy(() => import('@/ui/pages/recipe/RecipeFormPage'));
 
 const Shell = () => (
   <AppShell>

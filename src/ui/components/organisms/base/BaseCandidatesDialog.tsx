@@ -1,10 +1,10 @@
 import { Plus } from 'lucide-react';
 import { useState } from 'react';
-import { useBaseCandidates } from '@/hooks/useBaseShelf';
-import Button from '@/ui/components/atoms/Button';
-import { SearchInput } from '@/ui/components/atoms/fields';
-import Text from '@/ui/components/atoms/Text';
-import Modal from '@/ui/components/molecules/Modal';
+import { useBaseCandidates } from '@/hooks/base/useBaseShelf';
+import Button from '@/ui/components/atoms/action/Button';
+import { SearchInput } from '@/ui/components/atoms/form/fields';
+import Text from '@/ui/components/atoms/text/Text';
+import Modal from '@/ui/components/molecules/dialog/Modal';
 import BaseRecipeRow from './BaseRecipeRow';
 
 type BaseCandidatesDialogProps = { open: boolean; onClose: () => void };

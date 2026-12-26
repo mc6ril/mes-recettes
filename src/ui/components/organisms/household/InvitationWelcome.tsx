@@ -1,8 +1,8 @@
 import { useNavigate } from 'react-router';
-import type { useInvitation } from '@/hooks/useInvitation';
-import Button from '@/ui/components/atoms/Button';
-import PageLoader from '@/ui/components/atoms/PageLoader';
-import Notice from '@/ui/components/molecules/Notice';
+import type { useInvitation } from '@/hooks/household/useInvitation';
+import Button from '@/ui/components/atoms/action/Button';
+import PageLoader from '@/ui/components/atoms/loading/PageLoader';
+import Notice from '@/ui/components/molecules/feedback/Notice';
 import WelcomeLayout from '@/ui/components/templates/WelcomeLayout';
 import { errorMessage } from '@/ui/errorMessages';
 import { paths } from '@/ui/routing/paths';

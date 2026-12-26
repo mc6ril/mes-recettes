@@ -2,8 +2,8 @@ import { Timer } from 'lucide-react';
 import { AnimatePresence, motion, type PanInfo } from 'motion/react';
 import { stepDurations } from '@/core/recettes/cooking';
 import { durationLabel } from '@/core/shared/time';
-import Button from '@/ui/components/atoms/Button';
-import RichText from '@/ui/components/atoms/RichText';
+import Button from '@/ui/components/atoms/action/Button';
+import RichText from '@/ui/components/atoms/text/RichText';
 
 const SWIPE_DISTANCE = 80;
 

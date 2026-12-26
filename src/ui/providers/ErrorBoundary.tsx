@@ -1,6 +1,6 @@
 import { Component, type ReactNode } from 'react';
-import Button from '@/ui/components/atoms/Button';
-import EmptyState from '@/ui/components/molecules/EmptyState';
+import Button from '@/ui/components/atoms/action/Button';
+import EmptyState from '@/ui/components/molecules/feedback/EmptyState';
 
 type ErrorBoundaryProps = { children: ReactNode };
 

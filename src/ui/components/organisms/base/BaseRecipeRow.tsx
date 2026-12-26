@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import Text from '@/ui/components/atoms/Text';
+import Text from '@/ui/components/atoms/text/Text';
 
 type BaseRecipeRowProps = { title: string; category: string; children: ReactNode };
 

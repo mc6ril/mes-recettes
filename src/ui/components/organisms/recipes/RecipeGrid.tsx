@@ -1,10 +1,10 @@
 import { useCallback, useDeferredValue, useMemo, useRef } from 'react';
 import type { Recipe } from '@/core/recettes/model';
-import { useBrowse } from '@/hooks/useBrowse';
-import { useContainer } from '@/hooks/useContainer';
-import { useKitchen } from '@/hooks/useKitchen';
-import { useRecipeOrigins } from '@/hooks/useRecipeOrigins';
-import { useReport } from '@/hooks/useReport';
+import { useContainer } from '@/hooks/app/useContainer';
+import { useKitchen } from '@/hooks/app/useKitchen';
+import { useReport } from '@/hooks/app/useReport';
+import { useRecipeOrigins } from '@/hooks/recipe/useRecipeOrigins';
+import { useBrowse } from '@/hooks/recipes/useBrowse';
 import { SHOPPING_MESSAGES } from '@/ui/labels/shopping';
 import RecipeCard from './RecipeCard';
 

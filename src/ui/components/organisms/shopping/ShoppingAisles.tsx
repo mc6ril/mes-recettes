@@ -1,10 +1,10 @@
 import type { ShoppingItem, ShoppingList } from '@/core/courses/model';
-import { useCurrentUser } from '@/hooks/useAuth';
-import { useContainer } from '@/hooks/useContainer';
-import { useHousehold } from '@/hooks/useKitchen';
-import { useReport } from '@/hooks/useReport';
-import Text from '@/ui/components/atoms/Text';
-import Title from '@/ui/components/atoms/Title';
+import { useContainer } from '@/hooks/app/useContainer';
+import { useHousehold } from '@/hooks/app/useKitchen';
+import { useReport } from '@/hooks/app/useReport';
+import { useCurrentUser } from '@/hooks/auth/useAuth';
+import Text from '@/ui/components/atoms/text/Text';
+import Title from '@/ui/components/atoms/text/Title';
 import ShoppingRow from './ShoppingRow';
 
 /** Rayons du magasin, puis les basiques à vérifier dans le placard. */

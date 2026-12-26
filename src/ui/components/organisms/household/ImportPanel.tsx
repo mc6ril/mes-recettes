@@ -1,11 +1,11 @@
 import { FileUp } from 'lucide-react';
 import { motion } from 'motion/react';
 import { type ChangeEvent, useRef, useState } from 'react';
-import { type ImportTarget, useImport } from '@/hooks/useImport';
-import Button from '@/ui/components/atoms/Button';
-import Checkbox from '@/ui/components/atoms/Checkbox';
-import Text from '@/ui/components/atoms/Text';
-import Notice from '@/ui/components/molecules/Notice';
+import { type ImportTarget, useImport } from '@/hooks/household/useImport';
+import Button from '@/ui/components/atoms/action/Button';
+import Checkbox from '@/ui/components/atoms/form/Checkbox';
+import Text from '@/ui/components/atoms/text/Text';
+import Notice from '@/ui/components/molecules/feedback/Notice';
 import { importedLabel } from '@/ui/labels/transfer';
 
 type ImportPanelProps = { replaceable?: boolean; target?: ImportTarget };

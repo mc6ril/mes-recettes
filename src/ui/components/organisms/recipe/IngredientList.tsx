@@ -1,10 +1,10 @@
 import type { Ingredient, Recipe } from '@/core/recettes/model';
 import { capitalize } from '@/core/shared/text';
 import type { VariantRow } from '@/core/variantes/interface';
-import { useIngredientRows } from '@/hooks/useIngredientRows';
-import Badge from '@/ui/components/atoms/Badge';
-import Text from '@/ui/components/atoms/Text';
-import Title from '@/ui/components/atoms/Title';
+import { useIngredientRows } from '@/hooks/ingredients/useIngredientRows';
+import Badge from '@/ui/components/atoms/display/Badge';
+import Text from '@/ui/components/atoms/text/Text';
+import Title from '@/ui/components/atoms/text/Title';
 import type { TextTone } from '@/ui/design-system/typography';
 import { quantityLabel, STRUCK_LABELS } from '@/ui/labels/recipe';
 
