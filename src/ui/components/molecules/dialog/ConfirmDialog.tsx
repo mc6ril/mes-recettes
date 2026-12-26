@@ -1,6 +1,7 @@
 import Button from '@/ui/components/atoms/action/Button';
 import Text from '@/ui/components/atoms/text/Text';
 import Modal from '@/ui/components/molecules/dialog/Modal';
+import { t } from '@/ui/locales/t';
 
 type ConfirmDialogProps = {
   open: boolean;
@@ -28,7 +29,7 @@ const ConfirmDialog = ({
     footer={
       <>
         <Button onClick={onClose} autoFocus>
-          Annuler
+          {t('common.cancel')}
         </Button>
         <Button
           variant={tone}

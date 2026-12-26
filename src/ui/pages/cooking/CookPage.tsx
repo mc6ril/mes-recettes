@@ -18,6 +18,7 @@ import TimerBar from '@/ui/components/organisms/cooking/TimerBar';
 import IngredientList from '@/ui/components/organisms/recipe/IngredientList';
 import VariantSteps from '@/ui/components/organisms/recipe/VariantSteps';
 import { cx } from '@/ui/design-system/cx';
+import { t } from '@/ui/locales/t';
 import { paths } from '@/ui/routing/paths';
 
 const Cooking = ({ recipe }: { recipe: Recipe }) => {
@@ -56,7 +57,7 @@ const Cooking = ({ recipe }: { recipe: Recipe }) => {
 
   const leave = () => navigate(paths.recipe(recipe.id), { replace: true });
   const finish = () => {
-    report(recipes.markCooked(recipe.id), 'Bon appétit ! Notée comme faite aujourd’hui');
+    report(recipes.markCooked(recipe.id), t('cooking.finished'));
     leave();
   };
 
@@ -69,14 +70,14 @@ const Cooking = ({ recipe }: { recipe: Recipe }) => {
         </Title>
         <div className="flex gap-1">
           <Button icon={List} onClick={() => setShowIngredients(true)}>
-            Ingrédients
+            {t('cooking.ingredients')}
           </Button>
-          <Button variant="ghost" icon={X} label="Quitter le mode cuisine" onClick={leave} />
+          <Button variant="ghost" icon={X} label={t('cooking.leave')} onClick={leave} />
         </div>
       </header>
       <main className="page-width flex flex-1 flex-col justify-center gap-6 overflow-x-clip py-6">
         <Text variant="counter" live>
-          Étape {index + 1} sur {recipe.steps.length}
+          {t('cooking.step', { step: index + 1, total: recipe.steps.length })}
         </Text>
         <StepSlide
           step={recipe.steps[index] ?? ''}
@@ -102,20 +103,24 @@ const Cooking = ({ recipe }: { recipe: Recipe }) => {
         </div>
         <div className="grid grid-cols-2 gap-3">
           <Button icon={ArrowLeft} onClick={() => move(-1)} disabled={index === 0} className="h-14">
-            Précédente
+            {t('cooking.previous')}
           </Button>
           {index === last ? (
             <Button variant="primary" onClick={finish} className="h-14">
-              C’est prêt
+              {t('cooking.done')}
             </Button>
           ) : (
             <Button variant="primary" icon={ArrowRight} onClick={() => move(1)} className="h-14">
-              Suivante
+              {t('cooking.next')}
             </Button>
           )}
         </div>
       </footer>
-      <Modal open={showIngredients} title="Ingrédients" onClose={() => setShowIngredients(false)}>
+      <Modal
+        open={showIngredients}
+        title={t('cooking.ingredients')}
+        onClose={() => setShowIngredients(false)}
+      >
         <IngredientList recipe={recipe} servings={servings} />
       </Modal>
     </div>

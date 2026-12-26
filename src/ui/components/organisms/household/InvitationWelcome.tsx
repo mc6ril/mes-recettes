@@ -5,6 +5,7 @@ import PageLoader from '@/ui/components/atoms/loading/PageLoader';
 import Notice from '@/ui/components/molecules/feedback/Notice';
 import WelcomeLayout from '@/ui/components/templates/WelcomeLayout';
 import { errorMessage } from '@/ui/errorMessages';
+import { t } from '@/ui/locales/t';
 import { paths } from '@/ui/routing/paths';
 
 type InvitationWelcomeProps = ReturnType<typeof useInvitation> & {
@@ -40,8 +41,8 @@ const InvitationWelcome = ({
   }
   if (!invitation.ok) {
     return (
-      <WelcomeLayout title="Invitation inutilisable" text={errorMessage(invitation.error)}>
-        <Button onClick={home}>Aller à mes recettes</Button>
+      <WelcomeLayout title={t('household.invitation.invalidTitle')} text={errorMessage(invitation.error)}>
+        <Button onClick={home}>{t('household.invitation.home')}</Button>
       </WelcomeLayout>
     );
   }

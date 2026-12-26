@@ -6,11 +6,12 @@ import IconButton from '@/ui/components/atoms/action/IconButton';
 import Text from '@/ui/components/atoms/text/Text';
 import { cx } from '@/ui/design-system/cx';
 import { SURFACE_TONES } from '@/ui/design-system/surfaces';
+import { t } from '@/ui/locales/t';
 
 type TimerBarProps = { timers: (Timer & { left: number })[]; onStop: (id: number) => void };
 
 const TimerBar = ({ timers, onStop }: TimerBarProps) => (
-  <ul className="flex flex-wrap gap-2" aria-label="Minuteurs">
+  <ul className="flex flex-wrap gap-2" aria-label={t('cooking.timers')}>
     <AnimatePresence>
       {timers.map(({ id, step, left, rung }) => (
         <motion.li
@@ -26,14 +27,14 @@ const TimerBar = ({ timers, onStop }: TimerBarProps) => (
         >
           {rung ? <BellRing className="size-4" aria-hidden /> : null}
           <Text as="span" variant="value" tone="inherit">
-            {rung ? 'C’est prêt' : clockLabel(left)}
+            {rung ? t('cooking.timerDone') : clockLabel(left)}
           </Text>
           <Text as="span" variant="muted" tone={rung ? 'inherit' : undefined}>
-            étape {step + 1}
+            {t('cooking.timerStep', { step: step + 1 })}
           </Text>
           <IconButton
             icon={X}
-            label={`Arrêter le minuteur de l’étape ${step + 1}`}
+            label={t('cooking.stopTimer', { step: step + 1 })}
             variant="inherit"
             onClick={() => onStop(id)}
             small

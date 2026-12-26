@@ -1,4 +1,5 @@
 import Button from '@/ui/components/atoms/action/Button';
+import { t } from '@/ui/locales/t';
 
 /** Couleurs officielles du logo « G » (consignes de marque Google). */
 const GOOGLE_LOGO = { yellow: '#FFC107', red: '#FF3D00', green: '#4CAF50', blue: '#1976D2' };
@@ -29,7 +30,7 @@ type GoogleButtonProps = { onClick: () => void; loading: boolean; disabled: bool
 
 const GoogleButton = ({ onClick, loading, disabled }: GoogleButtonProps) => (
   <Button icon={GoogleLogo} onClick={onClick} loading={loading} disabled={disabled}>
-    Continuer avec Google
+    {t('auth.google')}
   </Button>
 );
 

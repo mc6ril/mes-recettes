@@ -5,6 +5,7 @@ import { useHousehold, useKitchen } from '@/hooks/app/useKitchen';
 import { useFormAction } from '@/hooks/auth/useAuth';
 import { useShareLink } from '@/hooks/household/useShareLink';
 import { errorMessage } from '@/ui/errorMessages';
+import { t } from '@/ui/locales/t';
 import { linkTo, paths } from '@/ui/routing/paths';
 
 export const useFriends = () => {
@@ -26,7 +27,7 @@ export const useFriends = () => {
       if (token.ok) {
         const url = linkTo(paths.befriend(token.value));
         setLink(url);
-        void share(`Deviens ami avec « ${name} » sur Mes recettes`, url);
+        void share(t('household.friends.shareTitle', { name }), url);
       }
       return token;
     });

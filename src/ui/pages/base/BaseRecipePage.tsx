@@ -5,6 +5,7 @@ import { useContainer } from '@/hooks/app/useContainer';
 import { useKitchen } from '@/hooks/app/useKitchen';
 import { useReport } from '@/hooks/app/useReport';
 import RecipeEditor from '@/ui/components/organisms/recipe/RecipeEditor';
+import { t } from '@/ui/locales/t';
 import { paths } from '@/ui/routing/paths';
 
 const BaseRecipePage = () => {
@@ -26,7 +27,7 @@ const BaseRecipePage = () => {
   const save = async (form: RecipeForm) => {
     const saved = await useCases.save(form, existing.id);
     if (saved.ok) {
-      report(saved, 'Base commune mise à jour');
+      report(saved, t('commonBook.saved'));
       navigate(-1);
     }
     return saved;
@@ -34,8 +35,8 @@ const BaseRecipePage = () => {
 
   return (
     <RecipeEditor
-      title="Modifier l’originale"
-      hint="Tous les foyers qui suivent la base recevront cette version. Ceux qui ont leur propre version la gardent."
+      title={t('commonBook.editTitle')}
+      hint={t('commonBook.editHint')}
       existing={existing}
       known={base}
       withVariant={false}

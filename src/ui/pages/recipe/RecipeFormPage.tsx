@@ -7,7 +7,8 @@ import { useShareable } from '@/hooks/recipe/useSharing';
 import FormSection from '@/ui/components/molecules/form/FormSection';
 import EditHistory from '@/ui/components/organisms/recipe/EditHistory';
 import RecipeEditor from '@/ui/components/organisms/recipe/RecipeEditor';
-import { UNSHARED_MESSAGE } from '@/ui/labels/friends';
+import { t } from '@/ui/locales/t';
+
 import { paths } from '@/ui/routing/paths';
 
 const RecipeFormPage = () => {
@@ -23,7 +24,7 @@ const RecipeFormPage = () => {
     const saved = recipes.save(form, existing?.id ?? null);
     if (saved.ok) {
       if (saved.value.unshared) {
-        show(UNSHARED_MESSAGE);
+        show(t('household.friends.savedUnshared'));
       }
       navigate(paths.recipe(saved.value.id), { replace: true });
     }
@@ -32,14 +33,14 @@ const RecipeFormPage = () => {
 
   return (
     <RecipeEditor
-      title={existing ? 'Modifier la recette' : 'Nouvelle recette'}
+      title={existing ? t('recipeForm.editTitle') : t('recipeForm.newTitle')}
       existing={existing}
       known={known}
       shareable={shareable}
       onSave={save}
     >
       {existing && existing.history.length > 0 && (
-        <FormSection title="Historique" hint="Qui a changé quoi, du plus récent au plus ancien.">
+        <FormSection title={t('recipeForm.history')} hint={t('recipeForm.historyHint')}>
           <EditHistory history={existing.history} />
         </FormSection>
       )}

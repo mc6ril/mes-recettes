@@ -15,6 +15,7 @@ import BaseRecipeRow from '@/ui/components/organisms/base/BaseRecipeRow';
 import ImportPanel from '@/ui/components/organisms/household/ImportPanel';
 import Panel from '@/ui/components/organisms/household/Panel';
 import { foundLabel, withdrawalLabel } from '@/ui/labels/recipe';
+import { t } from '@/ui/locales/t';
 import { paths } from '@/ui/routing/paths';
 
 const BasePage = () => {
@@ -27,35 +28,29 @@ const BasePage = () => {
   return (
     <div className="flex flex-col gap-8">
       <BackLink to={paths.household} className="self-start">
-        Foyer
+        {t('household.title')}
       </BackLink>
       <div className="flex flex-col gap-2">
         <Title level={1} size="hero">
-          Base commune
+          {t('commonBook.title')}
         </Title>
-        <Text>
-          Les recettes d’origine, visibles par tous les foyers. Les versions propres à votre foyer
-          n’apparaissent pas ici.
-        </Text>
+        <Text>{t('commonBook.text')}</Text>
       </div>
       <div>
-        <Panel
-          title="Ajouter"
-          text="Depuis votre foyer ou un fichier. Variantes, notes et dates de cuisson ne sont jamais publiées."
-        >
+        <Panel title={t('commonBook.addTitle')} text={t('commonBook.addText')}>
           <Button icon={Plus} onClick={() => setAdding(true)}>
-            Ajouter une recette du foyer
+            {t('commonBook.addFromHousehold')}
           </Button>
           <ImportPanel target="base" />
-          <Text variant="caption">Un fichier remplace les recettes déjà dans la base.</Text>
+          <Text variant="caption">{t('commonBook.importHint')}</Text>
         </Panel>
       </div>
-      <section aria-label="Recettes de la base" className="flex flex-col gap-4">
+      <section aria-label={t('commonBook.listLabel')} className="flex flex-col gap-4">
         <SearchInput
           value={baseText}
           onChange={setBaseText}
-          label="Chercher dans la base"
-          placeholder="Titre, ingrédient, catégorie…"
+          label={t('commonBook.search')}
+          placeholder={t('commonBook.searchPlaceholder')}
         />
         <Text variant="muted" live>
           {foundLabel(visible.length, total)}
@@ -68,19 +63,19 @@ const BasePage = () => {
                   variant="ghost"
                   icon={Pencil}
                   compact
-                  label={`Modifier ${recipe.title}`}
+                  label={t('commonBook.editOne', { title: recipe.title })}
                   onClick={() => navigate(paths.editBase(recipe.id))}
                 >
-                  Modifier
+                  {t('common.edit')}
                 </Button>
                 <Button
                   variant="ghost"
                   icon={Trash2}
                   compact
-                  label={`Retirer ${recipe.title}`}
+                  label={t('commonBook.removeOne', { title: recipe.title })}
                   onClick={() => setWithdrawing(recipe)}
                 >
-                  Retirer
+                  {t('common.remove')}
                 </Button>
               </BaseRecipeRow>
             ))}
@@ -90,9 +85,9 @@ const BasePage = () => {
       <BaseCandidatesDialog open={adding} onClose={() => setAdding(false)} />
       <ConfirmDialog
         open={withdrawing !== null}
-        title="Retirer de la base commune ?"
+        title={t('commonBook.removeTitle')}
         message={withdrawing ? withdrawalLabel(withdrawing.title, isOwned(withdrawing.id)) : ''}
-        confirmLabel="Retirer de la base"
+        confirmLabel={t('commonBook.removeConfirm')}
         onConfirm={() => withdrawing && void withdraw(withdrawing.id)}
         onClose={() => setWithdrawing(null)}
       />

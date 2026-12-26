@@ -8,6 +8,7 @@ import TextLink from '@/ui/components/atoms/link/TextLink';
 import Notice from '@/ui/components/molecules/feedback/Notice';
 import Field from '@/ui/components/molecules/form/Field';
 import WelcomeLayout from '@/ui/components/templates/WelcomeLayout';
+import { t } from '@/ui/locales/t';
 
 const CreateHouseholdPage = () => {
   const { household, auth } = useContainer();
@@ -22,17 +23,17 @@ const CreateHouseholdPage = () => {
 
   return (
     <WelcomeLayout
-      title={`Bienvenue ${userLabel(user)}`}
-      text="Crée votre foyer : les recettes et les courses y seront partagées. Si quelqu’un t’a invité dans son foyer, ouvre plutôt le lien reçu."
-      footer={<TextLink onClick={() => void auth.signOut()}>Utiliser un autre compte</TextLink>}
+      title={t('household.create.title', { name: userLabel(user) })}
+      text={t('household.create.text')}
+      footer={<TextLink onClick={() => void auth.signOut()}>{t('auth.otherAccount')}</TextLink>}
     >
       <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
-        <Field label="Nom du foyer">
-          <Input value={name} onChange={setName} placeholder="Chez nous" />
+        <Field label={t('household.create.name')}>
+          <Input value={name} onChange={setName} placeholder={t('household.create.namePlaceholder')} />
         </Field>
         {error && <Notice tone="error">{error}</Notice>}
         <Button type="submit" variant="primary" loading={pending}>
-          Créer le foyer
+          {t('household.create.submit')}
         </Button>
       </form>
     </WelcomeLayout>

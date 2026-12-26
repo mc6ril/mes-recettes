@@ -6,6 +6,7 @@ import { useRecipe } from '@/hooks/app/useKitchen';
 import { useRecipeOrigins } from '@/hooks/recipe/useRecipeOrigins';
 import { useServings } from '@/hooks/recipe/useServings';
 import Button from '@/ui/components/atoms/action/Button';
+import Phrase from '@/ui/components/atoms/text/Phrase';
 import Text from '@/ui/components/atoms/text/Text';
 import Title from '@/ui/components/atoms/text/Title';
 import EmptyState from '@/ui/components/molecules/feedback/EmptyState';
@@ -16,6 +17,7 @@ import RecipeHeader from '@/ui/components/organisms/recipe/RecipeHeader';
 import StepList from '@/ui/components/organisms/recipe/StepList';
 import { cx } from '@/ui/design-system/cx';
 import { TEXT_TONES } from '@/ui/design-system/typography';
+import { t } from '@/ui/locales/t';
 import { paths } from '@/ui/routing/paths';
 
 const RecipeContent = ({ recipe }: { recipe: Recipe }) => {
@@ -38,7 +40,7 @@ const RecipeContent = ({ recipe }: { recipe: Recipe }) => {
         >
           <div className="flex flex-wrap items-center justify-between gap-3">
             <Title level={2} size="title" id="ingredients">
-              Ingrédients
+              {t('recipe.ingredients')}
             </Title>
             <ServingsStepper value={servings} unit={recipe.servingsUnit} onChange={setServings} />
           </div>
@@ -46,17 +48,23 @@ const RecipeContent = ({ recipe }: { recipe: Recipe }) => {
         </section>
         <section className="flex flex-col gap-5" aria-labelledby="preparation">
           <Title level={2} size="title" id="preparation">
-            Préparation
+            {t('recipe.steps')}
           </Title>
           <StepList recipe={recipe} />
           {recipe.drink && (
             <div className="mt-2 flex gap-3 border-t pt-5">
               <Wine className={cx('mt-0.5 size-5 shrink-0', TEXT_TONES.danger)} aria-hidden />
               <Text variant="reading">
-                <Text as="strong" variant="strong">
-                  Dans la cave :
-                </Text>{' '}
-                {recipe.drink}
+                <Phrase
+                  text={t('recipe.drink', { drink: recipe.drink })}
+                  tags={{
+                    label: (content) => (
+                      <Text as="strong" variant="strong">
+                        {content}
+                      </Text>
+                    ),
+                  }}
+                />
               </Text>
             </div>
           )}
@@ -74,9 +82,9 @@ const RecipePage = () => {
     <RecipeContent key={recipe.id} recipe={recipe} />
   ) : (
     <EmptyState
-      title="Cette recette n’existe plus"
-      text="Elle a peut-être été supprimée, ou n’est plus partagée avec vous."
-      action={<Button onClick={() => navigate(paths.recipes)}>Voir toutes les recettes</Button>}
+      title={t('recipe.goneTitle')}
+      text={t('recipe.goneText')}
+      action={<Button onClick={() => navigate(paths.recipes)}>{t('recipe.seeAll')}</Button>}
     />
   );
 };

@@ -2,7 +2,7 @@
   "id": "/",
   "name": "Mes recettes",
   "short_name": "Recettes",
-  "description": "Le carnet de recettes du foyer et sa liste de courses, partagés en temps réel.",
+  "description": "Tes recettes et ta liste de courses, à partager avec ton foyer.",
   "lang": "fr",
   "start_url": "/",
   "scope": "/",

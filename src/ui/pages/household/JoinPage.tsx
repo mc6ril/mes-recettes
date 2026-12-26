@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router';
 import { useContainer } from '@/hooks/app/useContainer';
 import { useInvitation } from '@/hooks/household/useInvitation';
 import InvitationWelcome from '@/ui/components/organisms/household/InvitationWelcome';
+import { t } from '@/ui/locales/t';
 import { paths } from '@/ui/routing/paths';
 
 const JoinPage = () => {
@@ -14,9 +15,9 @@ const JoinPage = () => {
   return (
     <InvitationWelcome
       {...invitation}
-      title={(name) => `Rejoindre « ${name} »`}
-      text="Tu verras toutes les recettes de ce foyer et vous partagerez la même liste de courses."
-      acceptLabel="Rejoindre le foyer"
+      title={(name) => t('household.invitation.joinTitle', { name })}
+      text={t('household.invitation.joinText')}
+      acceptLabel={t('household.invitation.join')}
       onAccepted={() => navigate(paths.recipes, { replace: true })}
     />
   );

@@ -5,7 +5,8 @@ import Button from '@/ui/components/atoms/action/Button';
 import Text from '@/ui/components/atoms/text/Text';
 import ConfirmDialog from '@/ui/components/molecules/dialog/ConfirmDialog';
 import Notice from '@/ui/components/molecules/feedback/Notice';
-import { FRIENDSHIP_TERMS, receivedLabel, unsharedLabel } from '@/ui/labels/friends';
+import { receivedLabel } from '@/ui/labels/friends';
+import { t } from '@/ui/locales/t';
 import InvitationLink from './InvitationLink';
 import Panel from './Panel';
 
@@ -14,7 +15,7 @@ const FriendsPanel = () => {
   const [inviting, setInviting] = useState(false);
   const [ending, setEnding] = useState<{ id: string; name: string } | null>(null);
   return (
-    <Panel title="Foyers amis" text="Voyez les recettes d’un autre foyer, et partagez-lui les vôtres.">
+    <Panel title={t('household.friends.title')} text={t('household.friends.text')}>
       {friends.length > 0 && (
         <ul className="w-full">
           {friends.map(({ id, name, count }) => (
@@ -30,34 +31,34 @@ const FriendsPanel = () => {
               <Button
                 variant="ghost"
                 onClick={() => setEnding({ id, name })}
-                label={`Ne plus être amis avec ${name}`}
+                label={t('household.friends.endWith', { name })}
               >
-                Ne plus être amis
+                {t('household.friends.end')}
               </Button>
             </li>
           ))}
         </ul>
       )}
-      {unshared > 0 && <Text variant="caption">{unsharedLabel(unshared)}</Text>}
+      {unshared > 0 && <Text variant="caption">{t('household.friends.unshared', { count: unshared })}</Text>}
       <Button icon={Link2} onClick={() => setInviting(true)} loading={pending}>
-        Inviter un foyer
+        {t('household.friends.invite')}
       </Button>
-      {link && <InvitationLink label="Lien pour devenir amis" url={link} />}
+      {link && <InvitationLink label={t('household.friends.link')} url={link} />}
       {error && <Notice tone="error">{error}</Notice>}
       <ConfirmDialog
         open={inviting}
-        title="Inviter un foyer ami"
-        message={FRIENDSHIP_TERMS}
-        confirmLabel="Créer le lien"
+        title={t('household.friends.inviteTitle')}
+        message={t('household.friends.terms')}
+        confirmLabel={t('household.friends.createLink')}
         tone="primary"
         onConfirm={() => void invite()}
         onClose={() => setInviting(false)}
       />
       <ConfirmDialog
         open={ending !== null}
-        title="Ne plus être amis ?"
-        message={`Les recettes de « ${ending?.name ?? ''} » disparaîtront de chez vous, et les vôtres de chez eux. Les copies modifiées restent.`}
-        confirmLabel="Ne plus être amis"
+        title={t('household.friends.endTitle')}
+        message={t('household.friends.endText', { name: ending?.name ?? '' })}
+        confirmLabel={t('household.friends.end')}
         onConfirm={() => void end(ending?.id ?? '')}
         onClose={() => setEnding(null)}
       />

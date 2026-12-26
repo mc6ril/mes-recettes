@@ -5,7 +5,7 @@ import { useReport } from '@/hooks/app/useReport';
 import Button from '@/ui/components/atoms/action/Button';
 import Text from '@/ui/components/atoms/text/Text';
 import ConfirmDialog from '@/ui/components/molecules/dialog/ConfirmDialog';
-import { SHOPPING_MESSAGES } from '@/ui/labels/shopping';
+import { t } from '@/ui/locales/t';
 
 type ShoppingProgressProps = { done: number; total: number };
 
@@ -15,17 +15,17 @@ const ShoppingProgress = ({ done, total }: ShoppingProgressProps) => {
   const report = useReport();
   const [confirming, setConfirming] = useState(false);
   const finished = total > 0 && done === total;
-  const finish = () => report(shopping.finish(), SHOPPING_MESSAGES.finished);
+  const finish = () => report(shopping.finish(), t('shopping.cleared'));
 
   return (
     <div className="sticky top-0 z-20 -mx-4 flex items-center gap-4 bg-page/95 px-4 py-3 md:top-16">
       <div className="flex flex-1 flex-col gap-1.5">
         <Text variant="label" live className="tabular-nums">
-          {finished ? 'Tout y est !' : `${done} sur ${total} dans le panier`}
+          {finished ? t('shopping.complete') : t('shopping.progress', { done, total })}
         </Text>
         <div
           role="progressbar"
-          aria-label="Avancement des courses"
+          aria-label={t('shopping.progressLabel')}
           aria-valuenow={done}
           aria-valuemin={0}
           aria-valuemax={total}
@@ -43,13 +43,13 @@ const ShoppingProgress = ({ done, total }: ShoppingProgressProps) => {
         variant={finished ? 'primary' : 'secondary'}
         onClick={finished ? finish : () => setConfirming(true)}
       >
-        Terminer
+        {t('shopping.finish')}
       </Button>
       <ConfirmDialog
         open={confirming}
-        title="Terminer les courses ?"
-        message={`Il reste ${total - done} article(s) à prendre. La liste sera vidée pour tout le foyer.`}
-        confirmLabel="Vider la liste"
+        title={t('shopping.finishTitle')}
+        message={t('shopping.finishText', { count: total - done })}
+        confirmLabel={t('shopping.clear')}
         onConfirm={finish}
         onClose={() => setConfirming(false)}
       />

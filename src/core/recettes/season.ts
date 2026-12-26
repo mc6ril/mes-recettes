@@ -1,22 +1,3 @@
-import { capitalize } from '../shared/text';
-
-export const MONTH_NAMES = [
-  'janvier',
-  'février',
-  'mars',
-  'avril',
-  'mai',
-  'juin',
-  'juillet',
-  'août',
-  'septembre',
-  'octobre',
-  'novembre',
-  'décembre',
-];
-
-const nameOf = (month: number): string => MONTH_NAMES[month - 1] ?? '';
-
 const previous = (month: number): number => (month === 1 ? 12 : month - 1);
 const next = (month: number): number => (month === 12 ? 1 : month + 1);
 
@@ -25,18 +6,17 @@ export const isInSeason = (months: number[], month: number): boolean =>
 
 export const isAllYear = (months: number[]): boolean => months.length === 0 || months.length === 12;
 
-/** « Septembre à février », « Mars à avril, septembre », « Toute l’année ». */
-export const seasonLabel = (months: number[]): string => {
+/** Mois qui se suivent, réunis en périodes ; aucune si la recette vaut toute l'année. */
+export const seasonPeriods = (months: number[]): { from: number; to: number }[] => {
   if (isAllYear(months)) {
-    return 'Toute l’année';
+    return [];
   }
   const starts = months.filter((month) => !months.includes(previous(month))).sort((a, b) => a - b);
-  const periods = starts.map((start) => {
-    let end = start;
-    while (months.includes(next(end))) {
-      end = next(end);
+  return starts.map((from) => {
+    let to = from;
+    while (months.includes(next(to))) {
+      to = next(to);
     }
-    return start === end ? nameOf(start) : `${nameOf(start)} à ${nameOf(end)}`;
+    return { from, to };
   });
-  return capitalize(periods.join(', '));
 };

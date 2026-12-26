@@ -1,9 +1,14 @@
 import { motion } from 'motion/react';
+import { t } from '@/ui/locales/t';
 
 const DOTS = [0, 1, 2];
 
-const PageLoader = ({ label = 'Chargement' }: { label?: string }) => (
-  <div className="flex min-h-[60dvh] items-center justify-center gap-2" role="status" aria-label={label}>
+const PageLoader = () => (
+  <div
+    className="flex min-h-[60dvh] items-center justify-center gap-2"
+    role="status"
+    aria-label={t('app.loading')}
+  >
     {DOTS.map((dot) => (
       <motion.span
         key={dot}

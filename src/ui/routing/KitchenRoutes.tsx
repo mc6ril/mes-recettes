@@ -8,6 +8,7 @@ import StartLoader from '@/ui/components/atoms/loading/StartLoader';
 import EmptyState from '@/ui/components/molecules/feedback/EmptyState';
 import AppShell from '@/ui/components/templates/AppShell';
 import { errorMessage } from '@/ui/errorMessages';
+import { t } from '@/ui/locales/t';
 import CreateHouseholdPage from '@/ui/pages/household/CreateHouseholdPage';
 import JoinPage from '@/ui/pages/household/JoinPage';
 import RecipePage from '@/ui/pages/recipe/RecipePage';
@@ -38,9 +39,9 @@ const Home = () => {
     return (
       <main className="page-width">
         <EmptyState
-          title="Impossible d’ouvrir vos recettes"
+          title={t('app.openFailed')}
           text={error ? errorMessage(error) : ''}
-          action={<Button onClick={() => window.location.reload()}>Réessayer</Button>}
+          action={<Button onClick={() => window.location.reload()}>{t('app.retry')}</Button>}
         />
       </main>
     );

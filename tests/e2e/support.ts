@@ -59,15 +59,15 @@ export const createHousehold = async (page: Page, name = 'Chez nous') => {
 };
 
 export const importRecipes = async (page: Page) => {
-  await expect(page.getByRole('heading', { name: 'Votre carnet est vide' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Ton carnet est vide' })).toBeVisible();
   await page.getByLabel('Fichier de recettes').setInputFiles('tests/e2e/recettes-fictives.json');
   await expect(page.getByText('3 recettes', { exact: true })).toBeVisible();
 };
 
 export const openBase = async (page: Page) => {
   await page.getByRole('link', { name: 'Foyer', exact: true }).click();
-  await page.getByRole('link', { name: 'Gérer la base commune' }).click();
-  await expect(page.getByRole('heading', { name: 'Base commune', level: 1 })).toBeVisible();
+  await page.getByRole('link', { name: 'Gérer le carnet commun' }).click();
+  await expect(page.getByRole('heading', { name: 'Carnet commun', level: 1 })).toBeVisible();
 };
 
 /** Fichier de fiches fictives « Plat 0 », « Plat 1 »… */

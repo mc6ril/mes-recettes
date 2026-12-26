@@ -6,7 +6,7 @@ import {
   reversedSort,
   sortRecipes,
 } from '@/core/recettes/filters';
-import { isInSeason, seasonLabel } from '@/core/recettes/season';
+import { isInSeason, seasonPeriods } from '@/core/recettes/season';
 import { line, recipe } from '../../support/fixtures';
 
 const veloute = recipe({
@@ -90,10 +90,13 @@ it('compte les recettes par catégorie', () => {
 });
 
 describe('saison', () => {
-  it('résume les mois, à cheval sur l’année ou en plusieurs périodes', () => {
-    expect(seasonLabel([1, 2, 9, 10, 11, 12])).toBe('Septembre à février');
-    expect(seasonLabel([3, 4, 9])).toBe('Mars à avril, septembre');
-    expect(seasonLabel([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12])).toBe('Toute l’année');
+  it('réunit les mois, à cheval sur l’année ou en plusieurs périodes', () => {
+    expect(seasonPeriods([1, 2, 9, 10, 11, 12])).toEqual([{ from: 9, to: 2 }]);
+    expect(seasonPeriods([3, 4, 9])).toEqual([
+      { from: 3, to: 4 },
+      { from: 9, to: 9 },
+    ]);
+    expect(seasonPeriods([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12])).toEqual([]);
   });
 
   it('sans mois, une recette vaut toute l’année', () => {

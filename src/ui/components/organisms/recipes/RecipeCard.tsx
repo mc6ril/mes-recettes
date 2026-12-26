@@ -1,7 +1,6 @@
 import { Check, ShoppingBasket } from 'lucide-react';
 import { memo, useRef } from 'react';
 import type { Recipe } from '@/core/recettes/model';
-import { durationLabel } from '@/core/shared/time';
 import { useOpenRecipe } from '@/hooks/recipe/useOpenRecipe';
 import IconButton from '@/ui/components/atoms/action/IconButton';
 import Badge from '@/ui/components/atoms/display/Badge';
@@ -10,7 +9,9 @@ import CardLink from '@/ui/components/atoms/link/CardLink';
 import Text from '@/ui/components/atoms/text/Text';
 import Title from '@/ui/components/atoms/text/Title';
 import { cx } from '@/ui/design-system/cx';
+import { durationLabel } from '@/ui/labels/dates';
 import { captionLabel } from '@/ui/labels/friends';
+import { t } from '@/ui/locales/t';
 import { paths } from '@/ui/routing/paths';
 
 type RecipeCardProps = {
@@ -53,7 +54,11 @@ const RecipeCard = ({ recipe, friendName, inShopping, onToggle, lazy }: RecipeCa
       <IconButton
         icon={inShopping ? Check : ShoppingBasket}
         variant={inShopping ? 'floatingActive' : 'floating'}
-        label={inShopping ? `Retirer ${recipe.title} des courses` : `Ajouter ${recipe.title} aux courses`}
+        label={
+          inShopping
+            ? t('recipes.removeFromShopping', { title: recipe.title })
+            : t('recipes.addToShopping', { title: recipe.title })
+        }
         pressed={inShopping}
         onClick={() => onToggle(recipe.id)}
         className="absolute top-3 right-3 z-10"

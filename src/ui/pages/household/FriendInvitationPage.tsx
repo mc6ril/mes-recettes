@@ -4,7 +4,8 @@ import { useContainer } from '@/hooks/app/useContainer';
 import { useToast } from '@/hooks/app/useReport';
 import { useInvitation } from '@/hooks/household/useInvitation';
 import InvitationWelcome from '@/ui/components/organisms/household/InvitationWelcome';
-import { FRIENDSHIP_TERMS } from '@/ui/labels/friends';
+import { t } from '@/ui/locales/t';
+
 import { paths } from '@/ui/routing/paths';
 
 const FriendInvitationPage = () => {
@@ -21,17 +22,17 @@ const FriendInvitationPage = () => {
   );
   const invitation = useInvitation(token, useCases, pendingFriendInvitation);
   const welcome = () => {
-    show('Vos deux foyers sont amis');
+    show(t('household.invitation.befriended'));
     navigate(paths.household, { replace: true });
   };
   return (
     <InvitationWelcome
       {...invitation}
-      title={(name) => `Devenir amis avec «\u00a0${name}\u00a0»`}
-      text={FRIENDSHIP_TERMS}
-      acceptLabel="Devenir amis"
+      title={(name) => t('household.invitation.friendTitle', { name })}
+      text={t('household.friends.terms')}
+      acceptLabel={t('household.invitation.befriend')}
       onAccepted={welcome}
-      declineLabel="Pas maintenant"
+      declineLabel={t('household.invitation.notNow')}
     />
   );
 };

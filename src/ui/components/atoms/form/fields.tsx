@@ -2,6 +2,7 @@ import { ChevronDown, Eye, EyeOff, Search } from 'lucide-react';
 import { type HTMLInputAutoCompleteAttribute, type ReactNode, useState } from 'react';
 import { cx } from '@/ui/design-system/cx';
 import { ACTION_TEXT } from '@/ui/design-system/typography';
+import { t } from '@/ui/locales/t';
 
 const CONTROL =
   'w-full rounded-md border border-line-strong bg-surface px-3.5 text-ink placeholder:text-ink-muted focus:border-accent focus:outline-2 focus:outline-offset-0 focus:outline-accent/40';
@@ -84,7 +85,7 @@ export const PasswordInput = (props: Omit<InputProps, 'type'>) => {
       <button
         type="button"
         onClick={() => setVisible(!visible)}
-        aria-label={visible ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
+        aria-label={visible ? t('auth.hidePassword') : t('auth.showPassword')}
         className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-md text-ink-muted hover:text-ink"
       >
         <Icon className="size-5" aria-hidden />

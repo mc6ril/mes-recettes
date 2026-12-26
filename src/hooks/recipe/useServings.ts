@@ -3,7 +3,7 @@ import type { Recipe } from '@/core/recettes/model';
 import { useContainer } from '@/hooks/app/useContainer';
 import { useKitchen } from '@/hooks/app/useKitchen';
 import { useReport } from '@/hooks/app/useReport';
-import { SHOPPING_MESSAGES } from '@/ui/labels/shopping';
+import { shoppingToggledLabel } from '@/ui/labels/shopping';
 
 /** Portions affichées ; une recette déjà dans les courses garde les mêmes portions des deux côtés. */
 export const useServings = (recipe: Recipe) => {
@@ -22,9 +22,9 @@ export const useServings = (recipe: Recipe) => {
 
   const toggleShopping = () => {
     if (selected) {
-      report(shopping.unselect(recipe.id), SHOPPING_MESSAGES.removed);
+      report(shopping.unselect(recipe.id), shoppingToggledLabel(false));
     } else {
-      report(shopping.select(recipe.id, servings), SHOPPING_MESSAGES.added);
+      report(shopping.select(recipe.id, servings), shoppingToggledLabel(true));
     }
   };
 

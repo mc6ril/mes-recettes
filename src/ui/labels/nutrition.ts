@@ -1,10 +1,11 @@
 import type { Benchmark, IngredientNutrition, Macros, NutritionSummary } from '@/core/nutrition/interface';
+import { LANGUAGE, t } from '@/ui/locales/t';
 import { servingsLabel } from './recipe';
 
-export const MACRO_LABELS: { key: keyof Macros; label: string; fill: string }[] = [
-  { key: 'protein', label: 'Protéines', fill: 'bg-protein' },
-  { key: 'carbs', label: 'Glucides', fill: 'bg-carbs' },
-  { key: 'fat', label: 'Lipides', fill: 'bg-fat' },
+export const MACROS: { key: keyof Macros; fill: string }[] = [
+  { key: 'protein', fill: 'bg-protein' },
+  { key: 'carbs', fill: 'bg-carbs' },
+  { key: 'fat', fill: 'bg-fat' },
 ];
 
 export const CIQUAL = {
@@ -14,59 +15,50 @@ export const CIQUAL = {
 };
 
 const rounded = (value: number, step: number): string =>
-  (Math.round(value / step) * step).toLocaleString('fr-FR');
+  (Math.round(value / step) * step).toLocaleString(LANGUAGE);
 
 export const WHO_DIET = 'https://www.who.int/fr/news-room/fact-sheets/detail/healthy-diet';
 
-export const LEVEL_LABELS: Record<Benchmark['level'], string> = {
-  good: 'bien',
-  low: 'un peu juste',
-  high: 'élevé',
-};
+const STEPS: Record<Benchmark['key'], number> = { produce: 10, fiber: 1, protein: 1, saturated: 1 };
 
-const BENCHMARK_LABELS: Record<
-  Benchmark['key'],
-  { name: string; unit: string; bound: string; step: number }
-> = {
-  produce: { name: 'Légumes et fruits', unit: 'g', bound: 'au moins', step: 10 },
-  fiber: { name: 'Fibres', unit: 'g', bound: 'au moins', step: 1 },
-  protein: { name: 'Protéines', unit: '% des calories', bound: 'au moins', step: 1 },
-  saturated: { name: 'Graisses saturées', unit: '% des calories', bound: 'au plus', step: 1 },
-};
+export const benchmarkValue = ({ key, value }: Benchmark): string =>
+  t(`benchmarks.values.${key}`, { value: rounded(value, STEPS[key]) });
 
-export const benchmarkValue = ({ key, value }: Benchmark): string => {
-  const { unit, step } = BENCHMARK_LABELS[key];
-  return `${rounded(value, step)}\u00a0${unit.charAt(0)}`;
-};
-
-export const benchmarkLabel = ({ key, value, target }: Benchmark): { name: string; detail: string } => {
-  const { name, unit, bound, step } = BENCHMARK_LABELS[key];
-  return {
-    name,
-    detail: `${rounded(value, step)}\u00a0${unit}, repère : ${bound} ${target}\u00a0${unit.charAt(0)}`,
-  };
-};
+export const benchmarkDetail = ({ key, value, target }: Benchmark): string =>
+  t(`benchmarks.details.${key}`, { value: rounded(value, STEPS[key]), target });
 
 export const causesLabel = (causes: Benchmark['causes']): string =>
-  `Surtout : ${causes.map(({ name, share }) => `${name.toLowerCase()} (${share}\u00a0%)`).join(', ')}`;
+  t('benchmarks.causes', {
+    causes: causes
+      .map(({ name, share }) => t('benchmarks.cause', { name: name.toLowerCase(), share }))
+      .join(', '),
+  });
 
 type ReadyNutrition = Extract<NutritionSummary, { status: 'ready' }>;
 
 export const energyLabel = ({ kcal, scope }: ReadyNutrition, unit: string): string =>
   scope === 'recipe'
-    ? `≈ ${rounded(kcal, 10)} kcal pour toute la recette`
-    : `≈ ${rounded(kcal, 10)} kcal par ${servingsLabel(1, unit)}`;
+    ? t('nutrition.energyPerRecipe', { kcal: rounded(kcal, 10) })
+    : t('nutrition.energyPerServing', { kcal: rounded(kcal, 10), unit: servingsLabel(1, unit) });
 
 export const isPartial = (summary: NutritionSummary): boolean =>
   summary.status === 'ready' && summary.missing.length + summary.unclear.length > 0;
 
-export const gramsLabel = (grams: number): string => `${rounded(grams, 1)} g`;
+export const gramsLabel = (grams: number): string => t('nutrition.grams', { grams: rounded(grams, 1) });
 
 export const namesLabel = (names: string[]): string => names.map((name) => name.toLowerCase()).join(', ');
 
-export const per100Label = ({ kcal, protein, carbs, fat }: IngredientNutrition): string => {
-  const [p, c, f] = [protein, carbs, fat].map((value) =>
-    value.toLocaleString('fr-FR', { maximumFractionDigits: 1 }),
-  );
-  return `${rounded(kcal, 1)}\u00a0kcal · protéines\u00a0${p}\u00a0g · glucides\u00a0${c}\u00a0g · lipides\u00a0${f}\u00a0g`;
-};
+export const incompleteLabel = (missing: string[]): string =>
+  missing.length > 0
+    ? t('nutrition.incompleteWith', { names: namesLabel(missing) })
+    : t('nutrition.incomplete');
+
+const oneDecimal = (value: number): string => value.toLocaleString(LANGUAGE, { maximumFractionDigits: 1 });
+
+export const per100Label = ({ kcal, protein, carbs, fat }: IngredientNutrition): string =>
+  t('nutrition.per100', {
+    kcal: rounded(kcal, 1),
+    protein: oneDecimal(protein),
+    carbs: oneDecimal(carbs),
+    fat: oneDecimal(fat),
+  });

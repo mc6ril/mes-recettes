@@ -4,6 +4,7 @@ import Button from '@/ui/components/atoms/action/Button';
 import Title from '@/ui/components/atoms/text/Title';
 import { cx } from '@/ui/design-system/cx';
 import { TEXT_ROLES } from '@/ui/design-system/typography';
+import { t } from '@/ui/locales/t';
 
 type ModalProps = {
   open: boolean;
@@ -61,7 +62,7 @@ const Modal = ({ open, title, onClose, children, footer }: ModalProps) => {
         <Title level={2} size="title" id={titleId}>
           {title}
         </Title>
-        <Button variant="ghost" icon={X} label="Fermer" onClick={() => ref.current?.close()} />
+        <Button variant="ghost" icon={X} label={t('common.close')} onClick={() => ref.current?.close()} />
       </header>
       <div className="@container overflow-y-auto overscroll-contain px-5 pb-5">{children}</div>
       {footer && (

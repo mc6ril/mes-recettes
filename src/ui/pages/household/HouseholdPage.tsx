@@ -18,13 +18,10 @@ import ImportPanel from '@/ui/components/organisms/household/ImportPanel';
 import InstallPanel from '@/ui/components/organisms/household/InstallPanel';
 import MembersPanel from '@/ui/components/organisms/household/MembersPanel';
 import Panel from '@/ui/components/organisms/household/Panel';
+import { t } from '@/ui/locales/t';
 import { paths } from '@/ui/routing/paths';
 
-const THEMES: { value: ThemePreference; label: string }[] = [
-  { value: 'auto', label: 'Automatique' },
-  { value: 'light', label: 'Clair' },
-  { value: 'dark', label: 'Sombre' },
-];
+const THEMES: ThemePreference[] = ['auto', 'light', 'dark'];
 
 const HouseholdPage = () => {
   const { auth } = useContainer();
@@ -35,42 +32,41 @@ const HouseholdPage = () => {
   return (
     <div className="flex flex-col">
       <Title level={1} size="hero" className="pb-8">
-        Foyer
+        {t('household.title')}
       </Title>
       <MembersPanel />
       <FriendsPanel />
-      <Panel title="Sauvegarder" text="Toutes vos recettes et vos notes dans un fichier à garder de côté.">
+      <Panel title={t('household.backup.title')} text={t('household.backup.text')}>
         <ExportPanel />
       </Panel>
-      <Panel title="Importer des recettes" text="Aucun doublon : une recette déjà présente est reconnue.">
+      <Panel title={t('household.import.title')} text={t('household.import.text')}>
         <ImportPanel replaceable />
       </Panel>
       <BaseAdoptionPanel />
       <HiddenRecipesPanel />
       {admin && (
-        <Panel
-          title="Base commune"
-          text="Les recettes d’origine, visibles par tous les foyers. Elles se gèrent à part des vôtres."
-        >
-          <TextLink to={paths.base}>Gérer la base commune</TextLink>
+        <Panel title={t('commonBook.title')} text={t('commonBook.text')}>
+          <TextLink to={paths.base}>{t('commonBook.manage')}</TextLink>
         </Panel>
       )}
-      <Panel
-        title="Installer l’app"
-        text="Une icône parmi tes applications, et le carnet s’ouvre en plein écran, même sans réseau."
-      >
+      <Panel title={t('household.install.title')} text={t('household.install.text')}>
         <InstallPanel />
       </Panel>
-      <Panel title="Apparence" text="Ce réglage ne concerne que cet appareil.">
-        <Segmented label="Apparence" value={theme} onChange={setTheme} options={THEMES} />
+      <Panel title={t('household.appearance.title')} text={t('household.appearance.text')}>
+        <Segmented
+          label={t('household.appearance.title')}
+          value={theme}
+          onChange={setTheme}
+          options={THEMES.map((value) => ({ value, label: t(`household.appearance.themes.${value}`) }))}
+        />
       </Panel>
-      <Panel title="Mon compte">
+      <Panel title={t('household.account.title')}>
         <Text>{user.email}</Text>
         <Button icon={LogOut} onClick={() => void run(auth.signOut)} loading={pending}>
-          Se déconnecter
+          {t('household.account.signOut')}
         </Button>
         {error && <Notice tone="error">{error}</Notice>}
-        <Text variant="caption">Version {__APP_VERSION__}</Text>
+        <Text variant="caption">{t('household.account.version', { version: __APP_VERSION__ })}</Text>
       </Panel>
     </div>
   );

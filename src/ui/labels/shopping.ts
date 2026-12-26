@@ -1,6 +1,5 @@
-/** Messages des courses, partagés par la liste des recettes et la fiche. */
-export const SHOPPING_MESSAGES = {
-  added: 'Ajoutée aux courses',
-  removed: 'Retirée des courses',
-  finished: 'Liste vidée',
-};
+import { t } from '@/ui/locales/t';
+
+/** Message affiché quand on ajoute une recette aux courses ou qu'on l'en retire. */
+export const shoppingToggledLabel = (added: boolean): string =>
+  added ? t('shopping.added') : t('shopping.removed');

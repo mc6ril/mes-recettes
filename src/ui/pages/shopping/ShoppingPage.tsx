@@ -8,6 +8,7 @@ import AddExtraForm from '@/ui/components/organisms/shopping/AddExtraForm';
 import SelectedRecipes from '@/ui/components/organisms/shopping/SelectedRecipes';
 import ShoppingAisles from '@/ui/components/organisms/shopping/ShoppingAisles';
 import ShoppingProgress from '@/ui/components/organisms/shopping/ShoppingProgress';
+import { t } from '@/ui/locales/t';
 import { paths } from '@/ui/routing/paths';
 
 const ShoppingPage = () => {
@@ -19,18 +20,18 @@ const ShoppingPage = () => {
   return (
     <div className="flex flex-col gap-6">
       <Title level={1} size="hero">
-        Courses
+        {t('shopping.title')}
       </Title>
       {selection.length > 0 && <SelectedRecipes />}
       <AddExtraForm />
       {empty ? (
         <EmptyState
           seed="panier"
-          title="Rien à acheter pour l’instant"
-          text="Choisis des recettes : leurs ingrédients s’additionnent ici, rangés par rayon."
+          title={t('shopping.emptyTitle')}
+          text={t('shopping.emptyText')}
           action={
             <Button variant="primary" icon={BookOpen} onClick={() => navigate(paths.recipes)}>
-              Choisir des recettes
+              {t('shopping.choose')}
             </Button>
           }
         />

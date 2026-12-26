@@ -5,6 +5,7 @@ import type { Recipe } from '@/core/recettes/model';
 import { useContainer } from '@/hooks/app/useContainer';
 import { useKitchen } from '@/hooks/app/useKitchen';
 import { useReport } from '@/hooks/app/useReport';
+import { t } from '@/ui/locales/t';
 
 const useSearch = (recipes: Recipe[], text: string): Recipe[] => {
   const searched = useDeferredValue(text);
@@ -22,8 +23,7 @@ export const useBaseShelf = (text: string) => {
     total: base.length,
     visible: useSearch(base, text),
     isOwned: (recipeId: string) => ownIds.includes(recipeId),
-    withdraw: async (recipeId: string) =>
-      report(await useCases.withdraw(recipeId), 'Retirée de la base commune'),
+    withdraw: async (recipeId: string) => report(await useCases.withdraw(recipeId), t('commonBook.removed')),
   };
 };
 
@@ -38,6 +38,6 @@ export const useBaseCandidates = (text: string) => {
   return {
     total: candidates.length,
     visible: useSearch(candidates, text),
-    add: async (recipeId: string) => report(await useCases.add(recipeId), 'Ajoutée à la base commune'),
+    add: async (recipeId: string) => report(await useCases.add(recipeId), t('commonBook.added')),
   };
 };

@@ -4,6 +4,7 @@ import { useContainer } from '@/hooks/app/useContainer';
 import { useKitchen } from '@/hooks/app/useKitchen';
 import { useReport } from '@/hooks/app/useReport';
 import { useRecipeOrigins } from '@/hooks/recipe/useRecipeOrigins';
+import { t } from '@/ui/locales/t';
 
 export const useSharing = ({ id }: Recipe) => {
   const { recipes } = useContainer();
@@ -14,7 +15,7 @@ export const useSharing = ({ id }: Recipe) => {
   return {
     followed,
     copied: followed && ownIds.includes(id),
-    revert: () => report(recipes.revert(id), 'Recette d’origine rétablie'),
+    revert: () => report(recipes.revert(id), t('recipeActions.reverted')),
   };
 };
 

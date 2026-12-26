@@ -5,6 +5,7 @@ import { useReport } from '@/hooks/app/useReport';
 import { useCurrentUser } from '@/hooks/auth/useAuth';
 import Text from '@/ui/components/atoms/text/Text';
 import Title from '@/ui/components/atoms/text/Title';
+import { t } from '@/ui/locales/t';
 import ShoppingRow from './ShoppingRow';
 
 /** Rayons du magasin, puis les basiques à vérifier dans le placard. */
@@ -40,12 +41,12 @@ const ShoppingAisles = ({ list }: { list: ShoppingList }) => {
       {list.pantry.length > 0 && (
         <section
           className="mb-7 break-inside-avoid rounded-md bg-surface-sunken px-4 pt-3"
-          aria-label="Dans le placard"
+          aria-label={t('shopping.pantry')}
         >
           <Title level={2} size="section">
-            Dans le placard
+            {t('shopping.pantry')}
           </Title>
-          <Text variant="caption">Tu en as sûrement déjà. À vérifier avant de partir.</Text>
+          <Text variant="caption">{t('shopping.pantryHint')}</Text>
           <ul>{rows(list.pantry)}</ul>
         </section>
       )}

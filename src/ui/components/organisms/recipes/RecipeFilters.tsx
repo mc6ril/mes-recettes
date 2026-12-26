@@ -9,11 +9,9 @@ import Chip from '@/ui/components/atoms/action/Chip';
 import Swatch from '@/ui/components/atoms/display/Swatch';
 import { SearchInput, Select } from '@/ui/components/atoms/form/fields';
 import Text from '@/ui/components/atoms/text/Text';
-import { SORT_LABELS } from '@/ui/labels/recipe';
+import { t } from '@/ui/locales/t';
 
 const QUICK_MINUTES = 30;
-
-const SORTS = RECIPE_SORTS.map((value) => ({ value, label: SORT_LABELS[value] }));
 
 const SCROLLING_ROW =
   'scrollbar-none -mx-4 flex gap-2 overflow-x-auto px-4 py-1 sm:mx-0 sm:flex-wrap sm:px-0';
@@ -39,8 +37,8 @@ const RecipeFilters = ({ categories, sharers, visible }: RecipeFiltersProps) => 
     <search className="flex flex-col gap-4">
       <div className="flex gap-3">
         <SearchInput
-          label="Chercher une recette ou un ingrédient"
-          placeholder="Une recette, un ingrédient…"
+          label={t('filters.search')}
+          placeholder={t('filters.searchPlaceholder')}
           value={filters.text}
           onChange={(text) => setFilters({ ...filters, text })}
           className="min-w-0 flex-1"
@@ -51,9 +49,9 @@ const RecipeFilters = ({ categories, sharers, visible }: RecipeFiltersProps) => 
           disabled={visible.length === 0}
           className="h-12"
           compact
-          label="Une recette au hasard"
+          label={t('filters.randomLabel')}
         >
-          Au hasard
+          {t('filters.random')}
         </Button>
       </div>
       <div className={SCROLLING_ROW}>
@@ -71,7 +69,7 @@ const RecipeFilters = ({ categories, sharers, visible }: RecipeFiltersProps) => 
       {sharers.length > 0 && (
         <fieldset className="min-w-0">
           <Text as="legend" hidden>
-            Foyers amis
+            {t('filters.friends')}
           </Text>
           <div className={SCROLLING_ROW}>
             {sharers.map(({ id, name }) => (
@@ -80,7 +78,7 @@ const RecipeFilters = ({ categories, sharers, visible }: RecipeFiltersProps) => 
                 active={filters.friendId === id}
                 onClick={() => setFilters({ ...filters, friendId: filters.friendId === id ? null : id })}
               >
-                Chez {name}
+                {t('filters.fromFriend', { name })}
               </Chip>
             ))}
           </div>
@@ -91,7 +89,7 @@ const RecipeFilters = ({ categories, sharers, visible }: RecipeFiltersProps) => 
           active={filters.inSeason}
           onClick={() => setFilters({ ...filters, inSeason: !filters.inSeason })}
         >
-          De saison
+          {t('filters.inSeason')}
         </Chip>
         <Chip
           active={filters.maxMinutes !== null}
@@ -99,21 +97,25 @@ const RecipeFilters = ({ categories, sharers, visible }: RecipeFiltersProps) => 
             setFilters({ ...filters, maxMinutes: filters.maxMinutes === null ? QUICK_MINUTES : null })
           }
         >
-          30 min ou moins
+          {t('filters.quick', { minutes: QUICK_MINUTES })}
         </Chip>
         <div className="flex min-w-0 gap-2 sm:ml-auto">
           <Select
-            label="Trier les recettes"
+            label={t('filters.sort')}
             value={sort}
             onChange={setSort}
-            options={SORTS}
+            options={RECIPE_SORTS.map((value) => ({ value, label: t(`filters.sorts.${value}`) }))}
             className="min-w-0"
           />
-          <Button icon={ArrowDownUp} label="Inverser le tri" onClick={() => setSort(reversedSort(sort))} />
+          <Button
+            icon={ArrowDownUp}
+            label={t('filters.reverseSort')}
+            onClick={() => setSort(reversedSort(sort))}
+          />
         </div>
         {filters !== NO_FILTERS && (
           <Button variant="ghost" onClick={() => setFilters(NO_FILTERS)} className="h-10 px-3">
-            Tout afficher
+            {t('common.showAll')}
           </Button>
         )}
       </div>
