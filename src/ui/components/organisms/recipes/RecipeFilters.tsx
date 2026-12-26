@@ -1,4 +1,5 @@
 import { ArrowDownUp, Dices } from 'lucide-react';
+import type { Friend } from '@/core/amis/interface';
 import { NO_FILTERS, RECIPE_SORTS, reversedSort } from '@/core/recettes/filters';
 import type { Recipe } from '@/core/recettes/model';
 import { useBrowse } from '@/hooks/useBrowse';
@@ -7,15 +8,23 @@ import Button from '@/ui/components/atoms/Button';
 import Chip from '@/ui/components/atoms/Chip';
 import { SearchInput, Select } from '@/ui/components/atoms/fields';
 import Swatch from '@/ui/components/atoms/Swatch';
+import Text from '@/ui/components/atoms/Text';
 import { SORT_LABELS } from '@/ui/labels/recipe';
 
 const QUICK_MINUTES = 30;
 
 const SORTS = RECIPE_SORTS.map((value) => ({ value, label: SORT_LABELS[value] }));
 
-type RecipeFiltersProps = { categories: { name: string; count: number }[]; visible: Recipe[] };
+const SCROLLING_ROW =
+  'scrollbar-none -mx-4 flex gap-2 overflow-x-auto px-4 py-1 sm:mx-0 sm:flex-wrap sm:px-0';
 
-const RecipeFilters = ({ categories, visible }: RecipeFiltersProps) => {
+type RecipeFiltersProps = {
+  categories: { name: string; count: number }[];
+  sharers: Friend[];
+  visible: Recipe[];
+};
+
+const RecipeFilters = ({ categories, sharers, visible }: RecipeFiltersProps) => {
   const { filters, setFilters, sort, setSort } = useBrowse();
   const openRecipe = useOpenRecipe();
 
@@ -47,7 +56,7 @@ const RecipeFilters = ({ categories, visible }: RecipeFiltersProps) => {
           Au hasard
         </Button>
       </div>
-      <div className="scrollbar-none -mx-4 flex gap-2 overflow-x-auto px-4 py-1 sm:mx-0 sm:flex-wrap sm:px-0">
+      <div className={SCROLLING_ROW}>
         {categories.map(({ name }) => (
           <Chip
             key={name}
@@ -59,6 +68,24 @@ const RecipeFilters = ({ categories, visible }: RecipeFiltersProps) => {
           </Chip>
         ))}
       </div>
+      {sharers.length > 0 && (
+        <fieldset className="min-w-0">
+          <Text as="legend" hidden>
+            Foyers amis
+          </Text>
+          <div className={SCROLLING_ROW}>
+            {sharers.map(({ id, name }) => (
+              <Chip
+                key={id}
+                active={filters.friendId === id}
+                onClick={() => setFilters({ ...filters, friendId: filters.friendId === id ? null : id })}
+              >
+                Chez {name}
+              </Chip>
+            ))}
+          </div>
+        </fieldset>
+      )}
       <div className="flex flex-wrap items-center gap-2">
         <Chip
           active={filters.inSeason}

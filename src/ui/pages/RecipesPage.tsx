@@ -13,7 +13,7 @@ import { foundLabel } from '@/ui/labels/recipe';
 import { paths } from '@/ui/routing/paths';
 
 const RecipesPage = () => {
-  const { visible, categories, total } = useVisibleRecipes();
+  const { visible, categories, sharers, total } = useVisibleRecipes();
   const { setFilters } = useBrowse();
   const navigate = useNavigate();
   useListScroll();
@@ -46,7 +46,7 @@ const RecipesPage = () => {
           Nouvelle recette
         </Button>
       </div>
-      <RecipeFilters categories={categories} visible={visible} />
+      <RecipeFilters categories={categories} sharers={sharers} visible={visible} />
       <Text variant="muted" live>
         {foundLabel(visible.length, total)}
       </Text>

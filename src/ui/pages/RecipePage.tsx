@@ -3,6 +3,7 @@ import { useLayoutEffect } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import type { Recipe } from '@/core/recettes/model';
 import { useRecipe } from '@/hooks/useKitchen';
+import { useRecipeOrigins } from '@/hooks/useRecipeOrigins';
 import { useServings } from '@/hooks/useServings';
 import Button from '@/ui/components/atoms/Button';
 import Text from '@/ui/components/atoms/Text';
@@ -19,6 +20,7 @@ import { paths } from '@/ui/routing/paths';
 
 const RecipeContent = ({ recipe }: { recipe: Recipe }) => {
   const { servings, setServings, inShopping, toggleShopping } = useServings(recipe);
+  const friend = useRecipeOrigins().friendOf(recipe.id);
   useLayoutEffect(() => {
     window.scrollTo(0, 0);
   }, []);
@@ -26,6 +28,7 @@ const RecipeContent = ({ recipe }: { recipe: Recipe }) => {
     <article className="flex flex-col gap-8">
       <RecipeHeader
         recipe={recipe}
+        friendName={friend?.householdName ?? null}
         actions={<RecipeActions recipe={recipe} inShopping={inShopping} onToggleShopping={toggleShopping} />}
       />
       <div className="grid gap-10 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:gap-16">
@@ -72,7 +75,7 @@ const RecipePage = () => {
   ) : (
     <EmptyState
       title="Cette recette n’existe plus"
-      text="Elle a peut-être été supprimée par un autre membre du foyer."
+      text="Elle a peut-être été supprimée, ou n’est plus partagée avec vous."
       action={<Button onClick={() => navigate(paths.recipes)}>Voir toutes les recettes</Button>}
     />
   );

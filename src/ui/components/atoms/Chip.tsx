@@ -11,7 +11,7 @@ const Chip = ({ children, active, onClick, swatch }: ChipProps) => (
     aria-pressed={active}
     onClick={onClick}
     className={cx(
-      'inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-4 transition-colors',
+      'inline-flex h-10 max-w-full shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-4 transition-colors',
       ACTION_TEXT,
       swatch ? 'pl-1.5' : null,
       active
@@ -20,7 +20,7 @@ const Chip = ({ children, active, onClick, swatch }: ChipProps) => (
     )}
   >
     {swatch}
-    {children}
+    <span className="truncate">{children}</span>
   </button>
 );
 

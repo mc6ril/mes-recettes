@@ -81,6 +81,9 @@ describe('origine d’une recette', () => {
     expect(origins.friendOf('copie')).toBeNull();
     expect(origins.friendOf('base')).toBeNull();
     expect(origins.sharedBy('voisins').map(({ id }) => id)).toEqual(['vue']);
+    expect(origins.from('voisins').map(({ id }) => id)).toEqual(['vue']);
+    expect(origins.from(null)).toBe(collection.recipes);
+    expect(origins.from('plus-amis')).toBe(collection.recipes);
     expect(origins.household.map(({ id }) => id)).toEqual(['base', 'copie', 'pareille']);
   });
 });

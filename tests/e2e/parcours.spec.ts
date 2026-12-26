@@ -418,3 +418,83 @@ test('l’administrateur gère la base sans toucher aux recettes de son foyer', 
   await expect(page.getByText('3 recettes', { exact: true })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Cake au citron' })).toBeVisible();
 });
+
+test('devenir foyers amis, échanger ses recettes, puis se séparer', async ({
+  page,
+  browser,
+  contextOptions,
+}) => {
+  await openKitchen(page);
+  await page.getByRole('link', { name: 'Foyer' }).click();
+  await page.getByRole('button', { name: 'Inviter un foyer' }).click();
+  await expect(page.getByText(/y compris les anciennes/)).toBeVisible();
+  await page.getByRole('button', { name: 'Créer le lien' }).click();
+  const link = await page.getByLabel('Lien pour devenir amis').inputValue();
+
+  await createAccount('bruno@exemple.fr', 'Bruno');
+  const other = await newDevice(browser, contextOptions);
+  await other.goto(link);
+  await signIn(other, 'bruno@exemple.fr');
+  await createHousehold(other, 'Les voisins');
+  await expect(other.getByRole('heading', { name: 'Devenir amis avec « Chez nous »' })).toBeVisible();
+  await expect(other.getByText(/y compris les anciennes/)).toBeVisible();
+  await other.getByRole('button', { name: 'Devenir amis' }).click();
+  await expect(other.getByText('3 recettes partagées')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Ne plus être amis avec Les voisins' })).toBeVisible();
+
+  await other.getByRole('link', { name: 'Recettes', exact: true }).click();
+  await expect(other.getByText('3 recettes', { exact: true })).toBeVisible();
+  await other.getByRole('button', { name: 'Nouvelle recette' }).click();
+  await other.getByLabel('Titre').fill('Riz au lait');
+  await other.getByLabel('Catégorie').fill('Desserts');
+  await other.getByLabel('Ingrédient 1', { exact: true }).fill('100 g riz rond de Camargue');
+  await other.getByLabel('Étapes', { exact: true }).fill('Laissez cuire 25 min.');
+  await other.getByRole('button', { name: 'Enregistrer la recette' }).click();
+  await expect(other.getByRole('heading', { name: 'Riz au lait' })).toBeVisible();
+
+  await page.getByRole('link', { name: 'Recettes', exact: true }).click();
+  await expect(page.getByText('4 recettes', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Chez Les voisins' }).click();
+  await expect(page.getByText('1 recette sur 4')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Riz au lait' })).toBeVisible();
+  await page.getByRole('button', { name: 'Tout afficher' }).click();
+
+  await page.getByRole('link', { name: 'Cake au citron' }).click();
+  await page.getByRole('button', { name: 'Plus d’actions' }).click();
+  await page.getByRole('menuitem', { name: 'Modifier' }).click();
+  await page.getByRole('checkbox', { name: 'Garder pour mon foyer' }).click({ force: true });
+  await page.getByRole('button', { name: 'Enregistrer la recette' }).click();
+  await expect(page.getByRole('heading', { name: 'Cake au citron' })).toBeVisible();
+
+  await other.getByRole('link', { name: 'Recettes', exact: true }).last().click();
+  await expect(other.getByText('3 recettes', { exact: true })).toBeVisible();
+  await expect(other.getByRole('link', { name: 'Cake au citron' })).toHaveCount(0);
+  await other.getByRole('button', { name: 'Ajouter Salade de tomates aux courses' }).click();
+  await other.getByRole('link', { name: 'Quiche aux poireaux' }).click();
+  await expect(other.getByText('Partagée par Chez nous')).toBeVisible();
+  await other.getByRole('button', { name: 'Plus d’actions' }).click();
+  await other.getByRole('menuitem', { name: 'Modifier' }).click();
+  await expect(other.getByRole('checkbox', { name: 'Garder pour mon foyer' })).toHaveCount(0);
+  await other.getByLabel('Titre').fill('Quiche des voisins');
+  await other.getByRole('button', { name: 'Enregistrer la recette' }).click();
+  await expect(other.getByRole('heading', { name: 'Quiche des voisins' })).toBeVisible();
+  await other.getByRole('button', { name: 'Plus d’actions' }).click();
+  await expect(other.getByRole('menuitem', { name: 'Revenir à l’originale' })).toBeVisible();
+  await other.keyboard.press('Escape');
+
+  await page.getByRole('link', { name: 'Recettes', exact: true }).last().click();
+  await expect(page.getByText('4 recettes', { exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Quiche aux poireaux' })).toBeVisible();
+  await page.getByRole('link', { name: 'Foyer' }).click();
+  await page.getByRole('button', { name: 'Ne plus être amis avec Les voisins' }).click();
+  await page.getByRole('button', { name: 'Ne plus être amis', exact: true }).last().click();
+  await expect(page.getByRole('button', { name: 'Ne plus être amis avec Les voisins' })).toHaveCount(0);
+  await page.getByRole('link', { name: 'Recettes', exact: true }).click();
+  await expect(page.getByText('3 recettes', { exact: true })).toBeVisible();
+
+  await other.getByRole('link', { name: 'Recettes', exact: true }).last().click();
+  await expect(other.getByText('2 recettes', { exact: true })).toBeVisible();
+  await expect(other.getByRole('link', { name: 'Quiche des voisins' })).toBeVisible();
+  await other.getByRole('link', { name: 'Courses' }).click();
+  await expect(other.getByRole('heading', { name: 'Rien à acheter pour l’instant' })).toBeVisible();
+});

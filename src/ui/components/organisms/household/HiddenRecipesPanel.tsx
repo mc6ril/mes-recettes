@@ -6,7 +6,10 @@ import Panel from './Panel';
 const HiddenRecipesPanel = () => {
   const { hidden, show } = useHiddenRecipes();
   return hidden.length === 0 ? null : (
-    <Panel title="Recettes masquées" text="Supprimées de votre foyer, toujours dans la base commune.">
+    <Panel
+      title="Recettes masquées"
+      text="Supprimées de votre foyer, toujours dans la base commune ou chez vos amis."
+    >
       <ul className="w-full">
         {hidden.map(({ id, title }) => (
           <li key={id} className="flex min-h-12 items-center justify-between gap-3 border-b">

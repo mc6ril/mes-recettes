@@ -2,6 +2,7 @@ import { useContext, useDeferredValue, useLayoutEffect, useMemo } from 'react';
 import { categoriesOf, filterRecipes, sortRecipes } from '@/core/recettes/filters';
 import { type Browse, BrowseContext, type ListAnchor } from '@/ui/providers/BrowseProvider';
 import { useKitchen } from './useKitchen';
+import { useRecipeOrigins } from './useRecipeOrigins';
 
 export const useBrowse = (): Browse => {
   const browse = useContext(BrowseContext);
@@ -13,16 +14,21 @@ export const useBrowse = (): Browse => {
 
 /** Recettes affichées : la saisie reste fluide, la liste suit dès que possible. */
 export const useVisibleRecipes = () => {
-  const { recipes } = useKitchen();
+  const { recipes, friends } = useKitchen();
+  const origins = useRecipeOrigins();
   const { filters, sort } = useBrowse();
   const deferred = useDeferredValue(filters);
   const month = new Date().getMonth() + 1;
   const visible = useMemo(
-    () => sortRecipes(filterRecipes(recipes, deferred, month), sort),
-    [recipes, deferred, month, sort],
+    () => sortRecipes(filterRecipes(origins.from(deferred.friendId), deferred, month), sort),
+    [origins, deferred, month, sort],
   );
   const categories = useMemo(() => categoriesOf(recipes), [recipes]);
-  return { visible, categories, total: recipes.length };
+  const sharers = useMemo(
+    () => friends.filter(({ id }) => origins.sharedBy(id).length > 0),
+    [friends, origins],
+  );
+  return { visible, categories, sharers, total: recipes.length };
 };
 
 const HOLD_MS = 1000;

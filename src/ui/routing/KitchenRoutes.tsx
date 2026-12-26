@@ -18,6 +18,7 @@ import { paths } from './paths';
 const BasePage = lazy(() => import('@/ui/pages/BasePage'));
 const BaseRecipePage = lazy(() => import('@/ui/pages/BaseRecipePage'));
 const CookPage = lazy(() => import('@/ui/pages/CookPage'));
+const FriendInvitationPage = lazy(() => import('@/ui/pages/FriendInvitationPage'));
 const HouseholdPage = lazy(() => import('@/ui/pages/HouseholdPage'));
 const IngredientsPage = lazy(() => import('@/ui/pages/IngredientsPage'));
 const RecipeFormPage = lazy(() => import('@/ui/pages/RecipeFormPage'));
@@ -58,14 +59,23 @@ const AdminOnly = () => {
   return admin ? <Outlet /> : <Navigate to={paths.household} replace />;
 };
 
-const KitchenRoutes = () => {
-  const { pendingInvitation } = useContainer();
-  const { pathname } = useLocation();
+const usePendingPath = (): string | null => {
+  const { pendingInvitation, pendingFriendInvitation } = useContainer();
   const token = pendingInvitation.pending();
+  if (token) {
+    return paths.join(token);
+  }
+  const friendToken = pendingFriendInvitation.pending();
+  return friendToken ? paths.befriend(friendToken) : null;
+};
+
+const KitchenRoutes = () => {
+  const { pathname } = useLocation();
+  const pendingPath = usePendingPath();
 
   // Lien ouvert avant la connexion : on y revient ; JoinPage l'oublie une fois affichée.
-  if (token && pathname !== paths.join(token)) {
-    return <Navigate to={paths.join(token)} replace />;
+  if (pendingPath && pathname !== pendingPath) {
+    return <Navigate to={pendingPath} replace />;
   }
 
   return (
@@ -73,6 +83,7 @@ const KitchenRoutes = () => {
       <Routes>
         <Route path={paths.join(':token')} element={<JoinPage />} />
         <Route element={<Home />}>
+          <Route path={paths.befriend(':token')} element={<FriendInvitationPage />} />
           <Route path={paths.cook(':id')} element={<CookPage />} />
           <Route element={<Shell />}>
             <Route path={paths.recipes} element={<RecipesPage />} />

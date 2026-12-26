@@ -38,4 +38,9 @@ export class RecipeOrigins implements RecipeOriginsInterface {
   sharedBy(friendId: string): Recipe[] {
     return this.#recipes.filter(({ id }) => this.friendOf(id)?.householdId === friendId);
   }
+
+  from(friendId: string | null): Recipe[] {
+    const shared = friendId === null ? [] : this.sharedBy(friendId);
+    return shared.length > 0 ? shared : this.#recipes;
+  }
 }

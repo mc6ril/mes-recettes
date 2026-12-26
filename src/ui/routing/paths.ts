@@ -10,7 +10,10 @@ export const paths = {
   base: '/foyer/base',
   editBase: (id: string) => `/foyer/base/${id}/modifier`,
   join: (token: string) => `/rejoindre/${token}`,
+  befriend: (token: string) => `/amis/${token}`,
   signIn: '/connexion',
   signUp: '/inscription',
   forgotPassword: '/mot-de-passe',
 };
+
+export const linkTo = (path: string): string => `${window.location.origin}/#${path}`;

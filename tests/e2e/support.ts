@@ -53,8 +53,8 @@ export const signIn = async (page: Page, email: string) => {
   await page.getByRole('button', { name: 'Se connecter' }).click();
 };
 
-export const createHousehold = async (page: Page) => {
-  await page.getByLabel('Nom du foyer').fill('Chez nous');
+export const createHousehold = async (page: Page, name = 'Chez nous') => {
+  await page.getByLabel('Nom du foyer').fill(name);
   await page.getByRole('button', { name: 'Créer le foyer' }).click();
 };
 

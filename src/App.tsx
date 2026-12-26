@@ -23,7 +23,8 @@ const SignedOutRoutes = () => (
     <Route path={paths.signIn} element={<SignInPage />} />
     <Route path={paths.signUp} element={<SignUpPage />} />
     <Route path={paths.forgotPassword} element={<ForgotPasswordPage />} />
-    <Route path={paths.join(':token')} element={<RememberInvitation />} />
+    <Route path={paths.join(':token')} element={<RememberInvitation kind="pendingInvitation" />} />
+    <Route path={paths.befriend(':token')} element={<RememberInvitation kind="pendingFriendInvitation" />} />
     <Route path="*" element={<Navigate to={paths.signIn} replace />} />
   </Routes>
 );
