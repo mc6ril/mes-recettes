@@ -1,3 +1,4 @@
+import type { Friend } from '@/core/amis/interface';
 import type { Ingredient, IngredientLine, Recipe } from '@/core/recettes/model';
 
 export const ingredient = (overrides: Partial<Ingredient> = {}): Ingredient => ({
@@ -44,5 +45,16 @@ export const recipe = (overrides: Partial<Recipe> = {}): Recipe => ({
   lastCooked: null,
   cookedOn: [],
   history: [],
+  keepPrivate: false,
+  copiedFrom: null,
+  ...overrides,
+});
+
+export const friend = (overrides: Partial<Friend> = {}): Friend => ({
+  id: 'voisins',
+  name: 'Les voisins',
+  recipes: [],
+  awaiting: false,
+  invitation: 'lien-voisins',
   ...overrides,
 });

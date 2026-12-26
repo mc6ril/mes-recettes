@@ -16,7 +16,12 @@ export class BaseMatch implements BaseMatchInterface {
   }
 
   #comparable(recipe: Recipe) {
-    const { history: _history, ...content } = new RecipeParts(recipe).content;
+    const {
+      history: _history,
+      keepPrivate: _keepPrivate,
+      copiedFrom: _copiedFrom,
+      ...content
+    } = new RecipeParts(recipe).content;
     return content;
   }
 }

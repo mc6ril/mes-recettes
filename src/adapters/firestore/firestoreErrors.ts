@@ -8,7 +8,7 @@ const CODES: Record<string, AppErrorCode> = {
   'resource-exhausted': 'sync-quota-exceeded',
 };
 
-const codeOf = (error: unknown): string =>
+export const codeOf = (error: unknown): string =>
   typeof error === 'object' && error !== null && 'code' in error ? String(error.code) : '';
 
 /** Traduit une erreur Firestore en code typé ; le détail technique n'est pas exposé. */

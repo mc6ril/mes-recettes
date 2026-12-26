@@ -1,3 +1,4 @@
+import type { FriendRecipe } from '../amis/interface';
 import type { Notebook } from '../carnet/interface';
 import type { Recipe } from '../recettes/model';
 import type { Result } from '../shared/errors';
@@ -14,7 +15,10 @@ export type RecipeCollection = {
   base: Recipe[];
   ownIds: string[];
   hiddenIds: string[];
+  friendRecipes: FriendRecipe[];
 };
+
+export type HouseholdShelves = Pick<RecipeCollection, 'recipes' | 'base' | 'ownIds'>;
 
 export interface RecipeBookInterface {
   readonly collection: RecipeCollection;

@@ -17,8 +17,8 @@ it('accorde les portions', () => {
 });
 
 it('résume un import sans parler de ce qui n’a pas eu lieu', () => {
-  expect(importedLabel({ added: 3, updated: 0, skipped: 0 })).toBe('3 recettes importées.');
-  expect(importedLabel({ added: 0, updated: 40, skipped: 1 })).toBe(
+  expect(importedLabel({ added: 3, updated: 0, skipped: 0, unshared: 0 })).toBe('3 recettes importées.');
+  expect(importedLabel({ added: 0, updated: 40, skipped: 1, unshared: 0 })).toBe(
     '40 recettes mises à jour, 1 recette inchangée.',
   );
 });

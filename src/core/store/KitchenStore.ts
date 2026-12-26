@@ -1,4 +1,5 @@
-import type { BaseRepositoryInterface, RecipeCollection } from '../base/interface';
+import type { Friend, FriendGatewayInterface } from '../amis/interface';
+import type { BaseRepositoryInterface, RecipeCollection, RecipeSources } from '../base/interface';
 import { RecipeBook } from '../base/RecipeBook';
 import type { ShoppingRepositoryInterface } from '../courses/interface';
 import type { ShoppingData } from '../courses/model';
@@ -13,6 +14,8 @@ export type KitchenState = RecipeCollection & {
   status: KitchenStatus;
   household: Household | null;
   shopping: ShoppingData;
+  friends: Friend[];
+  friendsError: AppError | null;
   admin: boolean | null;
   error: AppError | null;
 };
@@ -22,6 +25,7 @@ type KitchenPorts = {
   recipes: RecipeRepositoryInterface;
   shopping: ShoppingRepositoryInterface;
   base: Pick<BaseRepositoryInterface, 'isAdmin'>;
+  friends: Pick<FriendGatewayInterface, 'watch'>;
 };
 
 const NO_SHOPPING: ShoppingData = { selection: [], extras: [], checks: [] };
@@ -33,7 +37,10 @@ const INITIAL: KitchenState = {
   base: [],
   ownIds: [],
   hiddenIds: [],
+  friendRecipes: [],
   shopping: NO_SHOPPING,
+  friends: [],
+  friendsError: null,
   admin: null,
   error: null,
 };
@@ -45,6 +52,7 @@ export class KitchenStore {
   #state = INITIAL;
   #userId: string | null = null;
   #admin: boolean | null = null;
+  #sources: RecipeSources | null = null;
   #loaded = { recipes: false, shopping: false };
   #closeHousehold: (() => void) | null = null;
   #closeData: (() => void)[] = [];
@@ -89,6 +97,7 @@ export class KitchenStore {
   #stopData() {
     this.#closeData.forEach((close) => close());
     this.#closeData = [];
+    this.#sources = null;
     this.#loaded = { recipes: false, shopping: false };
   }
 
@@ -108,7 +117,10 @@ export class KitchenStore {
     this.#closeData = [
       this.#ports.recipes.watch(
         household.id,
-        (sources) => this.#receive('recipes', new RecipeBook(sources).collection),
+        (sources) => {
+          this.#sources = sources;
+          this.#receive('recipes', new RecipeBook(sources, this.#state.friends).collection);
+        },
         this.#onError,
       ),
       this.#ports.shopping.watch(
@@ -116,7 +128,15 @@ export class KitchenStore {
         (shopping) => this.#receive('shopping', { shopping }),
         this.#onError,
       ),
+      this.#ports.friends.watch(household.id, this.#onFriends, (friendsError) =>
+        this.#set({ ...this.#state, friendsError }),
+      ),
     ];
+  };
+
+  #onFriends = (friends: Friend[]) => {
+    const collection = this.#sources ? new RecipeBook(this.#sources, friends).collection : {};
+    this.#set({ ...this.#state, ...collection, friends, friendsError: null });
   };
 
   #receive(part: 'recipes' | 'shopping', data: Partial<KitchenState>) {

@@ -31,6 +31,12 @@ Décisions prises en conversation. Elles s'appliquent au chantier en cours, pas 
 - Notes et dates de cuisson enregistrées à part de la recette : noter une cuisson ne doit pas créer de copie. La base n'en contient aucune, ni historique.
 - Une seule personne modifie la base, l'administrateur : une erreur s'y verrait chez tous.
 - La base se gère sur sa propre page, jamais depuis la fiche d'une recette : la fiche montre la version du foyer, on ne savait plus laquelle on publiait ou retirait. Une version du foyer ne remplace donc plus une originale ; on corrige l'originale.
-- Nouvelle recette privée par défaut, partagée par un geste explicite : un brouillon ou une recette de famille ne s'expose pas par oubli.
+- Une recette créée ou importée est visible des foyers amis, sauf case « Garder pour mon foyer » : on devient amis pour partager, un geste par recette l'aurait fait oublier. Remplace « Nouvelle recette privée par défaut ».
 - « J'aime » plus tard, un par personne : à deux ou trois foyers, un classement ne dit rien.
 - À l'ouverture, on ne demande au serveur que les recettes changées depuis la dernière fois ; le reste vient de l'appareil. Après une demi-heure d'absence, Firebase refacture sinon toute la liste. Une suppression laisse donc une marque, pour que les autres appareils la voient.
+- Foyers amis par lien, à la place d'un partage public : on sait qui lit nos recettes, et rien n'est à modérer.
+- Un document par ami, déposé chez le lecteur, avec toutes ses recettes : une lecture par ami à l'ouverture, au lieu d'une par recette. L'existence du document fait l'amitié ; aucune liste à tenir ailleurs.
+- Le document d'un ami s'arrête à 900 Ko, environ 230 recettes : Firestore refuse au-delà de 1 Mio. La suivante reste chez nous et l'app le dit.
+- Les recettes d'amis ne retardent jamais les nôtres, et leur échec ne bloque rien.
+- Un lien d'ami ne nomme personne, ni celui qui invite ni celui qui accepte : seuls les foyers se connaissent.
+- La copie d'une recette d'ami ne va ni aux autres amis ni dans la base commune : elle ne nous a été montrée qu'à nous.

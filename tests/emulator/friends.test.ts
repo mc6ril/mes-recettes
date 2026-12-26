@@ -1,0 +1,190 @@
+import { readFileSync } from 'node:fs';
+import { initializeTestEnvironment, type RulesTestEnvironment } from '@firebase/rules-unit-testing';
+import {
+  doc,
+  type Firestore,
+  getDoc,
+  memoryLocalCache,
+  memoryLruGarbageCollector,
+  setDoc,
+  updateDoc,
+} from 'firebase/firestore';
+import { FirestoreFriends } from '@/adapters/firestore/FirestoreFriends';
+import { FirestoreHouseholds } from '@/adapters/firestore/FirestoreHouseholds';
+import { SyncMonitor } from '@/adapters/firestore/SyncMonitor';
+import type { Friend, SharingHousehold } from '@/core/amis/interface';
+import { SharedRecipes } from '@/core/amis/SharedRecipes';
+import type { Recipe } from '@/core/recettes/model';
+import type { AppError } from '@/core/shared/errors';
+import { recipe } from '../support/fixtures';
+
+const TOKEN = 'k3Jd9xQ2mZ7vN4pL8sT1wY6bR0cF5hGa';
+
+let env: RulesTestEnvironment;
+
+const device = (uid: string) => {
+  const settings = {
+    merge: true,
+    localCache: memoryLocalCache({ garbageCollector: memoryLruGarbageCollector() }),
+  };
+  const db = env
+    .authenticatedContext(uid, { email_verified: true })
+    .firestore(settings) as unknown as Firestore;
+  const monitor = new SyncMonitor();
+  const friends = new FirestoreFriends(() => db, monitor);
+  return { db, monitor, friends, households: new FirestoreHouseholds(() => db) };
+};
+
+const contentsOf = (recipes: Recipe[]) =>
+  new SharedRecipes({ recipes, base: [], ownIds: recipes.map(({ id }) => id) }).contents;
+
+const sharing = (id: string, recipes: Recipe[]): SharingHousehold => ({
+  id,
+  name: id,
+  contents: contentsOf(recipes),
+});
+
+const follow = ({ friends }: ReturnType<typeof device>, householdId: string) => {
+  const seen: { friends: Friend[] | null; error: AppError | null } = { friends: null, error: null };
+  const stop = friends.watch(
+    householdId,
+    (next) => {
+      seen.friends = next;
+    },
+    (error) => {
+      seen.error = error;
+    },
+  );
+  return { seen, stop };
+};
+
+beforeAll(async () => {
+  env = await initializeTestEnvironment({
+    projectId: 'demo-recettes',
+    firestore: { rules: readFileSync('firestore.rules', 'utf8') },
+  });
+});
+beforeEach(() => env.clearFirestore());
+afterAll(() => env.cleanup());
+
+const invited = async () => {
+  const [anne, carla] = [device('anne'), device('carla')];
+  await anne.households.create({
+    id: 'nord',
+    name: 'nord',
+    ownerId: 'anne',
+    memberIds: ['anne'],
+    memberNames: { anne: 'Anne' },
+  });
+  await carla.households.create({
+    id: 'sud',
+    name: 'sud',
+    ownerId: 'carla',
+    memberIds: ['carla'],
+    memberNames: { carla: 'Carla' },
+  });
+  expect(
+    await anne.friends.createInvitation({
+      token: TOKEN,
+      householdId: 'nord',
+      householdName: 'nord',
+      expiresAt: new Date(Date.now() + 3600_000).toISOString(),
+    }),
+  ).toMatchObject({ ok: true });
+  const read = await carla.friends.readInvitation(TOKEN);
+  if (!read.ok || !read.value) {
+    throw new Error('invitation illisible');
+  }
+  return { anne, carla, invitation: read.value };
+};
+
+const soup = recipe({ id: 'soupe', title: 'Soupe' });
+const pie = recipe({ id: 'tarte.aux prunes', title: 'Tarte' });
+
+it('deux foyers deviennent amis, échangent leurs recettes, puis se séparent', async () => {
+  const { anne, carla, invitation } = await invited();
+  const [north, south] = [follow(anne, 'nord'), follow(carla, 'sud')];
+  expect(invitation).toMatchObject({ householdId: 'nord', householdName: 'nord', usedBy: null });
+  expect(await carla.friends.accept(invitation, sharing('sud', [soup]))).toMatchObject({ ok: true });
+  await vi.waitFor(() =>
+    expect(north.seen.friends).toEqual([
+      { id: 'sud', name: 'sud', recipes: [soup], awaiting: true, invitation: TOKEN },
+    ]),
+  );
+  expect(south.seen.friends).toMatchObject([{ id: 'nord', recipes: [], awaiting: false }]);
+
+  anne.friends.answer('sud', sharing('nord', [pie]));
+  anne.friends.answer('sud', sharing('nord', [pie]));
+  await vi.waitFor(() => expect(south.seen.friends?.[0]?.recipes).toEqual([pie]));
+  await vi.waitFor(() => expect(north.seen.friends?.[0]?.awaiting).toBe(false));
+
+  const changed = { ...pie, title: 'Tarte aux prunes' };
+  const cake = recipe({ id: 'cake' });
+  anne.friends.send('sud', 'nord', contentsOf([changed, cake]));
+  await vi.waitFor(() => expect(south.seen.friends?.[0]?.recipes).toEqual([changed, cake]));
+  anne.friends.send('sud', 'nord', new Map([['cake', null]]));
+  await vi.waitFor(() => expect(south.seen.friends?.[0]?.recipes).toEqual([changed]));
+
+  expect(await carla.friends.end('sud', 'nord')).toMatchObject({ ok: true });
+  await vi.waitFor(() => expect([north.seen.friends, south.seen.friends]).toEqual([[], []]));
+  anne.friends.send('sud', 'nord', contentsOf([cake]));
+  await anne.monitor.flush(5000);
+  expect(anne.monitor.getSnapshot()).toMatchObject({ pending: 0, error: null });
+  north.stop();
+  south.stop();
+});
+
+it('un lien ne sert qu’une fois', async () => {
+  const { carla, invitation } = await invited();
+  await carla.friends.accept(invitation, sharing('sud', []));
+  expect(await carla.friends.readInvitation(TOKEN)).toMatchObject({ value: { usedBy: 'sud' } });
+  expect(await carla.friends.accept(invitation, sharing('sud', []))).toMatchObject({
+    error: { code: 'invitation-used' },
+  });
+  expect(await carla.friends.readInvitation('inconnu')).toEqual({ ok: true, value: null });
+});
+
+it('tient au plafond de taille, et une recette illisible n’empêche pas les autres', async () => {
+  const { anne, carla, invitation } = await invited();
+  const many = Array.from({ length: 260 }, (_, index) =>
+    recipe({ id: `r${String(index).padStart(3, '0')}`, steps: ['é'.repeat(1700)] }),
+  );
+  const contents = contentsOf(many);
+  expect(contents.size).toBeLessThan(260);
+  expect(await carla.friends.accept(invitation, sharing('sud', []))).toMatchObject({ ok: true });
+  anne.friends.answer('sud', { id: 'nord', name: 'nord', contents });
+  expect(await anne.monitor.flush(10_000)).toMatchObject({ ok: true });
+  expect(anne.monitor.getSnapshot().error).toBeNull();
+  await updateDoc(doc(anne.db, 'households/sud/friends/nord'), 'recipes.pirate', '{"id":"pirate"}');
+  const south = follow(carla, 'sud');
+  await vi.waitFor(() => expect(south.seen.friends?.[0]?.recipes).toHaveLength(contents.size));
+  south.stop();
+});
+
+it('annonce un refus au lieu de se taire', async () => {
+  const { carla } = await invited();
+  const { seen, stop } = follow(carla, 'nord');
+  await vi.waitFor(() => expect(seen.error).toEqual({ code: 'sync-permission-denied' }));
+  stop();
+});
+
+it('la base n’est pas touchée par une réponse à une amitié terminée', async () => {
+  const { anne } = await invited();
+  await env.withSecurityRulesDisabled((context) =>
+    setDoc(doc(context.firestore() as unknown as Firestore, 'households/nord/friends/sud'), {
+      name: 'sud',
+      recipes: {},
+      awaiting: true,
+      invitation: TOKEN,
+    }),
+  );
+  anne.friends.answer('sud', sharing('nord', [soup]));
+  await anne.monitor.flush(5000);
+  expect(anne.monitor.getSnapshot().error).toBeNull();
+  await env.withSecurityRulesDisabled(async (context) => {
+    const answered = await getDoc(
+      doc(context.firestore() as unknown as Firestore, 'households/sud/friends/nord'),
+    );
+    expect(answered.exists()).toBe(false);
+  });
+});

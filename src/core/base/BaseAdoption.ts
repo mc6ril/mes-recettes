@@ -1,11 +1,11 @@
 import type { Recipe } from '../recettes/model';
 import { BaseMatch } from './BaseMatch';
-import type { BaseAdoptionInterface, RecipeCollection } from './interface';
+import type { BaseAdoptionInterface, HouseholdShelves } from './interface';
 
 export class BaseAdoption implements BaseAdoptionInterface {
-  readonly #collection: RecipeCollection;
+  readonly #collection: HouseholdShelves;
 
-  constructor(collection: RecipeCollection) {
+  constructor(collection: HouseholdShelves) {
     this.#collection = collection;
   }
 

@@ -3,6 +3,7 @@ export type Check = (value: unknown) => boolean;
 export const text: Check = (value) => typeof value === 'string';
 export const filled: Check = (value) => typeof value === 'string' && value.trim() !== '';
 export const number: Check = (value) => typeof value === 'number';
+export const flag: Check = (value) => typeof value === 'boolean';
 export const orNull =
   (check: Check): Check =>
   (value) =>

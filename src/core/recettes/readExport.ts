@@ -2,6 +2,7 @@ import {
   anyOf,
   type Check,
   filled,
+  flag,
   listOf,
   number,
   oneOf,
@@ -63,9 +64,11 @@ const isRecipeShape = shape({
   lastCooked: orNull(text),
   cookedOn: listOf(text),
   history: optional(listOf(shape(EDIT))),
+  keepPrivate: optional(flag),
+  copiedFrom: optional(orNull(text)),
 } satisfies Record<keyof Recipe, Check>);
 
-const isRecipe = (value: unknown): value is StoredRecipe => isRecipeShape(value);
+export const isRecipe = (value: unknown): value is StoredRecipe => isRecipeShape(value);
 
 export const isExport = (value: unknown): value is { version: unknown; recipes: unknown } =>
   shape({ format: oneOf(EXPORT_FORMAT) })(value);
