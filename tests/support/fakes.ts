@@ -1,6 +1,6 @@
 import type { AuthGatewayInterface, AuthListener } from '@/core/auth/interface';
 import type { AuthUser } from '@/core/auth/model';
-import type { BaseRepositoryInterface, RecipeCollection } from '@/core/base/interface';
+import type { BaseRepositoryInterface, RecipeSources } from '@/core/base/interface';
 import type { ShoppingRepositoryInterface } from '@/core/courses/interface';
 import type { ShoppingData } from '@/core/courses/model';
 import type { HouseholdGatewayInterface } from '@/core/foyer/interface';
@@ -83,7 +83,7 @@ const watcher = <T>() => {
 };
 
 export const fakeRecipes = () => {
-  const { watches, watch } = watcher<RecipeCollection>();
+  const { watches, watch } = watcher<RecipeSources>();
   const calls: unknown[][] = [];
   const repository: RecipeRepositoryInterface = {
     watch,
@@ -128,11 +128,11 @@ export const fakeRecipes = () => {
   return { watches, calls, repository };
 };
 
-export const shelves = (recipes: Recipe[], overrides: Partial<RecipeCollection> = {}): RecipeCollection => ({
-  recipes,
+export const sources = (own: Recipe[], overrides: Partial<RecipeSources> = {}): RecipeSources => ({
   base: [],
-  ownIds: recipes.map(({ id }) => id),
-  hiddenIds: [],
+  own,
+  removedIds: [],
+  notebooks: new Map(),
   ...overrides,
 });
 

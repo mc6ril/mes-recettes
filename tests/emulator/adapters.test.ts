@@ -16,9 +16,11 @@ import { FirestoreShopping } from '@/adapters/firestore/FirestoreShopping';
 import { SyncMonitor } from '@/adapters/firestore/SyncMonitor';
 import { BrowserSyncMarks } from '@/adapters/storage/BrowserSyncMarks';
 import type { RecipeCollection } from '@/core/base/interface';
+import { RecipeBook } from '@/core/base/RecipeBook';
 import type { ShoppingData } from '@/core/courses/model';
 import type { Household } from '@/core/foyer/model';
 import type { Recipe } from '@/core/recettes/model';
+import type { AppError } from '@/core/shared/errors';
 import { household, recipe } from '../support/fixturesFirestore';
 
 const TOKEN = 'k3Jd9xQ2mZ7vN4pL8sT1wY6bR0cF5hGa';
@@ -60,6 +62,13 @@ const latest = <T>() => {
   let value: T | undefined;
   return { set: (next: T) => (value = next), get: () => value };
 };
+
+/** Ce qu'affiche un foyer, assemblé comme dans KitchenStore. */
+const watchBook = (
+  recipes: FirestoreRecipes,
+  onChange: (collection: RecipeCollection) => void,
+  onError: (error: AppError) => void,
+) => recipes.watch('foyer', (sources) => onChange(new RecipeBook(sources).collection), onError);
 
 const unexpected = (error: unknown) => {
   throw new Error(JSON.stringify(error));
@@ -117,8 +126,8 @@ it('n’annonce un foyer qu’une fois connu du serveur : ses données s’ouvre
     (found) => {
       if (found && !opened) {
         opened = true;
-        anne.recipes.watch(
-          found.id,
+        watchBook(
+          anne.recipes,
           ({ recipes: all }) => recipes.set(all),
           (error) => errors.push(error),
         );
@@ -138,7 +147,7 @@ it('partage recettes et courses en temps réel entre deux appareils', async () =
   const recipes = latest<Recipe[]>();
   const shopping = latest<ShoppingData>();
   const stops = [
-    bruno.recipes.watch('foyer', ({ recipes: all }) => recipes.set(all), unexpected),
+    watchBook(bruno.recipes, ({ recipes: all }) => recipes.set(all), unexpected),
     bruno.shopping.watch('foyer', shopping.set, unexpected),
   ];
   await vi.waitFor(() => expect(shopping.get()).toEqual({ selection: [], extras: [], checks: [] }));
@@ -189,7 +198,7 @@ it('traduit un refus des règles et le signale', async () => {
   await createShared();
   const carla = device('carla');
   const errors = latest<{ code: string }>();
-  const stop = carla.recipes.watch('foyer', () => {}, errors.set);
+  const stop = watchBook(carla.recipes, () => {}, errors.set);
   await vi.waitFor(() => expect(errors.get()).toEqual({ code: 'sync-permission-denied' }));
   carla.recipes.setFreeNote('foyer', 'cake', 'x');
   await vi.waitFor(() =>
@@ -209,7 +218,7 @@ describe('lecture des seuls changements', () => {
 
   const read = async (recipes: FirestoreRecipes, expected: string[]) => {
     const seen = latest<Recipe[]>();
-    const stop = recipes.watch('foyer', ({ recipes: all }) => seen.set(all), unexpected);
+    const stop = watchBook(recipes, ({ recipes: all }) => seen.set(all), unexpected);
     await vi.waitFor(() => expect(titles(seen.get())).toEqual(expected));
     return { seen, stop };
   };
@@ -332,7 +341,7 @@ describe('lecture des seuls changements', () => {
     const cake = recipe({ id: 'cake' });
     anne.recipes.save('foyer', cake);
     const seen = latest<Recipe[]>();
-    const stop = bruno.recipes.watch('foyer', ({ recipes: all }) => seen.set(all), unexpected);
+    const stop = watchBook(bruno.recipes, ({ recipes: all }) => seen.set(all), unexpected);
     await vi.waitFor(() => expect(seen.get()).toEqual([cake]));
     stop();
   });
@@ -355,7 +364,7 @@ describe('base commune', () => {
     expect(await anne.base.publish([a], () => {})).toMatchObject({ ok: false });
 
     const seen = latest<RecipeCollection>();
-    const stop = anne.recipes.watch('foyer', seen.set, unexpected);
+    const stop = watchBook(anne.recipes, seen.set, unexpected);
     await vi.waitFor(() => expect(seen.get()).toMatchObject({ recipes: [a, b], ownIds: [] }));
 
     anne.recipes.save('foyer', { ...a, title: 'A maison' });

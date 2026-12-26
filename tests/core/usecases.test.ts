@@ -12,7 +12,7 @@ import {
   fakeRecipes,
   fakeShopping,
   household,
-  shelves,
+  sources,
   user,
 } from '../support/fakes';
 import { ingredient, recipe } from '../support/fixtures';
@@ -34,15 +34,12 @@ const setup = (ready = true, base: Recipe[] = [], ownIds = ['cake', 'libre'], fr
   if (ready) {
     households.watches[0]?.emit(household());
     recipes.watches[0]?.emit(
-      shelves(
+      sources(
         [
           recipe({ id: 'cake', title: 'Cake', servings: 6, freeNote }),
           recipe({ id: 'libre', servings: null }),
-        ],
-        {
-          base,
-          ownIds,
-        },
+        ].filter(({ id }) => ownIds.includes(id)),
+        { base },
       ),
     );
     shopping.watches[0]?.emit({
