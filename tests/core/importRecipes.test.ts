@@ -129,7 +129,12 @@ describe('exportRecipes', () => {
 
   it('relit une sauvegarde faite avant les variantes structurées', () => {
     const { variant: _variant, ...stored } = line();
-    const { history: _history, ...withoutHistory } = recipe();
+    const {
+      history: _history,
+      keepPrivate: _keepPrivate,
+      copiedFrom: _copiedFrom,
+      ...withoutHistory
+    } = recipe();
     const old = { ...withoutHistory, ingredients: [{ ...stored, adaptation: { kind: 'remove', text: '' } }] };
     expect(parseRecipeFile(JSON.stringify({ format: 'mes-recettes', version: 1, recipes: [old] }))).toEqual({
       ok: true,

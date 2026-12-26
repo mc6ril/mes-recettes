@@ -1,6 +1,14 @@
 import { KitchenStore } from '@/core/store/KitchenStore';
-import { fakeBase, fakeHouseholds, fakeRecipes, fakeShopping, household, sources } from '../support/fakes';
-import { recipe } from '../support/fixtures';
+import {
+  fakeBase,
+  fakeFriends,
+  fakeHouseholds,
+  fakeRecipes,
+  fakeShopping,
+  household,
+  sources,
+} from '../support/fakes';
+import { friend, recipe } from '../support/fixtures';
 
 const EMPTY = { selection: [], extras: [], checks: [] };
 
@@ -8,13 +16,15 @@ const setup = (admin = false) => {
   const households = fakeHouseholds();
   const recipes = fakeRecipes();
   const shopping = fakeShopping();
+  const friends = fakeFriends();
   const store = new KitchenStore({
     households: households.gateway,
     recipes: recipes.repository,
     shopping: shopping.repository,
     base: fakeBase(admin).repository,
+    friends: friends.gateway,
   });
-  return { households, recipes, shopping, store };
+  return { households, recipes, shopping, friends, store };
 };
 
 describe('KitchenStore', () => {
@@ -52,6 +62,59 @@ describe('KitchenStore', () => {
       ownIds: ['b'],
       hiddenIds: ['c'],
     });
+  });
+
+  const opened = () => {
+    const kitchen = setup();
+    kitchen.store.open('jean');
+    kitchen.households.watches[0]?.emit(household());
+    return kitchen;
+  };
+
+  it('s’ouvre sans attendre les amis, puis ajoute leurs recettes', () => {
+    const { recipes, shopping, friends, store } = opened();
+    expect(friends.watches[0]?.householdId).toBe('foyer');
+    recipes.watches[0]?.emit(sources([recipe()]));
+    shopping.watches[0]?.emit(EMPTY);
+    expect(store.getSnapshot()).toMatchObject({ status: 'ready', recipes: [{ id: 'recette' }] });
+    friends.watches[0]?.emit([friend({ recipes: [recipe({ id: 'ami' })] })]);
+    expect(store.getSnapshot()).toMatchObject({
+      status: 'ready',
+      recipes: [{ id: 'recette' }, { id: 'ami' }],
+      friends: [{ id: 'voisins' }],
+    });
+  });
+
+  it('des amis arrivés les premiers ne rendent pas le foyer prêt', () => {
+    const { recipes, shopping, friends, store } = opened();
+    friends.watches[0]?.emit([friend({ recipes: [recipe({ id: 'ami' })] })]);
+    expect(store.getSnapshot()).toMatchObject({ status: 'loading', recipes: [] });
+    recipes.watches[0]?.emit(sources([]));
+    shopping.watches[0]?.emit(EMPTY);
+    expect(store.getSnapshot()).toMatchObject({ status: 'ready', recipes: [{ id: 'ami' }] });
+  });
+
+  it('l’échec des amis laisse nos recettes affichées', () => {
+    const { recipes, shopping, friends, store } = opened();
+    recipes.watches[0]?.emit(sources([recipe()]));
+    shopping.watches[0]?.emit(EMPTY);
+    friends.watches[0]?.fail({ code: 'sync-quota-exceeded' });
+    expect(store.getSnapshot()).toMatchObject({
+      status: 'ready',
+      error: null,
+      friendsError: { code: 'sync-quota-exceeded' },
+      recipes: [{ id: 'recette' }],
+    });
+  });
+
+  it('oublie les amis en changeant de foyer', () => {
+    const { households, recipes, shopping, friends, store } = opened();
+    friends.watches[0]?.emit([friend({ recipes: [recipe({ id: 'ami' })] })]);
+    households.watches[0]?.emit(household({ id: 'autre' }));
+    expect(friends.watches[0]?.closed).toBe(true);
+    recipes.watches[1]?.emit(sources([]));
+    shopping.watches[1]?.emit(EMPTY);
+    expect(store.getSnapshot()).toMatchObject({ status: 'ready', recipes: [], friends: [] });
   });
 
   it('propose de créer un foyer quand il n’y en a pas', () => {

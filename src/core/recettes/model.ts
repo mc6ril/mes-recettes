@@ -74,6 +74,8 @@ export type Recipe = {
   lastCooked: string | null;
   cookedOn: string[];
   history: RecipeEdit[];
+  keepPrivate: boolean;
+  copiedFrom: string | null;
 };
 
 /** Nombre de notes d'une fiche, toutes sources confondues. */

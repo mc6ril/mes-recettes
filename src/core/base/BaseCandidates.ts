@@ -1,16 +1,17 @@
 import type { Recipe } from '../recettes/model';
-import type { BaseCandidatesInterface, RecipeCollection } from './interface';
+import type { BaseCandidatesInterface, HouseholdShelves } from './interface';
 
 export class BaseCandidates implements BaseCandidatesInterface {
-  readonly #collection: RecipeCollection;
+  readonly #collection: HouseholdShelves;
 
-  constructor(collection: RecipeCollection) {
+  constructor(collection: HouseholdShelves) {
     this.#collection = collection;
   }
 
   get recipes(): Recipe[] {
-    const { base, recipes } = this.#collection;
+    const { base, recipes, ownIds } = this.#collection;
     const shared = new Set(base.map(({ id }) => id));
-    return recipes.filter(({ id }) => !shared.has(id));
+    const own = new Set(ownIds);
+    return recipes.filter(({ id, copiedFrom }) => own.has(id) && !shared.has(id) && copiedFrom === null);
   }
 }

@@ -1,3 +1,4 @@
+import type { Friend, FriendGatewayInterface, FriendInvitation } from '@/core/amis/interface';
 import type { AuthGatewayInterface, AuthListener } from '@/core/auth/interface';
 import type { AuthUser } from '@/core/auth/model';
 import type { BaseRepositoryInterface, RecipeSources } from '@/core/base/interface';
@@ -192,6 +193,37 @@ export const fakeHouseholds = () => {
     readInvitation: async (token) => ok(invitations.get(token) ?? null),
     acceptInvitation: record('acceptInvitation'),
     removeMember: record('removeMember'),
+  };
+  return { watches, calls, invitations, gateway };
+};
+
+export const fakeFriends = () => {
+  const { watches, watch } = watcher<Friend[]>();
+  const calls: unknown[][] = [];
+  const invitations = new Map<string, FriendInvitation>();
+  const gateway: FriendGatewayInterface = {
+    watch,
+    createInvitation: async (...args) => {
+      calls.push(['createInvitation', ...args]);
+      return ok(undefined);
+    },
+    readInvitation: async (token) => ok(invitations.get(token) ?? null),
+    accept: async (...args) => {
+      calls.push(['accept', ...args]);
+      return ok(undefined);
+    },
+    answer: (...args) => {
+      calls.push(['answer', ...args]);
+      return ok(undefined);
+    },
+    send: (...args) => {
+      calls.push(['send', ...args]);
+      return ok(undefined);
+    },
+    end: async (...args) => {
+      calls.push(['end', ...args]);
+      return ok(undefined);
+    },
   };
   return { watches, calls, invitations, gateway };
 };

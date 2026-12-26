@@ -1,3 +1,4 @@
+import { FriendUseCases } from '@/core/amis/FriendUseCases';
 import { exportRecipes } from '@/core/recettes/exportRecipes';
 import { emptyForm, newRow, toForm } from '@/core/recettes/form';
 import type { Recipe } from '@/core/recettes/model';
@@ -8,6 +9,7 @@ import { createRecipeUseCases } from '@/core/usecases/recipes';
 import { createShoppingUseCases } from '@/core/usecases/shopping';
 import {
   fakeBase,
+  fakeFriends,
   fakeHouseholds,
   fakeRecipes,
   fakeShopping,
@@ -15,7 +17,7 @@ import {
   sources,
   user,
 } from '../support/fakes';
-import { ingredient, recipe } from '../support/fixtures';
+import { friend, ingredient, recipe } from '../support/fixtures';
 
 const NOW = new Date(2026, 11, 23, 12);
 
@@ -24,11 +26,13 @@ const setup = (ready = true, base: Recipe[] = [], ownIds = ['cake', 'libre'], fr
   const recipes = fakeRecipes();
   const shopping = fakeShopping();
   const shared = fakeBase();
+  const friends = fakeFriends();
   const store = new KitchenStore({
     households: households.gateway,
     recipes: recipes.repository,
     shopping: shopping.repository,
     base: shared.repository,
+    friends: friends.gateway,
   });
   store.open('jean');
   if (ready) {
@@ -49,6 +53,7 @@ const setup = (ready = true, base: Recipe[] = [], ownIds = ['cake', 'libre'], fr
     });
   }
   const now = () => NOW;
+  const sharing = new FriendUseCases({ store, friends: friends.gateway, newToken: () => 'jeton', now });
   const files: { name: string; content: string }[] = [];
   return {
     households,
@@ -56,7 +61,8 @@ const setup = (ready = true, base: Recipe[] = [], ownIds = ['cake', 'libre'], fr
     shopping,
     files,
     shared,
-    base: createBaseUseCases({ store, base: shared.repository }),
+    friends,
+    base: createBaseUseCases({ store, base: shared.repository, sharing }),
     recipe: createRecipeUseCases({
       store,
       recipes: recipes.repository,
@@ -65,6 +71,7 @@ const setup = (ready = true, base: Recipe[] = [], ownIds = ['cake', 'libre'], fr
       newId: () => 'n1',
       currentUser: () => user(),
       now,
+      sharing,
     }),
     courses: createShoppingUseCases({ store, shopping: shopping.repository, newId: () => 'n1' }),
     foyer: createHouseholdUseCases({
@@ -85,7 +92,7 @@ describe('recettes', () => {
       { ...emptyForm(), title: 'Cake', ingredients: [newRow('1 œuf')], steps: 'Battez.' },
       null,
     );
-    expect(saved).toEqual({ ok: true, value: 'cake-n1' });
+    expect(saved).toEqual({ ok: true, value: { id: 'cake-n1', unshared: false } });
     expect(recipes.calls[0]).toMatchObject([
       'save',
       'foyer',
@@ -179,7 +186,7 @@ describe('recettes', () => {
     const { recipe: useCases, recipes } = setup();
     expect(await useCases.importFile(wordFile('CAKE', 'Neuf'), { replace: false }, () => {})).toEqual({
       ok: true,
-      value: { added: 1, updated: 0, skipped: 1 },
+      value: { added: 1, updated: 0, skipped: 1, unshared: 0 },
     });
     expect(recipes.calls).toMatchObject([['saveAll', 'foyer', [{ id: 'neuf' }]]]);
   });
@@ -187,7 +194,7 @@ describe('recettes', () => {
   it('ne reprend que le titre d’une fiche Word déjà importée', async () => {
     const { recipe: useCases, recipes } = setup();
     expect(await useCases.importFile(wordFile('CAKE', 'Libre'), { replace: true }, () => {})).toMatchObject({
-      value: { added: 0, updated: 2, skipped: 0 },
+      value: { added: 0, updated: 2, skipped: 0, unshared: 0 },
     });
     expect(recipes.calls).toEqual([
       [
@@ -206,7 +213,7 @@ describe('recettes', () => {
     const cake = recipe({ id: 'cake', title: 'Cake', servings: 6, freeNote: 'Ancienne note' });
     const file = exportRecipes([cake, recipe({ id: 'libre', servings: null })], NOW);
     expect(await useCases.importFile(file, { replace: true }, () => {})).toMatchObject({
-      value: { added: 0, updated: 1, skipped: 1 },
+      value: { added: 0, updated: 1, skipped: 1, unshared: 0 },
     });
     expect(recipes.calls).toEqual([['saveAll', 'foyer', [cake]]]);
   });
@@ -230,7 +237,7 @@ describe('recettes', () => {
     });
     expect(await useCases.importFile(file, { replace: false }, () => {})).toEqual({
       ok: true,
-      value: { added: 0, updated: 1, skipped: 1 },
+      value: { added: 0, updated: 1, skipped: 1, unshared: 0 },
     });
     expect(recipes.calls).toMatchObject([
       [
@@ -256,6 +263,87 @@ describe('recettes', () => {
 
   it('échoue proprement avant l’ouverture du foyer', () => {
     expect(setup(false).recipe.markCooked('cake')).toMatchObject({ error: { code: 'household-not-ready' } });
+  });
+});
+
+describe('recettes d’amis', () => {
+  const theirs = recipe({ id: 'soupe', title: 'Soupe', steps: ['Mixez.'] });
+  const withFriend = (...args: Parameters<typeof setup>) => {
+    const kitchen = setup(...args);
+    kitchen.friends.watches[0]?.emit([friend({ recipes: [theirs] })]);
+    return kitchen;
+  };
+
+  it('la modifier crée une copie, qui n’est jamais renvoyée aux amis', () => {
+    const { recipe: useCases, recipes, friends } = withFriend();
+    expect(useCases.save(toForm(theirs), 'soupe').ok).toBe(true);
+    expect(recipes.calls).toEqual([]);
+    useCases.save({ ...toForm(theirs), title: 'Soupe maison' }, 'soupe');
+    expect(recipes.calls).toMatchObject([
+      ['save', 'foyer', { id: 'soupe', title: 'Soupe maison', copiedFrom: 'voisins' }],
+    ]);
+    expect(friends.calls).toEqual([]);
+  });
+
+  it('la supprimer la masque', () => {
+    const { recipe: useCases, recipes } = withFriend();
+    useCases.remove('soupe');
+    expect(recipes.calls).toEqual([['hide', 'foyer', 'soupe']]);
+  });
+
+  it('une copie revient à l’originale en gardant ses notes', () => {
+    const { recipe: useCases, recipes } = withFriend();
+    recipes.watches[0]?.emit(
+      sources([{ ...theirs, title: 'Maison', copiedFrom: 'voisins', freeNote: 'À nous' }]),
+    );
+    useCases.revert('soupe');
+    useCases.save(toForm(theirs), 'soupe');
+    const restored = ['restore', 'foyer', { ...theirs, freeNote: 'À nous' }];
+    expect(recipes.calls).toMatchObject([restored, ['restore', 'foyer', { id: 'soupe' }]]);
+  });
+
+  it('une copie survit à la fin de l’amitié et se supprime alors vraiment', () => {
+    const { recipe: useCases, recipes, friends } = withFriend();
+    recipes.watches[0]?.emit(sources([{ ...theirs, copiedFrom: 'voisins' }]));
+    friends.watches[0]?.emit([]);
+    useCases.remove('soupe');
+    expect(recipes.calls).toEqual([['remove', 'foyer', 'soupe']]);
+  });
+
+  it('ni exportées, ni prises pour déjà présentes à l’import', async () => {
+    const { recipe: useCases, recipes, files } = withFriend();
+    expect(useCases.exportFile()).toEqual({ ok: true, value: 2 });
+    expect(files[0]?.content).not.toContain('Soupe');
+    expect(
+      await useCases.importFile(exportRecipes([theirs], NOW), { replace: false }, () => {}),
+    ).toMatchObject({ value: { added: 1, skipped: 0 } });
+    expect(recipes.calls).toEqual([['saveAll', 'foyer', [theirs]]]);
+  });
+
+  it('nos créations, imports et suppressions partent chez les amis', async () => {
+    const { recipe: useCases, friends } = withFriend();
+    const form = { ...emptyForm(), title: 'Riz', ingredients: [newRow('1 œuf')], steps: 'Cuire.' };
+    useCases.save(form, null);
+    useCases.save({ ...form, title: 'Secret', keepPrivate: true }, null);
+    useCases.remove('cake');
+    await useCases.importFile(
+      exportRecipes([recipe({ id: 'x' }), recipe({ id: 'y' })], NOW),
+      { replace: false },
+      () => {},
+    );
+    expect(
+      friends.calls.map(([, , , changes]) => [...(changes instanceof Map ? changes.keys() : [])]),
+    ).toEqual([['riz-n1'], ['cake'], ['x', 'y']]);
+  });
+
+  it('une recette entrée dans la base n’est plus partagée, retirée elle l’est de nouveau', async () => {
+    const { base, friends, recipes } = withFriend();
+    await base.add('cake');
+    expect(friends.calls).toEqual([['send', 'voisins', 'foyer', new Map([['cake', null]])]]);
+    recipes.watches[0]?.emit(sources([recipe({ id: 'cake' })], { base: [recipe({ id: 'cake' })] }));
+    await base.withdraw('cake');
+    expect(friends.calls[1]).toEqual(['send', 'voisins', 'foyer', new Map([['cake', expect.any(String)]])]);
+    expect(await base.add('soupe')).toMatchObject({ error: { code: 'recipe-not-found' } });
   });
 });
 
@@ -309,7 +397,7 @@ describe('base commune', () => {
     );
     expect(await base.importFile(file, () => {})).toEqual({
       ok: true,
-      value: { added: 1, updated: 1, skipped: 1 },
+      value: { added: 1, updated: 1, skipped: 1, unshared: 0 },
     });
     expect(shared.calls).toEqual([
       ['publish', [recipe({ id: 'neuve' }), recipe({ id: 'corrigee', title: 'Après' })]],

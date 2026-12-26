@@ -1,3 +1,5 @@
+import type { FriendUseCasesInterface } from '../amis/interface';
+import { BaseCandidates } from '../base/BaseCandidates';
 import { BaseMatch } from '../base/BaseMatch';
 import { BasePublication } from '../base/BasePublication';
 import type { BaseRepositoryInterface } from '../base/interface';
@@ -8,16 +10,28 @@ import { fail, ok, type Result } from '../shared/errors';
 import type { KitchenReader } from './context';
 import type { ImportReport } from './recipes';
 
-type BasePorts = { store: KitchenReader; base: BaseRepositoryInterface };
+type BasePorts = {
+  store: KitchenReader;
+  base: BaseRepositoryInterface;
+  sharing: Pick<FriendUseCasesInterface, 'share'>;
+};
 
-export const createBaseUseCases = ({ store, base }: BasePorts) => ({
+export const createBaseUseCases = ({ store, base, sharing }: BasePorts) => ({
   add: async (recipeId: string): Promise<Result<void>> => {
-    const { recipes, base: shared } = store.getSnapshot();
-    if (shared.some(({ id }) => id === recipeId)) {
+    const before = store.getSnapshot();
+    if (before.base.some(({ id }) => id === recipeId)) {
       return fail('recipe-already-shared');
     }
-    const recipe = recipes.find(({ id }) => id === recipeId);
-    return recipe ? base.publish([new BasePublication(recipe).recipe], () => {}) : fail('recipe-not-found');
+    const found = new BaseCandidates(before).recipes.find(({ id }) => id === recipeId);
+    if (!found) {
+      return fail('recipe-not-found');
+    }
+    const { recipe } = new BasePublication(found);
+    const published = await base.publish([recipe], () => {});
+    if (published.ok) {
+      sharing.share(before, { base: [...before.base, recipe] });
+    }
+    return published;
   },
 
   save: async (form: RecipeForm, recipeId: string): Promise<Result<void>> => {
@@ -34,7 +48,14 @@ export const createBaseUseCases = ({ store, base }: BasePorts) => ({
     return new BaseMatch(shared).matches(recipe) ? ok(undefined) : base.publish([recipe], () => {});
   },
 
-  withdraw: (recipeId: string): Promise<Result<void>> => base.withdraw(recipeId),
+  withdraw: async (recipeId: string): Promise<Result<void>> => {
+    const before = store.getSnapshot();
+    const withdrawn = await base.withdraw(recipeId);
+    if (withdrawn.ok) {
+      sharing.share(before, { base: before.base.filter(({ id }) => id !== recipeId) });
+    }
+    return withdrawn;
+  },
 
   importFile: async (
     text: string,
@@ -48,12 +69,20 @@ export const createBaseUseCases = ({ store, base }: BasePorts) => ({
       return fail('import-not-recognized');
     }
     const recipes = file.value.recipes.map((recipe) => new BasePublication(recipe).recipe);
-    const plan = planImport({ complete: true, recipes }, store.getSnapshot().base, true);
+    const before = store.getSnapshot();
+    const plan = planImport({ complete: true, recipes }, before.base, true);
     const changed = [...plan.added, ...plan.updated];
     const published = await base.publish(changed, (done) => onProgress(done, changed.length));
-    return published.ok
-      ? ok({ added: plan.added.length, updated: plan.updated.length, skipped: plan.skipped })
-      : published;
+    if (!published.ok) {
+      return published;
+    }
+    sharing.share(before, { base: [...before.base, ...plan.added] });
+    return ok({
+      added: plan.added.length,
+      updated: plan.updated.length,
+      skipped: plan.skipped,
+      unshared: 0,
+    });
   },
 });
 

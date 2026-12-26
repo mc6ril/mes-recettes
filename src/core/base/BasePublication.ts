@@ -22,6 +22,8 @@ export class BasePublication implements BasePublicationInterface {
       lastCooked: null,
       cookedOn: [],
       history: [],
+      keepPrivate: false,
+      copiedFrom: null,
     };
   }
 }

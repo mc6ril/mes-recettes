@@ -1,0 +1,41 @@
+import type { RecipeCollection } from '../base/interface';
+import type { Recipe } from '../recettes/model';
+import type { FriendRecipe, RecipeOriginsInterface } from './interface';
+
+export class RecipeOrigins implements RecipeOriginsInterface {
+  readonly #recipes: Recipe[];
+  readonly #base: Map<string, Recipe>;
+  readonly #own: Map<string, Recipe>;
+  readonly #friends: Map<string, FriendRecipe>;
+
+  constructor({
+    recipes,
+    base,
+    ownIds,
+    friendRecipes,
+  }: Pick<RecipeCollection, 'recipes' | 'base' | 'ownIds' | 'friendRecipes'>) {
+    const own = new Set(ownIds);
+    this.#recipes = recipes;
+    this.#base = new Map(base.map((recipe) => [recipe.id, recipe]));
+    this.#own = new Map(recipes.filter(({ id }) => own.has(id)).map((recipe) => [recipe.id, recipe]));
+    this.#friends = new Map(friendRecipes.map((shared) => [shared.recipe.id, shared]));
+  }
+
+  get household(): Recipe[] {
+    return this.#recipes.filter(({ id }) => !this.friendOf(id));
+  }
+
+  original(recipeId: string): Recipe | null {
+    const own = this.#own.get(recipeId);
+    const ours = own !== undefined && own.copiedFrom === null;
+    return this.#base.get(recipeId) ?? (ours ? null : (this.#friends.get(recipeId)?.recipe ?? null));
+  }
+
+  friendOf(recipeId: string): FriendRecipe | null {
+    return this.#own.has(recipeId) ? null : (this.#friends.get(recipeId) ?? null);
+  }
+
+  sharedBy(friendId: string): Recipe[] {
+    return this.#recipes.filter(({ id }) => this.friendOf(id)?.householdId === friendId);
+  }
+}

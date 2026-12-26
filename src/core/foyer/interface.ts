@@ -1,4 +1,4 @@
-import type { AppError, Result } from '../shared/errors';
+import type { AppError, Failure, Result } from '../shared/errors';
 import type { Household, Invitation, Member, NewInvitation } from './model';
 
 export interface HouseholdGatewayInterface {
@@ -15,6 +15,13 @@ export interface HouseholdGatewayInterface {
   acceptInvitation(invitation: Invitation, member: Member): Promise<Result<void>>;
   /** Retire un membre : lui-même (quitter) ou un autre, par le propriétaire. */
   removeMember(household: Household, memberId: string): Promise<Result<void>>;
+}
+
+export type InvitationUse = Pick<Invitation, 'usedBy' | 'expiresAt'>;
+
+export interface InvitationPeriodInterface {
+  readonly expiresAt: string;
+  refusal(invitation: InvitationUse): Failure | null;
 }
 
 /** Lien ouvert avant la connexion, gardé jusqu'à ce que l'utilisateur soit connecté. */

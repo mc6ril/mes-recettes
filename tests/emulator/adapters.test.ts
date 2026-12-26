@@ -68,7 +68,7 @@ const watchBook = (
   recipes: FirestoreRecipes,
   onChange: (collection: RecipeCollection) => void,
   onError: (error: AppError) => void,
-) => recipes.watch('foyer', (sources) => onChange(new RecipeBook(sources).collection), onError);
+) => recipes.watch('foyer', (sources) => onChange(new RecipeBook(sources, []).collection), onError);
 
 const unexpected = (error: unknown) => {
   throw new Error(JSON.stringify(error));
@@ -376,6 +376,7 @@ describe('base commune', () => {
         base: [a, b],
         ownIds: ['a'],
         hiddenIds: ['b'],
+        friendRecipes: [],
       }),
     );
 
@@ -387,6 +388,7 @@ describe('base commune', () => {
         base: [a, b],
         ownIds: [],
         hiddenIds: [],
+        friendRecipes: [],
       }),
     );
 

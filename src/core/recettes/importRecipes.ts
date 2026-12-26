@@ -1,5 +1,5 @@
 import { fail, ok, type Result } from '../shared/errors';
-import type { LegacyAdaptation, VariantFile } from '../variantes/interface';
+import type { LegacyAdaptation, StoredRecipe, VariantFile } from '../variantes/interface';
 import { LegacyVariant } from '../variantes/LegacyVariant';
 import { RecipeUpgrade } from '../variantes/RecipeUpgrade';
 import { isVariantFile, readVariants } from '../variantes/readVariants';
@@ -83,7 +83,7 @@ const toLine = (source: SourceIngredient): IngredientLine => {
   };
 };
 
-const toRecipe = (source: SourceRecipe): Recipe => ({
+const toRecipe = (source: SourceRecipe): StoredRecipe => ({
   id: source.id,
   title: source.titre,
   category: source.categorie,
@@ -138,7 +138,7 @@ const isSource = (value: unknown): value is SourceRecipe => {
   );
 };
 
-const parseJson = (text: string): Result<unknown> => {
+export const parseJson = (text: string): Result<unknown> => {
   try {
     return ok(JSON.parse(text));
   } catch {

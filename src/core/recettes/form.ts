@@ -27,6 +27,7 @@ export type RecipeForm = {
   ingredients: IngredientRow[];
   steps: string;
   adaptedSteps: string;
+  keepPrivate: boolean;
 };
 
 export const newRow = (text = ''): IngredientRow => ({
@@ -50,6 +51,7 @@ export const emptyForm = (): RecipeForm => ({
   ingredients: [newRow()],
   steps: '',
   adaptedSteps: '',
+  keepPrivate: false,
 });
 
 const numberField = (value: number | null): string => (value === null ? '' : String(value));
@@ -83,6 +85,7 @@ export const toForm = (recipe: Recipe): RecipeForm => ({
   ingredients: recipe.ingredients.map(toRow),
   steps: recipe.steps.join('\n\n'),
   adaptedSteps: recipe.adaptedSteps.join('\n\n'),
+  keepPrivate: recipe.keepPrivate,
 });
 
 export const parseCount = (text: string): Result<number | null> => {
@@ -96,7 +99,10 @@ export const parseCount = (text: string): Result<number | null> => {
 
 const newId = (title: string, suffix: string): string => `${slug(title) || 'recette'}-${suffix}`;
 
-const BLANK: Omit<Recipe, 'id' | 'title' | 'category' | 'ingredients' | 'steps' | 'adaptedSteps'> = {
+const BLANK: Omit<
+  Recipe,
+  'id' | 'title' | 'category' | 'ingredients' | 'steps' | 'adaptedSteps' | 'keepPrivate'
+> = {
   subcategory: null,
   months: [],
   meals: [],
@@ -116,6 +122,7 @@ const BLANK: Omit<Recipe, 'id' | 'title' | 'category' | 'ingredients' | 'steps' 
   lastCooked: null,
   cookedOn: [],
   history: [],
+  copiedFrom: null,
 };
 
 export const parseEntry = ({ text, known }: IngredientEntry): Ingredient | null =>
@@ -208,5 +215,6 @@ export const fromForm = (form: RecipeForm, { existing, suffix }: FormContext): R
     ingredients: ingredients.value,
     steps,
     adaptedSteps: parseSteps(form.adaptedSteps),
+    keepPrivate: form.keepPrivate,
   });
 };

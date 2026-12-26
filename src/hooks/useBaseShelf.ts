@@ -29,11 +29,11 @@ export const useBaseShelf = (text: string) => {
 
 export const useBaseCandidates = (text: string) => {
   const { base: useCases } = useContainer();
-  const { recipes, base, ownIds, hiddenIds } = useKitchen();
+  const { recipes, base, ownIds } = useKitchen();
   const report = useReport();
   const candidates = useMemo(
-    () => new BaseCandidates({ recipes, base, ownIds, hiddenIds }).recipes,
-    [recipes, base, ownIds, hiddenIds],
+    () => new BaseCandidates({ recipes, base, ownIds }).recipes,
+    [recipes, base, ownIds],
   );
   return {
     total: candidates.length,

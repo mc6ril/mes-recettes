@@ -1,11 +1,10 @@
 import { type AuthUser, userLabel } from '../auth/model';
+import { InvitationPeriod } from '../foyer/InvitationPeriod';
 import type { HouseholdGatewayInterface } from '../foyer/interface';
 import type { Invitation } from '../foyer/model';
 import { fail, ok, type Result } from '../shared/errors';
 import { squeeze } from '../shared/text';
 import type { KitchenReader } from './context';
-
-const INVITATION_DAYS = 7;
 
 type HouseholdPorts = {
   store: KitchenReader;
@@ -31,10 +30,7 @@ export const createHouseholdUseCases = (ports: HouseholdPorts) => {
     if (invitation.householdId === store.getSnapshot().household?.id) {
       return fail('invitation-already-member');
     }
-    if (invitation.usedBy !== null) {
-      return fail('invitation-used');
-    }
-    return invitation.expiresAt <= now().toISOString() ? fail('invitation-expired') : ok(invitation);
+    return new InvitationPeriod(now()).refusal(invitation) ?? ok(invitation);
   };
 
   return {
@@ -65,15 +61,13 @@ export const createHouseholdUseCases = (ports: HouseholdPorts) => {
       if (!user || !household) {
         return fail('household-not-ready');
       }
-      const expires = new Date(now());
-      expires.setDate(expires.getDate() + INVITATION_DAYS);
       const token = newToken();
       const created = await households.createInvitation({
         token,
         householdId: household.id,
         householdName: household.name,
         invitedBy: user.id,
-        expiresAt: expires.toISOString(),
+        expiresAt: new InvitationPeriod(now()).expiresAt,
       });
       return created.ok ? ok(token) : created;
     },

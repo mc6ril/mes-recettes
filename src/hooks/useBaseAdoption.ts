@@ -6,12 +6,12 @@ import { useKitchen } from './useKitchen';
 
 export const useBaseAdoption = () => {
   const { recipes: useCases } = useContainer();
-  const { recipes, base, ownIds, hiddenIds } = useKitchen();
+  const { recipes, base, ownIds } = useKitchen();
   const { pending, error, run } = useFormAction();
   const [adopted, setAdopted] = useState<number | null>(null);
   const count = useMemo(
-    () => new BaseAdoption({ recipes, base, ownIds, hiddenIds }).recipes.length,
-    [recipes, base, ownIds, hiddenIds],
+    () => new BaseAdoption({ recipes, base, ownIds }).recipes.length,
+    [recipes, base, ownIds],
   );
   const adopt = () =>
     void run(async () => {

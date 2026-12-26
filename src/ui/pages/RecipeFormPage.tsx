@@ -17,7 +17,7 @@ const RecipeFormPage = () => {
   const save = async (form: RecipeForm) => {
     const saved = recipes.save(form, existing?.id ?? null);
     if (saved.ok) {
-      navigate(paths.recipe(saved.value), { replace: true });
+      navigate(paths.recipe(saved.value.id), { replace: true });
     }
     return saved;
   };
