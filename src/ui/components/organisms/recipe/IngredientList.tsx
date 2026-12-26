@@ -1,12 +1,14 @@
 import type { Ingredient, Recipe } from '@/core/recettes/model';
 import { capitalize } from '@/core/shared/text';
 import type { VariantRow } from '@/core/variantes/interface';
-import { useIngredientRows } from '@/hooks/useIngredientRows';
-import Badge from '@/ui/components/atoms/Badge';
-import Text from '@/ui/components/atoms/Text';
-import Title from '@/ui/components/atoms/Title';
+import { useIngredientRows } from '@/hooks/ingredients/useIngredientRows';
+import Badge from '@/ui/components/atoms/display/Badge';
+import Phrase from '@/ui/components/atoms/text/Phrase';
+import Text from '@/ui/components/atoms/text/Text';
+import Title from '@/ui/components/atoms/text/Title';
 import type { TextTone } from '@/ui/design-system/typography';
-import { quantityLabel, STRUCK_LABELS } from '@/ui/labels/recipe';
+import { quantityLabel } from '@/ui/labels/recipe';
+import { t } from '@/ui/locales/t';
 
 const ROW_TONES: Record<VariantRow['kind'], TextTone> = {
   plain: 'ink',
@@ -35,26 +37,34 @@ const IngredientRow = ({ row, quantityOf }: IngredientRowProps) => {
       </Text>
       {struck ? (
         <Text as="span" hidden>
-          {STRUCK_LABELS[kind]}
+          {t(`variant.${kind}`)}
         </Text>
       ) : (
         <Text as="span" variant="value" tone={ROW_TONES[kind]}>
-          {kind === 'changed' && quantityOf(row.original) !== '' && (
-            <>
-              <Text as="span" hidden>
-                au lieu de{' '}
-              </Text>
-              <Text as="s" variant="muted">
-                {quantityOf(row.original)}
-              </Text>{' '}
-            </>
+          {kind === 'changed' && quantityOf(row.original) !== '' ? (
+            <Phrase
+              text={t('variant.insteadOf', { old: quantityOf(row.original), quantity: quantityOf(line) })}
+              tags={{
+                hidden: (content) => (
+                  <Text as="span" hidden>
+                    {content}
+                  </Text>
+                ),
+                old: (content) => (
+                  <Text as="s" variant="muted">
+                    {content}
+                  </Text>
+                ),
+              }}
+            />
+          ) : (
+            quantityOf(line)
           )}
-          {quantityOf(line)}
         </Text>
       )}
       {kind === 'unclear' && (
         <Badge tone="variant" className="col-span-2 mt-1.5">
-          Variante à préciser : {row.text}
+          {t('variant.unclear', { text: row.text })}
         </Badge>
       )}
     </li>
@@ -69,11 +79,16 @@ const IngredientList = ({ recipe, servings }: IngredientListProps) => {
     <div className="flex flex-col gap-5">
       {hasVariant && (
         <Text variant="caption">
-          Barré : la recette d’origine. Votre variante, celle des courses, est en{' '}
-          <Text as="strong" variant="strong" tone="variant">
-            orange
-          </Text>
-          .
+          <Phrase
+            text={t('variant.legend')}
+            tags={{
+              variant: (content) => (
+                <Text as="strong" variant="strong" tone="variant">
+                  {content}
+                </Text>
+              ),
+            }}
+          />
         </Text>
       )}
       {groups.map(({ name, rows }, index) => (
@@ -97,7 +112,7 @@ const IngredientList = ({ recipe, servings }: IngredientListProps) => {
       {recipe.utensils.length > 0 && (
         <div>
           <Title level={3} size="group" className="pb-1">
-            Matériel
+            {t('recipe.utensils')}
           </Title>
           <Text>{recipe.utensils.join(', ')}</Text>
         </div>

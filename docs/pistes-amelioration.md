@@ -14,12 +14,11 @@ Légende : **Effort** S (< ½ journée), M (1 à 2 jours). **Priorité** 1 = à 
 
 ## 2. Code
 
-| #   | Piste                | Constat                                                                                                           | Proposition                                                | Effort | Priorité |
-| --- | -------------------- | ----------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- | ------ | -------- |
-| C1  | Règles responsive    | Quatre grilles sans `grid-cols-1` de base ; une dizaine de composants suivent la largeur de l'écran, pas la leur. | `main` en conteneur, seuils `@…` dans les pages et cartes. | S      | 1        |
-| C2  | Libellés centralisés | Erreurs, recettes et courses sont dans `ui/labels/` ; titres et boutons sont encore dans les pages.               | Les y déplacer, page par page.                             | M      | 2        |
-| C3  | Code non utilisé     | Le renommage du foyer (`rename`) ne sert nulle part.                                                              | Le brancher dans Foyer.                                    | S      | 2        |
-| C4  | Erreurs invisibles   | Une erreur imprévue affiche une page de secours, mais personne n'est prévenu.                                     | Garder les dernières erreurs dans Foyer, à copier.         | S      | 3        |
+| #   | Piste              | Constat                                                                                                           | Proposition                                                | Effort | Priorité |
+| --- | ------------------ | ----------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- | ------ | -------- |
+| C1  | Règles responsive  | Quatre grilles sans `grid-cols-1` de base ; une dizaine de composants suivent la largeur de l'écran, pas la leur. | `main` en conteneur, seuils `@…` dans les pages et cartes. | S      | 1        |
+| C3  | Code non utilisé   | Le renommage du foyer (`rename`) ne sert nulle part.                                                              | Le brancher dans Foyer.                                    | S      | 2        |
+| C4  | Erreurs invisibles | Une erreur imprévue affiche une page de secours, mais personne n'est prévenu.                                     | Garder les dernières erreurs dans Foyer, à copier.         | S      | 3        |
 
 ## 3. Fonctionnalités
 

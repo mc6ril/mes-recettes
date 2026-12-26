@@ -2,14 +2,15 @@ import { Check, ChefHat, CookingPot, Pencil, ShoppingBasket, Trash2, Undo2 } fro
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import type { Recipe } from '@/core/recettes/model';
-import { useContainer } from '@/hooks/useContainer';
-import { useReport } from '@/hooks/useReport';
-import { useSharing } from '@/hooks/useSharing';
-import Button from '@/ui/components/atoms/Button';
-import ActionMenu from '@/ui/components/molecules/ActionMenu';
-import ConfirmDialog from '@/ui/components/molecules/ConfirmDialog';
-import IconAction from '@/ui/components/molecules/IconAction';
+import { useContainer } from '@/hooks/app/useContainer';
+import { useReport } from '@/hooks/app/useReport';
+import { useSharing } from '@/hooks/recipe/useSharing';
+import Button from '@/ui/components/atoms/action/Button';
+import ActionMenu from '@/ui/components/molecules/action/ActionMenu';
+import IconAction from '@/ui/components/molecules/action/IconAction';
+import ConfirmDialog from '@/ui/components/molecules/dialog/ConfirmDialog';
 import { removalLabel } from '@/ui/labels/recipe';
+import { t } from '@/ui/locales/t';
 import { paths } from '@/ui/routing/paths';
 import NotesButton from './NotesPanel';
 
@@ -30,7 +31,7 @@ const RecipeActions = ({ recipe, inShopping, onToggleShopping }: RecipeActionsPr
   const { followed, copied, revert } = useSharing(recipe);
 
   const remove = () => {
-    if (report(recipes.remove(recipe.id), 'Recette supprimée')) {
+    if (report(recipes.remove(recipe.id), t('recipeActions.removed'))) {
       navigate(paths.recipes, { replace: true });
     }
   };
@@ -39,37 +40,37 @@ const RecipeActions = ({ recipe, inShopping, onToggleShopping }: RecipeActionsPr
     <div className="flex shrink-0 flex-wrap items-start gap-3">
       {recipe.steps.length > 0 && (
         <Button variant="primary" icon={ChefHat} onClick={() => navigate(paths.cook(recipe.id))}>
-          Cuisiner
+          {t('recipeActions.cook')}
         </Button>
       )}
       <IconAction
         icon={ShoppingBasket}
-        label={inShopping ? 'Dans les courses' : 'Ajouter aux courses'}
-        caption="Courses"
+        label={inShopping ? t('recipeActions.inShopping') : t('recipeActions.addToShopping')}
+        caption={t('recipeActions.shopping')}
         pressed={inShopping}
         badge={inShopping && <InShoppingBadge />}
         onClick={onToggleShopping}
       />
       <NotesButton recipe={recipe} />
       <ActionMenu
-        label="Plus d’actions"
-        caption="Plus"
+        label={t('recipeActions.more')}
+        caption={t('recipeActions.moreCaption')}
         actions={[
           {
-            label: 'On l’a faite aujourd’hui',
+            label: t('recipeActions.markCooked'),
             icon: CookingPot,
-            onSelect: () => report(recipes.markCooked(recipe.id), 'Notée comme faite aujourd’hui'),
+            onSelect: () => report(recipes.markCooked(recipe.id), t('recipeActions.markedCooked')),
           },
           {
-            label: 'Modifier la recette',
+            label: t('recipeActions.edit'),
             icon: Pencil,
             onSelect: () => navigate(paths.editRecipe(recipe.id)),
           },
           ...(copied
-            ? [{ label: 'Revenir à l’originale', icon: Undo2, onSelect: () => setReverting(true) }]
+            ? [{ label: t('recipeActions.revert'), icon: Undo2, onSelect: () => setReverting(true) }]
             : []),
           {
-            label: 'Supprimer la recette',
+            label: t('recipeActions.remove'),
             icon: Trash2,
             onSelect: () => setConfirming(true),
             danger: true,
@@ -78,17 +79,17 @@ const RecipeActions = ({ recipe, inShopping, onToggleShopping }: RecipeActionsPr
       />
       <ConfirmDialog
         open={confirming}
-        title="Supprimer cette recette ?"
+        title={t('recipeActions.removeTitle')}
         message={removalLabel(recipe.title, followed)}
-        confirmLabel="Supprimer la recette"
+        confirmLabel={t('recipeActions.remove')}
         onConfirm={remove}
         onClose={() => setConfirming(false)}
       />
       <ConfirmDialog
         open={reverting}
-        title="Revenir à la recette d’origine ?"
-        message="Vos modifications et vos variantes seront perdues. Vos notes et vos dates de cuisson restent."
-        confirmLabel="Revenir à l’originale"
+        title={t('recipeActions.revertTitle')}
+        message={t('recipeActions.revertText')}
+        confirmLabel={t('recipeActions.revert')}
         onConfirm={revert}
         onClose={() => setReverting(false)}
       />

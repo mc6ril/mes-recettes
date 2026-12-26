@@ -1,5 +1,5 @@
 import type { RecipeEdit } from '@/core/recettes/model';
-import Text from '@/ui/components/atoms/Text';
+import Text from '@/ui/components/atoms/text/Text';
 import { changeLabel, editLabel } from '@/ui/labels/history';
 
 const EditHistory = ({ history }: { history: RecipeEdit[] }) => (

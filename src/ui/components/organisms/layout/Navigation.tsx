@@ -1,17 +1,18 @@
 import { BookOpen, Carrot, House, type LucideIcon, ShoppingBasket } from 'lucide-react';
 import { motion } from 'motion/react';
 import { NavLink } from 'react-router';
-import { useShoppingList } from '@/hooks/useKitchen';
-import { CountBadge } from '@/ui/components/atoms/Badge';
+import { useShoppingList } from '@/hooks/app/useKitchen';
+import { CountBadge } from '@/ui/components/atoms/display/Badge';
 import { cx } from '@/ui/design-system/cx';
 import { ACTION_TEXT, ACTION_TEXT_SMALL, TAB_TEXT } from '@/ui/design-system/typography';
+import { type TextKey, t } from '@/ui/locales/t';
 import { paths } from '@/ui/routing/paths';
 
-const TABS: { to: string; label: string; icon: LucideIcon }[] = [
-  { to: paths.recipes, label: 'Recettes', icon: BookOpen },
-  { to: paths.shopping, label: 'Courses', icon: ShoppingBasket },
-  { to: paths.ingredients, label: 'Ingrédients', icon: Carrot },
-  { to: paths.household, label: 'Foyer', icon: House },
+const TABS: { to: string; label: TextKey; icon: LucideIcon }[] = [
+  { to: paths.recipes, label: 'navigation.recipes', icon: BookOpen },
+  { to: paths.shopping, label: 'navigation.shopping', icon: ShoppingBasket },
+  { to: paths.ingredients, label: 'navigation.ingredients', icon: Carrot },
+  { to: paths.household, label: 'navigation.household', icon: House },
 ];
 
 type NavigationProps = { placement: 'top' | 'bottom' };
@@ -23,7 +24,7 @@ const Navigation = ({ placement }: NavigationProps) => {
   const bottom = placement === 'bottom';
   return (
     <nav
-      aria-label="Navigation principale"
+      aria-label={t('navigation.label')}
       className={
         bottom
           ? 'fixed inset-x-0 bottom-0 z-30 border-t bg-surface pb-[env(safe-area-inset-bottom)] md:hidden'
@@ -62,14 +63,18 @@ const Navigation = ({ placement }: NavigationProps) => {
                       <CountBadge
                         count={left}
                         tone="accentSolid"
-                        label="articles restants"
+                        label={t('navigation.itemsLeft', { count: left })}
                         className="absolute -top-2 -right-3"
                       />
                     )}
                   </div>
-                  {label}
+                  {t(label)}
                   {!bottom && to === paths.shopping && (
-                    <CountBadge count={left} tone="accentSolid" label="articles restants" />
+                    <CountBadge
+                      count={left}
+                      tone="accentSolid"
+                      label={t('navigation.itemsLeft', { count: left })}
+                    />
                   )}
                 </>
               )}

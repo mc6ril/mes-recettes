@@ -1,27 +1,30 @@
 import { lazy, type ReactNode, Suspense } from 'react';
 import type { Recipe } from '@/core/recettes/model';
-import { seasonLabel } from '@/core/recettes/season';
-import { durationLabel } from '@/core/shared/time';
-import BackLink from '@/ui/components/atoms/BackLink';
-import Text from '@/ui/components/atoms/Text';
-import Title from '@/ui/components/atoms/Title';
-import Torchon from '@/ui/components/atoms/Torchon';
+import Torchon from '@/ui/components/atoms/display/Torchon';
+import BackLink from '@/ui/components/atoms/link/BackLink';
+import Text from '@/ui/components/atoms/text/Text';
+import Title from '@/ui/components/atoms/text/Title';
+import { durationLabel, seasonLabel } from '@/ui/labels/dates';
 import { lastEditLabel } from '@/ui/labels/history';
-import { BALANCE_LABELS, lastCookedLabel, MEAL_LABELS } from '@/ui/labels/recipe';
+import { lastCookedLabel, mealsLabel } from '@/ui/labels/recipe';
+import { t } from '@/ui/locales/t';
 import { paths } from '@/ui/routing/paths';
 
 const NutritionOverview = lazy(() => import('./NutritionOverview'));
 
 const factsOf = (recipe: Recipe): { term: string; value: string }[] =>
   [
-    { term: 'Temps', value: recipe.totalMinutes === null ? null : durationLabel(recipe.totalMinutes) },
     {
-      term: 'Dont préparation',
+      term: t('recipe.time'),
+      value: recipe.totalMinutes === null ? null : durationLabel(recipe.totalMinutes),
+    },
+    {
+      term: t('recipe.prepTime'),
       value: recipe.prepMinutes === null ? null : durationLabel(recipe.prepMinutes),
     },
-    { term: 'Saison', value: seasonLabel(recipe.months) },
-    { term: 'Repas', value: recipe.meals.map((meal) => MEAL_LABELS[meal]).join(' ou ') || null },
-    { term: 'Équilibre', value: recipe.balance && BALANCE_LABELS[recipe.balance] },
+    { term: t('recipe.season'), value: seasonLabel(recipe.months) },
+    { term: t('recipe.meals'), value: mealsLabel(recipe.meals) || null },
+    { term: t('recipe.balance'), value: recipe.balance && t(`recipe.balances.${recipe.balance}`) },
   ].flatMap(({ term, value }) => (value ? [{ term, value }] : []));
 
 type RecipeHeaderProps = { recipe: Recipe; friendName: string | null; actions: ReactNode };
@@ -38,7 +41,7 @@ const RecipeHeader = ({ recipe, friendName, actions }: RecipeHeaderProps) => {
           className="aspect-2/1 max-h-60 w-full sm:aspect-5/1"
         />
         <BackLink to={paths.recipes} className="absolute top-4 left-4 z-10">
-          Recettes
+          {t('recipe.back')}
         </BackLink>
       </div>
       <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between lg:gap-8">
@@ -46,7 +49,7 @@ const RecipeHeader = ({ recipe, friendName, actions }: RecipeHeaderProps) => {
           <Title level={1} size="headline" className="max-w-[22ch]">
             {recipe.title}
           </Title>
-          {friendName && <Text variant="label">Partagée par {friendName}</Text>}
+          {friendName && <Text variant="label">{t('recipe.sharedBy', { name: friendName })}</Text>}
           <Text variant="muted">{lastCookedLabel(recipe)}</Text>
           {lastEdit && <Text variant="caption">{lastEditLabel(lastEdit)}</Text>}
         </div>

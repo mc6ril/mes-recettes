@@ -1,9 +1,10 @@
 import { Plus, Replace, Trash2 } from 'lucide-react';
 import type { IngredientRow } from '@/core/recettes/form';
-import { useIngredientEditor } from '@/hooks/useIngredientEditor';
-import Button from '@/ui/components/atoms/Button';
-import Text from '@/ui/components/atoms/Text';
-import ActionMenu from '@/ui/components/molecules/ActionMenu';
+import { useIngredientEditor } from '@/hooks/ingredients/useIngredientEditor';
+import Button from '@/ui/components/atoms/action/Button';
+import Text from '@/ui/components/atoms/text/Text';
+import ActionMenu from '@/ui/components/molecules/action/ActionMenu';
+import { t } from '@/ui/locales/t';
 import IngredientEntryInput from './IngredientEntryInput';
 import VariantEditor from './VariantEditor';
 
@@ -22,8 +23,8 @@ const IngredientEditor = ({ rows, onChange, withVariant }: IngredientEditorProps
   return (
     <div className="flex min-w-0 flex-col gap-4">
       <div aria-hidden className="entry-columns pr-13">
-        <Text variant="caption">Quantité</Text>
-        <Text variant="caption">Ingrédient</Text>
+        <Text variant="caption">{t('ingredientForm.amount')}</Text>
+        <Text variant="caption">{t('ingredientForm.name')}</Text>
       </div>
       <ul className="flex flex-col gap-3">
         {rows.map((row, index) => (
@@ -31,8 +32,8 @@ const IngredientEditor = ({ rows, onChange, withVariant }: IngredientEditorProps
             <div className="flex items-start gap-2">
               <IngredientEntryInput
                 id={inputId(index)}
-                label={`Ingrédient ${index + 1}`}
-                amountLabel={`Quantité de l’ingrédient ${index + 1}`}
+                label={t('ingredientForm.nameAt', { position: index + 1 })}
+                amountLabel={t('ingredientForm.amountAt', { position: index + 1 })}
                 value={row.text}
                 onChange={(text) => update(index, { ...row, text })}
                 onEnter={() => addAfter(index)}
@@ -40,11 +41,15 @@ const IngredientEditor = ({ rows, onChange, withVariant }: IngredientEditorProps
               />
               {withVariant && row.variant.kind === 'none' && row.text.trim() !== '' ? (
                 <ActionMenu
-                  label={`Actions de l’ingrédient ${index + 1}`}
+                  label={t('ingredientForm.actionsAt', { position: index + 1 })}
                   actions={[
-                    { label: 'Ajouter une variante', icon: Replace, onSelect: () => addVariant(row, index) },
                     {
-                      label: 'Supprimer l’ingrédient',
+                      label: t('ingredientForm.addVariant'),
+                      icon: Replace,
+                      onSelect: () => addVariant(row, index),
+                    },
+                    {
+                      label: t('ingredientForm.remove'),
                       icon: Trash2,
                       onSelect: () => remove(index),
                       danger: true,
@@ -55,7 +60,7 @@ const IngredientEditor = ({ rows, onChange, withVariant }: IngredientEditorProps
                 <Button
                   variant="ghost"
                   icon={Trash2}
-                  label={`Supprimer l’ingrédient ${index + 1}`}
+                  label={t('ingredientForm.removeAt', { position: index + 1 })}
                   onClick={() => remove(index)}
                 />
               )}
@@ -71,7 +76,7 @@ const IngredientEditor = ({ rows, onChange, withVariant }: IngredientEditorProps
         ))}
       </ul>
       <Button icon={Plus} className="self-start" onClick={() => addAfter(rows.length - 1)}>
-        Ajouter un ingrédient
+        {t('ingredientForm.add')}
       </Button>
     </div>
   );

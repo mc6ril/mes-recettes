@@ -1,9 +1,10 @@
 import { Timer } from 'lucide-react';
 import { AnimatePresence, motion, type PanInfo } from 'motion/react';
 import { stepDurations } from '@/core/recettes/cooking';
-import { durationLabel } from '@/core/shared/time';
-import Button from '@/ui/components/atoms/Button';
-import RichText from '@/ui/components/atoms/RichText';
+import Button from '@/ui/components/atoms/action/Button';
+import RichText from '@/ui/components/atoms/text/RichText';
+import { durationLabel } from '@/ui/labels/dates';
+import { t } from '@/ui/locales/t';
 
 const SWIPE_DISTANCE = 80;
 
@@ -49,7 +50,7 @@ const StepSlide = ({ step, index, direction, onMove, onStartTimer }: StepSlidePr
         <div className="flex flex-wrap gap-2">
           {stepDurations(step).map((minutes) => (
             <Button key={minutes} icon={Timer} onClick={() => onStartTimer(minutes)}>
-              Lancer {durationLabel(minutes)}
+              {t('cooking.startTimer', { duration: durationLabel(minutes) })}
             </Button>
           ))}
         </div>

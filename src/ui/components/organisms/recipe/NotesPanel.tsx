@@ -1,17 +1,18 @@
 import { HeartPulse, Lightbulb, StickyNote } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
 import { noteCount, type Recipe } from '@/core/recettes/model';
-import { useContainer } from '@/hooks/useContainer';
-import { useReport } from '@/hooks/useReport';
-import { CountBadge } from '@/ui/components/atoms/Badge';
-import Button from '@/ui/components/atoms/Button';
-import Callout from '@/ui/components/atoms/Callout';
-import { Textarea } from '@/ui/components/atoms/fields';
-import Text from '@/ui/components/atoms/Text';
-import Title from '@/ui/components/atoms/Title';
-import Field from '@/ui/components/molecules/Field';
-import IconAction from '@/ui/components/molecules/IconAction';
-import Modal from '@/ui/components/molecules/Modal';
+import { useContainer } from '@/hooks/app/useContainer';
+import { useReport } from '@/hooks/app/useReport';
+import Button from '@/ui/components/atoms/action/Button';
+import { CountBadge } from '@/ui/components/atoms/display/Badge';
+import Callout from '@/ui/components/atoms/display/Callout';
+import { Textarea } from '@/ui/components/atoms/form/fields';
+import Text from '@/ui/components/atoms/text/Text';
+import Title from '@/ui/components/atoms/text/Title';
+import IconAction from '@/ui/components/molecules/action/IconAction';
+import Modal from '@/ui/components/molecules/dialog/Modal';
+import Field from '@/ui/components/molecules/form/Field';
+import { t } from '@/ui/locales/t';
 
 type NoteGroupProps = { icon: ReactNode; title: string; notes: string[] };
 
@@ -40,7 +41,7 @@ const NotesModal = ({ recipe, onClose }: NotesModalProps) => {
   const [draft, setDraft] = useState(recipe.freeNote);
 
   const save = () => {
-    const message = draft.trim() ? 'Note enregistrée' : 'Note supprimée';
+    const message = draft.trim() ? t('notes.saved') : t('notes.deleted');
     if (report(recipes.setFreeNote(recipe.id, draft), message)) {
       onClose();
     }
@@ -49,35 +50,31 @@ const NotesModal = ({ recipe, onClose }: NotesModalProps) => {
   return (
     <Modal
       open
-      title="Notes"
+      title={t('notes.title')}
       onClose={onClose}
       footer={
         <Button variant="primary" onClick={save} disabled={draft.trim() === recipe.freeNote}>
-          Enregistrer la note
+          {t('notes.save')}
         </Button>
       }
     >
       <div className="flex flex-col gap-4">
-        <Field label="Votre note" hint="Visible par tout le foyer.">
-          <Textarea
-            value={draft}
-            onChange={setDraft}
-            placeholder="Moins de sucre la prochaine fois, doubler la sauce…"
-          />
+        <Field label={t('notes.yours')} hint={t('notes.visibility')}>
+          <Textarea value={draft} onChange={setDraft} placeholder={t('notes.placeholder')} />
         </Field>
         <NoteGroup
           icon={<Lightbulb className="size-5" aria-hidden />}
-          title="Idées d’ajout"
+          title={t('notes.ideas')}
           notes={recipe.suggestions}
         />
         <NoteGroup
           icon={<StickyNote className="size-5" aria-hidden />}
-          title="Sur la fiche"
+          title={t('notes.recipe')}
           notes={recipe.notes}
         />
         <NoteGroup
           icon={<HeartPulse className="size-5" aria-hidden />}
-          title="Santé"
+          title={t('notes.health')}
           notes={recipe.healthNotes}
         />
       </div>
@@ -93,8 +90,8 @@ const NotesButton = ({ recipe }: { recipe: Recipe }) => {
     <>
       <IconAction
         icon={StickyNote}
-        label={count > 0 ? `Notes (${count})` : 'Ajouter une note'}
-        caption="Notes"
+        label={count > 0 ? t('notes.count', { count }) : t('notes.add')}
+        caption={t('notes.title')}
         variant={count > 0 ? 'note' : 'secondary'}
         badge={<CountBadge count={count} tone="noteSolid" />}
         onClick={() => setOpen(true)}

@@ -1,7 +1,8 @@
 import { useId, useState } from 'react';
-import { useIngredientEntry } from '@/hooks/useIngredientEntry';
-import { Input } from '@/ui/components/atoms/fields';
-import Text from '@/ui/components/atoms/Text';
+import { useIngredientEntry } from '@/hooks/ingredients/useIngredientEntry';
+import { Input } from '@/ui/components/atoms/form/fields';
+import Text from '@/ui/components/atoms/text/Text';
+import { t } from '@/ui/locales/t';
 
 type IngredientEntryInputProps = {
   id?: string;
@@ -39,7 +40,7 @@ const IngredientEntryInput = ({
           label={amountLabel}
           value={entry.amount}
           onChange={entry.setAmount}
-          placeholder={entry.name ? undefined : '150 g'}
+          placeholder={entry.name ? undefined : t('ingredientForm.amountPlaceholder')}
           autoComplete="off"
           enterKeyHint="next"
           onEnter={onEnter}
@@ -58,7 +59,7 @@ const IngredientEntryInput = ({
           }}
           onEnter={onEnter}
           onPasteLines={onPasteLines}
-          placeholder="farine"
+          placeholder={t('ingredientForm.namePlaceholder')}
           list={listId}
           autoComplete="off"
           enterKeyHint="next"
@@ -74,9 +75,7 @@ const IngredientEntryInput = ({
       <div id={hintId} className="empty:hidden">
         {unknown && (
           <Text variant="caption" tone={refused ? 'danger' : 'note'}>
-            {refused
-              ? 'Choisis un ingrédient de la liste proposée.'
-              : 'Ingrédient non reconnu : il ne comptera pas dans les repères.'}
+            {refused ? t('ingredientForm.refused') : t('ingredientForm.unknown')}
           </Text>
         )}
       </div>

@@ -1,11 +1,11 @@
 import { useCallback, useDeferredValue, useMemo, useRef } from 'react';
 import type { Recipe } from '@/core/recettes/model';
-import { useBrowse } from '@/hooks/useBrowse';
-import { useContainer } from '@/hooks/useContainer';
-import { useKitchen } from '@/hooks/useKitchen';
-import { useRecipeOrigins } from '@/hooks/useRecipeOrigins';
-import { useReport } from '@/hooks/useReport';
-import { SHOPPING_MESSAGES } from '@/ui/labels/shopping';
+import { useContainer } from '@/hooks/app/useContainer';
+import { useKitchen } from '@/hooks/app/useKitchen';
+import { useReport } from '@/hooks/app/useReport';
+import { useRecipeOrigins } from '@/hooks/recipe/useRecipeOrigins';
+import { useBrowse } from '@/hooks/recipes/useBrowse';
+import { shoppingToggledLabel } from '@/ui/labels/shopping';
 import RecipeCard from './RecipeCard';
 
 /** Cartes calculées tout de suite ; les suivantes le sont à l'approche du défilement. */
@@ -29,8 +29,8 @@ const RecipeGrid = ({ recipes }: { recipes: Recipe[] }) => {
   const toggle = useCallback(
     (recipeId: string) =>
       selectedRef.current.has(recipeId)
-        ? report(shopping.unselect(recipeId), SHOPPING_MESSAGES.removed)
-        : report(shopping.select(recipeId, null), SHOPPING_MESSAGES.added),
+        ? report(shopping.unselect(recipeId), shoppingToggledLabel(false))
+        : report(shopping.select(recipeId, null), shoppingToggledLabel(true)),
     [report, shopping],
   );
 

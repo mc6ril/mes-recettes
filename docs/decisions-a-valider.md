@@ -40,3 +40,8 @@ Décisions prises en conversation. Elles s'appliquent au chantier en cours, pas 
 - Les recettes d'amis ne retardent jamais les nôtres, et leur échec ne bloque rien.
 - Un lien d'ami ne nomme personne, ni celui qui invite ni celui qui accepte : seuls les foyers se connaissent.
 - La copie d'une recette d'ami ne va ni aux autres amis ni dans la base commune : elle ne nous a été montrée qu'à nous.
+- Tous les textes de l'app dans `ui/locales/fr.json`, une phrase entière par clé, lue par `t()`. Une autre langue sera un autre fichier. Même format qu'i18next (`{{valeur}}`, `_one`/`_other`), pour pouvoir y passer sans réécrire les textes ; pas de dépendance tant qu'il n'y a qu'une langue. Remplace « Le mot affiché relève de `ui/labels/` », qui ne garde que le choix de la phrase et la mise en forme.
+- Un texte dit ce que la personne peut faire ou ce qui va changer pour elle, jamais comment l'app fonctionne. Ni terme technique, ni nom de service, ni justification d'un choix.
+- « Tu » partout ; « vous » seulement pour plusieurs personnes à la fois. Le mélange obligeait à deviner à qui l'app parlait.
+- « Base commune » s'affiche « Carnet commun » : le mot « base » vient du code.
+- `hooks`, `pages`, `atoms`, `molecules` et `tests/core` rangés en sous-dossiers par fonctionnalité, ou par rôle pour les composants génériques. À plat, on ne retrouvait plus rien.

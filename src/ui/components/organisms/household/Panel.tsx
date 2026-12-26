@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
-import Text from '@/ui/components/atoms/Text';
-import Title from '@/ui/components/atoms/Title';
+import Text from '@/ui/components/atoms/text/Text';
+import Title from '@/ui/components/atoms/text/Title';
 
 type PanelProps = { title: string; text?: string; children: ReactNode };
 

@@ -1,18 +1,12 @@
 import { ArrowDown, ArrowUp, Check, type LucideIcon } from 'lucide-react';
 import { useId } from 'react';
 import type { Benchmark, NutritionSummary } from '@/core/nutrition/interface';
-import Text from '@/ui/components/atoms/Text';
-import Title from '@/ui/components/atoms/Title';
+import Text from '@/ui/components/atoms/text/Text';
+import Title from '@/ui/components/atoms/text/Title';
 import { cx } from '@/ui/design-system/cx';
 import type { TextTone } from '@/ui/design-system/typography';
-import {
-  benchmarkLabel,
-  benchmarkValue,
-  causesLabel,
-  energyLabel,
-  LEVEL_LABELS,
-  namesLabel,
-} from '@/ui/labels/nutrition';
+import { benchmarkValue, causesLabel, energyLabel, namesLabel } from '@/ui/labels/nutrition';
+import { t } from '@/ui/locales/t';
 
 const LEVELS: Record<Benchmark['level'], { icon: LucideIcon; tone: TextTone; fill: string }> = {
   good: { icon: Check, tone: 'accent', fill: 'bg-accent' },
@@ -34,9 +28,9 @@ const Gauge = ({ benchmark, before }: GaugeProps) => {
           <Text as="span" tone={tone}>
             <Icon className="size-4" aria-hidden />
           </Text>
-          {benchmarkLabel(benchmark).name}
+          {t(`benchmarks.names.${benchmark.key}`)}
           <Text as="span" hidden>
-            {LEVEL_LABELS[level]}
+            {t(`benchmarks.levels.${level}`)}
           </Text>
         </Text>
         <div className="flex shrink-0 items-baseline gap-1.5">
@@ -69,13 +63,9 @@ const DraftNutrition = ({ summary, before, servingsUnit }: DraftNutritionProps) 
     >
       <div>
         <Title level={3} size="section" id={titleId}>
-          Repères
+          {t('benchmarks.draftTitle')}
         </Title>
-        <Text variant="muted">
-          {ready
-            ? energyLabel(summary, servingsUnit)
-            : 'Ils apparaissent dès que les quantités sont remplies.'}
-        </Text>
+        <Text variant="muted">{ready ? energyLabel(summary, servingsUnit) : t('benchmarks.draftEmpty')}</Text>
       </div>
       {benchmarks.length > 0 && (
         <>
@@ -88,14 +78,12 @@ const DraftNutrition = ({ summary, before, servingsUnit }: DraftNutritionProps) 
               />
             ))}
           </ul>
-          <Text variant="caption">Le trait marque le repère à atteindre, ou à ne pas dépasser.</Text>
+          <Text variant="caption">{t('benchmarks.draftHint')}</Text>
         </>
       )}
-      {ready && benchmarks.length === 0 && (
-        <Text variant="caption">Pas de repères ici : ils ne valent que pour un plat.</Text>
-      )}
+      {ready && benchmarks.length === 0 && <Text variant="caption">{t('benchmarks.draftUnavailable')}</Text>}
       {summary.missing.length > 0 && (
-        <Text variant="caption">Non compté : {namesLabel(summary.missing)}.</Text>
+        <Text variant="caption">{t('nutrition.missing', { names: namesLabel(summary.missing) })}</Text>
       )}
     </section>
   );

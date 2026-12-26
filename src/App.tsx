@@ -1,11 +1,12 @@
 import { MotionConfig } from 'motion/react';
 import { HashRouter, Navigate, Route, Routes } from 'react-router';
 import type { Container } from '@/app/container';
-import { useAuthState } from '@/hooks/useAuth';
-import { useApplyTheme } from '@/hooks/useTheme';
-import StartLoader from '@/ui/components/atoms/StartLoader';
-import EmptyState from '@/ui/components/molecules/EmptyState';
+import { useApplyTheme } from '@/hooks/app/useTheme';
+import { useAuthState } from '@/hooks/auth/useAuth';
+import StartLoader from '@/ui/components/atoms/loading/StartLoader';
+import EmptyState from '@/ui/components/molecules/feedback/EmptyState';
 import { errorMessage } from '@/ui/errorMessages';
+import { t } from '@/ui/locales/t';
 import ForgotPasswordPage from '@/ui/pages/auth/ForgotPasswordPage';
 import SignInPage from '@/ui/pages/auth/SignInPage';
 import SignUpPage from '@/ui/pages/auth/SignUpPage';
@@ -38,7 +39,7 @@ const AuthGate = () => {
     case 'unavailable':
       return (
         <main className="page-width">
-          <EmptyState title="Connexion indisponible" text={error ? errorMessage(error) : ''} />
+          <EmptyState title={t('app.signInUnavailable')} text={error ? errorMessage(error) : ''} />
         </main>
       );
     case 'signed-out':

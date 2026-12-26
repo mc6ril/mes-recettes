@@ -4,14 +4,15 @@ import { categoriesOf } from '@/core/recettes/filters';
 import { emptyForm, type RecipeForm, toForm } from '@/core/recettes/form';
 import type { Recipe } from '@/core/recettes/model';
 import type { Result } from '@/core/shared/errors';
-import { useFormAction } from '@/hooks/useAuth';
-import { useDraftNutrition } from '@/hooks/useNutrition';
-import Button from '@/ui/components/atoms/Button';
-import Checkbox from '@/ui/components/atoms/Checkbox';
-import Text from '@/ui/components/atoms/Text';
-import Title from '@/ui/components/atoms/Title';
-import FormSection from '@/ui/components/molecules/FormSection';
-import Notice from '@/ui/components/molecules/Notice';
+import { useFormAction } from '@/hooks/auth/useAuth';
+import { useDraftNutrition } from '@/hooks/nutrition/useNutrition';
+import Button from '@/ui/components/atoms/action/Button';
+import Checkbox from '@/ui/components/atoms/form/Checkbox';
+import Text from '@/ui/components/atoms/text/Text';
+import Title from '@/ui/components/atoms/text/Title';
+import Notice from '@/ui/components/molecules/feedback/Notice';
+import FormSection from '@/ui/components/molecules/form/FormSection';
+import { t } from '@/ui/locales/t';
 import DraftNutrition from './DraftNutrition';
 import RecipeFormFields from './RecipeFormFields';
 
@@ -62,12 +63,9 @@ const RecipeEditor = ({
         aside={<DraftNutrition {...nutrition} servingsUnit={form.servingsUnit} />}
       />
       {shareable && (
-        <FormSection
-          title="Partage"
-          hint="Vos foyers amis voient les recettes créées ou importées ici, sauf celles que vous gardez."
-        >
+        <FormSection title={t('recipeForm.sharing')} hint={t('recipeForm.sharingHint')}>
           <Checkbox
-            label="Garder pour mon foyer"
+            label={t('recipeForm.keepPrivate')}
             checked={form.keepPrivate}
             onChange={(keepPrivate) => setForm({ ...form, keepPrivate })}
           />
@@ -77,9 +75,9 @@ const RecipeEditor = ({
       {error && <Notice tone="error">{error}</Notice>}
       <div className="flex flex-wrap gap-3 border-t pt-8">
         <Button type="submit" variant="primary" loading={pending}>
-          Enregistrer la recette
+          {t('recipeForm.save')}
         </Button>
-        <Button onClick={() => navigate(-1)}>Annuler</Button>
+        <Button onClick={() => navigate(-1)}>{t('common.cancel')}</Button>
       </div>
     </form>
   );

@@ -1,26 +1,19 @@
 import type { ImportReport } from '@/core/usecases/recipes';
-import { unsharedLabel } from './friends';
-
-const plural = (count: number): string => (count > 1 ? 's' : '');
-
-const recipes = (count: number, what: string): string =>
-  `${count} recette${plural(count)} ${what}${plural(count)}`;
+import { t } from '@/ui/locales/t';
 
 /** Bilan d'un import : seulement ce qui s'est produit. */
 export const importedLabel = ({ added, updated, skipped, unshared }: ImportReport): string => {
-  const parts = [
-    added > 0 && recipes(added, 'importée'),
-    updated > 0 && recipes(updated, 'mise').concat(' à jour'),
-    skipped > 0 && recipes(skipped, 'inchangée'),
-  ].filter(Boolean);
-  const report = `${parts.join(', ')}.`;
-  return unshared > 0 ? `${report} ${unsharedLabel(unshared)}` : report;
+  const results = [
+    added > 0 && t('household.import.added', { count: added }),
+    updated > 0 && t('household.import.updated', { count: updated }),
+    skipped > 0 && t('household.import.skipped', { count: skipped }),
+  ]
+    .filter(Boolean)
+    .join(', ');
+  return unshared > 0
+    ? t('household.import.reportWithUnshared', {
+        results,
+        unshared: t('household.friends.unshared', { count: unshared }),
+      })
+    : t('household.import.report', { results });
 };
-
-export const exportedLabel = (count: number): string => `${recipes(count, 'exportée')}.`;
-
-export const adoptLabel = (count: number): string =>
-  count > 1 ? `Suivre la base pour ${count} recettes` : 'Suivre la base pour 1 recette';
-
-export const adoptedLabel = (count: number): string =>
-  count > 1 ? `${count} recettes suivent la base commune.` : '1 recette suit la base commune.';

@@ -1,12 +1,13 @@
 import { X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
-import { useContainer } from '@/hooks/useContainer';
-import { useKitchen } from '@/hooks/useKitchen';
-import { useReport } from '@/hooks/useReport';
-import Button from '@/ui/components/atoms/Button';
-import TextLink from '@/ui/components/atoms/TextLink';
-import Torchon from '@/ui/components/atoms/Torchon';
-import ServingsStepper from '@/ui/components/molecules/ServingsStepper';
+import { useContainer } from '@/hooks/app/useContainer';
+import { useKitchen } from '@/hooks/app/useKitchen';
+import { useReport } from '@/hooks/app/useReport';
+import Button from '@/ui/components/atoms/action/Button';
+import Torchon from '@/ui/components/atoms/display/Torchon';
+import TextLink from '@/ui/components/atoms/link/TextLink';
+import ServingsStepper from '@/ui/components/molecules/form/ServingsStepper';
+import { t } from '@/ui/locales/t';
 import { paths } from '@/ui/routing/paths';
 
 /** Recettes à l'origine de la liste, avec leurs portions. */
@@ -46,7 +47,7 @@ const SelectedRecipes = () => {
             <Button
               variant="ghost"
               icon={X}
-              label={`Retirer ${recipe.title} des courses`}
+              label={t('recipes.removeFromShopping', { title: recipe.title })}
               onClick={() => report(shopping.unselect(recipe.id))}
             />
           </motion.li>

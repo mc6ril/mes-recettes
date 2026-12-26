@@ -2,9 +2,10 @@ import { ChevronDown, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useState } from 'react';
 import type { ShoppingItem } from '@/core/courses/model';
-import CheckMark from '@/ui/components/atoms/CheckMark';
-import IconButton from '@/ui/components/atoms/IconButton';
-import Text from '@/ui/components/atoms/Text';
+import IconButton from '@/ui/components/atoms/action/IconButton';
+import CheckMark from '@/ui/components/atoms/form/CheckMark';
+import Text from '@/ui/components/atoms/text/Text';
+import { t } from '@/ui/locales/t';
 
 type ShoppingRowProps = {
   item: ShoppingItem;
@@ -41,7 +42,7 @@ const ShoppingRow = ({ item, checkedByOther, onToggle, onRemove }: ShoppingRowPr
             </Text>
             {checkedByOther && (
               <Text as="span" variant="caption">
-                coché par {checkedByOther}
+                {t('shopping.checkedBy', { name: checkedByOther })}
               </Text>
             )}
           </Text>
@@ -50,11 +51,16 @@ const ShoppingRow = ({ item, checkedByOther, onToggle, onRemove }: ShoppingRowPr
           </Text>
         </label>
         {extraId ? (
-          <IconButton icon={X} label={`Supprimer ${item.name}`} onClick={() => onRemove(extraId)} small />
+          <IconButton
+            icon={X}
+            label={t('shopping.removeItem', { name: item.name })}
+            onClick={() => onRemove(extraId)}
+            small
+          />
         ) : (
           <IconButton
             icon={ChevronDown}
-            label={`Recettes qui utilisent ${item.name}`}
+            label={t('shopping.recipesUsing', { name: item.name })}
             expanded={open}
             onClick={() => setOpen(!open)}
             small

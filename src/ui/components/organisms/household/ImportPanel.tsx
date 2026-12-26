@@ -1,23 +1,24 @@
 import { FileUp } from 'lucide-react';
 import { motion } from 'motion/react';
 import { type ChangeEvent, useRef, useState } from 'react';
-import { type ImportTarget, useImport } from '@/hooks/useImport';
-import Button from '@/ui/components/atoms/Button';
-import Checkbox from '@/ui/components/atoms/Checkbox';
-import Text from '@/ui/components/atoms/Text';
-import Notice from '@/ui/components/molecules/Notice';
+import { type ImportTarget, useImport } from '@/hooks/household/useImport';
+import Button from '@/ui/components/atoms/action/Button';
+import Checkbox from '@/ui/components/atoms/form/Checkbox';
+import Text from '@/ui/components/atoms/text/Text';
+import Notice from '@/ui/components/molecules/feedback/Notice';
 import { importedLabel } from '@/ui/labels/transfer';
+import { type TextKey, t } from '@/ui/locales/t';
 
 type ImportPanelProps = { replaceable?: boolean; target?: ImportTarget };
 
-const FILE_LABELS: Record<ImportTarget, string> = {
-  household: 'Fichier de recettes',
-  base: 'Fichier de la base commune',
+const FILE_LABELS: Record<ImportTarget, TextKey> = {
+  household: 'household.import.file',
+  base: 'commonBook.file',
 };
 
-const BUTTON_LABELS: Record<ImportTarget, string> = {
-  household: 'Importer un fichier',
-  base: 'Publier un fichier',
+const BUTTON_LABELS: Record<ImportTarget, TextKey> = {
+  household: 'household.import.submit',
+  base: 'commonBook.importFile',
 };
 
 /** Import d'un fichier, avec avancement ; `replaceable` quand le carnet contient déjà des recettes. */
@@ -44,25 +45,16 @@ const ImportPanel = ({ replaceable = false, target = 'household' }: ImportPanelP
         onChange={onFile}
         className="sr-only"
         tabIndex={-1}
-        aria-label={FILE_LABELS[target]}
+        aria-label={t(FILE_LABELS[target])}
       />
       {replaceable && (
         <div className="flex flex-col gap-1">
-          <Checkbox
-            label="Mettre à jour les recettes déjà présentes"
-            checked={replace}
-            onChange={setReplace}
-          />
-          {replace && (
-            <Text variant="muted">
-              Une sauvegarde de l’app remplace toute la recette, vos notes comprises. Le fichier des fiches
-              Word ne corrige que les titres.
-            </Text>
-          )}
+          <Checkbox label={t('household.import.replace')} checked={replace} onChange={setReplace} />
+          {replace && <Text variant="muted">{t('household.import.replaceWarning')}</Text>}
         </div>
       )}
       <Button variant="primary" icon={FileUp} onClick={() => input.current?.click()} loading={pending}>
-        {BUTTON_LABELS[target]}
+        {t(BUTTON_LABELS[target])}
       </Button>
       {pending && progress && (
         <div className="w-full max-w-sm">
@@ -73,9 +65,7 @@ const ImportPanel = ({ replaceable = false, target = 'household' }: ImportPanelP
               animate={{ scaleX: progress.done / progress.total }}
             />
           </div>
-          <Text variant="caption">
-            {progress.done} recettes sur {progress.total}
-          </Text>
+          <Text variant="caption">{t('household.import.progress', progress)}</Text>
         </div>
       )}
       {report && <Notice tone="success">{importedLabel(report)}</Notice>}

@@ -1,10 +1,11 @@
 import { Plus } from 'lucide-react';
 import { type FormEvent, useId, useState } from 'react';
 import { searchIngredients } from '@/core/ingredients/catalogue';
-import { useContainer } from '@/hooks/useContainer';
-import { useReport } from '@/hooks/useReport';
-import Button from '@/ui/components/atoms/Button';
-import { Input } from '@/ui/components/atoms/fields';
+import { useContainer } from '@/hooks/app/useContainer';
+import { useReport } from '@/hooks/app/useReport';
+import Button from '@/ui/components/atoms/action/Button';
+import { Input } from '@/ui/components/atoms/form/fields';
+import { t } from '@/ui/locales/t';
 
 const SUGGESTIONS = 6;
 
@@ -26,8 +27,8 @@ const AddExtraForm = () => {
       <Input
         value={text}
         onChange={setText}
-        label="Ajouter un article"
-        placeholder="Ajouter un article : éponges, café…"
+        label={t('shopping.addItem')}
+        placeholder={t('shopping.addItemPlaceholder')}
         list={listId}
         enterKeyHint="done"
         autoComplete="off"
@@ -37,7 +38,7 @@ const AddExtraForm = () => {
           <option key={id} value={name} />
         ))}
       </datalist>
-      <Button type="submit" icon={Plus} label="Ajouter à la liste" />
+      <Button type="submit" icon={Plus} label={t('shopping.addItemSubmit')} />
     </form>
   );
 };
