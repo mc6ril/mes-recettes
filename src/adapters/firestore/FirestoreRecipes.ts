@@ -11,8 +11,7 @@ import {
   type WriteBatch,
   writeBatch,
 } from 'firebase/firestore';
-import type { RecipeCollection, RecipeSources } from '@/core/base/interface';
-import { RecipeBook } from '@/core/base/RecipeBook';
+import type { RecipeSources } from '@/core/base/interface';
 import { RecipeParts } from '@/core/carnet/RecipeParts';
 import type { RecipeRepositoryInterface } from '@/core/recettes/interface';
 import type { Recipe } from '@/core/recettes/model';
@@ -55,17 +54,13 @@ export class FirestoreRecipes implements RecipeRepositoryInterface {
     return collection(this.#open(), 'households', householdId, shelf);
   }
 
-  watch(
-    householdId: string,
-    onChange: (collection: RecipeCollection) => void,
-    onError: (error: AppError) => void,
-  ) {
+  watch(householdId: string, onChange: (sources: RecipeSources) => void, onError: (error: AppError) => void) {
     const sources: Partial<RecipeSources> = {};
     const receive = (part: Partial<RecipeSources>) => {
       Object.assign(sources, part);
       const { base, own, removedIds, notebooks } = sources;
       if (base && own && removedIds && notebooks) {
-        onChange(new RecipeBook({ base, own, removedIds, notebooks }).collection);
+        onChange({ base, own, removedIds, notebooks });
       }
     };
     const follow = (

@@ -1,5 +1,5 @@
 import { KitchenStore } from '@/core/store/KitchenStore';
-import { fakeBase, fakeHouseholds, fakeRecipes, fakeShopping, household, shelves } from '../support/fakes';
+import { fakeBase, fakeHouseholds, fakeRecipes, fakeShopping, household, sources } from '../support/fakes';
 import { recipe } from '../support/fixtures';
 
 const EMPTY = { selection: [], extras: [], checks: [] };
@@ -23,13 +23,34 @@ describe('KitchenStore', () => {
     store.open('jean');
     expect(store.getSnapshot().status).toBe('loading');
     households.watches[0]?.emit(household());
-    recipes.watches[0]?.emit(shelves([recipe()]));
+    recipes.watches[0]?.emit(sources([recipe()]));
     expect(store.getSnapshot().status).toBe('loading');
     shopping.watches[0]?.emit(EMPTY);
     expect(store.getSnapshot()).toMatchObject({
       status: 'ready',
       household: { id: 'foyer' },
       recipes: [{ id: 'recette' }],
+    });
+  });
+
+  it('assemble la base, les recettes du foyer et ses notes', () => {
+    const { households, recipes, shopping, store } = setup();
+    store.open('jean');
+    households.watches[0]?.emit(household());
+    shopping.watches[0]?.emit(EMPTY);
+    const base = [recipe({ id: 'a' }), recipe({ id: 'b' }), recipe({ id: 'c' })];
+    const own = [recipe({ id: 'b', title: 'Maison' })];
+    recipes.watches[0]?.emit(
+      sources(own, { base, removedIds: ['c'], notebooks: new Map([['a', { freeNote: 'Bien' }]]) }),
+    );
+    expect(store.getSnapshot()).toMatchObject({
+      recipes: [
+        { id: 'a', freeNote: 'Bien' },
+        { id: 'b', title: 'Maison' },
+      ],
+      base,
+      ownIds: ['b'],
+      hiddenIds: ['c'],
     });
   });
 

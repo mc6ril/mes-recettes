@@ -1,4 +1,5 @@
 import type { BaseRepositoryInterface, RecipeCollection } from '../base/interface';
+import { RecipeBook } from '../base/RecipeBook';
 import type { ShoppingRepositoryInterface } from '../courses/interface';
 import type { ShoppingData } from '../courses/model';
 import type { HouseholdGatewayInterface } from '../foyer/interface';
@@ -107,7 +108,7 @@ export class KitchenStore {
     this.#closeData = [
       this.#ports.recipes.watch(
         household.id,
-        (collection) => this.#receive('recipes', collection),
+        (sources) => this.#receive('recipes', new RecipeBook(sources).collection),
         this.#onError,
       ),
       this.#ports.shopping.watch(

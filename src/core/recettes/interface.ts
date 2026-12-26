@@ -1,4 +1,4 @@
-import type { RecipeCollection } from '../base/interface';
+import type { RecipeSources } from '../base/interface';
 import type { AppError, Result } from '../shared/errors';
 import type { Dish, Ingredient, Recipe } from './model';
 
@@ -25,7 +25,7 @@ export interface RecipeDraftInterface {
 export interface RecipeRepositoryInterface {
   watch(
     householdId: string,
-    onChange: (collection: RecipeCollection) => void,
+    onChange: (sources: RecipeSources) => void,
     onError: (error: AppError) => void,
   ): () => void;
   save(householdId: string, recipe: Recipe): Result<void>;
