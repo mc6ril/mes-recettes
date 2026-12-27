@@ -1,7 +1,10 @@
+import type { AuthUser } from '../auth/model';
+import { validateEmail } from '../auth/validation';
 import type { RecipeCollection } from '../base/interface';
 import { InvitationPeriod } from '../foyer/InvitationPeriod';
 import { fail, ok, type Result } from '../shared/errors';
 import type { KitchenState } from '../store/KitchenStore';
+import { FriendRequests } from './FriendRequests';
 import type {
   Friend,
   FriendGatewayInterface,
@@ -20,6 +23,7 @@ type FriendPorts = {
   friends: FriendGatewayInterface;
   newToken: () => string;
   now: () => Date;
+  currentUser: () => AuthUser | null;
 };
 
 export class FriendUseCases implements FriendUseCasesInterface {
@@ -35,7 +39,55 @@ export class FriendUseCases implements FriendUseCasesInterface {
     return this.#ports.store.subscribe(() => this.#complete());
   }
 
-  async invite(): Promise<Result<string>> {
+  invite(): Promise<Result<string>> {
+    return this.#create(null);
+  }
+
+  async request(text: string): Promise<Result<string>> {
+    const valid = validateEmail(text);
+    if (!valid.ok) {
+      return valid;
+    }
+    const email = valid.value;
+    if (email === this.#ports.currentUser()?.email?.toLowerCase()) {
+      return fail('friend-own-email');
+    }
+    const { household, friends, received, sent } = this.#ports.store.getSnapshot();
+    if (!household) {
+      return fail('household-not-ready');
+    }
+    const requests = new FriendRequests(
+      { householdId: household.id, friends, received, sent },
+      this.#ports.now(),
+    );
+    const previous = requests.sent.filter((request) => request.email === email);
+    if (previous.some(({ expired }) => !expired)) {
+      return fail('friend-already-asked');
+    }
+    for (const { token } of previous) {
+      const withdrawn = await this.#ports.friends.withdraw(household.id, token);
+      if (!withdrawn.ok) {
+        return withdrawn;
+      }
+    }
+    const created = await this.#create(email);
+    return created.ok ? ok(email) : created;
+  }
+
+  async cancel(token: string): Promise<Result<void>> {
+    const { household } = this.#ports.store.getSnapshot();
+    return household ? this.#ports.friends.withdraw(household.id, token) : fail('household-not-ready');
+  }
+
+  async decline(token: string): Promise<Result<void>> {
+    const { received } = this.#ports.store.getSnapshot();
+    const invitation = received.find((request) => request.token === token);
+    return invitation
+      ? this.#ports.friends.withdraw(invitation.householdId, token)
+      : fail('invitation-not-found');
+  }
+
+  async #create(email: string | null): Promise<Result<string>> {
     const { household, friends } = this.#ports.store.getSnapshot();
     if (!household) {
       return fail('household-not-ready');
@@ -48,6 +100,7 @@ export class FriendUseCases implements FriendUseCasesInterface {
       token,
       householdId: household.id,
       householdName: household.name,
+      email,
       expiresAt: new InvitationPeriod(this.#ports.now()).expiresAt,
     });
     return created.ok ? ok(token) : created;

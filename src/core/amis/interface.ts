@@ -7,11 +7,23 @@ export type FriendInvitation = {
   token: string;
   householdId: string;
   householdName: string;
+  email: string | null;
   expiresAt: string;
   usedBy: string | null;
 };
 
 export type NewFriendInvitation = Omit<FriendInvitation, 'usedBy'>;
+
+export type SentRequest = { token: string; email: string; expiresAt: string };
+
+export type SentRequestStatus = Pick<SentRequest, 'token' | 'email'> & { expired: boolean };
+
+export type FriendRequestSources = {
+  householdId: string;
+  friends: Pick<Friend, 'id'>[];
+  received: FriendInvitation[];
+  sent: SentRequest[];
+};
 
 export type Friend = {
   id: string;
@@ -53,15 +65,31 @@ export interface RecipeOriginsInterface {
   from(friendId: string | null): Recipe[];
 }
 
+export interface FriendRequestsInterface {
+  readonly received: FriendInvitation[];
+  readonly sent: SentRequestStatus[];
+}
+
 export interface FriendGatewayInterface {
   watch(
     householdId: string,
     onChange: (friends: Friend[]) => void,
     onError: (error: AppError) => void,
   ): () => void;
+  watchReceived(
+    email: string,
+    onChange: (received: FriendInvitation[]) => void,
+    onError: (error: AppError) => void,
+  ): () => void;
+  watchSent(
+    householdId: string,
+    onChange: (sent: SentRequest[]) => void,
+    onError: (error: AppError) => void,
+  ): () => void;
   createInvitation(invitation: NewFriendInvitation): Promise<Result<void>>;
   readInvitation(token: string): Promise<Result<FriendInvitation | null>>;
   accept(invitation: FriendInvitation, household: SharingHousehold): Promise<Result<void>>;
+  withdraw(householdId: string, token: string): Promise<Result<void>>;
   answer(friendId: string, household: SharingHousehold): Result<void>;
   send(friendId: string, householdId: string, changes: SharedChanges): Result<void>;
   end(householdId: string, friendId: string): Promise<Result<void>>;
@@ -75,6 +103,9 @@ export interface ObservableKitchenInterface {
 export interface FriendUseCasesInterface {
   follow(): () => void;
   invite(): Promise<Result<string>>;
+  request(email: string): Promise<Result<string>>;
+  cancel(token: string): Promise<Result<void>>;
+  decline(token: string): Promise<Result<void>>;
   open(token: string): Promise<Result<FriendInvitation>>;
   accept(token: string): Promise<Result<void>>;
   share(before: RecipeCollection, change: KitchenChange): number;

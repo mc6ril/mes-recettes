@@ -25,6 +25,8 @@ export const APP_ERROR_CODES = [
   'invitation-already-member',
   'friend-own-household',
   'friend-already',
+  'friend-own-email',
+  'friend-already-asked',
   'friends-full',
   'recipe-title-empty',
   'recipe-ingredients-empty',

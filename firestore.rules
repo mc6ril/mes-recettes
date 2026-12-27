@@ -6,7 +6,9 @@ rules_version = '2';
 // - households/{lecteur}/friends/{auteur} : recettes qu'un foyer ami partage ; l'existence du document fait l'amitié ;
 // - baseRecipes/{id} : base commune, lue par tous, écrite par l'administrateur (admins/{uid}) ;
 // - invitations/{token} : lien d'invitation à usage unique, valable 7 jours au plus ;
-// - friendInvitations/{token} : lien entre deux foyers, qui ne fait jamais entrer personne dans un foyer.
+// - friendInvitations/{token} : lien entre deux foyers, qui ne fait jamais entrer personne dans un foyer ;
+//   avec un champ email, demande que seule cette adresse peut trouver, accepter ou refuser ;
+// - households/{id}/friendRequests/{token} : copie, pour le foyer, des demandes qu'il a envoyées ;
 // Tests : tests/emulator/firestoreRules.test.ts (npm run test:emulator).
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -37,6 +39,10 @@ service cloud.firestore {
 
     function memberOf(id) {
       return signedIn() && uid() in get(householdPath(id)).data.memberIds;
+    }
+
+    function myEmail() {
+      return request.auth.token.email.lower();
     }
 
     function changedOnly(keys) {
@@ -243,6 +249,22 @@ service cloud.firestore {
       }
     }
 
+    match /households/{householdId}/friendRequests/{token} {
+      function sentTogether() {
+        let invitation = getAfter(friendInvitationPath(token)).data;
+        return invitation.householdId == householdId
+          && invitation.email == request.resource.data.email
+          && invitation.expiresAt == request.resource.data.expiresAt;
+      }
+
+      allow read: if memberOf(householdId);
+      allow create: if memberOf(householdId)
+        && request.resource.data.keys().hasOnly(['email', 'expiresAt'])
+        && sentTogether();
+      allow delete: if memberOf(householdId)
+        || (signedIn() && get(friendInvitationPath(token)).data.email == myEmail());
+    }
+
     match /invitations/{token} {
       // Le jeton (192 bits) est le secret : on lit une invitation qu'on connaît, on ne les liste pas.
       allow get: if signedIn();
@@ -268,11 +290,29 @@ service cloud.firestore {
     }
 
     match /friendInvitations/{token} {
-      allow get: if signedIn();
+      function forMe() {
+        return resource.data.email == myEmail();
+      }
+
+      function validAddress() {
+        let data = request.resource.data;
+        return !('email' in data)
+          || (data.email is string
+            && data.email.size() <= 254
+            && data.email == data.email.lower()
+            && data.email.matches('[^\\s@]+@[^\\s@]+[.][^\\s@]+')
+            && existsAfter(/databases/$(database)/documents/households/$(data.householdId)/friendRequests/$(token)));
+      }
+
+      allow get: if signedIn()
+        && (resource == null || !('email' in resource.data) || forMe() || memberOf(resource.data.householdId));
+
+      allow list: if signedIn() && forMe();
 
       allow create: if signedIn()
         && token.size() >= 32
-        && request.resource.data.keys().hasOnly(['householdId', 'householdName', 'createdAt', 'expiresAt', 'usedBy'])
+        && request.resource.data.keys().hasOnly(['householdId', 'householdName', 'email', 'createdAt', 'expiresAt', 'usedBy'])
+        && validAddress()
         && validName(request.resource.data.householdName)
         && memberOf(request.resource.data.householdId)
         && request.resource.data.createdAt == request.time
@@ -282,11 +322,17 @@ service cloud.firestore {
 
       allow update: if signedIn()
         && resource.data.usedBy == null
-        && changedOnly(['usedBy'])
+        && changedOnly(['usedBy', 'email'])
+        && !('email' in request.resource.data)
+        && (!('email' in resource.data) || forMe())
         && request.time < resource.data.expiresAt
         && memberOf(request.resource.data.usedBy)
         && existsAfter(friendPath(resource.data.householdId, request.resource.data.usedBy))
         && existsAfter(friendPath(request.resource.data.usedBy, resource.data.householdId));
+
+      allow delete: if signedIn()
+        && 'email' in resource.data
+        && (forMe() || memberOf(resource.data.householdId));
     }
   }
 }

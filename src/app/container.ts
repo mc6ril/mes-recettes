@@ -57,7 +57,14 @@ export const createContainer = () => {
     base,
     friends: friendGateway,
   });
-  const friends = new FriendUseCases({ store: kitchen, friends: friendGateway, newToken: randomToken, now });
+  const currentUser = () => session.getSnapshot().user;
+  const friends = new FriendUseCases({
+    store: kitchen,
+    friends: friendGateway,
+    newToken: randomToken,
+    now,
+    currentUser,
+  });
 
   const start = () => {
     friends.follow();
@@ -82,7 +89,7 @@ export const createContainer = () => {
       shopping: shoppingRepository,
       download: browserFileDownload,
       newId: randomId,
-      currentUser: () => session.getSnapshot().user,
+      currentUser,
       now,
       sharing: friends,
     }),
@@ -92,7 +99,7 @@ export const createContainer = () => {
     household: createHouseholdUseCases({
       store: kitchen,
       households,
-      currentUser: () => session.getSnapshot().user,
+      currentUser,
       newId: randomId,
       newToken: randomToken,
       now,

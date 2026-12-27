@@ -1,5 +1,6 @@
+import { FriendRequests } from '@/core/amis/FriendRequests';
 import { FriendUseCases } from '@/core/amis/FriendUseCases';
-import type { Friend, FriendInvitation } from '@/core/amis/interface';
+import type { Friend, FriendInvitation, SentRequest } from '@/core/amis/interface';
 import type { Recipe } from '@/core/recettes/model';
 import { KitchenStore } from '@/core/store/KitchenStore';
 import {
@@ -10,6 +11,7 @@ import {
   fakeShopping,
   household,
   sources,
+  user,
 } from '../../support/fakes';
 import { friend, recipe } from '../../support/fixtures';
 
@@ -33,9 +35,10 @@ const setup = (own: Recipe[] = [cake]) => {
     friends: friends.gateway,
     newToken: () => 'jeton',
     now: () => NOW,
+    currentUser: () => user(),
   });
   useCases.follow();
-  store.open('jean');
+  store.open('jean', 'Jean.D@exemple.fr');
   households.watches[0]?.emit(household());
   const emitRecipes = (next: Recipe[]) => recipes.watches[0]?.emit(sources(next));
   const emitFriends = (next: Friend[]) => friends.watches[0]?.emit(next);
@@ -43,20 +46,23 @@ const setup = (own: Recipe[] = [cake]) => {
     emitRecipes(own);
     shopping.watches[0]?.emit({ selection: [], extras: [], checks: [] });
   };
-  return { store, friends, useCases, emitRecipes, emitFriends, ready };
+  const emitReceived = (next: FriendInvitation[]) => friends.received[0]?.emit(next);
+  const emitSent = (next: SentRequest[]) => friends.sent[0]?.emit(next);
+  return { store, friends, useCases, emitRecipes, emitFriends, emitReceived, emitSent, ready };
 };
 
 const many = Array.from({ length: 20 }, (_, index) => friend({ id: `f${index}` }));
 
-describe('devenir amis', () => {
-  const invitation: FriendInvitation = {
-    token: 'jeton',
-    householdId: 'voisins',
-    householdName: 'Les voisins',
-    expiresAt: '2026-12-30T00:00:00.000Z',
-    usedBy: null,
-  };
+const invitation: FriendInvitation = {
+  token: 'jeton',
+  householdId: 'voisins',
+  householdName: 'Les voisins',
+  email: null,
+  expiresAt: '2026-12-30T00:00:00.000Z',
+  usedBy: null,
+};
 
+describe('devenir amis', () => {
   it('invite pour sept jours, sans nommer personne', async () => {
     const { useCases, friends, ready } = setup();
     ready();
@@ -68,6 +74,7 @@ describe('devenir amis', () => {
           token: 'jeton',
           householdId: 'foyer',
           householdName: 'Chez nous',
+          email: null,
           expiresAt: new Date(2026, 11, 30, 12).toISOString(),
         },
       ],
@@ -120,6 +127,109 @@ describe('devenir amis', () => {
     ready();
     await useCases.end('voisins');
     expect(friends.calls).toEqual([['end', 'foyer', 'voisins']]);
+  });
+});
+
+describe('inviter par e-mail', () => {
+  const pending: SentRequest = {
+    token: 'ancien',
+    email: 'paul@exemple.fr',
+    expiresAt: '2026-12-30T00:00:00.000Z',
+  };
+  const expired: SentRequest = { ...pending, expiresAt: '2026-12-20T00:00:00.000Z' };
+
+  it('adresse la demande à l’e-mail normalisé et le renvoie', async () => {
+    const { useCases, friends, ready } = setup();
+    ready();
+    expect(await useCases.request(' Paul@Exemple.fr ')).toEqual({ ok: true, value: 'paul@exemple.fr' });
+    expect(friends.calls).toEqual([
+      [
+        'createInvitation',
+        {
+          token: 'jeton',
+          householdId: 'foyer',
+          householdName: 'Chez nous',
+          email: 'paul@exemple.fr',
+          expiresAt: new Date(2026, 11, 30, 12).toISOString(),
+        },
+      ],
+    ]);
+  });
+
+  it.each([
+    ['paul', [], [], 'auth-email-invalid'],
+    ['JEAN.D@exemple.fr', [], [], 'friend-own-email'],
+    ['paul@exemple.fr', [], [pending], 'friend-already-asked'],
+    ['paul@exemple.fr', many, [], 'friends-full'],
+  ])('refuse une demande inutile', async (email, known, sent, code) => {
+    const { useCases, friends, ready, emitFriends, emitSent } = setup();
+    ready();
+    emitFriends(known);
+    emitSent(sent);
+    expect(await useCases.request(email)).toMatchObject({ error: { code } });
+    expect(friends.calls).toEqual([]);
+  });
+
+  it('attend le foyer', async () => {
+    const { store, useCases } = setup();
+    store.close();
+    expect(await useCases.request('paul@exemple.fr')).toMatchObject({
+      error: { code: 'household-not-ready' },
+    });
+  });
+
+  it('remplace une demande expirée', async () => {
+    const { useCases, friends, ready, emitSent } = setup();
+    ready();
+    emitSent([expired]);
+    expect((await useCases.request('paul@exemple.fr')).ok).toBe(true);
+    expect(friends.calls).toMatchObject([
+      ['withdraw', 'foyer', 'ancien'],
+      ['createInvitation', { token: 'jeton' }],
+    ]);
+  });
+
+  it('annule une demande envoyée, refuse une demande reçue', async () => {
+    const { useCases, friends, ready, emitReceived } = setup();
+    ready();
+    emitReceived([invitation]);
+    await useCases.cancel('ancien');
+    await useCases.decline('jeton');
+    expect(await useCases.decline('inconnu')).toMatchObject({ error: { code: 'invitation-not-found' } });
+    expect(friends.calls).toEqual([
+      ['withdraw', 'foyer', 'ancien'],
+      ['withdraw', 'voisins', 'jeton'],
+    ]);
+  });
+
+  it('écoute les demandes de cette adresse et de ce foyer, puis arrête', () => {
+    const { store, friends } = setup();
+    expect(friends.received[0]?.householdId).toBe('jean.d@exemple.fr');
+    expect(friends.sent[0]?.householdId).toBe('foyer');
+    store.close();
+    expect([friends.received[0]?.closed, friends.sent[0]?.closed]).toEqual([true, true]);
+  });
+
+  it('ne montre que les demandes auxquelles on peut répondre', () => {
+    const shown = new FriendRequests(
+      {
+        householdId: 'foyer',
+        friends: [friend({ id: 'cousins' })],
+        received: [
+          invitation,
+          { ...invitation, token: 'a', householdId: 'foyer' },
+          { ...invitation, token: 'b', householdId: 'cousins' },
+          { ...invitation, token: 'c', expiresAt: expired.expiresAt },
+        ],
+        sent: [pending, { ...expired, token: 'vieux' }],
+      },
+      NOW,
+    );
+    expect(shown.received).toEqual([invitation]);
+    expect(shown.sent).toEqual([
+      { token: 'ancien', email: 'paul@exemple.fr', expired: false },
+      { token: 'vieux', email: 'paul@exemple.fr', expired: true },
+    ]);
   });
 });
 

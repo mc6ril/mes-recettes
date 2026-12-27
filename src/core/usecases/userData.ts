@@ -29,7 +29,7 @@ export const bindUserData = ({ session, store, localData, onClearError }: UserDa
       // Une base en cours d'effacement ne doit pas être rouverte.
       void clearing.then(() => {
         if (openedFor === userId) {
-          store.open(userId);
+          store.open(userId, user?.email);
         }
       });
     }

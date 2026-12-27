@@ -13,10 +13,12 @@ import {
   type Firestore,
   getDoc,
   getDocs,
+  query,
   serverTimestamp,
   setDoc,
   Timestamp,
   updateDoc,
+  where,
   writeBatch,
 } from 'firebase/firestore';
 
@@ -29,7 +31,9 @@ const SOUTH_AT_NORTH = 'households/nord/friends/sud';
 let env: RulesTestEnvironment;
 
 const as = (uid: string, verified = true): Firestore =>
-  env.authenticatedContext(uid, { email_verified: verified }).firestore() as unknown as Firestore;
+  env
+    .authenticatedContext(uid, { email: `${uid}@Exemple.fr`, email_verified: verified })
+    .firestore() as unknown as Firestore;
 
 const seed = (write: (db: Firestore) => Promise<unknown>) =>
   env.withSecurityRulesDisabled(async (context) => {
@@ -211,6 +215,107 @@ describe('devenir amis', () => {
     batch.set(doc(db, SOUTH_AT_NORTH), shelf({ awaiting: true, invitation: other }));
     batch.set(doc(db, NORTH_AT_SOUTH), shelf({ invitation: other }));
     await assertFails(batch.commit());
+  });
+});
+
+describe('demande par e-mail', () => {
+  const ASKED = `${TOKEN}e`;
+  const EMAIL = 'carla@exemple.fr';
+  const INVITATION = `friendInvitations/${ASKED}`;
+  const COPY = `households/nord/friendRequests/${ASKED}`;
+  const expiresAt = Timestamp.fromMillis(Date.now() + HOUR);
+
+  const ask = (uid: string, overrides = {}, copy: object | null = { email: EMAIL, expiresAt }) => {
+    const db = as(uid);
+    const batch = writeBatch(db);
+    batch.set(
+      doc(db, INVITATION),
+      invitation({ createdAt: serverTimestamp(), expiresAt, email: EMAIL, ...overrides }),
+    );
+    if (copy) {
+      batch.set(doc(db, COPY), copy);
+    }
+    return batch.commit();
+  };
+
+  const asked = () =>
+    seed(async (db) => {
+      await setDoc(doc(db, INVITATION), invitation({ expiresAt, email: EMAIL }));
+      await setDoc(doc(db, COPY), { email: EMAIL, expiresAt });
+    });
+
+  const withdraw = (uid: string) => {
+    const db = as(uid);
+    const batch = writeBatch(db);
+    batch.delete(doc(db, INVITATION));
+    batch.delete(doc(db, COPY));
+    return batch.commit();
+  };
+
+  const accept = (uid: string, guest: string, used: object = { email: deleteField() }) => {
+    const db = as(uid);
+    const batch = writeBatch(db);
+    batch.update(doc(db, INVITATION), { usedBy: guest, ...used });
+    batch.delete(doc(db, COPY));
+    batch.set(doc(db, 'households/nord/friends', guest), shelf({ awaiting: true, invitation: ASKED }));
+    batch.set(doc(db, 'households', guest, 'friends/nord'), shelf({ invitation: ASKED }));
+    return batch.commit();
+  };
+
+  it('un membre l’envoie, avec sa copie dans le foyer', async () => {
+    await assertFails(ask(CARLA));
+    await assertFails(ask(ANNE, {}, null));
+    await assertFails(ask(ANNE, {}, { email: 'autre@exemple.fr', expiresAt }));
+    await assertFails(ask(ANNE, {}, { email: EMAIL, expiresAt, note: 'x' }));
+    await assertFails(ask(ANNE, { email: 'Carla@exemple.fr' }, { email: 'Carla@exemple.fr', expiresAt }));
+    await assertFails(ask(ANNE, { email: 'carla' }, { email: 'carla', expiresAt }));
+    await assertFails(setDoc(doc(as(ANNE), COPY), { email: EMAIL, expiresAt }));
+    await assertSucceeds(ask(BRUNO));
+  });
+
+  it('seule la personne invitée la trouve, avec une adresse confirmée', async () => {
+    await asked();
+    const find = (uid: string, email: string, verified = true) =>
+      getDocs(
+        query(
+          collection(as(uid, verified), 'friendInvitations'),
+          where('email', '==', email),
+          where('usedBy', '==', null),
+        ),
+      );
+    await assertSucceeds(find(CARLA, EMAIL));
+    await assertFails(find(CARLA, EMAIL, false));
+    await assertFails(find(DAVID, EMAIL));
+    await assertFails(find(ANNE, EMAIL));
+    await assertSucceeds(getDoc(doc(as(CARLA), INVITATION)));
+    await assertFails(getDoc(doc(as(DAVID), INVITATION)));
+    await assertSucceeds(getDoc(doc(as(CARLA), 'friendInvitations/inconnu')));
+  });
+
+  it('le foyer relit ses demandes, personne d’autre', async () => {
+    await asked();
+    await assertSucceeds(getDocs(collection(as(BRUNO), 'households/nord/friendRequests')));
+    await assertFails(getDocs(collection(as(CARLA), 'households/nord/friendRequests')));
+  });
+
+  it('seule la personne invitée accepte, et son adresse s’efface', async () => {
+    await asked();
+    await assertFails(accept(DAVID, 'tiers'));
+    await assertFails(accept(CARLA, 'sud', {}));
+    await assertFails(accept(CARLA, 'sud', { email: 'autre@exemple.fr' }));
+    await assertSucceeds(accept(CARLA, 'sud'));
+    await assertFails(accept(CARLA, 'sud'));
+  });
+
+  it('le foyer l’annule', async () => {
+    await asked();
+    await assertFails(withdraw(DAVID));
+    await assertSucceeds(withdraw(BRUNO));
+  });
+
+  it('la personne invitée la refuse', async () => {
+    await asked();
+    await assertSucceeds(withdraw(CARLA));
   });
 });
 

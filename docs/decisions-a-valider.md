@@ -47,3 +47,6 @@ Décisions prises en conversation. Elles s'appliquent au chantier en cours, pas 
 - `hooks`, `pages`, `atoms`, `molecules` et `tests/core` rangés en sous-dossiers par fonctionnalité, ou par rôle pour les composants génériques. À plat, on ne retrouvait plus rien.
 - Foyer en quatre rubriques, chacune avec son adresse : Membres, Amis, Carnet, Réglages. Neuf blocs sans rapport s'empilaient sur une page.
 - Sauvegarde gardée malgré Firestore : le plan gratuit ne sauvegarde rien, et une suppression vaut pour tout le foyer. Un fichier est le seul retour en arrière.
+- Inviter un foyer par l'adresse exacte d'une personne, pas de recherche par nom : un annuaire exposerait tous les foyers à des inconnus, et deux noms peuvent être identiques. Le lien reste pour qui n'a pas de compte.
+- L'app répond « Demande envoyée » sans dire si un compte existe : sinon, n'importe qui pourrait tester des adresses. Aucun e-mail ne part, il faudrait un serveur.
+- L'adresse invitée s'efface dès que la demande est acceptée, refusée ou annulée. Nuance « Un lien d'ami ne nomme personne » : seul le foyer qui invite et la personne invitée la voient.
