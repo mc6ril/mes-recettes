@@ -18,11 +18,15 @@ import { paths } from './paths';
 
 const BasePage = lazy(() => import('@/ui/pages/base/BasePage'));
 const BaseRecipePage = lazy(() => import('@/ui/pages/base/BaseRecipePage'));
+const BookPage = lazy(() => import('@/ui/pages/household/BookPage'));
 const CookPage = lazy(() => import('@/ui/pages/cooking/CookPage'));
 const FriendInvitationPage = lazy(() => import('@/ui/pages/household/FriendInvitationPage'));
+const FriendsPanel = lazy(() => import('@/ui/components/organisms/household/FriendsPanel'));
 const HouseholdPage = lazy(() => import('@/ui/pages/household/HouseholdPage'));
 const IngredientsPage = lazy(() => import('@/ui/pages/ingredients/IngredientsPage'));
+const MembersPanel = lazy(() => import('@/ui/components/organisms/household/MembersPanel'));
 const RecipeFormPage = lazy(() => import('@/ui/pages/recipe/RecipeFormPage'));
+const SettingsPage = lazy(() => import('@/ui/pages/household/SettingsPage'));
 
 const Shell = () => (
   <AppShell>
@@ -93,7 +97,12 @@ const KitchenRoutes = () => {
             <Route path={paths.editRecipe(':id')} element={<RecipeFormPage key="modifier" />} />
             <Route path={paths.shopping} element={<ShoppingPage />} />
             <Route path={paths.ingredients} element={<IngredientsPage />} />
-            <Route path={paths.household} element={<HouseholdPage />} />
+            <Route element={<HouseholdPage />}>
+              <Route path={paths.household} element={<MembersPanel />} />
+              <Route path={paths.friends} element={<FriendsPanel />} />
+              <Route path={paths.book} element={<BookPage />} />
+              <Route path={paths.settings} element={<SettingsPage />} />
+            </Route>
             <Route element={<AdminOnly />}>
               <Route path={paths.base} element={<BasePage />} />
               <Route path={paths.editBase(':id')} element={<BaseRecipePage />} />

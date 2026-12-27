@@ -64,8 +64,13 @@ export const importRecipes = async (page: Page) => {
   await expect(page.getByText('3 recettes', { exact: true })).toBeVisible();
 };
 
-export const openBase = async (page: Page) => {
+export const openTab = async (page: Page, name: 'Amis' | 'Carnet' | 'Réglages') => {
   await page.getByRole('link', { name: 'Foyer', exact: true }).click();
+  await page.getByRole('navigation', { name: 'Rubriques du foyer' }).getByRole('link', { name }).click();
+};
+
+export const openBase = async (page: Page) => {
+  await openTab(page, 'Carnet');
   await page.getByRole('link', { name: 'Gérer le carnet commun' }).click();
   await expect(page.getByRole('heading', { name: 'Carnet commun', level: 1 })).toBeVisible();
 };

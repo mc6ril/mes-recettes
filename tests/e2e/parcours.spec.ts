@@ -9,6 +9,7 @@ import {
   newDevice,
   openBase,
   openKitchen,
+  openTab,
   PASSWORD,
   resetEmulators,
   signIn,
@@ -213,7 +214,7 @@ test('chercher les apports d’un ingrédient', async ({ page }) => {
 
 test('importer des variantes, puis retrouver qui a changé quoi', async ({ page }) => {
   await openKitchen(page);
-  await page.getByRole('link', { name: 'Foyer' }).click();
+  await openTab(page, 'Carnet');
   await page.getByLabel('Fichier de recettes').setInputFiles('tests/e2e/variantes-fictives.json');
   await expect(page.getByText('1 recette mise à jour, 1 recette inchangée.')).toBeVisible();
 
@@ -234,7 +235,7 @@ test('importer des variantes, puis retrouver qui a changé quoi', async ({ page 
 
 test('exporter, modifier, puis restaurer la sauvegarde', async ({ page }) => {
   await openKitchen(page);
-  await page.getByRole('link', { name: 'Foyer' }).click();
+  await openTab(page, 'Carnet');
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Télécharger mes recettes' }).click();
   await expect(page.getByText('3 recettes téléchargées.')).toBeVisible();
@@ -248,7 +249,7 @@ test('exporter, modifier, puis restaurer la sauvegarde', async ({ page }) => {
   await page.getByRole('button', { name: 'Enregistrer la recette' }).click();
   await expect(page.getByRole('heading', { name: 'Cake raté' })).toBeVisible();
 
-  await page.getByRole('link', { name: 'Foyer' }).click();
+  await openTab(page, 'Carnet');
   await page.getByLabel('Fichier de recettes').setInputFiles(backup);
   await expect(page.getByText('3 recettes inchangées.')).toBeVisible();
   await page
@@ -279,7 +280,7 @@ test('rouvrir l’app sans attendre Google, retrouver sa place dans la liste', a
   await expect(page.getByText('3 recettes', { exact: true })).toBeVisible();
   expect(google).toEqual([]);
 
-  await page.getByRole('link', { name: 'Foyer' }).click();
+  await openTab(page, 'Carnet');
   await page.getByLabel('Fichier de recettes').setInputFiles({
     name: 'beaucoup.json',
     mimeType: 'application/json',
@@ -323,7 +324,7 @@ test('la base commune arrive chez un nouveau foyer, qui la change chez lui seul'
   await signIn(other, 'bruno@exemple.fr');
   await createHousehold(other);
   await expect(other.getByText('3 recettes', { exact: true })).toBeVisible();
-  await other.getByRole('link', { name: 'Foyer' }).click();
+  await openTab(other, 'Carnet');
   await expect(other.getByRole('link', { name: 'Gérer le carnet commun' })).toHaveCount(0);
   await other.goto('/#/foyer/base');
   await expect(other.getByRole('heading', { name: 'Foyer', level: 1 })).toBeVisible();
@@ -333,11 +334,11 @@ test('la base commune arrive chez un nouveau foyer, qui la change chez lui seul'
   await expect(other.getByRole('button', { name: 'Ajouter une note' })).toBeVisible();
   await other.getByRole('button', { name: 'Plus d’actions' }).click();
   await other.getByRole('menuitem', { name: 'Supprimer' }).click();
-  await expect(other.getByText('Tu pourras la réafficher depuis l’onglet Foyer.')).toBeVisible();
+  await expect(other.getByText('Tu pourras la réafficher depuis Foyer, dans Carnet.')).toBeVisible();
   await other.getByRole('button', { name: 'Supprimer la recette' }).last().click();
   await expect(other.getByText('2 recettes', { exact: true })).toBeVisible();
 
-  await other.getByRole('link', { name: 'Foyer' }).click();
+  await openTab(other, 'Carnet');
   await other.getByRole('button', { name: 'Réafficher Cake au citron' }).click();
   await other.getByRole('link', { name: 'Recettes', exact: true }).click();
   await expect(other.getByText('3 recettes', { exact: true })).toBeVisible();
@@ -369,7 +370,7 @@ test('suivre la base commune sans perdre ses notes', async ({ page }) => {
   await page.getByLabel('Fichier du carnet commun').setInputFiles('tests/e2e/recettes-fictives.json');
   await expect(page.getByText('3 recettes importées.')).toBeVisible();
 
-  await page.getByRole('link', { name: 'Foyer' }).first().click();
+  await openTab(page, 'Carnet');
   await page.getByRole('button', { name: /^Garder .* à jour$/ }).click();
   await expect(page.getByText(/restera|resteront à jour\./)).toBeVisible();
   await expect(page.getByRole('button', { name: /^Garder .* à jour$/ })).toHaveCount(0);
@@ -425,7 +426,7 @@ test('devenir foyers amis, échanger ses recettes, puis se séparer', async ({
   contextOptions,
 }) => {
   await openKitchen(page);
-  await page.getByRole('link', { name: 'Foyer' }).click();
+  await openTab(page, 'Amis');
   await page.getByRole('button', { name: 'Inviter un foyer' }).click();
   await expect(page.getByText(/y compris les anciennes/)).toBeVisible();
   await page.getByRole('button', { name: 'Créer le lien' }).click();
@@ -485,7 +486,7 @@ test('devenir foyers amis, échanger ses recettes, puis se séparer', async ({
   await page.getByRole('link', { name: 'Recettes', exact: true }).last().click();
   await expect(page.getByText('4 recettes', { exact: true })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Quiche aux poireaux' })).toBeVisible();
-  await page.getByRole('link', { name: 'Foyer' }).click();
+  await openTab(page, 'Amis');
   await page.getByRole('button', { name: 'Ne plus être amis avec Les voisins' }).click();
   await page.getByRole('button', { name: 'Ne plus être amis', exact: true }).last().click();
   await expect(page.getByRole('button', { name: 'Ne plus être amis avec Les voisins' })).toHaveCount(0);

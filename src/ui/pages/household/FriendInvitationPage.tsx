@@ -23,7 +23,7 @@ const FriendInvitationPage = () => {
   const invitation = useInvitation(token, useCases, pendingFriendInvitation);
   const welcome = () => {
     show(t('household.invitation.befriended'));
-    navigate(paths.household, { replace: true });
+    navigate(paths.friends, { replace: true });
   };
   return (
     <InvitationWelcome
