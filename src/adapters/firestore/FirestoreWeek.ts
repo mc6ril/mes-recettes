@@ -7,13 +7,20 @@ import {
   onSnapshot,
   setDoc,
 } from 'firebase/firestore';
-import type { WeekRecipe, WeekRepositoryInterface, WeekSlot } from '@/core/semaine/interface';
+import {
+  WEEK_MEALS,
+  type WeekRecipe,
+  type WeekRepositoryInterface,
+  type WeekSlot,
+} from '@/core/semaine/interface';
 import type { AppError, Result } from '@/core/shared/errors';
 import { toSyncFailure } from './firestoreErrors';
 import type { SyncMonitor } from './SyncMonitor';
 
-const toSlot = ({ day, meal }: DocumentData): WeekSlot | null =>
-  typeof day === 'string' && (meal === 'dejeuner' || meal === 'diner') ? { day, meal } : null;
+const toSlot = ({ day, meal: stored }: DocumentData): WeekSlot | null => {
+  const meal = WEEK_MEALS.find((known) => known === stored);
+  return typeof day === 'string' && meal ? { day, meal } : null;
+};
 
 export class FirestoreWeek implements WeekRepositoryInterface {
   readonly #open: () => Firestore;

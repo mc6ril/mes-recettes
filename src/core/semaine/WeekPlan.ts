@@ -1,18 +1,27 @@
 import type { Recipe } from '../recettes/model';
 import { dayKey } from '../shared/time';
-import type { PlannedRecipe, WeekDay, WeekMeal, WeekPlanInterface, WeekRecipe } from './interface';
+import {
+  type PlannedRecipe,
+  WEEK_MEALS,
+  type WeekDay,
+  type WeekPlanInterface,
+  type WeekRecipe,
+  type WeekShown,
+} from './interface';
 
-const DAYS_SHOWN = 7;
-
-const MEALS: WeekMeal[] = ['dejeuner', 'diner'];
+const DAYS_IN_WEEK = 7;
 
 type WeekPlanInput = { week: WeekRecipe[]; recipes: Recipe[] };
 
+type WeekPlanPeriod = { today: string; shown: WeekShown };
+
 export class WeekPlan implements WeekPlanInterface {
   readonly #planned: PlannedRecipe[];
+  readonly #today: string;
+  readonly #shown: WeekShown;
   readonly #dayKeys: string[];
 
-  constructor({ week, recipes }: WeekPlanInput, today: string) {
+  constructor({ week, recipes }: WeekPlanInput, { today, shown }: WeekPlanPeriod) {
     const byId = new Map(recipes.map((recipe) => [recipe.id, recipe]));
     this.#planned = week
       .flatMap(({ recipeId, servings, slot }) => {
@@ -20,16 +29,21 @@ export class WeekPlan implements WeekPlanInterface {
         return recipe ? [{ recipe, servings, slot }] : [];
       })
       .sort((a, b) => a.recipe.title.localeCompare(b.recipe.title, 'fr'));
-    const [year = 0, month = 1, day = 1] = today.split('-').map(Number);
-    this.#dayKeys = Array.from({ length: DAYS_SHOWN }, (_, offset) =>
-      dayKey(new Date(year, month - 1, day + offset)),
+    this.#today = today;
+    this.#shown = shown;
+    const [year = 0, month = 1, date = 1] = today.split('-').map(Number);
+    const sinceMonday = (new Date(year, month - 1, date).getDay() + DAYS_IN_WEEK - 1) % DAYS_IN_WEEK;
+    this.#dayKeys = Array.from({ length: 2 * DAYS_IN_WEEK }, (_, offset) =>
+      dayKey(new Date(year, month - 1, date - sinceMonday + offset)),
     );
   }
 
   get days(): WeekDay[] {
-    return this.#dayKeys.map((day) => ({
+    const first = this.#shown === 'current' ? 0 : DAYS_IN_WEEK;
+    return this.#dayKeys.slice(first, first + DAYS_IN_WEEK).map((day) => ({
       day,
-      meals: MEALS.map((meal) => ({
+      past: day < this.#today,
+      meals: WEEK_MEALS.map((meal) => ({
         meal,
         planned: this.#planned.filter(({ slot }) => slot?.day === day && slot.meal === meal),
       })),

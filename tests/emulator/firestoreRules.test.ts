@@ -120,6 +120,7 @@ describe('semaine du foyer', () => {
   it('un membre garde, place, lit et retire une recette', async () => {
     await assertSucceeds(setDoc(cake(A), { servings: 2 }, { merge: true }));
     await assertSucceeds(setDoc(cake(B), { servings: 2, day: '2026-12-28', meal: 'diner' }));
+    await assertSucceeds(setDoc(cake(B), { servings: 2, day: '2026-12-28', meal: 'gouter' }));
     await assertSucceeds(setDoc(cake(A), { servings: 4 }, { merge: true }));
     await assertSucceeds(getDoc(cake(B)));
     await assertSucceeds(setDoc(cake(A), { servings: 4, day: null, meal: null }));
@@ -133,7 +134,7 @@ describe('semaine du foyer', () => {
       { servings: 0 },
       { day: '2026-12-28', meal: 'diner' },
       { servings: 2, day: 'lundi', meal: 'diner' },
-      { servings: 2, day: '2026-12-28', meal: 'gouter' },
+      { servings: 2, day: '2026-12-28', meal: 'brunch' },
       { servings: 2, day: '2026-12-28', meal: null },
       { servings: 2, day: null, meal: 'diner' },
       { servings: 2, note: 'x' },

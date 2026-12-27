@@ -1,25 +1,29 @@
-import type { PlannedRecipe, WeekDay, WeekSlot } from '@/core/semaine/interface';
+import type { PlannedRecipe, WeekDay, WeekShown, WeekSlot } from '@/core/semaine/interface';
 import { capitalize } from '@/core/shared/text';
 import Button from '@/ui/components/atoms/action/Button';
 import Text from '@/ui/components/atoms/text/Text';
 import Modal from '@/ui/components/molecules/dialog/Modal';
 import { weekdayLabel } from '@/ui/labels/week';
 import { t } from '@/ui/locales/t';
+import WeekPicker from './WeekPicker';
 
 type MoveDialogProps = {
   moving: PlannedRecipe | null;
   days: WeekDay[];
+  shown: WeekShown;
+  onShow: (shown: WeekShown) => void;
   onMove: (slot: WeekSlot | null) => void;
   onClose: () => void;
 };
 
-const MoveDialog = ({ moving, days, onMove, onClose }: MoveDialogProps) => (
+const MoveDialog = ({ moving, days, shown, onShow, onMove, onClose }: MoveDialogProps) => (
   <Modal
     open={moving !== null}
     title={moving ? t('week.move', { title: moving.recipe.title }) : t('week.moveTo')}
     onClose={onClose}
   >
     <div className="flex flex-col gap-4">
+      <WeekPicker shown={shown} onChange={onShow} />
       <ul className="flex flex-col gap-2">
         {days.map(({ day, meals }) => (
           <li key={day} className="flex flex-wrap items-center justify-between gap-2">

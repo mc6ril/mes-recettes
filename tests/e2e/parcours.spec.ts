@@ -103,24 +103,30 @@ test('organiser sa semaine, puis noter une recette comme faite', async ({ page }
   await page.getByRole('button', { name: 'Ajouter Quiche aux poireaux aux courses' }).click();
   await page.getByRole('link', { name: 'Semaine' }).click();
 
-  const today = page.locator('[data-drop-target$="-diner"]').first();
-  const handle = page.getByRole('button', { name: 'Déplacer Cake au citron' });
-  await handle.hover();
+  const show = (name: 'Cette semaine' | 'Semaine prochaine') =>
+    page.getByRole('main').getByRole('button', { name }).first().click();
+  await show('Semaine prochaine');
+  const monday = page.locator('[data-drop-target$="-diner"]').first();
+  await page.getByRole('button', { name: 'Déplacer Cake au citron' }).hover();
   await page.mouse.down();
-  await today.hover();
+  await monday.hover();
   await page.mouse.up();
-  await expect(today.getByRole('link', { name: 'Cake au citron' })).toBeVisible();
+  await expect(monday.getByRole('link', { name: 'Cake au citron' })).toBeVisible();
 
   await page.getByRole('button', { name: 'Déplacer Quiche aux poireaux' }).click();
   await page
     .getByRole('dialog')
-    .getByRole('button', { name: / midi$/ })
+    .getByRole('button', { name: / au goûter$/ })
     .first()
     .click();
   await expect(page.getByText('Toutes tes recettes ont leur jour.')).toBeVisible();
 
   await page.reload();
-  await expect(today.getByRole('link', { name: 'Cake au citron' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Ma semaine' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Cake au citron' })).toBeHidden();
+  await show('Semaine prochaine');
+  await expect(monday.getByRole('link', { name: 'Cake au citron' })).toBeVisible();
+  await expect(page.locator('[data-drop-target$="-gouter"]')).toContainText('Quiche aux poireaux');
 
   await page.getByRole('button', { name: 'Actions pour Quiche aux poireaux' }).click();
   await page.getByRole('menuitem', { name: 'Retirer de ma semaine' }).click();

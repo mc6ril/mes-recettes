@@ -1,4 +1,4 @@
-import type { WeekRecipe } from '@/core/semaine/interface';
+import type { WeekRecipe, WeekShown } from '@/core/semaine/interface';
 import { WeekPlan } from '@/core/semaine/WeekPlan';
 import { recipe } from '../../support/fixtures';
 
@@ -17,21 +17,44 @@ const planned = (overrides: Partial<WeekRecipe> = {}): WeekRecipe => ({
   ...overrides,
 });
 
-const plan = (week: WeekRecipe[]) => new WeekPlan({ week, recipes: RECIPES }, TODAY);
+const plan = (week: WeekRecipe[], shown: WeekShown = 'current') =>
+  new WeekPlan({ week, recipes: RECIPES }, { today: TODAY, shown });
 
 const titles = (list: { recipe: { title: string } }[]) => list.map(({ recipe: { title } }) => title);
 
 describe('WeekPlan', () => {
-  it('couvre sept jours à partir d’aujourd’hui, d’une année à l’autre', () => {
+  it('va du lundi au dimanche, même si la semaine est entamée', () => {
     expect(plan([]).days.map(({ day }) => day)).toEqual([
+      '2026-12-28',
       '2026-12-29',
       '2026-12-30',
       '2026-12-31',
       '2027-01-01',
       '2027-01-02',
       '2027-01-03',
-      '2027-01-04',
     ]);
+  });
+
+  it.each([
+    ['lundi', '2026-12-28'],
+    ['dimanche', '2027-01-03'],
+  ])('garde la même semaine le %s', (_, today) => {
+    const days = new WeekPlan({ week: [], recipes: RECIPES }, { today, shown: 'current' }).days;
+    expect([days[0]?.day, days[6]?.day]).toEqual(['2026-12-28', '2027-01-03']);
+  });
+
+  it('montre la semaine suivante, sans jour passé', () => {
+    const { days } = plan([], 'next');
+    expect([days[0]?.day, days[6]?.day]).toEqual(['2027-01-04', '2027-01-10']);
+    expect(days.some(({ past }) => past)).toBe(false);
+  });
+
+  it('signale les jours passés, aujourd’hui exclu', () => {
+    expect(
+      plan([])
+        .days.filter(({ past }) => past)
+        .map(({ day }) => day),
+    ).toEqual(['2026-12-28']);
   });
 
   it('range chaque recette à son repas, plusieurs par repas si besoin', () => {
@@ -40,18 +63,35 @@ describe('WeekPlan', () => {
     const meals = days.find(({ day }) => day === slot.day)?.meals ?? [];
     expect(meals.map(({ meal, planned: list }) => [meal, titles(list)])).toEqual([
       ['dejeuner', []],
+      ['gouter', []],
       ['diner', ['Cake', 'Quiche']],
     ]);
-    expect(meals[1]?.planned[0]?.servings).toBe(4);
+    expect(meals[2]?.planned[0]?.servings).toBe(4);
     expect(unplaced).toEqual([]);
   });
 
-  it('remet à placer une recette dont le jour est passé', () => {
+  it('garde à son jour une recette de la semaine, même passé', () => {
+    const { days, unplaced } = plan([planned({ slot: { day: '2026-12-28', meal: 'diner' } })]);
+    expect(titles(days[0]?.meals.flatMap(({ planned: list }) => list) ?? [])).toEqual(['Cake']);
+    expect(unplaced).toEqual([]);
+  });
+
+  it('remet à placer une recette dont la semaine est terminée', () => {
     const { unplaced } = plan([
       planned({ recipeId: 'salade' }),
-      planned({ slot: { day: '2026-12-28', meal: 'diner' } }),
+      planned({ slot: { day: '2026-12-27', meal: 'diner' } }),
     ]);
     expect(titles(unplaced)).toEqual(['Cake', 'Salade']);
+  });
+
+  it('partage « à placer » entre les deux semaines', () => {
+    const week = [
+      planned({ recipeId: 'salade' }),
+      planned({ slot: { day: '2026-12-30', meal: 'diner' } }),
+      planned({ recipeId: 'quiche', slot: { day: '2027-01-06', meal: 'gouter' } }),
+    ];
+    expect(titles(plan(week).unplaced)).toEqual(['Salade']);
+    expect(titles(plan(week, 'next').unplaced)).toEqual(['Salade']);
   });
 
   it('ignore une recette qui n’existe plus', () => {

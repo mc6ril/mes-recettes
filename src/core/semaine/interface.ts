@@ -1,7 +1,11 @@
-import type { Meal, Recipe } from '../recettes/model';
+import type { Recipe } from '../recettes/model';
 import type { AppError, Result } from '../shared/errors';
 
-export type WeekMeal = Extract<Meal, 'dejeuner' | 'diner'>;
+export const WEEK_MEALS = ['dejeuner', 'gouter', 'diner'] as const;
+
+export type WeekMeal = (typeof WEEK_MEALS)[number];
+
+export type WeekShown = 'current' | 'next';
 
 export type WeekSlot = { day: string; meal: WeekMeal };
 
@@ -9,7 +13,11 @@ export type WeekRecipe = { recipeId: string; servings: number; slot: WeekSlot | 
 
 export type PlannedRecipe = { recipe: Recipe; servings: number; slot: WeekSlot | null };
 
-export type WeekDay = { day: string; meals: { meal: WeekMeal; planned: PlannedRecipe[] }[] };
+export type WeekDay = {
+  day: string;
+  past: boolean;
+  meals: { meal: WeekMeal; planned: PlannedRecipe[] }[];
+};
 
 export interface WeekPlanInterface {
   readonly days: WeekDay[];

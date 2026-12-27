@@ -1,4 +1,4 @@
-import type { PlannedRecipe, WeekDay, WeekSlot } from '@/core/semaine/interface';
+import type { PlannedRecipe, WeekDay, WeekShown, WeekSlot } from '@/core/semaine/interface';
 import { capitalize } from '@/core/shared/text';
 import { slotId, UNPLACED, useWeekBoard } from '@/hooks/week/useWeekBoard';
 import Text from '@/ui/components/atoms/text/Text';
@@ -8,25 +8,28 @@ import { weekdayLabel } from '@/ui/labels/week';
 import { t } from '@/ui/locales/t';
 import MoveDialog from './MoveDialog';
 import PlannedRecipeCard from './PlannedRecipeCard';
+import WeekPicker from './WeekPicker';
 
 type WeekBoardProps = {
   days: WeekDay[];
   unplaced: PlannedRecipe[];
   today: string;
+  shown: WeekShown;
+  onShow: (shown: WeekShown) => void;
   onMove: (planned: PlannedRecipe, slot: WeekSlot | null) => void;
   onCooked: (planned: PlannedRecipe) => void;
   onRemove: (planned: PlannedRecipe) => void;
 };
 
-const WeekBoard = ({ days, unplaced, today, onMove, onCooked, onRemove }: WeekBoardProps) => {
-  const { drag, start, moving, clickHandle, openMove, closeMove, moveTo } = useWeekBoard({
+const WeekBoard = ({ days, unplaced, today, shown, onShow, onMove, onCooked, onRemove }: WeekBoardProps) => {
+  const { board, openDays, drag, start, moving, clickHandle, openMove, closeMove, moveTo } = useWeekBoard({
     days,
     unplaced,
     onMove,
   });
 
-  const dropZone = (id: string) => ({
-    'data-drop-target': id,
+  const dropZone = (id: string, open = true) => ({
+    'data-drop-target': open ? id : undefined,
     className: cx(
       'flex min-h-14 min-w-0 flex-col gap-2 rounded-lg border border-dashed p-2 transition-colors',
       drag?.targetId === id ? 'border-accent bg-accent-soft' : 'border-line',
@@ -61,11 +64,12 @@ const WeekBoard = ({ days, unplaced, today, onMove, onCooked, onRemove }: WeekBo
           {cards(unplaced)}
         </div>
       </section>
+      <WeekPicker shown={shown} onChange={onShow} />
       <ol className="flex flex-col gap-6">
-        {days.map(({ day, meals }) => (
+        {board.map(({ day, past, meals }) => (
           <li key={day} className="grid grid-cols-1 gap-2 @3xl:grid-cols-[13rem_minmax(0,1fr)] @3xl:gap-4">
             <div>
-              <Title level={2} size="section">
+              <Title level={2} size="section" tone={past ? 'muted' : 'ink'}>
                 {capitalize(weekdayLabel(day))}
               </Title>
               {day === today && (
@@ -74,9 +78,9 @@ const WeekBoard = ({ days, unplaced, today, onMove, onCooked, onRemove }: WeekBo
                 </Text>
               )}
             </div>
-            <div className="grid grid-cols-1 gap-2 @lg:grid-cols-2 @lg:gap-4">
+            <div className="grid grid-cols-1 gap-2 empty:hidden @lg:grid-fit-56 @lg:gap-4">
               {meals.map(({ meal, planned }) => (
-                <div key={meal} {...dropZone(slotId({ day, meal }))}>
+                <div key={meal} {...dropZone(slotId({ day, meal }), !past)}>
                   <Text variant="caption">{t(`week.meals.${meal}`)}</Text>
                   {cards(planned)}
                 </div>
@@ -85,7 +89,14 @@ const WeekBoard = ({ days, unplaced, today, onMove, onCooked, onRemove }: WeekBo
           </li>
         ))}
       </ol>
-      <MoveDialog moving={moving} days={days} onMove={moveTo} onClose={closeMove} />
+      <MoveDialog
+        moving={moving}
+        days={openDays}
+        shown={shown}
+        onShow={onShow}
+        onMove={moveTo}
+        onClose={closeMove}
+      />
     </div>
   );
 };
