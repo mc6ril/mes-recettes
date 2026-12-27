@@ -27,8 +27,8 @@
   "navigation": {
     "label": "Navigation principale",
     "recipes": "Recettes",
+    "week": "Semaine",
     "shopping": "Courses",
-    "ingredients": "Ingrédients",
     "household": "Foyer",
     "itemsLeft_one": "article restant",
     "itemsLeft_other": "articles restants"
@@ -75,6 +75,11 @@
   },
   "recipes": {
     "title": "On mange quoi ?",
+    "tabs": {
+      "label": "Rubriques des recettes",
+      "all": "Mes recettes",
+      "ingredients": "Ingrédients"
+    },
     "new": "Nouvelle recette",
     "count_one": "{{count}} recette",
     "count_other": "{{count}} recettes",
@@ -94,7 +99,10 @@
     "searchPlaceholder": "Une recette, un ingrédient…",
     "random": "Au hasard",
     "randomLabel": "Une recette au hasard",
+    "category": "Catégorie",
+    "allCategories": "Toutes les catégories",
     "friends": "Foyers amis",
+    "allHouseholds": "Tous les foyers",
     "fromFriend": "Chez {{name}}",
     "inSeason": "De saison",
     "quick": "{{minutes}} min ou moins",
@@ -286,6 +294,31 @@
     "timerDone": "C’est prêt",
     "timerStep": "étape {{step}}",
     "stopTimer": "Arrêter le minuteur de l’étape {{step}}"
+  },
+  "week": {
+    "title": "Cette semaine",
+    "emptyTitle": "Aucune recette prévue",
+    "emptyText": "Ajoute des recettes à tes courses : tu les retrouveras ici, même une fois les courses terminées.",
+    "unplaced": "À placer",
+    "allPlaced": "Toutes tes recettes ont leur jour.",
+    "today": "Aujourd’hui",
+    "meals": { "dejeuner": "Midi", "diner": "Soir" },
+    "slots": { "dejeuner": "{{day}} midi", "diner": "{{day}} soir" },
+    "placed": {
+      "dejeuner": "« {{title}} » est prévue {{day}} midi",
+      "diner": "« {{title}} » est prévue {{day}} soir",
+      "later": "« {{title}} » est à placer"
+    },
+    "move": "Déplacer {{title}}",
+    "moveTo": "Choisir un jour",
+    "later": "Placer plus tard",
+    "cook": "Cuisiner {{title}}",
+    "actions": "Actions pour {{title}}",
+    "cookedToday": "Faite aujourd’hui",
+    "add": "Ajouter à ma semaine",
+    "remove": "Retirer de ma semaine",
+    "added": "Ajoutée à ta semaine",
+    "removed": "Retirée de ta semaine"
   },
   "shopping": {
     "title": "Courses",

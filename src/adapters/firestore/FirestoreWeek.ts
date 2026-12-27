@@ -1,0 +1,68 @@
+import {
+  collection,
+  type DocumentData,
+  deleteDoc,
+  doc,
+  type Firestore,
+  onSnapshot,
+  setDoc,
+} from 'firebase/firestore';
+import type { WeekRecipe, WeekRepositoryInterface, WeekSlot } from '@/core/semaine/interface';
+import type { AppError, Result } from '@/core/shared/errors';
+import { toSyncFailure } from './firestoreErrors';
+import type { SyncMonitor } from './SyncMonitor';
+
+const toSlot = ({ day, meal }: DocumentData): WeekSlot | null =>
+  typeof day === 'string' && (meal === 'dejeuner' || meal === 'diner') ? { day, meal } : null;
+
+export class FirestoreWeek implements WeekRepositoryInterface {
+  readonly #open: () => Firestore;
+  readonly #monitor: SyncMonitor;
+
+  constructor(open: () => Firestore, monitor: SyncMonitor) {
+    this.#open = open;
+    this.#monitor = monitor;
+  }
+
+  #item(householdId: string, recipeId: string) {
+    return doc(this.#open(), 'households', householdId, 'week', recipeId);
+  }
+
+  watch(
+    householdId: string,
+    onChange: (week: WeekRecipe[]) => void,
+    onError: (error: AppError) => void,
+  ): () => void {
+    return onSnapshot(
+      collection(this.#open(), 'households', householdId, 'week'),
+      ({ docs }) =>
+        onChange(
+          docs.map((document) => {
+            const data = document.data();
+            return { recipeId: document.id, servings: Number(data.servings), slot: toSlot(data) };
+          }),
+        ),
+      (error) => onError(toSyncFailure(error).error),
+    );
+  }
+
+  keep(householdId: string, recipeId: string, servings: number): Result<void> {
+    return this.#monitor.track(() =>
+      setDoc(this.#item(householdId, recipeId), { servings }, { merge: true }),
+    );
+  }
+
+  place(householdId: string, { recipeId, servings, slot }: WeekRecipe): Result<void> {
+    return this.#monitor.track(() =>
+      setDoc(this.#item(householdId, recipeId), {
+        servings,
+        day: slot?.day ?? null,
+        meal: slot?.meal ?? null,
+      }),
+    );
+  }
+
+  remove(householdId: string, recipeId: string): Result<void> {
+    return this.#monitor.track(() => deleteDoc(this.#item(householdId, recipeId)));
+  }
+}

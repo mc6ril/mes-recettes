@@ -13,6 +13,7 @@ import { FirestoreBase } from '@/adapters/firestore/FirestoreBase';
 import { FirestoreHouseholds } from '@/adapters/firestore/FirestoreHouseholds';
 import { FirestoreRecipes } from '@/adapters/firestore/FirestoreRecipes';
 import { FirestoreShopping } from '@/adapters/firestore/FirestoreShopping';
+import { FirestoreWeek } from '@/adapters/firestore/FirestoreWeek';
 import { SyncMonitor } from '@/adapters/firestore/SyncMonitor';
 import { BrowserSyncMarks } from '@/adapters/storage/BrowserSyncMarks';
 import type { RecipeCollection } from '@/core/base/interface';
@@ -20,6 +21,7 @@ import { RecipeBook } from '@/core/base/RecipeBook';
 import type { ShoppingData } from '@/core/courses/model';
 import type { Household } from '@/core/foyer/model';
 import type { Recipe } from '@/core/recettes/model';
+import type { WeekRecipe } from '@/core/semaine/interface';
 import type { AppError } from '@/core/shared/errors';
 import { household, recipe } from '../support/fixturesFirestore';
 
@@ -55,6 +57,7 @@ const device = (uid: string, now = () => new Date()) => {
     households: new FirestoreHouseholds(open),
     recipes: new FirestoreRecipes(open, monitor, new BrowserSyncMarks(memoryStorage()), now),
     shopping: new FirestoreShopping(open, monitor),
+    week: new FirestoreWeek(open, monitor),
   };
 };
 
@@ -181,6 +184,25 @@ it('partage recettes et courses en temps réel entre deux appareils', async () =
   await vi.waitFor(() => expect(shopping.get()).toEqual({ selection: [], extras: [], checks: [] }));
   expect(await anne.monitor.flush(5000)).toEqual({ ok: true, value: undefined });
   stops.forEach((stop) => stop());
+});
+
+it('partage la semaine : changer les portions garde le repas prévu', async () => {
+  const { anne, bruno } = await createShared();
+  const week = latest<WeekRecipe[]>();
+  const stop = bruno.week.watch('foyer', week.set, unexpected);
+  await vi.waitFor(() => expect(week.get()).toEqual([]));
+
+  anne.week.keep('foyer', 'cake', 2);
+  await vi.waitFor(() => expect(week.get()).toEqual([{ recipeId: 'cake', servings: 2, slot: null }]));
+
+  const slot = { day: '2026-12-28', meal: 'diner' } as const;
+  anne.week.place('foyer', { recipeId: 'cake', servings: 2, slot });
+  anne.week.keep('foyer', 'cake', 4);
+  await vi.waitFor(() => expect(week.get()).toEqual([{ recipeId: 'cake', servings: 4, slot }]));
+
+  bruno.week.remove('foyer', 'cake');
+  await vi.waitFor(() => expect(week.get()).toEqual([]));
+  stop();
 });
 
 it('importe plus d’un lot et annonce l’avancement', async () => {

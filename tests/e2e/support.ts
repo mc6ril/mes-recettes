@@ -80,6 +80,14 @@ export const openTab = async (page: Page, name: 'Membres' | 'Amis' | 'Carnet' | 
   await page.getByRole('navigation', { name: 'Rubriques du foyer' }).getByRole('link', { name }).click();
 };
 
+/** Pastille sur grand écran, liste déroulante sur téléphone. */
+export const showFriend = async (page: Page, name: string) => {
+  const list = page.getByRole('combobox', { name: 'Foyers amis' });
+  const chip = page.getByRole('button', { name });
+  await expect(list.or(chip)).toBeVisible();
+  await ((await list.isVisible()) ? list.selectOption(name) : chip.click());
+};
+
 export const openBase = async (page: Page) => {
   await openTab(page, 'Carnet');
   await page.getByRole('link', { name: 'Gérer le carnet commun' }).click();

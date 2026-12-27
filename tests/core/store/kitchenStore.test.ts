@@ -5,6 +5,7 @@ import {
   fakeHouseholds,
   fakeRecipes,
   fakeShopping,
+  fakeWeek,
   household,
   sources,
 } from '../../support/fakes';
@@ -16,15 +17,17 @@ const setup = (admin = false) => {
   const households = fakeHouseholds();
   const recipes = fakeRecipes();
   const shopping = fakeShopping();
+  const week = fakeWeek();
   const friends = fakeFriends();
   const store = new KitchenStore({
     households: households.gateway,
     recipes: recipes.repository,
     shopping: shopping.repository,
+    week: week.repository,
     base: fakeBase(admin).repository,
     friends: friends.gateway,
   });
-  return { households, recipes, shopping, friends, store };
+  return { households, recipes, shopping, week, friends, store };
 };
 
 describe('KitchenStore', () => {
@@ -104,6 +107,27 @@ describe('KitchenStore', () => {
       error: null,
       friendsError: { code: 'sync-quota-exceeded' },
       recipes: [{ id: 'recette' }],
+    });
+  });
+
+  it('la semaine arrive après l’ouverture, sans la retarder', () => {
+    const { recipes, shopping, week, store } = opened();
+    recipes.watches[0]?.emit(sources([recipe()]));
+    shopping.watches[0]?.emit(EMPTY);
+    expect(store.getSnapshot()).toMatchObject({ status: 'ready', week: null });
+    week.watches[0]?.emit([{ recipeId: 'recette', servings: 2, slot: null }]);
+    expect(store.getSnapshot()).toMatchObject({ status: 'ready', week: [{ recipeId: 'recette' }] });
+  });
+
+  it('l’échec de la semaine laisse les recettes affichées', () => {
+    const { recipes, shopping, week, store } = opened();
+    recipes.watches[0]?.emit(sources([recipe()]));
+    shopping.watches[0]?.emit(EMPTY);
+    week.watches[0]?.fail({ code: 'sync-permission-denied' });
+    expect(store.getSnapshot()).toMatchObject({
+      status: 'ready',
+      error: null,
+      weekError: { code: 'sync-permission-denied' },
     });
   });
 

@@ -102,10 +102,6 @@
   display: block;
 }
 
-@utility scrollbar-none {
-  scrollbar-width: none;
-}
-
 /* Ourlet piqué d'un torchon */
 @utility stitched {
   &::after {
@@ -201,4 +197,20 @@
   ::view-transition-group(*) {
     animation-duration: 0s;
   }
+}
+
+/* Poignée de glisser-déposer : elle seule bloque le défilement au doigt. */
+.drag-handle {
+  cursor: grab;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.dragging,
+.dragging * {
+  cursor: grabbing;
+  -webkit-user-select: none;
+  user-select: none;
 }

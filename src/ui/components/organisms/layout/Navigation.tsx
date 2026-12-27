@@ -1,6 +1,6 @@
-import { BookOpen, Carrot, House, type LucideIcon, ShoppingBasket } from 'lucide-react';
+import { BookOpen, CalendarDays, House, type LucideIcon, ShoppingBasket } from 'lucide-react';
 import { motion } from 'motion/react';
-import { NavLink } from 'react-router';
+import { NavLink, useLocation } from 'react-router';
 import { useShoppingList } from '@/hooks/app/useKitchen';
 import { useFriendRequests } from '@/hooks/household/useFriendRequests';
 import { CountBadge } from '@/ui/components/atoms/display/Badge';
@@ -11,8 +11,8 @@ import { paths } from '@/ui/routing/paths';
 
 const TABS: { to: string; label: TextKey; icon: LucideIcon }[] = [
   { to: paths.recipes, label: 'navigation.recipes', icon: BookOpen },
+  { to: paths.week, label: 'navigation.week', icon: CalendarDays },
   { to: paths.shopping, label: 'navigation.shopping', icon: ShoppingBasket },
-  { to: paths.ingredients, label: 'navigation.ingredients', icon: Carrot },
   { to: paths.household, label: 'navigation.household', icon: House },
 ];
 
@@ -20,6 +20,7 @@ type NavigationProps = { placement: 'top' | 'bottom' };
 
 /** Mêmes onglets en haut sur ordinateur et en bas sur téléphone, à portée de pouce. */
 const Navigation = ({ placement }: NavigationProps) => {
+  const { pathname } = useLocation();
   const { total, done } = useShoppingList();
   const { received } = useFriendRequests();
   const left = total - done;
@@ -43,6 +44,7 @@ const Navigation = ({ placement }: NavigationProps) => {
       <ul className={bottom ? 'flex' : 'flex gap-1'}>
         {TABS.map(({ to, label, icon: Icon }) => {
           const badge = badges[to];
+          const holdsPage = to === paths.recipes && pathname === paths.ingredients;
           return (
             <li key={to} className="flex-1">
               <NavLink
@@ -53,13 +55,13 @@ const Navigation = ({ placement }: NavigationProps) => {
                     'relative flex items-center justify-center',
                     bottom ? 'h-16 flex-col gap-0.5' : 'h-11 gap-2 rounded-md px-4',
                     bottom ? ACTION_TEXT_SMALL : ACTION_TEXT,
-                    isActive ? TAB_TEXT.active : TAB_TEXT.idle,
+                    isActive || holdsPage ? TAB_TEXT.active : TAB_TEXT.idle,
                   )
                 }
               >
                 {({ isActive }) => (
                   <>
-                    {isActive && (
+                    {(isActive || holdsPage) && (
                       <motion.span
                         layoutId={`tab-${placement}`}
                         className={cx(

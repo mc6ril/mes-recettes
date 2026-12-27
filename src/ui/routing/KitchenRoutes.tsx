@@ -13,6 +13,7 @@ import CreateHouseholdPage from '@/ui/pages/household/CreateHouseholdPage';
 import JoinPage from '@/ui/pages/household/JoinPage';
 import RecipePage from '@/ui/pages/recipe/RecipePage';
 import RecipesPage from '@/ui/pages/recipes/RecipesPage';
+import RecipesSection from '@/ui/pages/recipes/RecipesSection';
 import ShoppingPage from '@/ui/pages/shopping/ShoppingPage';
 import { paths } from './paths';
 
@@ -27,6 +28,8 @@ const IngredientsPage = lazy(() => import('@/ui/pages/ingredients/IngredientsPag
 const MembersPanel = lazy(() => import('@/ui/components/organisms/household/MembersPanel'));
 const RecipeFormPage = lazy(() => import('@/ui/pages/recipe/RecipeFormPage'));
 const SettingsPage = lazy(() => import('@/ui/pages/household/SettingsPage'));
+
+const WeekPage = lazy(() => import('@/ui/pages/week/WeekPage'));
 
 const Shell = () => (
   <AppShell>
@@ -91,12 +94,15 @@ const KitchenRoutes = () => {
           <Route path={paths.befriend(':token')} element={<FriendInvitationPage />} />
           <Route path={paths.cook(':id')} element={<CookPage />} />
           <Route element={<Shell />}>
-            <Route path={paths.recipes} element={<RecipesPage />} />
+            <Route element={<RecipesSection />}>
+              <Route path={paths.recipes} element={<RecipesPage />} />
+              <Route path={paths.ingredients} element={<IngredientsPage />} />
+            </Route>
             <Route path={paths.newRecipe} element={<RecipeFormPage key="nouvelle" />} />
             <Route path={paths.recipe(':id')} element={<RecipePage />} />
             <Route path={paths.editRecipe(':id')} element={<RecipeFormPage key="modifier" />} />
+            <Route path={paths.week} element={<WeekPage />} />
             <Route path={paths.shopping} element={<ShoppingPage />} />
-            <Route path={paths.ingredients} element={<IngredientsPage />} />
             <Route element={<HouseholdPage />}>
               <Route path={paths.household} element={<MembersPanel />} />
               <Route path={paths.friends} element={<FriendsPage />} />

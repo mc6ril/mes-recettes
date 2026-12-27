@@ -8,6 +8,7 @@ import type { HouseholdGatewayInterface } from '@/core/foyer/interface';
 import type { Household, Invitation } from '@/core/foyer/model';
 import type { RecipeRepositoryInterface } from '@/core/recettes/interface';
 import type { Recipe } from '@/core/recettes/model';
+import type { WeekRecipe, WeekRepositoryInterface } from '@/core/semaine/interface';
 import type { AppError, Result } from '@/core/shared/errors';
 import { ok } from '@/core/shared/errors';
 
@@ -194,6 +195,27 @@ export const fakeShopping = () => {
     check: record('check'),
     uncheck: record('uncheck'),
     clear: record('clear'),
+  };
+  return { watches, calls, repository };
+};
+
+export const fakeWeek = () => {
+  const { watches, watch } = watcher<WeekRecipe[]>();
+  const calls: unknown[][] = [];
+  const repository: WeekRepositoryInterface = {
+    watch,
+    keep: (...args) => {
+      calls.push(['keep', ...args]);
+      return ok(undefined);
+    },
+    place: (...args) => {
+      calls.push(['place', ...args]);
+      return ok(undefined);
+    },
+    remove: (...args) => {
+      calls.push(['remove', ...args]);
+      return ok(undefined);
+    },
   };
   return { watches, calls, repository };
 };

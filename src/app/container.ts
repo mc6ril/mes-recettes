@@ -13,6 +13,7 @@ import { FirestoreFriends } from '@/adapters/firestore/FirestoreFriends';
 import { FirestoreHouseholds } from '@/adapters/firestore/FirestoreHouseholds';
 import { FirestoreRecipes } from '@/adapters/firestore/FirestoreRecipes';
 import { FirestoreShopping } from '@/adapters/firestore/FirestoreShopping';
+import { FirestoreWeek } from '@/adapters/firestore/FirestoreWeek';
 import { SyncMonitor } from '@/adapters/firestore/SyncMonitor';
 import { randomId } from '@/adapters/ids/randomIdGenerator';
 import { randomToken } from '@/adapters/ids/randomToken';
@@ -22,6 +23,7 @@ import { browserPendingInvitation } from '@/adapters/storage/pendingInvitation';
 import { FriendUseCases } from '@/core/amis/FriendUseCases';
 import { AccountUseCases } from '@/core/compte/AccountUseCases';
 import { AppInstall } from '@/core/install/AppInstall';
+import { WeekUseCases } from '@/core/semaine/WeekUseCases';
 import { AuthSession } from '@/core/store/AuthSession';
 import { KitchenStore } from '@/core/store/KitchenStore';
 import { createAuthUseCases } from '@/core/usecases/auth';
@@ -47,6 +49,7 @@ export const createContainer = () => {
   const households = new FirestoreHouseholds(database.open);
   const recipeRepository = new FirestoreRecipes(database.open, sync, marks, now);
   const shoppingRepository = new FirestoreShopping(database.open, sync);
+  const weekRepository = new FirestoreWeek(database.open, sync);
 
   const friendGateway = new FirestoreFriends(database.open, sync);
 
@@ -55,6 +58,7 @@ export const createContainer = () => {
     households,
     recipes: recipeRepository,
     shopping: shoppingRepository,
+    week: weekRepository,
     base,
     friends: friendGateway,
   });
@@ -66,6 +70,8 @@ export const createContainer = () => {
     now,
     currentUser,
   });
+
+  const week = new WeekUseCases({ store: kitchen, week: weekRepository, now });
 
   const flush = () => sync.flush(SIGN_OUT_FLUSH_MS);
 
@@ -103,10 +109,17 @@ export const createContainer = () => {
       currentUser,
       now,
       sharing: friends,
+      week,
     }),
     base: createBaseUseCases({ store: kitchen, base, sharing: friends }),
     friends,
-    shopping: createShoppingUseCases({ store: kitchen, shopping: shoppingRepository, newId: randomId }),
+    shopping: createShoppingUseCases({
+      store: kitchen,
+      shopping: shoppingRepository,
+      week,
+      newId: randomId,
+    }),
+    week,
     household: createHouseholdUseCases({
       store: kitchen,
       households,
