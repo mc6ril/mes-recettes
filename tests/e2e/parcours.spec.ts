@@ -35,9 +35,9 @@ test('s’inscrire, importer ses fiches et lire une recette', async ({ page }) =
 
   const titles = page.getByRole('listitem').getByRole('heading', { level: 2 });
   await expect(titles.first()).toHaveText('Cake au citron');
-  await page.getByRole('button', { name: 'Inverser le tri' }).click();
+  await page.getByRole('button', { name: 'De A à Z, inverser le tri' }).click();
   await expect(titles.first()).toHaveText('Salade de tomates');
-  await expect(page.getByLabel('Trier les recettes')).toHaveValue('titleReversed');
+  await expect(page.getByRole('button', { name: 'De Z à A, inverser le tri' })).toBeVisible();
 
   await page.getByRole('searchbox').fill('citron');
   await expect(page.getByText('1 recette sur 3')).toBeVisible();

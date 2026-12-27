@@ -1,5 +1,5 @@
 import { createContext, type ReactNode, useMemo, useRef, useState } from 'react';
-import { NO_FILTERS, type RecipeFilters, type RecipeSort } from '@/core/recettes/filters';
+import { BY_TITLE, NO_FILTERS, type RecipeFilters, type RecipeSort } from '@/core/recettes/filters';
 
 export type ListAnchor = { recipeId: string; top: number };
 
@@ -20,7 +20,7 @@ export const BrowseContext = createContext<Browse | null>(null);
 /** Recherche en cours, gardée tant que l'application est ouverte. */
 const BrowseProvider = ({ children }: { children: ReactNode }) => {
   const [filters, setFilters] = useState(NO_FILTERS);
-  const [sort, setSort] = useState<RecipeSort>('title');
+  const [sort, setSort] = useState(BY_TITLE);
   const [baseText, setBaseText] = useState('');
   const scroll = useRef(0);
   const anchor = useRef<ListAnchor | null>(null);

@@ -12,21 +12,13 @@ export type RecipeFilters = {
   friendId: string | null;
 };
 
-/** Tris proposés, chacun suivi de son inverse. */
-export const RECIPE_SORTS = ['title', 'titleReversed', 'recent', 'forgotten', 'quickest', 'longest'] as const;
+export const SORT_CRITERIA = ['title', 'lastCooked', 'duration'] as const;
 
-export type RecipeSort = (typeof RECIPE_SORTS)[number];
+export type SortCriterion = (typeof SORT_CRITERIA)[number];
 
-const REVERSED: Record<RecipeSort, RecipeSort> = {
-  title: 'titleReversed',
-  titleReversed: 'title',
-  recent: 'forgotten',
-  forgotten: 'recent',
-  quickest: 'longest',
-  longest: 'quickest',
-};
+export type RecipeSort = { criterion: SortCriterion; reversed: boolean };
 
-export const reversedSort = (sort: RecipeSort): RecipeSort => REVERSED[sort];
+export const BY_TITLE: RecipeSort = { criterion: 'title', reversed: false };
 
 export const NO_FILTERS: RecipeFilters = {
   text: '',
@@ -98,17 +90,14 @@ const nullsLast =
 const lastCooked = (recipe: Recipe) => recipe.lastCooked;
 const duration = (recipe: Recipe) => recipe.totalMinutes;
 
-const COMPARATORS: Record<RecipeSort, (a: Recipe, b: Recipe) => number> = {
-  title: byTitle,
-  titleReversed: (a, b) => byTitle(b, a),
-  recent: nullsLast(lastCooked, (a, b) => b.localeCompare(a)),
-  forgotten: nullsLast(lastCooked, (a, b) => a.localeCompare(b)),
-  quickest: nullsLast(duration, (a, b) => a - b),
-  longest: nullsLast(duration, (a, b) => b - a),
+const COMPARATORS: Record<SortCriterion, (direction: 1 | -1) => (a: Recipe, b: Recipe) => number> = {
+  title: (direction) => (a, b) => direction * byTitle(a, b),
+  lastCooked: (direction) => nullsLast(lastCooked, (a, b) => direction * b.localeCompare(a)),
+  duration: (direction) => nullsLast(duration, (a, b) => direction * (a - b)),
 };
 
-export const sortRecipes = (recipes: Recipe[], sort: RecipeSort): Recipe[] =>
-  [...recipes].sort(COMPARATORS[sort]);
+export const sortRecipes = (recipes: Recipe[], { criterion, reversed }: RecipeSort): Recipe[] =>
+  [...recipes].sort(COMPARATORS[criterion](reversed ? -1 : 1));
 
 export const categoriesOf = (recipes: Recipe[]): { name: string; count: number }[] => {
   const counts = new Map<string, number>();
