@@ -27,8 +27,8 @@ const BasePage = () => {
 
   return (
     <div className="flex flex-col gap-8">
-      <BackLink to={paths.household} className="self-start">
-        {t('household.title')}
+      <BackLink to={paths.book} className="self-start">
+        {t('household.tabs.book')}
       </BackLink>
       <div className="flex flex-col gap-2">
         <Title level={1} size="hero">

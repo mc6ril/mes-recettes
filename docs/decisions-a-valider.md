@@ -6,7 +6,7 @@ Décisions prises en conversation. Elles s'appliquent au chantier en cours, pas 
 - Import : une recette déjà présente n'est mise à jour que sur demande (case décochée par défaut). Une sauvegarde de l'app remplace tout ; le fichier des fiches Word ne corrige que les titres, car il ignore nos notes. Nuance « L'import ne remplace jamais une recette déjà présente ».
 - Connexion Google dans une instance Firebase à part, préparée seulement sans session. Sur téléphone, Firebase attend ce module avant de reconnaître une session : chaque ouverture le payait.
 - On charge toutes les recettes, on n'en affiche que 24 au premier rendu ; le reste suit aussitôt. Paginer le chargement casserait recherche, filtres, courses et hors ligne.
-- Installation proposée dans Foyer, jamais par une fenêtre spontanée. Safari ne laisse pas l'app la déclencher : on y affiche la marche à suivre.
+- Installation proposée dans Foyer → Réglages, jamais par une fenêtre spontanée. Safari ne laisse pas l'app la déclencher : on y affiche la marche à suivre.
 - Variante faite de vrais ingrédients du catalogue, plus de texte libre : un texte ne se calcule pas (courses, bientôt calories). Remplace « Quantité d'origine d'abord… ».
 - La variante sert de référence partout : courses, mode cuisine, calories. La fiche barre l'original ; deux quantités différentes entre la fiche et les courses prêteraient à confusion.
 - Anciennes variantes converties à la lecture, sans migration de la base. Ce que l'app ne comprend pas reste affiché « à préciser » et suit l'original : mieux vaut demander que deviner.
@@ -45,3 +45,5 @@ Décisions prises en conversation. Elles s'appliquent au chantier en cours, pas 
 - « Tu » partout ; « vous » seulement pour plusieurs personnes à la fois. Le mélange obligeait à deviner à qui l'app parlait.
 - « Base commune » s'affiche « Carnet commun » : le mot « base » vient du code.
 - `hooks`, `pages`, `atoms`, `molecules` et `tests/core` rangés en sous-dossiers par fonctionnalité, ou par rôle pour les composants génériques. À plat, on ne retrouvait plus rien.
+- Foyer en quatre rubriques, chacune avec son adresse : Membres, Amis, Carnet, Réglages. Neuf blocs sans rapport s'empilaient sur une page.
+- Sauvegarde gardée malgré Firestore : le plan gratuit ne sauvegarde rien, et une suppression vaut pour tout le foyer. Un fichier est le seul retour en arrière.

@@ -170,7 +170,7 @@
     "remove": "Supprimer la recette",
     "removeTitle": "Supprimer cette recette ?",
     "removeText": "« {{title}} » sera supprimée définitivement, pour tout ton foyer.",
-    "removeSharedText": "« {{title}} » disparaîtra du carnet de ton foyer. Tu pourras la réafficher depuis l’onglet Foyer.",
+    "removeSharedText": "« {{title}} » disparaîtra du carnet de ton foyer. Tu pourras la réafficher depuis Foyer, dans Carnet.",
     "removed": "Recette supprimée"
   },
   "notes": {
@@ -382,6 +382,13 @@
   },
   "household": {
     "title": "Foyer",
+    "tabs": {
+      "label": "Rubriques du foyer",
+      "members": "Membres",
+      "friends": "Amis",
+      "book": "Carnet",
+      "settings": "Réglages"
+    },
     "create": {
       "title": "Bienvenue {{name}}",
       "text": "Crée ton foyer pour partager recettes et courses avec tes proches. Tu as reçu une invitation ? Ouvre plutôt son lien.",
@@ -437,14 +444,13 @@
       "savedUnshared": "Recette enregistrée, mais pas partagée avec tes amis : la limite est atteinte"
     },
     "backup": {
-      "title": "Sauvegarder",
-      "text": "Garde une copie de tes recettes et de tes notes.",
+      "title": "Sauvegarde et import",
+      "text": "Garde une copie de tes recettes et de tes notes, pour les retrouver en cas d’erreur.",
       "download": "Télécharger mes recettes",
       "done_one": "{{count}} recette téléchargée.",
       "done_other": "{{count}} recettes téléchargées."
     },
     "import": {
-      "title": "Importer des recettes",
       "text": "Ajoute des recettes depuis un fichier. Celles que tu as déjà ne seront pas en double.",
       "file": "Fichier de recettes",
       "submit": "Importer un fichier",
