@@ -3,11 +3,14 @@ export type AuthUser = {
   email: string | null;
   displayName: string | null;
   emailVerified: boolean;
+  hasPassword: boolean;
 };
 
 export type SignInForm = { email: string; password: string };
 
 export type SignUpForm = { displayName: string; email: string; password: string; confirmation: string };
+
+export type PasswordChangeForm = { current: string; next: string; confirmation: string };
 
 export type SignUpCredentials = { displayName: string; email: string; password: string };
 

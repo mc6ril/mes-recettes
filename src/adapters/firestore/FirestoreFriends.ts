@@ -6,6 +6,7 @@ import {
   FieldPath,
   type Firestore,
   getDoc,
+  getDocsFromServer,
   limit,
   onSnapshot,
   query,
@@ -81,6 +82,16 @@ const unlessEnded = async (write: Promise<void>): Promise<void> => {
       throw error;
     }
   }
+};
+
+const inOrder = async (steps: (() => Promise<Result<void>>)[]): Promise<Result<void>> => {
+  for (const step of steps) {
+    const done = await step();
+    if (!done.ok) {
+      return done;
+    }
+  }
+  return ok(undefined);
 };
 
 export class FirestoreFriends implements FriendGatewayInterface {
@@ -231,6 +242,47 @@ export class FirestoreFriends implements FriendGatewayInterface {
       batch.delete(this.#friend(friendId, householdId));
       return batch.commit();
     });
+  }
+
+  async endAll(householdId: string): Promise<Result<void>> {
+    try {
+      const home = this.#household(householdId);
+      const [friends, requests] = await Promise.all([
+        getDocsFromServer(collection(home, 'friends')),
+        getDocsFromServer(collection(home, 'friendRequests')),
+      ]);
+      return await inOrder([
+        ...friends.docs.map(
+          ({ id }) =>
+            () =>
+              this.end(householdId, id),
+        ),
+        ...requests.docs.map(
+          ({ id }) =>
+            () =>
+              this.withdraw(householdId, id),
+        ),
+      ]);
+    } catch (error) {
+      return toSyncFailure(error);
+    }
+  }
+
+  async forget(email: string): Promise<Result<void>> {
+    try {
+      const { docs } = await getDocsFromServer(
+        query(collection(this.#open(), 'friendInvitations'), where('email', '==', email)),
+      );
+      return await inOrder(
+        docs.map((document) => () => this.withdraw(text(document.get('householdId')), document.id)),
+      );
+    } catch (error) {
+      return toSyncFailure(error);
+    }
+  }
+
+  #household(id: string) {
+    return doc(this.#open(), 'households', id);
   }
 
   #invitation(token: string) {

@@ -179,6 +179,61 @@ it('une demande par e-mail se voit des deux côtés, puis se retire ou s’accep
   }
 });
 
+it('un compte supprimé ne laisse ni foyer, ni ami, ni adresse', async () => {
+  const { anne, carla, invitation } = await invited();
+  await carla.friends.accept(invitation, sharing('sud', [soup]));
+  const expiresAt = new Date(Date.now() + 3600_000).toISOString();
+  const ask = (from: typeof anne, householdId: string, email: string, token: string) =>
+    from.friends.createInvitation({ token, householdId, householdName: householdId, email, expiresAt });
+  await ask(anne, 'nord', 'paul@exemple.fr', `${TOKEN}1`);
+  await ask(carla, 'sud', 'anne@exemple.fr', `${TOKEN}2`);
+  await env.withSecurityRulesDisabled(async (context) => {
+    const db = context.firestore() as unknown as Firestore;
+    const parts = ['recipes', 'notebook', 'selection', 'extras', 'checks'];
+    await Promise.all(
+      parts.flatMap((part) =>
+        Array.from({ length: 30 }, (_, index) => setDoc(doc(db, 'households/nord', part, `d${index}`), {})),
+      ),
+    );
+  });
+
+  expect(await anne.households.listFor('anne')).toMatchObject({ ok: true, value: [{ id: 'nord' }] });
+  expect(await anne.friends.endAll('nord')).toMatchObject({ ok: true });
+  expect(await anne.households.erase('nord')).toMatchObject({ ok: true });
+  expect(await anne.friends.forget('anne@exemple.fr')).toMatchObject({ ok: true });
+
+  await env.withSecurityRulesDisabled(async (context) => {
+    const db = context.firestore();
+    const paths = ['recipes', 'notebook', 'selection', 'extras', 'checks', 'friends', 'friendRequests'].map(
+      (part) => `households/nord/${part}`,
+    );
+    for (const path of [...paths, 'households/sud/friends', 'households/sud/friendRequests']) {
+      expect((await db.collection(path).get()).size, path).toBe(0);
+    }
+    expect((await db.collection('households').get()).docs.map(({ id }) => id)).toEqual(['sud']);
+    expect((await db.collection('friendInvitations').where('email', '>', '').get()).size).toBe(0);
+  });
+});
+
+it('un propriétaire qui part confie le foyer à un autre membre', async () => {
+  const { anne } = await households();
+  await env.withSecurityRulesDisabled((context) =>
+    updateDoc(doc(context.firestore() as unknown as Firestore, 'households/nord'), {
+      memberIds: ['anne', 'bruno'],
+      memberNames: { anne: 'Anne', bruno: 'Bruno' },
+    }),
+  );
+  const listed = await anne.households.listFor('anne');
+  const home = listed.ok ? listed.value[0] : undefined;
+  if (!home) {
+    throw new Error('foyer absent');
+  }
+  expect(await anne.households.handOver(home, 'bruno')).toMatchObject({ ok: true });
+  expect(await device('bruno').households.listFor('bruno')).toMatchObject({
+    value: [{ ownerId: 'bruno', memberIds: ['bruno'], memberNames: { bruno: 'Bruno' } }],
+  });
+});
+
 it('un lien ne sert qu’une fois', async () => {
   const { carla, invitation } = await invited();
   await carla.friends.accept(invitation, sharing('sud', []));

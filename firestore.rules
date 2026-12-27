@@ -129,6 +129,16 @@ service cloud.firestore {
           && (isOwner() || after == before.removeAll([uid()]));
       }
 
+      // Le propriétaire part en confiant le foyer à un membre qui reste.
+      function handOver() {
+        let after = request.resource.data.memberIds;
+        return isOwner()
+          && changedOnly(['memberIds', 'memberNames', 'ownerId'])
+          && after == resource.data.memberIds.removeAll([uid()])
+          && request.resource.data.ownerId in after
+          && request.resource.data.memberNames.keys().hasOnly(after);
+      }
+
       // Acceptation : l'invitation, valable avant le lot, est consommée par moi dans le même lot.
       function joinWithInvitation() {
         let token = request.resource.data.lastInvitation;
@@ -148,10 +158,17 @@ service cloud.firestore {
 
       allow get, list: if isMember();
       allow create: if validCreation();
-      allow update: if rename() || removeMember() || joinWithInvitation();
+      allow update: if rename() || removeMember() || handOver() || joinWithInvitation();
+
+      allow delete: if signedIn() && resource.data.memberIds == [uid()];
 
       function belongs() {
         return signedIn() && uid() in get(householdPath(householdId)).data.memberIds;
+      }
+
+      // Compte supprimé : le dernier membre efface vraiment, il n'y a plus d'autre appareil à prévenir.
+      function alone() {
+        return signedIn() && get(householdPath(householdId)).data.memberIds == [uid()];
       }
 
       match /recipes/{recipeId} {
@@ -163,6 +180,7 @@ service cloud.firestore {
 
         allow read: if belongs();
         allow create, update: if belongs() && dated() && (removed() || returned() || validRecipe());
+        allow delete: if alone();
       }
 
       match /notebook/{recipeId} {
@@ -184,6 +202,7 @@ service cloud.firestore {
 
         allow read: if belongs();
         allow create, update: if belongs() && dated() && (removed() || validNotebook());
+        allow delete: if alone();
       }
 
       match /selection/{recipeId} {

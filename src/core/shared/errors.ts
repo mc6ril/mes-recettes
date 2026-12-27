@@ -6,6 +6,8 @@ export const APP_ERROR_CODES = [
   'auth-password-too-short',
   'auth-password-mismatch',
   'auth-invalid-credentials',
+  'auth-password-wrong',
+  'auth-other-account',
   'auth-email-taken',
   'auth-too-many-requests',
   'auth-network',

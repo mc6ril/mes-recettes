@@ -1,5 +1,5 @@
 import { fail, ok, type Result } from '../shared/errors';
-import type { SignInForm, SignUpCredentials, SignUpForm } from './model';
+import type { PasswordChangeForm, SignInForm, SignUpCredentials, SignUpForm } from './model';
 
 export const MIN_PASSWORD_LENGTH = 8;
 
@@ -18,6 +18,16 @@ export const validateSignIn = ({ email, password }: SignInForm): Result<SignInFo
   return password ? ok({ email: validEmail.value, password }) : fail('auth-password-empty');
 };
 
+const validateNewPassword = (password: string, confirmation: string): Result<string> => {
+  if (password.length < MIN_PASSWORD_LENGTH) {
+    return fail('auth-password-too-short');
+  }
+  return password === confirmation ? ok(password) : fail('auth-password-mismatch');
+};
+
+export const validatePasswordChange = (form: PasswordChangeForm): Result<string> =>
+  form.current ? validateNewPassword(form.next, form.confirmation) : fail('auth-password-empty');
+
 export const validateSignUp = (form: SignUpForm): Result<SignUpCredentials> => {
   const displayName = form.displayName.trim();
   if (!displayName) {
@@ -27,11 +37,6 @@ export const validateSignUp = (form: SignUpForm): Result<SignUpCredentials> => {
   if (!validEmail.ok) {
     return validEmail;
   }
-  if (form.password.length < MIN_PASSWORD_LENGTH) {
-    return fail('auth-password-too-short');
-  }
-  if (form.password !== form.confirmation) {
-    return fail('auth-password-mismatch');
-  }
-  return ok({ displayName, email: validEmail.value, password: form.password });
+  const password = validateNewPassword(form.password, form.confirmation);
+  return password.ok ? ok({ displayName, email: validEmail.value, password: password.value }) : password;
 };

@@ -8,7 +8,7 @@ import type { HouseholdGatewayInterface } from '@/core/foyer/interface';
 import type { Household, Invitation } from '@/core/foyer/model';
 import type { RecipeRepositoryInterface } from '@/core/recettes/interface';
 import type { Recipe } from '@/core/recettes/model';
-import type { AppError } from '@/core/shared/errors';
+import type { AppError, Result } from '@/core/shared/errors';
 import { ok } from '@/core/shared/errors';
 
 export const user = (overrides: Partial<AuthUser> = {}): AuthUser => ({
@@ -16,6 +16,7 @@ export const user = (overrides: Partial<AuthUser> = {}): AuthUser => ({
   email: 'jean.d@exemple.fr',
   displayName: 'Jean',
   emailVerified: true,
+  hasPassword: true,
   ...overrides,
 });
 
@@ -32,6 +33,12 @@ export class FakeAuthGateway implements AuthGatewayInterface {
   listener: AuthListener = () => {};
   current: AuthUser | null = null;
   stopped = 0;
+  identity: Result<void> = ok(undefined);
+  readonly #log: unknown[][];
+
+  constructor(log: unknown[][] = []) {
+    this.#log = log;
+  }
 
   onChange(listener: AuthListener) {
     this.listener = listener;
@@ -52,7 +59,23 @@ export class FakeAuthGateway implements AuthGatewayInterface {
     this.listener(null);
     return ok(undefined);
   }
-  async sendPasswordReset() {
+  async prepareGoogleConfirmation() {
+    this.#log.push(['prepareGoogleConfirmation']);
+  }
+  async confirmIdentity(password: string | null) {
+    this.#log.push(['confirmIdentity', password]);
+    return this.identity;
+  }
+  async changePassword(password: string) {
+    this.#log.push(['changePassword', password]);
+    return ok(undefined);
+  }
+  async deleteAccount() {
+    this.#log.push(['deleteAccount']);
+    return ok(undefined);
+  }
+  async sendPasswordReset(email: string) {
+    this.#log.push(['sendPasswordReset', email]);
     return ok(undefined);
   }
   async sendEmailVerification() {
@@ -175,9 +198,10 @@ export const fakeShopping = () => {
   return { watches, calls, repository };
 };
 
-export const fakeHouseholds = () => {
+export const fakeHouseholds = (calls: unknown[][] = []) => {
   const { watches, watch } = watcher<Household | null>();
-  const calls: unknown[][] = [];
+  const homes: Household[] = [];
+  const outcome: { erase: Result<void> } = { erase: ok(undefined) };
   const invitations = new Map<string, Invitation>();
   const record =
     (name: string) =>
@@ -193,15 +217,20 @@ export const fakeHouseholds = () => {
     readInvitation: async (token) => ok(invitations.get(token) ?? null),
     acceptInvitation: record('acceptInvitation'),
     removeMember: record('removeMember'),
+    listFor: async () => ok(homes),
+    handOver: record('handOver'),
+    erase: async (householdId) => {
+      calls.push(['erase', householdId]);
+      return outcome.erase;
+    },
   };
-  return { watches, calls, invitations, gateway };
+  return { watches, homes, outcome, calls, invitations, gateway };
 };
 
-export const fakeFriends = () => {
+export const fakeFriends = (calls: unknown[][] = []) => {
   const { watches, watch } = watcher<Friend[]>();
   const received = watcher<FriendInvitation[]>();
   const sent = watcher<SentRequest[]>();
-  const calls: unknown[][] = [];
   const invitations = new Map<string, FriendInvitation>();
   const gateway: FriendGatewayInterface = {
     watch,
@@ -226,6 +255,14 @@ export const fakeFriends = () => {
     },
     send: (...args) => {
       calls.push(['send', ...args]);
+      return ok(undefined);
+    },
+    endAll: async (householdId) => {
+      calls.push(['endAll', householdId]);
+      return ok(undefined);
+    },
+    forget: async (email) => {
+      calls.push(['forget', email]);
       return ok(undefined);
     },
     end: async (...args) => {

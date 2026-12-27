@@ -15,6 +15,9 @@ export interface HouseholdGatewayInterface {
   acceptInvitation(invitation: Invitation, member: Member): Promise<Result<void>>;
   /** Retire un membre : lui-même (quitter) ou un autre, par le propriétaire. */
   removeMember(household: Household, memberId: string): Promise<Result<void>>;
+  listFor(userId: string): Promise<Result<Household[]>>;
+  handOver(household: Household, successorId: string): Promise<Result<void>>;
+  erase(householdId: string): Promise<Result<void>>;
 }
 
 export type InvitationUse = Pick<Invitation, 'usedBy' | 'expiresAt'>;

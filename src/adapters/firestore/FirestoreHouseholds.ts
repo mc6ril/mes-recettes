@@ -2,10 +2,12 @@ import {
   arrayUnion,
   collection,
   type DocumentData,
+  deleteDoc,
   deleteField,
   doc,
   type Firestore,
   getDoc,
+  getDocsFromServer,
   onSnapshot,
   query,
   serverTimestamp,
@@ -20,6 +22,10 @@ import type { Household, Invitation, Member, NewInvitation } from '@/core/foyer/
 import { type AppError, fail, ok, type Result } from '@/core/shared/errors';
 import { confirmed } from './confirmed';
 import { toSyncFailure } from './firestoreErrors';
+
+const PARTS = ['recipes', 'notebook', 'selection', 'extras', 'checks'];
+
+const BATCH_SIZE = 100;
 
 const toHousehold = (id: string, data: DocumentData): Household => ({
   id,
@@ -46,6 +52,10 @@ export class FirestoreHouseholds implements HouseholdGatewayInterface {
     return doc(this.#open(), 'households', id);
   }
 
+  #householdsOf(userId: string) {
+    return query(collection(this.#open(), 'households'), where('memberIds', 'array-contains', userId));
+  }
+
   #invitation(token: string) {
     return doc(this.#open(), 'invitations', token);
   }
@@ -56,7 +66,7 @@ export class FirestoreHouseholds implements HouseholdGatewayInterface {
    */
   watch(userId: string, onChange: (household: Household | null) => void, onError: (error: AppError) => void) {
     return onSnapshot(
-      query(collection(this.#open(), 'households'), where('memberIds', 'array-contains', userId)),
+      this.#householdsOf(userId),
       { includeMetadataChanges: true },
       ({ docs, empty, metadata }) => {
         const unsent = docs.some((document) => document.metadata.hasPendingWrites);
@@ -131,5 +141,47 @@ export class FirestoreHouseholds implements HouseholdGatewayInterface {
         [`memberNames.${memberId}`]: deleteField(),
       }),
     );
+  }
+
+  async listFor(userId: string): Promise<Result<Household[]>> {
+    try {
+      const { docs } = await getDocsFromServer(this.#householdsOf(userId));
+      return ok(docs.map((document) => toHousehold(document.id, document.data())));
+    } catch (error) {
+      return toSyncFailure(error);
+    }
+  }
+
+  handOver({ id, ownerId, memberIds }: Household, successorId: string): Promise<Result<void>> {
+    return confirmed(() =>
+      updateDoc(this.#household(id), {
+        ownerId: successorId,
+        memberIds: memberIds.filter((memberId) => memberId !== ownerId),
+        [`memberNames.${ownerId}`]: deleteField(),
+      }),
+    );
+  }
+
+  async erase(householdId: string): Promise<Result<void>> {
+    try {
+      const home = this.#household(householdId);
+      const parts = await Promise.all(PARTS.map((part) => getDocsFromServer(collection(home, part))));
+      const documents = parts.flatMap(({ docs }) => docs.map(({ ref }) => ref));
+      for (let start = 0; start < documents.length; start += BATCH_SIZE) {
+        const erased = await confirmed(() => {
+          const batch = writeBatch(this.#open());
+          for (const document of documents.slice(start, start + BATCH_SIZE)) {
+            batch.delete(document);
+          }
+          return batch.commit();
+        });
+        if (!erased.ok) {
+          return erased;
+        }
+      }
+      return await confirmed(() => deleteDoc(home));
+    } catch (error) {
+      return toSyncFailure(error);
+    }
   }
 }

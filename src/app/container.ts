@@ -20,6 +20,7 @@ import { BrowserSyncMarks } from '@/adapters/storage/BrowserSyncMarks';
 import { browserDevicePreferences } from '@/adapters/storage/devicePreferences';
 import { browserPendingInvitation } from '@/adapters/storage/pendingInvitation';
 import { FriendUseCases } from '@/core/amis/FriendUseCases';
+import { AccountUseCases } from '@/core/compte/AccountUseCases';
 import { AppInstall } from '@/core/install/AppInstall';
 import { AuthSession } from '@/core/store/AuthSession';
 import { KitchenStore } from '@/core/store/KitchenStore';
@@ -66,6 +67,8 @@ export const createContainer = () => {
     currentUser,
   });
 
+  const flush = () => sync.flush(SIGN_OUT_FLUSH_MS);
+
   const start = () => {
     friends.follow();
     bindUserData({
@@ -82,7 +85,15 @@ export const createContainer = () => {
     session,
     kitchen,
     sync,
-    auth: createAuthUseCases({ gateway: session, flush: () => sync.flush(SIGN_OUT_FLUSH_MS) }),
+    auth: createAuthUseCases({ gateway: session, flush }),
+    account: new AccountUseCases({
+      auth: session,
+      households,
+      friends: friendGateway,
+      store: kitchen,
+      currentUser,
+      flush,
+    }),
     recipes: createRecipeUseCases({
       store: kitchen,
       recipes: recipeRepository,

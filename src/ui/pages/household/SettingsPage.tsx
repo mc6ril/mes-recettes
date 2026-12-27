@@ -7,6 +7,8 @@ import Button from '@/ui/components/atoms/action/Button';
 import Segmented from '@/ui/components/atoms/action/Segmented';
 import Text from '@/ui/components/atoms/text/Text';
 import Notice from '@/ui/components/molecules/feedback/Notice';
+import PasswordPanel from '@/ui/components/organisms/account/PasswordPanel';
+import RemovalPanel from '@/ui/components/organisms/account/RemovalPanel';
 import InstallPanel from '@/ui/components/organisms/household/InstallPanel';
 import Panel from '@/ui/components/organisms/household/Panel';
 import { t } from '@/ui/locales/t';
@@ -27,6 +29,7 @@ const SettingsPage = () => {
         </Button>
         {error && <Notice tone="error">{error}</Notice>}
       </Panel>
+      <PasswordPanel />
       <Panel title={t('household.appearance.title')} text={t('household.appearance.text')}>
         <Segmented
           label={t('household.appearance.title')}
@@ -38,6 +41,7 @@ const SettingsPage = () => {
       <Panel title={t('household.install.title')} text={t('household.install.text')}>
         <InstallPanel />
       </Panel>
+      <RemovalPanel />
       <Text variant="caption" className="border-t pt-4">
         {t('household.account.version', { version: __APP_VERSION__ })}
       </Text>

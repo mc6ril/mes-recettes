@@ -1,0 +1,27 @@
+import { type Household, type Member, membersOf } from '../foyer/model';
+import type { AccountDepartureInterface, DepartureKind } from './interface';
+
+export class AccountDeparture implements AccountDepartureInterface {
+  readonly #household: Household;
+  readonly #userId: string;
+
+  constructor(household: Household, userId: string) {
+    this.#household = household;
+    this.#userId = userId;
+  }
+
+  get kind(): DepartureKind {
+    if (this.#next === null) {
+      return 'erase';
+    }
+    return this.#household.ownerId === this.#userId ? 'hand-over' : 'leave';
+  }
+
+  get successor(): Member | null {
+    return this.kind === 'hand-over' ? this.#next : null;
+  }
+
+  get #next(): Member | null {
+    return membersOf(this.#household).find(({ id }) => id !== this.#userId) ?? null;
+  }
+}
