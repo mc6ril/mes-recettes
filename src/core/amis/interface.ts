@@ -93,6 +93,8 @@ export interface FriendGatewayInterface {
   answer(friendId: string, household: SharingHousehold): Result<void>;
   send(friendId: string, householdId: string, changes: SharedChanges): Result<void>;
   end(householdId: string, friendId: string): Promise<Result<void>>;
+  endAll(householdId: string): Promise<Result<void>>;
+  forget(email: string): Promise<Result<void>>;
 }
 
 export interface ObservableKitchenInterface {

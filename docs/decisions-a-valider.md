@@ -50,3 +50,7 @@ Décisions prises en conversation. Elles s'appliquent au chantier en cours, pas 
 - Inviter un foyer par l'adresse exacte d'une personne, pas de recherche par nom : un annuaire exposerait tous les foyers à des inconnus, et deux noms peuvent être identiques. Le lien reste pour qui n'a pas de compte.
 - L'app répond « Demande envoyée » sans dire si un compte existe : sinon, n'importe qui pourrait tester des adresses. Aucun e-mail ne part, il faudrait un serveur.
 - L'adresse invitée s'efface dès que la demande est acceptée, refusée ou annulée. Nuance « Un lien d'ami ne nomme personne » : seul le foyer qui invite et la personne invitée la voient.
+- Supprimer son compte efface aussi le foyer si on y est seul ; sinon les recettes restent aux autres membres, et un propriétaire qui part confie le foyer au membre suivant. Un foyer sans propriétaire serait bloqué.
+- Identité redemandée juste avant de changer le mot de passe ou de supprimer le compte : un téléphone laissé ouvert ne doit pas suffire.
+- Compte supprimé : les recettes sont vraiment effacées, sans marque. Il n'y a plus d'autre appareil à prévenir.
+- Une nouvelle collection sous `households/{id}` s'ajoute à la liste effacée par `FirestoreHouseholds` : Firestore n'efface pas le contenu d'un document avec lui.

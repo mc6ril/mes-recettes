@@ -521,6 +521,34 @@
         "dark": "Sombre"
       }
     },
+    "password": {
+      "title": "Mot de passe",
+      "change": "Changer le mot de passe",
+      "google": "Tu te connectes avec Google : ton mot de passe se gère dans ton compte Google.",
+      "current": "Mot de passe actuel",
+      "forgotten": "Mot de passe oublié ? Recevoir un lien",
+      "linkSent": "Un lien pour choisir un nouveau mot de passe est parti à {{email}}.",
+      "next": "Nouveau mot de passe",
+      "confirmation": "Confirmer le nouveau mot de passe",
+      "submit": "Enregistrer",
+      "changed": "Mot de passe changé"
+    },
+    "removal": {
+      "title": "Supprimer mon compte",
+      "text": "Efface ton compte et tes données.",
+      "open": "Supprimer mon compte",
+      "confirmTitle": "Supprimer ton compte ?",
+      "consequences": {
+        "erase": "Les recettes, les notes et les courses de « {{name}} » seront effacées. Pour les garder, télécharge-les d’abord depuis Carnet.",
+        "hand-over": "Tu quitteras « {{name}} », et {{successor}} gérera le foyer. Les recettes restent aux autres membres, avec ton prénom dans leur historique.",
+        "leave": "Tu quitteras « {{name}} ». Les recettes restent aux autres membres, avec ton prénom dans leur historique."
+      },
+      "final": "Tu ne pourras pas revenir en arrière.",
+      "password": "Ton mot de passe",
+      "google": "Google te demandera de confirmer que c’est bien toi.",
+      "submit": "Supprimer définitivement",
+      "done": "Ton compte est supprimé"
+    },
     "account": {
       "title": "Mon compte",
       "signOut": "Se déconnecter",
@@ -573,6 +601,8 @@
     "auth-password-too-short": "Choisis un mot de passe d’au moins 8 caractères.",
     "auth-password-mismatch": "Les deux mots de passe sont différents.",
     "auth-invalid-credentials": "E-mail ou mot de passe incorrect.",
+    "auth-password-wrong": "Mot de passe incorrect.",
+    "auth-other-account": "Ce n’est pas le compte Google que tu utilises ici. Choisis le bon.",
     "auth-email-taken": "Un compte existe déjà avec cette adresse. Connecte-toi.",
     "auth-too-many-requests": "Trop d’essais. Attends quelques minutes avant de recommencer.",
     "auth-network": "Pas de connexion Internet. Vérifie ton réseau et recommence.",

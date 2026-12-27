@@ -5,7 +5,9 @@ import {
   GoogleAuthProvider,
   initializeAuth,
   inMemoryPersistence,
+  reauthenticateWithCredential,
   signInWithCredential,
+  updateCurrentUser,
 } from 'firebase/auth';
 import { FirebaseAuthGateway } from '@/adapters/auth/FirebaseAuthGateway';
 import type { AuthUser } from '@/core/auth/model';
@@ -25,17 +27,31 @@ const openAuth = (name: string): Auth => {
 /** Joue la fenêtre Google : une autre instance connecte la personne. */
 const setup = () => {
   let opened = 0;
+  let chosen = 'jean';
   const windowAuth = openAuth('fenetre');
   const gateway = new FirebaseAuthGateway(openAuth('app'), () => {
     opened += 1;
-    return async () => {
-      const token = JSON.stringify({ sub: 'jean', email: EMAIL, email_verified: true });
-      return (await signInWithCredential(windowAuth, GoogleAuthProvider.credential(token))).user;
+    const token = () =>
+      GoogleAuthProvider.credential(
+        JSON.stringify({ sub: chosen, email: `${chosen}.d@exemple.fr`, email_verified: true }),
+      );
+    return {
+      signIn: async () => (await signInWithCredential(windowAuth, token())).user,
+      prepareConfirmation: (user) => updateCurrentUser(windowAuth, user),
+      confirm: async () => {
+        if (!windowAuth.currentUser) {
+          throw new Error('non préparée');
+        }
+        return (await reauthenticateWithCredential(windowAuth.currentUser, token())).user;
+      },
     };
   });
   const announced: (AuthUser | null)[] = [];
   gateway.onChange((user) => announced.push(user));
-  return { gateway, announced, opened: () => opened };
+  const choose = (id: string) => {
+    chosen = id;
+  };
+  return { gateway, announced, choose, opened: () => opened };
 };
 
 beforeEach(async () => {
@@ -62,4 +78,44 @@ it('reprend dans l’app la personne connectée par la fenêtre Google', async (
   await gateway.signOut();
   await expect.poll(() => announced.at(-1)).toBeNull();
   expect(await gateway.signInWithGoogle()).toMatchObject({ ok: true, value: { email: EMAIL } });
+});
+
+const signedUp = async () => {
+  const opened = setup();
+  await opened.gateway.signUp({ displayName: 'Jean', email: EMAIL, password: 'ancien-123' });
+  return opened;
+};
+
+it('change le mot de passe après avoir vérifié l’ancien', async () => {
+  const { gateway } = await signedUp();
+  expect(await gateway.confirmIdentity('faux-123')).toMatchObject({
+    error: { code: 'auth-invalid-credentials' },
+  });
+  expect(await gateway.confirmIdentity('ancien-123')).toMatchObject({ ok: true });
+  expect(await gateway.changePassword('nouveau-123')).toMatchObject({ ok: true });
+  await gateway.signOut();
+  expect(await gateway.signIn(EMAIL, 'ancien-123')).toMatchObject({ ok: false });
+  expect(await gateway.signIn(EMAIL, 'nouveau-123')).toMatchObject({
+    ok: true,
+    value: { hasPassword: true },
+  });
+});
+
+it('supprime le compte et ferme la session', async () => {
+  const { gateway, announced } = await signedUp();
+  await expect.poll(() => announced.at(-1)).toMatchObject({ email: EMAIL });
+  expect(await gateway.deleteAccount()).toMatchObject({ ok: true });
+  await expect.poll(() => announced.at(-1)).toBeNull();
+  expect(await gateway.signIn(EMAIL, 'ancien-123')).toMatchObject({ ok: false });
+});
+
+it('avec Google, confirme la même personne, pas une autre', async () => {
+  const { gateway, choose } = setup();
+  expect(await gateway.signInWithGoogle()).toMatchObject({ ok: true, value: { hasPassword: false } });
+  await gateway.prepareGoogleConfirmation();
+  choose('paul');
+  expect(await gateway.confirmIdentity(null)).toMatchObject({ error: { code: 'auth-other-account' } });
+  choose('jean');
+  expect(await gateway.confirmIdentity(null)).toMatchObject({ ok: true });
+  expect(await gateway.deleteAccount()).toMatchObject({ ok: true });
 });

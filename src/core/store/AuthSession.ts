@@ -103,6 +103,22 @@ export class AuthSession implements AuthGatewayInterface {
     return this.#gateway ? this.#gateway.signOut() : notConfigured();
   }
 
+  async prepareGoogleConfirmation(): Promise<void> {
+    await this.#gateway?.prepareGoogleConfirmation();
+  }
+
+  async confirmIdentity(password: string | null): Promise<Result<void>> {
+    return this.#gateway ? this.#gateway.confirmIdentity(password) : notConfigured();
+  }
+
+  async changePassword(password: string): Promise<Result<void>> {
+    return this.#gateway ? this.#gateway.changePassword(password) : notConfigured();
+  }
+
+  async deleteAccount(): Promise<Result<void>> {
+    return this.#gateway ? this.#gateway.deleteAccount() : notConfigured();
+  }
+
   async sendPasswordReset(email: string): Promise<Result<void>> {
     return this.#gateway ? this.#gateway.sendPasswordReset(email) : notConfigured();
   }

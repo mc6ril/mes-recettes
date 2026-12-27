@@ -40,6 +40,17 @@ export const createAccount = async (email: string, displayName: string) => {
   return localId;
 };
 
+export const householdCount = async (): Promise<number> => {
+  const response = await fetch(
+    `${FIRESTORE}/v1/projects/${PROJECT}/databases/(default)/documents/households`,
+    {
+      headers: ADMIN,
+    },
+  );
+  const { documents = [] } = (await response.json()) as { documents?: unknown[] };
+  return documents.length;
+};
+
 export const makeAdmin = (userId: string) =>
   fetch(`${FIRESTORE}/v1/projects/${PROJECT}/databases/(default)/documents/admins?documentId=${userId}`, {
     method: 'POST',
@@ -64,7 +75,7 @@ export const importRecipes = async (page: Page) => {
   await expect(page.getByText('3 recettes', { exact: true })).toBeVisible();
 };
 
-export const openTab = async (page: Page, name: 'Amis' | 'Carnet' | 'Réglages') => {
+export const openTab = async (page: Page, name: 'Membres' | 'Amis' | 'Carnet' | 'Réglages') => {
   await page.getByRole('link', { name: /Foyer/ }).click();
   await page.getByRole('navigation', { name: 'Rubriques du foyer' }).getByRole('link', { name }).click();
 };

@@ -200,6 +200,43 @@ describe('base commune', () => {
   });
 });
 
+describe('supprimer son compte', () => {
+  const alone = () =>
+    seed((db) => updateDoc(doc(db, 'households/foyer'), { memberIds: [A], memberNames: { [A]: 'Anne' } }));
+  const PARTS = ['recipes', 'notebook', 'selection', 'extras', 'checks'];
+
+  it('seul membre : il efface le contenu, puis le foyer', async () => {
+    await alone();
+    for (const part of PARTS) {
+      await assertFails(deleteDoc(doc(as(C), `households/foyer/${part}/cake`)));
+      await assertSucceeds(deleteDoc(doc(as(A), `households/foyer/${part}/cake`)));
+    }
+    await assertFails(deleteDoc(doc(as(C), 'households/foyer')));
+    await assertFails(deleteDoc(doc(as(A, false), 'households/foyer')));
+    await assertSucceeds(deleteDoc(doc(as(A), 'households/foyer')));
+  });
+
+  it('à plusieurs, personne n’efface le foyer, ses recettes ou ses notes', async () => {
+    for (const uid of [A, B]) {
+      await assertFails(deleteDoc(doc(as(uid), 'households/foyer')));
+      await assertFails(deleteDoc(doc(as(uid), 'households/foyer/recipes/cake')));
+      await assertFails(deleteDoc(doc(as(uid), 'households/foyer/notebook/cake')));
+    }
+  });
+
+  it('le propriétaire confie le foyer à un membre en partant', async () => {
+    const left = { memberIds: [B], memberNames: { [B]: 'Bruno' } };
+    const home = (uid: string) => doc(as(uid), 'households/foyer');
+    await assertFails(updateDoc(home(A), left));
+    await assertFails(updateDoc(home(A), { ...left, ownerId: C }));
+    await assertFails(updateDoc(home(A), { ...left, ownerId: B, name: 'x' }));
+    await assertFails(updateDoc(home(A), { ownerId: B }));
+    await assertFails(updateDoc(home(B), { memberIds: [A], memberNames: { [A]: 'Anne' }, ownerId: B }));
+    await assertFails(updateDoc(home(B), { ...left, ownerId: B }));
+    await assertSucceeds(updateDoc(home(A), { ...left, ownerId: B }));
+  });
+});
+
 describe('foyer', () => {
   const fresh = (uid: string, overrides = {}) => ({
     name: 'Nouveau',

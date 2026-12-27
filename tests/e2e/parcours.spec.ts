@@ -3,6 +3,7 @@ import {
   confirmEmail,
   createAccount,
   createHousehold,
+  householdCount,
   importRecipes,
   makeAdmin,
   manyRecipes,
@@ -527,4 +528,49 @@ test('inviter un foyer par e-mail, qui refuse puis accepte', async ({ page, brow
   await expect(other.getByText('Demandes reçues')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Ne plus être amis avec Les voisins' })).toBeVisible();
   await expect(page.getByRole('button', { name: /envoyée à bruno@exemple.fr/ })).toHaveCount(0);
+});
+
+test('changer son mot de passe, puis supprimer son compte', async ({ page, browser, contextOptions }) => {
+  await openKitchen(page);
+  await openTab(page, 'Réglages');
+  await page.getByRole('button', { name: 'Changer le mot de passe' }).click();
+  await page.getByLabel('Mot de passe actuel', { exact: true }).fill('faux-123');
+  await page.getByLabel('Nouveau mot de passe', { exact: true }).fill('nouveau-123');
+  await page.getByLabel('Confirmer le nouveau mot de passe', { exact: true }).fill('nouveau-123');
+  await page.getByRole('button', { name: 'Enregistrer' }).click();
+  await expect(page.getByText('Mot de passe incorrect.')).toBeVisible();
+  await page.getByRole('button', { name: 'Recevoir un lien' }).click();
+  await expect(page.getByText(/est parti à anne@exemple.fr/)).toBeVisible();
+  await page.getByLabel('Mot de passe actuel', { exact: true }).fill(PASSWORD);
+  await page.getByRole('button', { name: 'Enregistrer' }).click();
+  await expect(page.getByText('Mot de passe changé')).toBeVisible();
+
+  await openTab(page, 'Membres');
+  await page.getByRole('button', { name: 'Inviter quelqu’un' }).click();
+  const link = await page.getByLabel('Lien d’invitation').inputValue();
+  await createAccount('bruno@exemple.fr', 'Bruno');
+  const other = await newDevice(browser, contextOptions);
+  await other.goto(link);
+  await signIn(other, 'bruno@exemple.fr');
+  await other.getByRole('button', { name: 'Rejoindre le foyer' }).click();
+  await expect(page.getByText('Bruno')).toBeVisible();
+
+  await openTab(page, 'Réglages');
+  await page.getByRole('button', { name: 'Supprimer mon compte' }).click();
+  await expect(page.getByText(/Bruno gérera le foyer/)).toBeVisible();
+  await page.getByLabel('Ton mot de passe', { exact: true }).fill('nouveau-123');
+  await page.getByRole('button', { name: 'Supprimer définitivement' }).click();
+  await expect(page.getByText('Ton compte est supprimé')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Se connecter' })).toBeVisible();
+  await expect(other.getByText('3 recettes', { exact: true })).toBeVisible();
+
+  await openTab(other, 'Réglages');
+  await other.getByRole('button', { name: 'Supprimer mon compte' }).click();
+  await expect(other.getByText(/seront effacées/)).toBeVisible();
+  await other.getByLabel('Ton mot de passe', { exact: true }).fill(PASSWORD);
+  await other.getByRole('button', { name: 'Supprimer définitivement' }).click();
+  await expect(other.getByText('Ton compte est supprimé')).toBeVisible();
+  expect(await householdCount()).toBe(0);
+  await signIn(other, 'bruno@exemple.fr');
+  await expect(other.getByText('E-mail ou mot de passe incorrect.')).toBeVisible();
 });

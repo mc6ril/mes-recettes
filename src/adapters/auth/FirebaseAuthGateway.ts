@@ -1,7 +1,10 @@
 import {
   type Auth,
   createUserWithEmailAndPassword,
+  deleteUser,
+  EmailAuthProvider,
   onAuthStateChanged,
+  reauthenticateWithCredential,
   reload,
   sendEmailVerification,
   sendPasswordResetEmail,
@@ -9,12 +12,13 @@ import {
   signOut,
   type User,
   updateCurrentUser,
+  updatePassword,
   updateProfile,
 } from 'firebase/auth';
 import type { AuthGatewayInterface, AuthListener } from '@/core/auth/interface';
 import type { AuthUser, SignUpCredentials } from '@/core/auth/model';
 import { type AppErrorCode, fail, ok, type Result } from '@/core/shared/errors';
-import type { GoogleSignIn } from './googleWindow';
+import type { GoogleWindow } from './googleWindow';
 
 const ERROR_CODES: Record<string, AppErrorCode> = {
   'auth/invalid-credential': 'auth-invalid-credentials',
@@ -33,6 +37,7 @@ const ERROR_CODES: Record<string, AppErrorCode> = {
   'auth/user-cancelled': 'auth-cancelled',
   'auth/popup-blocked': 'auth-popup-blocked',
   'auth/account-exists-with-different-credential': 'auth-other-provider',
+  'auth/user-mismatch': 'auth-other-account',
   'auth/user-disabled': 'auth-user-disabled',
   'auth/operation-not-allowed': 'auth-provider-disabled',
   'auth/unauthorized-domain': 'auth-unauthorized-domain',
@@ -63,6 +68,7 @@ const toAuthUser = (user: User): AuthUser => ({
   email: user.email,
   displayName: user.displayName,
   emailVerified: user.emailVerified,
+  hasPassword: user.providerData.some(({ providerId }) => providerId === EmailAuthProvider.PROVIDER_ID),
 });
 
 const attempt = async <T>(operation: () => Promise<T>): Promise<Result<T>> => {
@@ -75,15 +81,15 @@ const attempt = async <T>(operation: () => Promise<T>): Promise<Result<T>> => {
 
 export class FirebaseAuthGateway implements AuthGatewayInterface {
   readonly #auth: Auth;
-  readonly #prepareGoogle: () => GoogleSignIn;
-  #google: GoogleSignIn | null = null;
+  readonly #prepareGoogle: () => GoogleWindow;
+  #google: GoogleWindow | null = null;
 
-  constructor(auth: Auth, prepareGoogle: () => GoogleSignIn) {
+  constructor(auth: Auth, prepareGoogle: () => GoogleWindow) {
     this.#auth = auth;
     this.#prepareGoogle = prepareGoogle;
   }
 
-  #googleSignIn(): GoogleSignIn {
+  #googleWindow(): GoogleWindow {
     this.#google ??= this.#prepareGoogle();
     return this.#google;
   }
@@ -98,7 +104,7 @@ export class FirebaseAuthGateway implements AuthGatewayInterface {
     let queue = Promise.resolve();
     return onAuthStateChanged(this.#auth, (user) => {
       if (!user) {
-        this.#googleSignIn();
+        this.#googleWindow();
       }
       queue = queue.then(async () => listener(user ? toAuthUser(await withFreshClaims(user)) : null));
     });
@@ -121,7 +127,7 @@ export class FirebaseAuthGateway implements AuthGatewayInterface {
   }
 
   async signInWithGoogle(): Promise<Result<AuthUser>> {
-    const signedIn = await attempt(this.#googleSignIn());
+    const signedIn = await attempt(this.#googleWindow().signIn);
     if (!signedIn.ok) {
       return signedIn;
     }
@@ -132,6 +138,40 @@ export class FirebaseAuthGateway implements AuthGatewayInterface {
 
   signOut(): Promise<Result<void>> {
     return attempt(() => signOut(this.#auth));
+  }
+
+  async prepareGoogleConfirmation(): Promise<void> {
+    const user = this.#auth.currentUser;
+    if (user) {
+      await attempt(() => this.#googleWindow().prepareConfirmation(user));
+    }
+  }
+
+  async confirmIdentity(password: string | null): Promise<Result<void>> {
+    const user = this.#auth.currentUser;
+    if (!user?.email) {
+      return fail('auth-failed');
+    }
+    if (password !== null) {
+      const credential = EmailAuthProvider.credential(user.email, password);
+      const confirmed = await attempt(() => reauthenticateWithCredential(user, credential));
+      return confirmed.ok ? ok(undefined) : confirmed;
+    }
+    const confirmed = await attempt(this.#googleWindow().confirm);
+    return confirmed.ok ? attempt(() => updateCurrentUser(this.#auth, confirmed.value)) : confirmed;
+  }
+
+  changePassword(password: string): Promise<Result<void>> {
+    return this.#withCurrentUser((user) => updatePassword(user, password));
+  }
+
+  deleteAccount(): Promise<Result<void>> {
+    return this.#withCurrentUser(deleteUser);
+  }
+
+  async #withCurrentUser(action: (user: User) => Promise<void>): Promise<Result<void>> {
+    const user = this.#auth.currentUser;
+    return user ? attempt(() => action(user)) : fail('auth-failed');
   }
 
   async sendPasswordReset(email: string): Promise<Result<void>> {
