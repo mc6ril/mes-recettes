@@ -13,6 +13,7 @@ import {
   openTab,
   PASSWORD,
   resetEmulators,
+  showFriend,
   signIn,
 } from './support';
 
@@ -246,7 +247,10 @@ test('situer un plat par rapport aux repères, pas un dessert', async ({ page })
 
 test('chercher les apports d’un ingrédient', async ({ page }) => {
   await openKitchen(page);
-  await page.getByRole('link', { name: 'Ingrédients' }).click();
+  await page
+    .getByRole('navigation', { name: 'Rubriques des recettes' })
+    .getByRole('link', { name: 'Ingrédients' })
+    .click();
   await expect(page.getByRole('heading', { name: 'Ingrédients', level: 1 })).toBeVisible();
   await page.getByRole('searchbox').fill('courgette');
   await expect(page.getByText('1 ingrédient, apports pour 100 g')).toBeVisible();
@@ -496,7 +500,7 @@ test('devenir foyers amis, échanger ses recettes, puis se séparer', async ({
 
   await page.getByRole('link', { name: 'Recettes', exact: true }).click();
   await expect(page.getByText('4 recettes', { exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Chez Les voisins' }).click();
+  await showFriend(page, 'Chez Les voisins');
   await expect(page.getByText('1 recette sur 4')).toBeVisible();
   await expect(page.getByRole('link', { name: 'Riz au lait' })).toBeVisible();
   await page.getByRole('button', { name: 'Tout afficher' }).click();

@@ -37,6 +37,16 @@ export const NO_FILTERS: RecipeFilters = {
   friendId: null,
 };
 
+export const isFiltering = ({
+  text,
+  category,
+  inSeason,
+  maxMinutes,
+  meal,
+  friendId,
+}: RecipeFilters): boolean =>
+  text !== '' || inSeason || [category, maxMinutes, meal, friendId].some((criterion) => criterion !== null);
+
 const searchable = new WeakMap<Recipe, string>();
 
 const searchText = (recipe: Recipe): string => {

@@ -60,3 +60,5 @@ Décisions prises en conversation. Elles s'appliquent au chantier en cours, pas 
 - Noter une recette comme faite la sort de la semaine, d'où qu'on le fasse. La retirer ne change ni sa date ni les courses.
 - La semaine ne retarde pas l'ouverture, et son échec ne bloque pas les recettes.
 - Glisser-déposer par une poignée, sans dépendance. La toucher ou la valider au clavier ouvre le choix du jour : glisser ne doit jamais être le seul moyen.
+- Ingrédients rangé dans Recettes, plus dans la barre principale : on le consulte en pensant à une recette, et la semaine en faisait un cinquième onglet.
+- Sur téléphone, catégories et foyers amis en listes déroulantes, pas en pastilles à faire défiler : une bande qui sort de l'écran cache une partie des choix.

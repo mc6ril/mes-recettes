@@ -29,7 +29,6 @@
     "recipes": "Recettes",
     "week": "Semaine",
     "shopping": "Courses",
-    "ingredients": "Ingrédients",
     "household": "Foyer",
     "itemsLeft_one": "article restant",
     "itemsLeft_other": "articles restants"
@@ -76,6 +75,11 @@
   },
   "recipes": {
     "title": "On mange quoi ?",
+    "tabs": {
+      "label": "Rubriques des recettes",
+      "all": "Mes recettes",
+      "ingredients": "Ingrédients"
+    },
     "new": "Nouvelle recette",
     "count_one": "{{count}} recette",
     "count_other": "{{count}} recettes",
@@ -95,7 +99,10 @@
     "searchPlaceholder": "Une recette, un ingrédient…",
     "random": "Au hasard",
     "randomLabel": "Une recette au hasard",
+    "category": "Catégorie",
+    "allCategories": "Toutes les catégories",
     "friends": "Foyers amis",
+    "allHouseholds": "Tous les foyers",
     "fromFriend": "Chez {{name}}",
     "inSeason": "De saison",
     "quick": "{{minutes}} min ou moins",

@@ -1,6 +1,6 @@
 import { ArrowDownUp, Dices } from 'lucide-react';
 import type { Friend } from '@/core/amis/interface';
-import { NO_FILTERS, RECIPE_SORTS, reversedSort } from '@/core/recettes/filters';
+import { isFiltering, NO_FILTERS, RECIPE_SORTS, reversedSort } from '@/core/recettes/filters';
 import type { Recipe } from '@/core/recettes/model';
 import { useOpenRecipe } from '@/hooks/recipe/useOpenRecipe';
 import { useBrowse } from '@/hooks/recipes/useBrowse';
@@ -13,9 +13,6 @@ import { t } from '@/ui/locales/t';
 
 const QUICK_MINUTES = 30;
 
-const SCROLLING_ROW =
-  'scrollbar-none -mx-4 flex gap-2 overflow-x-auto px-4 py-1 sm:mx-0 sm:flex-wrap sm:px-0';
-
 type RecipeFiltersProps = {
   categories: { name: string; count: number }[];
   sharers: Friend[];
@@ -26,6 +23,9 @@ const RecipeFilters = ({ categories, sharers, visible }: RecipeFiltersProps) => 
   const { filters, setFilters, sort, setSort } = useBrowse();
   const openRecipe = useOpenRecipe();
 
+  const chooseCategory = (category: string | null) => setFilters({ ...filters, category });
+  const chooseFriend = (friendId: string | null) => setFilters({ ...filters, friendId });
+
   const surprise = () => {
     const pick = visible[Math.floor(Math.random() * visible.length)];
     if (pick) {
@@ -34,7 +34,7 @@ const RecipeFilters = ({ categories, sharers, visible }: RecipeFiltersProps) => 
   };
 
   return (
-    <search className="flex flex-col gap-4">
+    <search className="@container flex flex-col gap-4">
       <div className="flex gap-3">
         <SearchInput
           label={t('filters.search')}
@@ -54,12 +54,34 @@ const RecipeFilters = ({ categories, sharers, visible }: RecipeFiltersProps) => 
           {t('filters.random')}
         </Button>
       </div>
-      <div className={SCROLLING_ROW}>
+      <div className="grid grid-fit-40 gap-2 @xl:hidden">
+        <Select
+          label={t('filters.category')}
+          value={filters.category ?? ''}
+          onChange={(name) => chooseCategory(name || null)}
+          options={[
+            { value: '', label: t('filters.allCategories') },
+            ...categories.map(({ name }) => ({ value: name, label: name })),
+          ]}
+        />
+        {sharers.length > 0 && (
+          <Select
+            label={t('filters.friends')}
+            value={filters.friendId ?? ''}
+            onChange={(id) => chooseFriend(id || null)}
+            options={[
+              { value: '', label: t('filters.allHouseholds') },
+              ...sharers.map(({ id, name }) => ({ value: id, label: t('filters.fromFriend', { name }) })),
+            ]}
+          />
+        )}
+      </div>
+      <div className="hidden flex-wrap gap-2 @xl:flex">
         {categories.map(({ name }) => (
           <Chip
             key={name}
             active={filters.category === name}
-            onClick={() => setFilters({ ...filters, category: filters.category === name ? null : name })}
+            onClick={() => chooseCategory(filters.category === name ? null : name)}
             swatch={<Swatch category={name} />}
           >
             {name}
@@ -67,16 +89,16 @@ const RecipeFilters = ({ categories, sharers, visible }: RecipeFiltersProps) => 
         ))}
       </div>
       {sharers.length > 0 && (
-        <fieldset className="min-w-0">
+        <fieldset className="hidden min-w-0 @xl:block">
           <Text as="legend" hidden>
             {t('filters.friends')}
           </Text>
-          <div className={SCROLLING_ROW}>
+          <div className="flex flex-wrap gap-2">
             {sharers.map(({ id, name }) => (
               <Chip
                 key={id}
                 active={filters.friendId === id}
-                onClick={() => setFilters({ ...filters, friendId: filters.friendId === id ? null : id })}
+                onClick={() => chooseFriend(filters.friendId === id ? null : id)}
               >
                 {t('filters.fromFriend', { name })}
               </Chip>
@@ -113,7 +135,7 @@ const RecipeFilters = ({ categories, sharers, visible }: RecipeFiltersProps) => 
             onClick={() => setSort(reversedSort(sort))}
           />
         </div>
-        {filters !== NO_FILTERS && (
+        {isFiltering(filters) && (
           <Button variant="ghost" onClick={() => setFilters(NO_FILTERS)} className="h-10 px-3">
             {t('common.showAll')}
           </Button>

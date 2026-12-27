@@ -1,6 +1,7 @@
 import {
   categoriesOf,
   filterRecipes,
+  isFiltering,
   NO_FILTERS,
   RECIPE_SORTS,
   reversedSort,
@@ -101,5 +102,22 @@ describe('saison', () => {
 
   it('sans mois, une recette vaut toute l’année', () => {
     expect(isInSeason([], 5)).toBe(true);
+  });
+});
+
+describe('filtres en cours', () => {
+  it('aucun au départ', () => {
+    expect(isFiltering(NO_FILTERS)).toBe(false);
+  });
+
+  it('un seul critère suffit', () => {
+    expect(isFiltering({ ...NO_FILTERS, category: 'Soupes' })).toBe(true);
+    expect(isFiltering({ ...NO_FILTERS, inSeason: true })).toBe(true);
+    expect(isFiltering({ ...NO_FILTERS, text: 'riz' })).toBe(true);
+  });
+
+  it('aucun une fois le dernier critère retiré', () => {
+    const chosen = { ...NO_FILTERS, category: 'Soupes' };
+    expect(isFiltering({ ...chosen, category: null })).toBe(false);
   });
 });

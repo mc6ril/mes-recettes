@@ -102,10 +102,6 @@
   display: block;
 }
 
-@utility scrollbar-none {
-  scrollbar-width: none;
-}
-
 /* Ourlet piqué d'un torchon */
 @utility stitched {
   &::after {
