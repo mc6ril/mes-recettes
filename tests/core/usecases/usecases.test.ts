@@ -65,7 +65,12 @@ const setup = (ready = true, base: Recipe[] = [], ownIds = ['cake', 'libre'], fr
     now,
     currentUser: () => user(),
   });
-  const weekUseCases = new WeekUseCases({ store, week: week.repository, now });
+  const weekUseCases = new WeekUseCases({
+    store,
+    week: week.repository,
+    shopping: shopping.repository,
+    now,
+  });
   const files: { name: string; content: string }[] = [];
   return {
     households,
@@ -570,19 +575,32 @@ describe('semaine', () => {
     ]);
   });
 
-  it('retirer une recette ne change ni les courses ni sa dernière préparation', () => {
+  it('retirée de la semaine, une recette quitte aussi les courses, sans être notée comme faite', () => {
     const { semaine, week, shopping, recipes } = opened([{ recipeId: 'cake', servings: 6, slot: TOMORROW }]);
-    semaine.remove('cake');
+    semaine.withdraw('cake');
     expect(week.calls).toEqual([['remove', 'foyer', 'cake']]);
-    expect(shopping.calls).toEqual([]);
+    expect(shopping.calls).toEqual([['unselect', 'foyer', 'cake']]);
     expect(recipes.calls).toEqual([]);
   });
 
+  it('retirée de la semaine, une recette hors des courses n’y change rien', () => {
+    const { semaine, week, shopping } = opened([{ recipeId: 'libre', servings: 1, slot: null }]);
+    semaine.withdraw('libre');
+    expect(week.calls).toEqual([['remove', 'foyer', 'libre']]);
+    expect(shopping.calls).toEqual([]);
+  });
+
   it('une recette faite est datée du jour et quitte la semaine', () => {
-    const { recipe: useCases, recipes, week } = opened([{ recipeId: 'cake', servings: 6, slot: TOMORROW }]);
+    const {
+      recipe: useCases,
+      recipes,
+      week,
+      shopping,
+    } = opened([{ recipeId: 'cake', servings: 6, slot: TOMORROW }]);
     useCases.markCooked('cake');
     expect(recipes.calls).toEqual([['addCooked', 'foyer', 'cake', '2026-12-23']]);
     expect(week.calls).toEqual([['remove', 'foyer', 'cake']]);
+    expect(shopping.calls).toEqual([]);
   });
 
   it('une recette hors de la semaine n’y provoque aucune écriture', () => {
