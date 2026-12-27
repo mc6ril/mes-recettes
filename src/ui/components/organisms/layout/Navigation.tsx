@@ -1,4 +1,4 @@
-import { BookOpen, Carrot, House, type LucideIcon, ShoppingBasket } from 'lucide-react';
+import { BookOpen, CalendarDays, Carrot, House, type LucideIcon, ShoppingBasket } from 'lucide-react';
 import { motion } from 'motion/react';
 import { NavLink } from 'react-router';
 import { useShoppingList } from '@/hooks/app/useKitchen';
@@ -11,6 +11,7 @@ import { paths } from '@/ui/routing/paths';
 
 const TABS: { to: string; label: TextKey; icon: LucideIcon }[] = [
   { to: paths.recipes, label: 'navigation.recipes', icon: BookOpen },
+  { to: paths.week, label: 'navigation.week', icon: CalendarDays },
   { to: paths.shopping, label: 'navigation.shopping', icon: ShoppingBasket },
   { to: paths.ingredients, label: 'navigation.ingredients', icon: Carrot },
   { to: paths.household, label: 'navigation.household', icon: House },

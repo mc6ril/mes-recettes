@@ -9,6 +9,7 @@ import {
   fakeHouseholds,
   fakeRecipes,
   fakeShopping,
+  fakeWeek,
   household,
   sources,
   user,
@@ -27,6 +28,7 @@ const setup = (own: Recipe[] = [cake]) => {
     households: households.gateway,
     recipes: recipes.repository,
     shopping: shopping.repository,
+    week: fakeWeek().repository,
     base: fakeBase().repository,
     friends: friends.gateway,
   });

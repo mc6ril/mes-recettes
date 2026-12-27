@@ -114,6 +114,35 @@ describe('données du foyer', () => {
   });
 });
 
+describe('semaine du foyer', () => {
+  const cake = (uid: string) => doc(as(uid), 'households/foyer/week/cake');
+
+  it('un membre garde, place, lit et retire une recette', async () => {
+    await assertSucceeds(setDoc(cake(A), { servings: 2 }, { merge: true }));
+    await assertSucceeds(setDoc(cake(B), { servings: 2, day: '2026-12-28', meal: 'diner' }));
+    await assertSucceeds(setDoc(cake(A), { servings: 4 }, { merge: true }));
+    await assertSucceeds(getDoc(cake(B)));
+    await assertSucceeds(setDoc(cake(A), { servings: 4, day: null, meal: null }));
+    await assertSucceeds(deleteDoc(cake(B)));
+  });
+
+  it('refuse les autres et un repas mal formé', async () => {
+    await assertFails(getDoc(cake(C)));
+    await assertFails(setDoc(cake(C), { servings: 2 }));
+    for (const fields of [
+      { servings: 0 },
+      { day: '2026-12-28', meal: 'diner' },
+      { servings: 2, day: 'lundi', meal: 'diner' },
+      { servings: 2, day: '2026-12-28', meal: 'gouter' },
+      { servings: 2, day: '2026-12-28', meal: null },
+      { servings: 2, day: null, meal: 'diner' },
+      { servings: 2, note: 'x' },
+    ]) {
+      await assertFails(setDoc(cake(A), fields));
+    }
+  });
+});
+
 describe('suivi des changements d’une recette', () => {
   const cake = (uid: string) => doc(as(uid), 'households/foyer/recipes/cake');
 
@@ -203,7 +232,7 @@ describe('base commune', () => {
 describe('supprimer son compte', () => {
   const alone = () =>
     seed((db) => updateDoc(doc(db, 'households/foyer'), { memberIds: [A], memberNames: { [A]: 'Anne' } }));
-  const PARTS = ['recipes', 'notebook', 'selection', 'extras', 'checks'];
+  const PARTS = ['recipes', 'notebook', 'selection', 'week', 'extras', 'checks'];
 
   it('seul membre : il efface le contenu, puis le foyer', async () => {
     await alone();

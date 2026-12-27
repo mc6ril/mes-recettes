@@ -90,6 +90,47 @@ test('créer une liste de courses à partir de deux recettes', async ({ page }) 
   await page.getByRole('button', { name: 'Terminer' }).click();
   await page.getByRole('button', { name: 'Vider la liste' }).click();
   await expect(page.getByRole('heading', { name: 'Rien à acheter pour l’instant' })).toBeVisible();
+
+  await page.getByRole('link', { name: 'Semaine' }).click();
+  await expect(page.getByRole('link', { name: 'Cake au citron' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Quiche aux poireaux' })).toBeVisible();
+});
+
+test('organiser sa semaine, puis noter une recette comme faite', async ({ page }) => {
+  await openKitchen(page);
+  await page.getByRole('button', { name: 'Ajouter Cake au citron aux courses' }).click();
+  await page.getByRole('button', { name: 'Ajouter Quiche aux poireaux aux courses' }).click();
+  await page.getByRole('link', { name: 'Semaine' }).click();
+
+  const today = page.locator('[data-drop-target$="-diner"]').first();
+  const handle = page.getByRole('button', { name: 'Déplacer Cake au citron' });
+  await handle.hover();
+  await page.mouse.down();
+  await today.hover();
+  await page.mouse.up();
+  await expect(today.getByRole('link', { name: 'Cake au citron' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Déplacer Quiche aux poireaux' }).click();
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: / midi$/ })
+    .first()
+    .click();
+  await expect(page.getByText('Toutes tes recettes ont leur jour.')).toBeVisible();
+
+  await page.reload();
+  await expect(today.getByRole('link', { name: 'Cake au citron' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Actions pour Quiche aux poireaux' }).click();
+  await page.getByRole('menuitem', { name: 'Retirer de ma semaine' }).click();
+  await expect(page.getByRole('link', { name: 'Quiche aux poireaux' })).toBeHidden();
+
+  await page.getByRole('button', { name: 'Actions pour Cake au citron' }).click();
+  await page.getByRole('menuitem', { name: 'Faite aujourd’hui' }).click();
+  await expect(page.getByRole('heading', { name: 'Aucune recette prévue' })).toBeVisible();
+  await page.getByRole('link', { name: 'Recettes', exact: true }).click();
+  await page.getByRole('link', { name: 'Cake au citron' }).click();
+  await expect(page.getByText(/Faite pour la dernière fois le/)).toBeVisible();
 });
 
 test('inviter quelqu’un et cocher à deux en temps réel', async ({ page, browser, contextOptions }) => {

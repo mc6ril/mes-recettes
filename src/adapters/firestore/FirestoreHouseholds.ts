@@ -23,7 +23,7 @@ import { type AppError, fail, ok, type Result } from '@/core/shared/errors';
 import { confirmed } from './confirmed';
 import { toSyncFailure } from './firestoreErrors';
 
-const PARTS = ['recipes', 'notebook', 'selection', 'extras', 'checks'];
+const PARTS = ['recipes', 'notebook', 'selection', 'week', 'extras', 'checks'];
 
 const BATCH_SIZE = 100;
 

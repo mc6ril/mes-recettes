@@ -28,6 +28,8 @@ const MembersPanel = lazy(() => import('@/ui/components/organisms/household/Memb
 const RecipeFormPage = lazy(() => import('@/ui/pages/recipe/RecipeFormPage'));
 const SettingsPage = lazy(() => import('@/ui/pages/household/SettingsPage'));
 
+const WeekPage = lazy(() => import('@/ui/pages/week/WeekPage'));
+
 const Shell = () => (
   <AppShell>
     <Suspense fallback={<PageLoader />}>
@@ -95,6 +97,7 @@ const KitchenRoutes = () => {
             <Route path={paths.newRecipe} element={<RecipeFormPage key="nouvelle" />} />
             <Route path={paths.recipe(':id')} element={<RecipePage />} />
             <Route path={paths.editRecipe(':id')} element={<RecipeFormPage key="modifier" />} />
+            <Route path={paths.week} element={<WeekPage />} />
             <Route path={paths.shopping} element={<ShoppingPage />} />
             <Route path={paths.ingredients} element={<IngredientsPage />} />
             <Route element={<HouseholdPage />}>

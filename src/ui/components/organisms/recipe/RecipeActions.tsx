@@ -1,4 +1,13 @@
-import { Check, ChefHat, CookingPot, Pencil, ShoppingBasket, Trash2, Undo2 } from 'lucide-react';
+import {
+  CalendarDays,
+  Check,
+  ChefHat,
+  CookingPot,
+  Pencil,
+  ShoppingBasket,
+  Trash2,
+  Undo2,
+} from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import type { Recipe } from '@/core/recettes/model';
@@ -14,7 +23,13 @@ import { t } from '@/ui/locales/t';
 import { paths } from '@/ui/routing/paths';
 import NotesButton from './NotesPanel';
 
-type RecipeActionsProps = { recipe: Recipe; inShopping: boolean; onToggleShopping: () => void };
+type RecipeActionsProps = {
+  recipe: Recipe;
+  inShopping: boolean;
+  onToggleShopping: () => void;
+  inWeek: boolean;
+  onToggleWeek: () => void;
+};
 
 const InShoppingBadge = () => (
   <div className="flex size-5.5 items-center justify-center rounded-full bg-accent">
@@ -22,7 +37,13 @@ const InShoppingBadge = () => (
   </div>
 );
 
-const RecipeActions = ({ recipe, inShopping, onToggleShopping }: RecipeActionsProps) => {
+const RecipeActions = ({
+  recipe,
+  inShopping,
+  onToggleShopping,
+  inWeek,
+  onToggleWeek,
+}: RecipeActionsProps) => {
   const { recipes } = useContainer();
   const report = useReport();
   const navigate = useNavigate();
@@ -60,6 +81,11 @@ const RecipeActions = ({ recipe, inShopping, onToggleShopping }: RecipeActionsPr
             label: t('recipeActions.markCooked'),
             icon: CookingPot,
             onSelect: () => report(recipes.markCooked(recipe.id), t('recipeActions.markedCooked')),
+          },
+          {
+            label: inWeek ? t('week.remove') : t('week.add'),
+            icon: CalendarDays,
+            onSelect: onToggleWeek,
           },
           {
             label: t('recipeActions.edit'),

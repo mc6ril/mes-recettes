@@ -21,7 +21,7 @@ import { t } from '@/ui/locales/t';
 import { paths } from '@/ui/routing/paths';
 
 const RecipeContent = ({ recipe }: { recipe: Recipe }) => {
-  const { servings, setServings, inShopping, toggleShopping } = useServings(recipe);
+  const { servings, setServings, inShopping, toggleShopping, inWeek, toggleWeek } = useServings(recipe);
   const friend = useRecipeOrigins().friendOf(recipe.id);
   useLayoutEffect(() => {
     window.scrollTo(0, 0);
@@ -31,7 +31,15 @@ const RecipeContent = ({ recipe }: { recipe: Recipe }) => {
       <RecipeHeader
         recipe={recipe}
         friendName={friend?.householdName ?? null}
-        actions={<RecipeActions recipe={recipe} inShopping={inShopping} onToggleShopping={toggleShopping} />}
+        actions={
+          <RecipeActions
+            recipe={recipe}
+            inShopping={inShopping}
+            onToggleShopping={toggleShopping}
+            inWeek={inWeek}
+            onToggleWeek={toggleWeek}
+          />
+        }
       />
       <div className="grid gap-10 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:gap-16">
         <section

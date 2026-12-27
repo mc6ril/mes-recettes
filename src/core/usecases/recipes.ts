@@ -11,6 +11,7 @@ import { fromForm, type RecipeForm } from '../recettes/form';
 import { parseRecipeFile } from '../recettes/importRecipes';
 import type { RecipeRepositoryInterface } from '../recettes/interface';
 import { planImport } from '../recettes/planImport';
+import type { WeekUseCasesInterface } from '../semaine/interface';
 import { fail, ok, type Result } from '../shared/errors';
 import type { FileDownloadInterface } from '../shared/ports';
 import { dayKey } from '../shared/time';
@@ -26,6 +27,7 @@ type RecipePorts = {
   currentUser: () => AuthUser | null;
   now: () => Date;
   sharing: Pick<FriendUseCasesInterface, 'share'>;
+  week: Pick<WeekUseCasesInterface, 'remove'>;
 };
 
 const SUFFIX_LENGTH = 8;
@@ -43,6 +45,7 @@ export const createRecipeUseCases = ({
   currentUser,
   now,
   sharing,
+  week,
 }: RecipePorts) => ({
   /** Crée la recette, ou modifie celle d'identifiant `recipeId`. */
   save: (form: RecipeForm, recipeId: string | null): Result<SavedRecipe> => {
@@ -84,11 +87,13 @@ export const createRecipeUseCases = ({
     const removed = new RecipeOrigins(before).original(recipeId)
       ? recipes.hide(householdId.value, recipeId)
       : recipes.remove(householdId.value, recipeId);
-    if (removed.ok) {
-      sharing.share(before, { removedIds: [recipeId] });
+    if (!removed.ok) {
+      return removed;
     }
+    sharing.share(before, { removedIds: [recipeId] });
+    const forgotten = week.remove(recipeId);
     const selected = before.shopping.selection.some((choice) => choice.recipeId === recipeId);
-    return removed.ok && selected ? shopping.unselect(householdId.value, recipeId) : removed;
+    return forgotten.ok && selected ? shopping.unselect(householdId.value, recipeId) : forgotten;
   },
 
   show: (recipeId: string): Result<void> => {
@@ -128,7 +133,11 @@ export const createRecipeUseCases = ({
 
   markCooked: (recipeId: string): Result<void> => {
     const householdId = currentHouseholdId(store);
-    return householdId.ok ? recipes.addCooked(householdId.value, recipeId, dayKey(now())) : householdId;
+    if (!householdId.ok) {
+      return householdId;
+    }
+    const cooked = recipes.addCooked(householdId.value, recipeId, dayKey(now()));
+    return cooked.ok ? week.remove(recipeId) : cooked;
   },
 
   /** Sans `replace`, une recette déjà présente reste telle quelle : elle a pu être modifiée depuis. */

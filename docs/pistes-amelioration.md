@@ -25,5 +25,4 @@ Légende : **Effort** S (< ½ journée), M (1 à 2 jours). **Priorité** 1 = à 
 | #   | Fonctionnalité        | Besoin                                                            | Proposition                                                       | Effort | Priorité |
 | --- | --------------------- | ----------------------------------------------------------------- | ----------------------------------------------------------------- | ------ | -------- |
 | F1  | Invitation en attente | Rien n'indique qu'une invitation est partie.                      | Ligne « Invitation envoyée, valable jusqu'au… », avec annulation. | S      | 2        |
-| F2  | Menu de la semaine    | Choisir les repas à l'avance, puis en tirer les courses.          | Vue par jour, sur la sélection existante.                         | M      | 2        |
 | F4  | Photos                | Pas de photo des plats ; Firebase Storage demande le plan payant. | À décider.                                                        | M      | 3        |

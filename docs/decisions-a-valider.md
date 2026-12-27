@@ -54,3 +54,9 @@ Décisions prises en conversation. Elles s'appliquent au chantier en cours, pas 
 - Identité redemandée juste avant de changer le mot de passe ou de supprimer le compte : un téléphone laissé ouvert ne doit pas suffire.
 - Compte supprimé : les recettes sont vraiment effacées, sans marque. Il n'y a plus d'autre appareil à prévenir.
 - Une nouvelle collection sous `households/{id}` s'ajoute à la liste effacée par `FirestoreHouseholds` : Firestore n'efface pas le contenu d'un document avec lui.
+- Une recette ajoutée aux courses entre dans la semaine et y reste une fois les courses terminées : c'est là qu'on en a besoin pour cuisiner. Retirée des courses, elle ne quitte la semaine que si elle n'a pas encore de jour : c'était sans doute une erreur.
+- Semaine de sept jours à partir d'aujourd'hui, pas du lundi au dimanche : le dimanche, on prépare la suite. Une recette dont le jour est passé revient dans « À placer », elle ne disparaît pas.
+- Une recette n'est prévue qu'une fois par semaine : un document par recette, comme les courses.
+- Noter une recette comme faite la sort de la semaine, d'où qu'on le fasse. La retirer ne change ni sa date ni les courses.
+- La semaine ne retarde pas l'ouverture, et son échec ne bloque pas les recettes.
+- Glisser-déposer par une poignée, sans dépendance. La toucher ou la valider au clavier ouvre le choix du jour : glisser ne doit jamais être le seul moyen.

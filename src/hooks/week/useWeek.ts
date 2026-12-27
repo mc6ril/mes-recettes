@@ -1,0 +1,42 @@
+import { useCallback, useMemo } from 'react';
+import type { PlannedRecipe, WeekSlot } from '@/core/semaine/interface';
+import { WeekPlan } from '@/core/semaine/WeekPlan';
+import { useContainer } from '@/hooks/app/useContainer';
+import { useKitchen } from '@/hooks/app/useKitchen';
+import { useReport } from '@/hooks/app/useReport';
+import { useToday } from '@/hooks/app/useToday';
+import { placedLabel } from '@/ui/labels/week';
+import { t } from '@/ui/locales/t';
+
+export const useWeek = () => {
+  const { week: weekUseCases, recipes: recipeUseCases } = useContainer();
+  const { week, weekError, recipes } = useKitchen();
+  const today = useToday();
+  const report = useReport();
+  const plan = useMemo(() => {
+    const { days, unplaced, empty } = new WeekPlan({ week: week ?? [], recipes }, today);
+    return { days, unplaced, empty };
+  }, [week, recipes, today]);
+
+  const move = useCallback(
+    ({ recipe, slot: current }: PlannedRecipe, slot: WeekSlot | null) => {
+      if (current?.day !== slot?.day || current?.meal !== slot?.meal) {
+        report(weekUseCases.place(recipe.id, slot), placedLabel(recipe.title, slot));
+      }
+    },
+    [report, weekUseCases],
+  );
+
+  const remove = useCallback(
+    ({ recipe }: PlannedRecipe) => report(weekUseCases.remove(recipe.id), t('week.removed')),
+    [report, weekUseCases],
+  );
+
+  const markCooked = useCallback(
+    ({ recipe }: PlannedRecipe) =>
+      report(recipeUseCases.markCooked(recipe.id), t('recipeActions.markedCooked')),
+    [report, recipeUseCases],
+  );
+
+  return { ...plan, loading: week === null, error: weekError, today, move, remove, markCooked };
+};

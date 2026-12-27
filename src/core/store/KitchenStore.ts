@@ -6,6 +6,7 @@ import type { ShoppingData } from '../courses/model';
 import type { HouseholdGatewayInterface } from '../foyer/interface';
 import type { Household } from '../foyer/model';
 import type { RecipeRepositoryInterface } from '../recettes/interface';
+import type { WeekRecipe, WeekRepositoryInterface } from '../semaine/interface';
 import type { AppError } from '../shared/errors';
 
 export type KitchenStatus = 'loading' | 'no-household' | 'ready' | 'error';
@@ -14,6 +15,8 @@ export type KitchenState = RecipeCollection & {
   status: KitchenStatus;
   household: Household | null;
   shopping: ShoppingData;
+  week: WeekRecipe[] | null;
+  weekError: AppError | null;
   friends: Friend[];
   friendsError: AppError | null;
   received: FriendInvitation[];
@@ -26,6 +29,7 @@ type KitchenPorts = {
   households: HouseholdGatewayInterface;
   recipes: RecipeRepositoryInterface;
   shopping: ShoppingRepositoryInterface;
+  week: Pick<WeekRepositoryInterface, 'watch'>;
   base: Pick<BaseRepositoryInterface, 'isAdmin'>;
   friends: Pick<FriendGatewayInterface, 'watch' | 'watchReceived' | 'watchSent'>;
 };
@@ -41,6 +45,8 @@ const INITIAL: KitchenState = {
   hiddenIds: [],
   friendRecipes: [],
   shopping: NO_SHOPPING,
+  week: null,
+  weekError: null,
   friends: [],
   friendsError: null,
   received: [],
@@ -134,6 +140,11 @@ export class KitchenStore {
         household.id,
         (shopping) => this.#receive('shopping', { shopping }),
         this.#onError,
+      ),
+      this.#ports.week.watch(
+        household.id,
+        (week) => this.#set({ ...this.#state, week, weekError: null }),
+        (weekError) => this.#set({ ...this.#state, weekError }),
       ),
       this.#ports.friends.watch(household.id, this.#onFriends, this.#onFriendsError),
       this.#ports.friends.watchSent(

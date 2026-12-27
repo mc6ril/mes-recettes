@@ -1,25 +1,41 @@
 import type { ShoppingRepositoryInterface } from '../courses/interface';
 import type { ShoppingItem } from '../courses/model';
+import type { WeekUseCasesInterface } from '../semaine/interface';
 import { fail, type Result } from '../shared/errors';
 import { squeeze } from '../shared/text';
 import { currentHouseholdId, type KitchenReader } from './context';
 
-type ShoppingPorts = { store: KitchenReader; shopping: ShoppingRepositoryInterface; newId: () => string };
+type ShoppingPorts = {
+  store: KitchenReader;
+  shopping: ShoppingRepositoryInterface;
+  week: Pick<WeekUseCasesInterface, 'keep' | 'releaseUnplaced'>;
+  newId: () => string;
+};
 
-export const createShoppingUseCases = ({ store, shopping, newId }: ShoppingPorts) => ({
-  /** Ajoute la recette ou change ses portions ; null reprend celles de la fiche. */
+export const createShoppingUseCases = ({ store, shopping, week, newId }: ShoppingPorts) => ({
+  /** Ajoute la recette ou change ses portions ; null reprend celles de la semaine, sinon de la fiche. */
   select: (recipeId: string, servings: number | null): Result<void> => {
     const householdId = currentHouseholdId(store);
     if (!householdId.ok) {
       return householdId;
     }
-    const recipe = store.getSnapshot().recipes.find(({ id }) => id === recipeId);
-    return shopping.select(householdId.value, { recipeId, servings: servings ?? recipe?.servings ?? 1 });
+    const { recipes, week: known } = store.getSnapshot();
+    const chosen =
+      servings ??
+      known?.find((planned) => planned.recipeId === recipeId)?.servings ??
+      recipes.find(({ id }) => id === recipeId)?.servings ??
+      1;
+    const selected = shopping.select(householdId.value, { recipeId, servings: chosen });
+    return selected.ok ? week.keep(recipeId, chosen) : selected;
   },
 
   unselect: (recipeId: string): Result<void> => {
     const householdId = currentHouseholdId(store);
-    return householdId.ok ? shopping.unselect(householdId.value, recipeId) : householdId;
+    if (!householdId.ok) {
+      return householdId;
+    }
+    const unselected = shopping.unselect(householdId.value, recipeId);
+    return unselected.ok ? week.releaseUnplaced(recipeId) : unselected;
   },
 
   addExtra: (text: string): Result<void> => {

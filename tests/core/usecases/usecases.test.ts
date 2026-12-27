@@ -2,6 +2,8 @@ import { FriendUseCases } from '@/core/amis/FriendUseCases';
 import { exportRecipes } from '@/core/recettes/exportRecipes';
 import { emptyForm, newRow, toForm } from '@/core/recettes/form';
 import type { Recipe } from '@/core/recettes/model';
+import type { WeekRecipe } from '@/core/semaine/interface';
+import { WeekUseCases } from '@/core/semaine/WeekUseCases';
 import { KitchenStore } from '@/core/store/KitchenStore';
 import { createBaseUseCases } from '@/core/usecases/base';
 import { createHouseholdUseCases } from '@/core/usecases/household';
@@ -13,6 +15,7 @@ import {
   fakeHouseholds,
   fakeRecipes,
   fakeShopping,
+  fakeWeek,
   household,
   sources,
   user,
@@ -25,12 +28,14 @@ const setup = (ready = true, base: Recipe[] = [], ownIds = ['cake', 'libre'], fr
   const households = fakeHouseholds();
   const recipes = fakeRecipes();
   const shopping = fakeShopping();
+  const week = fakeWeek();
   const shared = fakeBase();
   const friends = fakeFriends();
   const store = new KitchenStore({
     households: households.gateway,
     recipes: recipes.repository,
     shopping: shopping.repository,
+    week: week.repository,
     base: shared.repository,
     friends: friends.gateway,
   });
@@ -60,11 +65,14 @@ const setup = (ready = true, base: Recipe[] = [], ownIds = ['cake', 'libre'], fr
     now,
     currentUser: () => user(),
   });
+  const weekUseCases = new WeekUseCases({ store, week: week.repository, now });
   const files: { name: string; content: string }[] = [];
   return {
     households,
     recipes,
     shopping,
+    week,
+    semaine: weekUseCases,
     files,
     shared,
     friends,
@@ -78,8 +86,14 @@ const setup = (ready = true, base: Recipe[] = [], ownIds = ['cake', 'libre'], fr
       currentUser: () => user(),
       now,
       sharing,
+      week: weekUseCases,
     }),
-    courses: createShoppingUseCases({ store, shopping: shopping.repository, newId: () => 'n1' }),
+    courses: createShoppingUseCases({
+      store,
+      shopping: shopping.repository,
+      week: weekUseCases,
+      newId: () => 'n1',
+    }),
     foyer: createHouseholdUseCases({
       store,
       households: households.gateway,
@@ -499,5 +513,92 @@ describe('foyer', () => {
     households.invitations.set('jeton', invitation);
     expect(await foyer.accept('jeton')).toMatchObject({ ok: true });
     expect(households.calls[0]).toEqual(['acceptInvitation', invitation, { id: 'jean', name: 'Jean' }]);
+  });
+});
+
+describe('semaine', () => {
+  const TOMORROW = { day: '2026-12-24', meal: 'diner' } as const;
+  const YESTERDAY = { day: '2026-12-22', meal: 'diner' } as const;
+
+  const opened = (entries: WeekRecipe[]) => {
+    const kitchen = setup();
+    kitchen.week.watches[0]?.emit(entries);
+    return kitchen;
+  };
+
+  it('retient une recette ajoutée aux courses, avec ses portions', () => {
+    const { courses, week } = opened([]);
+    courses.select('cake', null);
+    courses.select('cake', 8);
+    expect(week.calls).toEqual([
+      ['keep', 'foyer', 'cake', 6],
+      ['keep', 'foyer', 'cake', 8],
+    ]);
+  });
+
+  it('remise aux courses, la recette reprend ses portions de la semaine', () => {
+    const { courses, shopping } = opened([{ recipeId: 'cake', servings: 3, slot: null }]);
+    courses.select('cake', null);
+    expect(shopping.calls).toEqual([['select', 'foyer', { recipeId: 'cake', servings: 3 }]]);
+  });
+
+  it('terminer les courses ne touche pas à la semaine', () => {
+    const { courses, week } = opened([{ recipeId: 'cake', servings: 6, slot: null }]);
+    courses.finish();
+    expect(week.calls).toEqual([]);
+  });
+
+  it.each([
+    ['à placer', null, [['remove', 'foyer', 'cake']]],
+    ['au jour passé', YESTERDAY, [['remove', 'foyer', 'cake']]],
+    ['déjà placée', TOMORROW, []],
+  ])('retirée des courses, une recette %s', (_, slot, calls) => {
+    const { courses, week } = opened([{ recipeId: 'cake', servings: 6, slot }]);
+    courses.unselect('cake');
+    expect(week.calls).toEqual(calls);
+  });
+
+  it('déplace une recette en gardant ses portions', () => {
+    const { semaine, week } = opened([{ recipeId: 'cake', servings: 3, slot: null }]);
+    semaine.place('cake', TOMORROW);
+    semaine.place('cake', null);
+    expect(week.calls).toEqual([
+      ['place', 'foyer', { recipeId: 'cake', servings: 3, slot: TOMORROW }],
+      ['place', 'foyer', { recipeId: 'cake', servings: 3, slot: null }],
+    ]);
+  });
+
+  it('retirer une recette ne change ni les courses ni sa dernière préparation', () => {
+    const { semaine, week, shopping, recipes } = opened([{ recipeId: 'cake', servings: 6, slot: TOMORROW }]);
+    semaine.remove('cake');
+    expect(week.calls).toEqual([['remove', 'foyer', 'cake']]);
+    expect(shopping.calls).toEqual([]);
+    expect(recipes.calls).toEqual([]);
+  });
+
+  it('une recette faite est datée du jour et quitte la semaine', () => {
+    const { recipe: useCases, recipes, week } = opened([{ recipeId: 'cake', servings: 6, slot: TOMORROW }]);
+    useCases.markCooked('cake');
+    expect(recipes.calls).toEqual([['addCooked', 'foyer', 'cake', '2026-12-23']]);
+    expect(week.calls).toEqual([['remove', 'foyer', 'cake']]);
+  });
+
+  it('une recette hors de la semaine n’y provoque aucune écriture', () => {
+    const { recipe: useCases, week } = opened([]);
+    useCases.markCooked('cake');
+    expect(week.calls).toEqual([]);
+  });
+
+  it('une recette supprimée quitte la semaine', () => {
+    const { recipe: useCases, week } = opened([{ recipeId: 'cake', servings: 6, slot: TOMORROW }]);
+    useCases.remove('cake');
+    expect(week.calls).toEqual([['remove', 'foyer', 'cake']]);
+  });
+
+  it('refuse de placer tant que le foyer n’est pas chargé', () => {
+    expect(setup(false).semaine.place('cake', TOMORROW)).toEqual({
+      ok: false,
+      error: { code: 'household-not-ready' },
+    });
   });
 });
