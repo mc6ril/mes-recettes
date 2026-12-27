@@ -58,9 +58,8 @@ Une décision prise en conversation va d'abord dans [decisions-a-valider.md](dec
 
 - Une recette ajoutée aux courses entre dans la semaine et y reste une fois les courses terminées : c'est là qu'on en a besoin pour cuisiner. Retirée des courses, elle ne quitte la semaine que si elle n'a pas encore de jour : c'était sans doute une erreur.
 - Semaine figée du lundi au dimanche, et la suivante d'un geste : une semaine qui glissait chaque jour faisait perdre le fil. Une recette non faite garde son jour jusqu'au dimanche, puis revient dans « À placer ».
-- Goûter affiché seulement s'il est rempli, et choisi depuis la poignée : sept cases souvent vides allongeraient la page.
 - Une recette n'est prévue qu'une seule fois, toutes semaines confondues : un document par recette, comme les courses.
-- Noter une recette comme faite la sort de la semaine, d'où qu'on le fasse. La retirer ne change ni sa date ni les courses.
+- Noter une recette comme faite la sort de la semaine, d'où qu'on le fasse.
 - La semaine ne retarde pas l'ouverture, et son échec ne bloque pas les recettes.
 - Glisser-déposer par une poignée, sans dépendance. La toucher ou la valider au clavier ouvre le choix du jour : glisser ne doit jamais être le seul moyen.
 

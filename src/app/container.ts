@@ -71,7 +71,12 @@ export const createContainer = () => {
     currentUser,
   });
 
-  const week = new WeekUseCases({ store: kitchen, week: weekRepository, now });
+  const week = new WeekUseCases({
+    store: kitchen,
+    week: weekRepository,
+    shopping: shoppingRepository,
+    now,
+  });
 
   const flush = () => sync.flush(SIGN_OUT_FLUSH_MS);
 

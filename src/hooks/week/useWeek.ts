@@ -5,12 +5,12 @@ import { useContainer } from '@/hooks/app/useContainer';
 import { useKitchen } from '@/hooks/app/useKitchen';
 import { useReport } from '@/hooks/app/useReport';
 import { useToday } from '@/hooks/app/useToday';
-import { placedLabel } from '@/ui/labels/week';
+import { placedLabel, withdrawnLabel } from '@/ui/labels/week';
 import { t } from '@/ui/locales/t';
 
 export const useWeek = () => {
   const { week: weekUseCases, recipes: recipeUseCases } = useContainer();
-  const { week, weekError, recipes } = useKitchen();
+  const { week, weekError, recipes, shopping } = useKitchen();
   const today = useToday();
   const [shown, setShown] = useState<WeekShown>('current');
   const report = useReport();
@@ -29,8 +29,12 @@ export const useWeek = () => {
   );
 
   const remove = useCallback(
-    ({ recipe }: PlannedRecipe) => report(weekUseCases.remove(recipe.id), t('week.removed')),
-    [report, weekUseCases],
+    ({ recipe }: PlannedRecipe) =>
+      report(
+        weekUseCases.withdraw(recipe.id),
+        withdrawnLabel(shopping.selection.some(({ recipeId }) => recipeId === recipe.id)),
+      ),
+    [report, weekUseCases, shopping.selection],
   );
 
   const markCooked = useCallback(

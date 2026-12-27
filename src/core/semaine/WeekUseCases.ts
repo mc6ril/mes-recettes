@@ -1,10 +1,16 @@
+import type { ShoppingRepositoryInterface } from '../courses/interface';
 import { ok, type Result } from '../shared/errors';
 import { dayKey } from '../shared/time';
 import { currentHouseholdId, type KitchenReader } from '../usecases/context';
 import type { WeekRepositoryInterface, WeekSlot, WeekUseCasesInterface } from './interface';
 import { WeekPlan } from './WeekPlan';
 
-type WeekPorts = { store: KitchenReader; week: WeekRepositoryInterface; now: () => Date };
+type WeekPorts = {
+  store: KitchenReader;
+  week: WeekRepositoryInterface;
+  shopping: Pick<ShoppingRepositoryInterface, 'unselect'>;
+  now: () => Date;
+};
 
 export class WeekUseCases implements WeekUseCasesInterface {
   readonly #ports: WeekPorts;
@@ -38,6 +44,18 @@ export class WeekUseCases implements WeekUseCasesInterface {
       { today: dayKey(this.#ports.now()), shown: 'current' },
     );
     return unplaced.some(({ recipe }) => recipe.id === recipeId) ? this.remove(recipeId) : ok(undefined);
+  }
+
+  withdraw(recipeId: string): Result<void> {
+    const householdId = currentHouseholdId(this.#ports.store);
+    if (!householdId.ok) {
+      return householdId;
+    }
+    const { selection } = this.#ports.store.getSnapshot().shopping;
+    const removed = this.remove(recipeId);
+    return removed.ok && selection.some((choice) => choice.recipeId === recipeId)
+      ? this.#ports.shopping.unselect(householdId.value, recipeId)
+      : removed;
   }
 
   remove(recipeId: string): Result<void> {

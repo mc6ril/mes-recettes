@@ -41,4 +41,5 @@ export interface WeekUseCasesInterface {
   place(recipeId: string, slot: WeekSlot | null): Result<void>;
   releaseUnplaced(recipeId: string): Result<void>;
   remove(recipeId: string): Result<void>;
+  withdraw(recipeId: string): Result<void>;
 }

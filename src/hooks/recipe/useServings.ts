@@ -4,6 +4,7 @@ import { useContainer } from '@/hooks/app/useContainer';
 import { useKitchen } from '@/hooks/app/useKitchen';
 import { useReport } from '@/hooks/app/useReport';
 import { shoppingToggledLabel } from '@/ui/labels/shopping';
+import { withdrawnLabel } from '@/ui/labels/week';
 import { t } from '@/ui/locales/t';
 
 /** Portions affichées ; une recette dans les courses ou la semaine garde les mêmes portions partout. */
@@ -35,7 +36,7 @@ export const useServings = (recipe: Recipe) => {
 
   const toggleWeek = () => {
     if (planned) {
-      report(week.remove(recipe.id), t('week.removed'));
+      report(week.withdraw(recipe.id), withdrawnLabel(selected !== undefined));
     } else {
       report(week.keep(recipe.id, servings), t('week.added'));
     }
