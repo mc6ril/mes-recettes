@@ -2,6 +2,7 @@ import { BookOpen, Carrot, House, type LucideIcon, ShoppingBasket } from 'lucide
 import { motion } from 'motion/react';
 import { NavLink } from 'react-router';
 import { useShoppingList } from '@/hooks/app/useKitchen';
+import { useFriendRequests } from '@/hooks/household/useFriendRequests';
 import { CountBadge } from '@/ui/components/atoms/display/Badge';
 import { cx } from '@/ui/design-system/cx';
 import { ACTION_TEXT, ACTION_TEXT_SMALL, TAB_TEXT } from '@/ui/design-system/typography';
@@ -20,7 +21,15 @@ type NavigationProps = { placement: 'top' | 'bottom' };
 /** Mêmes onglets en haut sur ordinateur et en bas sur téléphone, à portée de pouce. */
 const Navigation = ({ placement }: NavigationProps) => {
   const { total, done } = useShoppingList();
+  const { received } = useFriendRequests();
   const left = total - done;
+  const badges: Partial<Record<string, { count: number; label: string }>> = {
+    [paths.shopping]: { count: left, label: t('navigation.itemsLeft', { count: left }) },
+    [paths.household]: {
+      count: received.length,
+      label: t('household.requests.pending', { count: received.length }),
+    },
+  };
   const bottom = placement === 'bottom';
   return (
     <nav
@@ -32,55 +41,47 @@ const Navigation = ({ placement }: NavigationProps) => {
       }
     >
       <ul className={bottom ? 'flex' : 'flex gap-1'}>
-        {TABS.map(({ to, label, icon: Icon }) => (
-          <li key={to} className="flex-1">
-            <NavLink
-              to={to}
-              end={to === paths.recipes}
-              className={({ isActive }) =>
-                cx(
-                  'relative flex items-center justify-center',
-                  bottom ? 'h-16 flex-col gap-0.5' : 'h-11 gap-2 rounded-md px-4',
-                  bottom ? ACTION_TEXT_SMALL : ACTION_TEXT,
-                  isActive ? TAB_TEXT.active : TAB_TEXT.idle,
-                )
-              }
-            >
-              {({ isActive }) => (
-                <>
-                  {isActive && (
-                    <motion.span
-                      layoutId={`tab-${placement}`}
-                      className={cx(
-                        'absolute bg-accent',
-                        bottom ? 'inset-x-6 top-0 h-0.75' : 'inset-x-4 bottom-0 h-0.75',
-                      )}
-                    />
-                  )}
-                  <div className="relative">
-                    <Icon className="size-5.5" aria-hidden />
-                    {bottom && to === paths.shopping && (
-                      <CountBadge
-                        count={left}
-                        tone="accentSolid"
-                        label={t('navigation.itemsLeft', { count: left })}
-                        className="absolute -top-2 -right-3"
+        {TABS.map(({ to, label, icon: Icon }) => {
+          const badge = badges[to];
+          return (
+            <li key={to} className="flex-1">
+              <NavLink
+                to={to}
+                end={to === paths.recipes}
+                className={({ isActive }) =>
+                  cx(
+                    'relative flex items-center justify-center',
+                    bottom ? 'h-16 flex-col gap-0.5' : 'h-11 gap-2 rounded-md px-4',
+                    bottom ? ACTION_TEXT_SMALL : ACTION_TEXT,
+                    isActive ? TAB_TEXT.active : TAB_TEXT.idle,
+                  )
+                }
+              >
+                {({ isActive }) => (
+                  <>
+                    {isActive && (
+                      <motion.span
+                        layoutId={`tab-${placement}`}
+                        className={cx(
+                          'absolute bg-accent',
+                          bottom ? 'inset-x-6 top-0 h-0.75' : 'inset-x-4 bottom-0 h-0.75',
+                        )}
                       />
                     )}
-                  </div>
-                  {t(label)}
-                  {!bottom && to === paths.shopping && (
-                    <CountBadge
-                      count={left}
-                      tone="accentSolid"
-                      label={t('navigation.itemsLeft', { count: left })}
-                    />
-                  )}
-                </>
-              )}
-            </NavLink>
-          </li>
-        ))}
+                    <div className="relative">
+                      <Icon className="size-5.5" aria-hidden />
+                      {bottom && badge && (
+                        <CountBadge {...badge} tone="accentSolid" className="absolute -top-2 -right-3" />
+                      )}
+                    </div>
+                    {t(label)}
+                    {!bottom && badge && <CountBadge {...badge} tone="accentSolid" />}
+                  </>
+                )}
+              </NavLink>
+            </li>
+          );
+        })}
       </ul>
     </nav>
   );

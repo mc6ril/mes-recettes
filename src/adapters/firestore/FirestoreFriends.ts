@@ -1,15 +1,19 @@
 import {
   collection,
+  type DocumentSnapshot,
   deleteField,
   doc,
   FieldPath,
   type Firestore,
   getDoc,
+  limit,
   onSnapshot,
+  query,
   serverTimestamp,
   setDoc,
   Timestamp,
   updateDoc,
+  where,
   writeBatch,
 } from 'firebase/firestore';
 import type {
@@ -17,6 +21,7 @@ import type {
   FriendGatewayInterface,
   FriendInvitation,
   NewFriendInvitation,
+  SentRequest,
   SharedChanges,
   SharingHousehold,
 } from '@/core/amis/interface';
@@ -26,6 +31,8 @@ import { confirmed } from './confirmed';
 import type { StoredDocument } from './documents';
 import { codeOf, toSyncFailure } from './firestoreErrors';
 import type { SyncMonitor } from './SyncMonitor';
+
+const MAX_RECEIVED = 20;
 
 const ENDED_CODES = ['permission-denied', 'not-found'];
 
@@ -37,6 +44,30 @@ const toFriend = (document: StoredDocument): Friend => ({
   recipes: new ReceivedRecipes(document.get('recipes')).recipes,
   awaiting: document.get('awaiting') === true,
   invitation: text(document.get('invitation')),
+});
+
+const dateOf = (value: unknown): string | null =>
+  value instanceof Timestamp ? value.toDate().toISOString() : null;
+
+const toInvitation = (document: DocumentSnapshot): FriendInvitation | null => {
+  const expiresAt = dateOf(document.get('expiresAt'));
+  if (expiresAt === null) {
+    return null;
+  }
+  return {
+    token: document.id,
+    householdId: text(document.get('householdId')),
+    householdName: text(document.get('householdName')),
+    email: text(document.get('email')) || null,
+    expiresAt,
+    usedBy: document.get('usedBy') === null ? null : text(document.get('usedBy')),
+  };
+};
+
+const toSentRequest = (document: StoredDocument): SentRequest => ({
+  token: document.id,
+  email: text(document.get('email')),
+  expiresAt: dateOf(document.get('expiresAt')) ?? '',
 });
 
 const recipeFields = (changes: SharedChanges): [FieldPath, unknown][] =>
@@ -79,44 +110,83 @@ export class FirestoreFriends implements FriendGatewayInterface {
     );
   }
 
-  createInvitation({ token, expiresAt, ...invitation }: NewFriendInvitation): Promise<Result<void>> {
-    return confirmed(() =>
-      setDoc(this.#invitation(token), {
-        ...invitation,
-        createdAt: serverTimestamp(),
-        expiresAt: Timestamp.fromDate(new Date(expiresAt)),
-        usedBy: null,
-      }),
+  watchReceived(
+    email: string,
+    onChange: (received: FriendInvitation[]) => void,
+    onError: (error: AppError) => void,
+  ) {
+    return onSnapshot(
+      query(
+        collection(this.#open(), 'friendInvitations'),
+        where('email', '==', email),
+        where('usedBy', '==', null),
+        limit(MAX_RECEIVED),
+      ),
+      ({ docs }) => onChange(docs.map(toInvitation).filter((invitation) => invitation !== null)),
+      (error) => onError(toSyncFailure(error).error),
     );
+  }
+
+  watchSent(
+    householdId: string,
+    onChange: (sent: SentRequest[]) => void,
+    onError: (error: AppError) => void,
+  ) {
+    return onSnapshot(
+      collection(this.#open(), 'households', householdId, 'friendRequests'),
+      ({ docs }) => onChange(docs.map(toSentRequest)),
+      (error) => onError(toSyncFailure(error).error),
+    );
+  }
+
+  createInvitation({
+    token,
+    expiresAt: expiry,
+    email,
+    ...invitation
+  }: NewFriendInvitation): Promise<Result<void>> {
+    const expiresAt = Timestamp.fromDate(new Date(expiry));
+    const fields = { ...invitation, createdAt: serverTimestamp(), expiresAt, usedBy: null };
+    return confirmed(() => {
+      if (email === null) {
+        return setDoc(this.#invitation(token), fields);
+      }
+      const batch = writeBatch(this.#open());
+      batch.set(this.#invitation(token), { ...fields, email });
+      batch.set(this.#sentRequest(invitation.householdId, token), { email, expiresAt });
+      return batch.commit();
+    });
+  }
+
+  withdraw(householdId: string, token: string): Promise<Result<void>> {
+    return confirmed(() => {
+      const batch = writeBatch(this.#open());
+      batch.delete(this.#invitation(token));
+      batch.delete(this.#sentRequest(householdId, token));
+      return batch.commit();
+    });
   }
 
   async readInvitation(token: string): Promise<Result<FriendInvitation | null>> {
     try {
-      const snapshot = await getDoc(this.#invitation(token));
-      const expiresAt: unknown = snapshot.get('expiresAt');
-      if (!snapshot.exists() || !(expiresAt instanceof Timestamp)) {
-        return ok(null);
-      }
-      const usedBy: unknown = snapshot.get('usedBy');
-      return ok({
-        token,
-        householdId: text(snapshot.get('householdId')),
-        householdName: text(snapshot.get('householdName')),
-        expiresAt: expiresAt.toDate().toISOString(),
-        usedBy: usedBy === null ? null : text(usedBy),
-      });
+      return ok(toInvitation(await getDoc(this.#invitation(token))));
     } catch (error) {
       return toSyncFailure(error);
     }
   }
 
   async accept(
-    { token, householdId, householdName }: FriendInvitation,
+    { token, householdId, householdName, email }: FriendInvitation,
     { id, name, contents }: SharingHousehold,
   ): Promise<Result<void>> {
     const accepted = await confirmed(() => {
       const batch = writeBatch(this.#open());
-      batch.update(this.#invitation(token), { usedBy: id });
+      if (email === null) {
+        batch.update(this.#invitation(token), { usedBy: id });
+      } else {
+        batch.update(this.#invitation(token), { usedBy: id, email: deleteField() });
+        batch.delete(this.#sentRequest(householdId, token));
+      }
       batch.set(this.#friend(householdId, id), {
         name,
         recipes: Object.fromEntries(contents),
@@ -165,6 +235,10 @@ export class FirestoreFriends implements FriendGatewayInterface {
 
   #invitation(token: string) {
     return doc(this.#open(), 'friendInvitations', token);
+  }
+
+  #sentRequest(householdId: string, token: string) {
+    return doc(this.#open(), 'households', householdId, 'friendRequests', token);
   }
 
   #friend(readerId: string, authorId: string) {

@@ -65,7 +65,7 @@ export const importRecipes = async (page: Page) => {
 };
 
 export const openTab = async (page: Page, name: 'Amis' | 'Carnet' | 'Réglages') => {
-  await page.getByRole('link', { name: 'Foyer', exact: true }).click();
+  await page.getByRole('link', { name: /Foyer/ }).click();
   await page.getByRole('navigation', { name: 'Rubriques du foyer' }).getByRole('link', { name }).click();
 };
 

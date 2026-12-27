@@ -427,7 +427,6 @@ test('devenir foyers amis, échanger ses recettes, puis se séparer', async ({
 }) => {
   await openKitchen(page);
   await openTab(page, 'Amis');
-  await page.getByRole('button', { name: 'Inviter un foyer' }).click();
   await expect(page.getByText(/y compris les anciennes/)).toBeVisible();
   await page.getByRole('button', { name: 'Créer le lien' }).click();
   const link = await page.getByLabel('Lien pour devenir amis').inputValue();
@@ -498,4 +497,34 @@ test('devenir foyers amis, échanger ses recettes, puis se séparer', async ({
   await expect(other.getByRole('link', { name: 'Quiche des voisins' })).toBeVisible();
   await other.getByRole('link', { name: 'Courses' }).click();
   await expect(other.getByRole('heading', { name: 'Rien à acheter pour l’instant' })).toBeVisible();
+});
+
+test('inviter un foyer par e-mail, qui refuse puis accepte', async ({ page, browser, contextOptions }) => {
+  await createAccount('bruno@exemple.fr', 'Bruno');
+  await openKitchen(page);
+  await openTab(page, 'Amis');
+  const ask = async () => {
+    await page.getByLabel('Son adresse e-mail').fill('Bruno@exemple.fr');
+    await page.getByRole('button', { name: 'Envoyer la demande' }).click();
+    await expect(page.getByText(/Demande envoyée\./)).toBeVisible();
+    await expect(page.getByRole('button', { name: /envoyée à bruno@exemple.fr/ })).toBeVisible();
+  };
+  await ask();
+
+  const other = await newDevice(browser, contextOptions);
+  await other.goto('/');
+  await signIn(other, 'bruno@exemple.fr');
+  await createHousehold(other, 'Les voisins');
+  await expect(other.getByRole('link', { name: /demande reçue/ }).first()).toBeVisible();
+  await openTab(other, 'Amis');
+  await other.getByRole('button', { name: 'Refuser la demande de Chez nous' }).click();
+  await expect(other.getByText('Demandes reçues')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /envoyée à bruno@exemple.fr/ })).toHaveCount(0);
+
+  await ask();
+  await other.getByRole('button', { name: 'Accepter la demande de Chez nous' }).click();
+  await expect(other.getByText('3 recettes partagées')).toBeVisible();
+  await expect(other.getByText('Demandes reçues')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Ne plus être amis avec Les voisins' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /envoyée à bruno@exemple.fr/ })).toHaveCount(0);
 });

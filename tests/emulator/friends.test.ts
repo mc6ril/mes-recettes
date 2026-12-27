@@ -12,7 +12,7 @@ import {
 import { FirestoreFriends } from '@/adapters/firestore/FirestoreFriends';
 import { FirestoreHouseholds } from '@/adapters/firestore/FirestoreHouseholds';
 import { SyncMonitor } from '@/adapters/firestore/SyncMonitor';
-import type { Friend, SharingHousehold } from '@/core/amis/interface';
+import type { Friend, FriendInvitation, SentRequest, SharingHousehold } from '@/core/amis/interface';
 import { SharedRecipes } from '@/core/amis/SharedRecipes';
 import type { Recipe } from '@/core/recettes/model';
 import type { AppError } from '@/core/shared/errors';
@@ -28,7 +28,7 @@ const device = (uid: string) => {
     localCache: memoryLocalCache({ garbageCollector: memoryLruGarbageCollector() }),
   };
   const db = env
-    .authenticatedContext(uid, { email_verified: true })
+    .authenticatedContext(uid, { email: `${uid}@exemple.fr`, email_verified: true })
     .firestore(settings) as unknown as Firestore;
   const monitor = new SyncMonitor();
   const friends = new FirestoreFriends(() => db, monitor);
@@ -67,7 +67,7 @@ beforeAll(async () => {
 beforeEach(() => env.clearFirestore());
 afterAll(() => env.cleanup());
 
-const invited = async () => {
+const households = async () => {
   const [anne, carla] = [device('anne'), device('carla')];
   await anne.households.create({
     id: 'nord',
@@ -83,11 +83,17 @@ const invited = async () => {
     memberIds: ['carla'],
     memberNames: { carla: 'Carla' },
   });
+  return { anne, carla };
+};
+
+const invited = async () => {
+  const { anne, carla } = await households();
   expect(
     await anne.friends.createInvitation({
       token: TOKEN,
       householdId: 'nord',
       householdName: 'nord',
+      email: null,
       expiresAt: new Date(Date.now() + 3600_000).toISOString(),
     }),
   ).toMatchObject({ ok: true });
@@ -132,6 +138,45 @@ it('deux foyers deviennent amis, échangent leurs recettes, puis se séparent', 
   expect(anne.monitor.getSnapshot()).toMatchObject({ pending: 0, error: null });
   north.stop();
   south.stop();
+});
+
+it('une demande par e-mail se voit des deux côtés, puis se retire ou s’accepte', async () => {
+  const { anne, carla } = await households();
+  const seen: { received: FriendInvitation[]; sent: SentRequest[]; errors: AppError[] } = {
+    received: [],
+    sent: [],
+    errors: [],
+  };
+  const onError = (error: AppError) => seen.errors.push(error);
+  const stops = [
+    carla.friends.watchReceived('carla@exemple.fr', (next) => (seen.received = next), onError),
+    anne.friends.watchSent('nord', (next) => (seen.sent = next), onError),
+  ];
+  const expiresAt = new Date(Date.now() + 3600_000).toISOString();
+  const request = {
+    token: TOKEN,
+    householdId: 'nord',
+    householdName: 'nord',
+    email: 'carla@exemple.fr',
+    expiresAt,
+  };
+  expect(await anne.friends.createInvitation(request)).toMatchObject({ ok: true });
+  await vi.waitFor(() => expect(seen.received).toEqual([{ ...request, usedBy: null }]));
+  await vi.waitFor(() => expect(seen.sent).toEqual([{ token: TOKEN, email: request.email, expiresAt }]));
+
+  expect(await carla.friends.withdraw('nord', TOKEN)).toMatchObject({ ok: true });
+  await vi.waitFor(() => expect([seen.received, seen.sent]).toEqual([[], []]));
+
+  expect(await anne.friends.createInvitation(request)).toMatchObject({ ok: true });
+  expect(await carla.friends.accept({ ...request, usedBy: null }, sharing('sud', [soup]))).toMatchObject({
+    ok: true,
+  });
+  await vi.waitFor(() => expect([seen.received, seen.sent]).toEqual([[], []]));
+  expect(await anne.friends.readInvitation(TOKEN)).toMatchObject({ value: { usedBy: 'sud', email: null } });
+  expect(seen.errors).toEqual([]);
+  for (const stop of stops) {
+    stop();
+  }
 });
 
 it('un lien ne sert qu’une fois', async () => {

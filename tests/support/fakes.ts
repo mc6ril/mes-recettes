@@ -1,4 +1,4 @@
-import type { Friend, FriendGatewayInterface, FriendInvitation } from '@/core/amis/interface';
+import type { Friend, FriendGatewayInterface, FriendInvitation, SentRequest } from '@/core/amis/interface';
 import type { AuthGatewayInterface, AuthListener } from '@/core/auth/interface';
 import type { AuthUser } from '@/core/auth/model';
 import type { BaseRepositoryInterface, RecipeSources } from '@/core/base/interface';
@@ -199,10 +199,18 @@ export const fakeHouseholds = () => {
 
 export const fakeFriends = () => {
   const { watches, watch } = watcher<Friend[]>();
+  const received = watcher<FriendInvitation[]>();
+  const sent = watcher<SentRequest[]>();
   const calls: unknown[][] = [];
   const invitations = new Map<string, FriendInvitation>();
   const gateway: FriendGatewayInterface = {
     watch,
+    watchReceived: received.watch,
+    watchSent: sent.watch,
+    withdraw: async (...args) => {
+      calls.push(['withdraw', ...args]);
+      return ok(undefined);
+    },
     createInvitation: async (...args) => {
       calls.push(['createInvitation', ...args]);
       return ok(undefined);
@@ -225,5 +233,5 @@ export const fakeFriends = () => {
       return ok(undefined);
     },
   };
-  return { watches, calls, invitations, gateway };
+  return { watches, received: received.watches, sent: sent.watches, calls, invitations, gateway };
 };

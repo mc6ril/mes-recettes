@@ -21,7 +21,7 @@ const BaseRecipePage = lazy(() => import('@/ui/pages/base/BaseRecipePage'));
 const BookPage = lazy(() => import('@/ui/pages/household/BookPage'));
 const CookPage = lazy(() => import('@/ui/pages/cooking/CookPage'));
 const FriendInvitationPage = lazy(() => import('@/ui/pages/household/FriendInvitationPage'));
-const FriendsPanel = lazy(() => import('@/ui/components/organisms/household/FriendsPanel'));
+const FriendsPage = lazy(() => import('@/ui/pages/household/FriendsPage'));
 const HouseholdPage = lazy(() => import('@/ui/pages/household/HouseholdPage'));
 const IngredientsPage = lazy(() => import('@/ui/pages/ingredients/IngredientsPage'));
 const MembersPanel = lazy(() => import('@/ui/components/organisms/household/MembersPanel'));
@@ -99,7 +99,7 @@ const KitchenRoutes = () => {
             <Route path={paths.ingredients} element={<IngredientsPage />} />
             <Route element={<HouseholdPage />}>
               <Route path={paths.household} element={<MembersPanel />} />
-              <Route path={paths.friends} element={<FriendsPanel />} />
+              <Route path={paths.friends} element={<FriendsPage />} />
               <Route path={paths.book} element={<BookPage />} />
               <Route path={paths.settings} element={<SettingsPage />} />
             </Route>

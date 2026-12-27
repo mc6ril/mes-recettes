@@ -53,7 +53,13 @@ const setup = (ready = true, base: Recipe[] = [], ownIds = ['cake', 'libre'], fr
     });
   }
   const now = () => NOW;
-  const sharing = new FriendUseCases({ store, friends: friends.gateway, newToken: () => 'jeton', now });
+  const sharing = new FriendUseCases({
+    store,
+    friends: friends.gateway,
+    newToken: () => 'jeton',
+    now,
+    currentUser: () => user(),
+  });
   const files: { name: string; content: string }[] = [];
   return {
     households,

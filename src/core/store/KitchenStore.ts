@@ -1,4 +1,4 @@
-import type { Friend, FriendGatewayInterface } from '../amis/interface';
+import type { Friend, FriendGatewayInterface, FriendInvitation, SentRequest } from '../amis/interface';
 import type { BaseRepositoryInterface, RecipeCollection, RecipeSources } from '../base/interface';
 import { RecipeBook } from '../base/RecipeBook';
 import type { ShoppingRepositoryInterface } from '../courses/interface';
@@ -16,6 +16,8 @@ export type KitchenState = RecipeCollection & {
   shopping: ShoppingData;
   friends: Friend[];
   friendsError: AppError | null;
+  received: FriendInvitation[];
+  sent: SentRequest[];
   admin: boolean | null;
   error: AppError | null;
 };
@@ -25,7 +27,7 @@ type KitchenPorts = {
   recipes: RecipeRepositoryInterface;
   shopping: ShoppingRepositoryInterface;
   base: Pick<BaseRepositoryInterface, 'isAdmin'>;
-  friends: Pick<FriendGatewayInterface, 'watch'>;
+  friends: Pick<FriendGatewayInterface, 'watch' | 'watchReceived' | 'watchSent'>;
 };
 
 const NO_SHOPPING: ShoppingData = { selection: [], extras: [], checks: [] };
@@ -41,6 +43,8 @@ const INITIAL: KitchenState = {
   shopping: NO_SHOPPING,
   friends: [],
   friendsError: null,
+  received: [],
+  sent: [],
   admin: null,
   error: null,
 };
@@ -51,6 +55,7 @@ export class KitchenStore {
   readonly #listeners = new Set<() => void>();
   #state = INITIAL;
   #userId: string | null = null;
+  #email: string | null = null;
   #admin: boolean | null = null;
   #sources: RecipeSources | null = null;
   #loaded = { recipes: false, shopping: false };
@@ -68,8 +73,9 @@ export class KitchenStore {
 
   getSnapshot = (): KitchenState => this.#state;
 
-  open(userId: string): void {
+  open(userId: string, email: string | null = null): void {
     this.close();
+    this.#email = email?.toLowerCase() ?? null;
     this.#userId = userId;
     this.#closeHousehold = this.#ports.households.watch(userId, this.#onHousehold, this.#onError);
     void this.#ports.base.isAdmin(userId).then((admin) => {
@@ -85,6 +91,7 @@ export class KitchenStore {
     this.#closeHousehold = null;
     this.#stopData();
     this.#userId = null;
+    this.#email = null;
     this.#admin = null;
     this.#set(INITIAL);
   }
@@ -128,11 +135,25 @@ export class KitchenStore {
         (shopping) => this.#receive('shopping', { shopping }),
         this.#onError,
       ),
-      this.#ports.friends.watch(household.id, this.#onFriends, (friendsError) =>
-        this.#set({ ...this.#state, friendsError }),
+      this.#ports.friends.watch(household.id, this.#onFriends, this.#onFriendsError),
+      this.#ports.friends.watchSent(
+        household.id,
+        (sent) => this.#set({ ...this.#state, sent }),
+        this.#onFriendsError,
       ),
     ];
+    if (this.#email) {
+      this.#closeData.push(
+        this.#ports.friends.watchReceived(
+          this.#email,
+          (received) => this.#set({ ...this.#state, received }),
+          this.#onFriendsError,
+        ),
+      );
+    }
   };
+
+  #onFriendsError = (friendsError: AppError) => this.#set({ ...this.#state, friendsError });
 
   #onFriends = (friends: Friend[]) => {
     const collection = this.#sources ? new RecipeBook(this.#sources, friends).collection : {};
