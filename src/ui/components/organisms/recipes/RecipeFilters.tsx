@@ -1,6 +1,6 @@
 import { ArrowDownUp, Dices } from 'lucide-react';
 import type { Friend } from '@/core/amis/interface';
-import { isFiltering, NO_FILTERS, RECIPE_SORTS, reversedSort } from '@/core/recettes/filters';
+import { isFiltering, NO_FILTERS, SORT_CRITERIA } from '@/core/recettes/filters';
 import type { Recipe } from '@/core/recettes/model';
 import { useOpenRecipe } from '@/hooks/recipe/useOpenRecipe';
 import { useBrowse } from '@/hooks/recipes/useBrowse';
@@ -22,6 +22,9 @@ type RecipeFiltersProps = {
 const RecipeFilters = ({ categories, sharers, visible }: RecipeFiltersProps) => {
   const { filters, setFilters, sort, setSort } = useBrowse();
   const openRecipe = useOpenRecipe();
+
+  const direction = sort.reversed ? 'reversed' : 'natural';
+  const order = t(`filters.orders.${sort.criterion}.${direction}`);
 
   const chooseCategory = (category: string | null) => setFilters({ ...filters, category });
   const chooseFriend = (friendId: string | null) => setFilters({ ...filters, friendId });
@@ -124,16 +127,19 @@ const RecipeFilters = ({ categories, sharers, visible }: RecipeFiltersProps) => 
         <div className="flex min-w-0 gap-2 sm:ml-auto">
           <Select
             label={t('filters.sort')}
-            value={sort}
-            onChange={setSort}
-            options={RECIPE_SORTS.map((value) => ({ value, label: t(`filters.sorts.${value}`) }))}
+            value={sort.criterion}
+            onChange={(criterion) => setSort({ criterion, reversed: false })}
+            options={SORT_CRITERIA.map((value) => ({ value, label: t(`filters.sorts.${value}`) }))}
             className="min-w-0"
           />
           <Button
             icon={ArrowDownUp}
-            label={t('filters.reverseSort')}
-            onClick={() => setSort(reversedSort(sort))}
-          />
+            label={t('filters.reverseSort', { order })}
+            onClick={() => setSort({ ...sort, reversed: !sort.reversed })}
+            className="px-3"
+          >
+            {order}
+          </Button>
         </div>
         {isFiltering(filters) && (
           <Button variant="ghost" onClick={() => setFilters(NO_FILTERS)} className="h-10 px-3">

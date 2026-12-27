@@ -1,12 +1,4 @@
-import {
-  categoriesOf,
-  filterRecipes,
-  isFiltering,
-  NO_FILTERS,
-  RECIPE_SORTS,
-  reversedSort,
-  sortRecipes,
-} from '@/core/recettes/filters';
+import { categoriesOf, filterRecipes, isFiltering, NO_FILTERS, sortRecipes } from '@/core/recettes/filters';
 import { isInSeason, seasonPeriods } from '@/core/recettes/season';
 import { line, recipe } from '../../support/fixtures';
 
@@ -62,24 +54,25 @@ describe('filterRecipes', () => {
 
 describe('sortRecipes', () => {
   it.each([
-    ['title', ['cookies', 'gaspacho', 'veloute']],
-    ['titleReversed', ['veloute', 'gaspacho', 'cookies']],
-    ['quickest', ['gaspacho', 'veloute', 'cookies']],
-    ['longest', ['cookies', 'veloute', 'gaspacho']],
-  ] as const)('classe selon « %s »', (sort, expected) => {
-    expect(ids(sortRecipes(all, sort))).toEqual(expected);
+    ['title', false, ['cookies', 'gaspacho', 'veloute']],
+    ['title', true, ['veloute', 'gaspacho', 'cookies']],
+    ['duration', false, ['gaspacho', 'veloute', 'cookies']],
+    ['duration', true, ['cookies', 'veloute', 'gaspacho']],
+  ] as const)('classe selon « %s », inversé : %s', (criterion, reversed, expected) => {
+    expect(ids(sortRecipes(all, { criterion, reversed }))).toEqual(expected);
   });
 
   it('garde les recettes sans date à la fin, dans les deux sens', () => {
-    expect(ids(sortRecipes(all, 'recent'))).toEqual(['veloute', 'cookies', 'gaspacho']);
-    expect(ids(sortRecipes(all, 'forgotten'))).toEqual(['cookies', 'veloute', 'gaspacho']);
-  });
-
-  it('revient au tri de départ quand on inverse deux fois', () => {
-    for (const sort of RECIPE_SORTS) {
-      expect(reversedSort(sort)).not.toBe(sort);
-      expect(reversedSort(reversedSort(sort))).toBe(sort);
-    }
+    expect(ids(sortRecipes(all, { criterion: 'lastCooked', reversed: false }))).toEqual([
+      'veloute',
+      'cookies',
+      'gaspacho',
+    ]);
+    expect(ids(sortRecipes(all, { criterion: 'lastCooked', reversed: true }))).toEqual([
+      'cookies',
+      'veloute',
+      'gaspacho',
+    ]);
   });
 });
 

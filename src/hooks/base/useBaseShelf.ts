@@ -1,6 +1,6 @@
 import { useDeferredValue, useMemo } from 'react';
 import { BaseCandidates } from '@/core/base/BaseCandidates';
-import { filterRecipes, NO_FILTERS, sortRecipes } from '@/core/recettes/filters';
+import { BY_TITLE, filterRecipes, NO_FILTERS, sortRecipes } from '@/core/recettes/filters';
 import type { Recipe } from '@/core/recettes/model';
 import { useContainer } from '@/hooks/app/useContainer';
 import { useKitchen } from '@/hooks/app/useKitchen';
@@ -10,7 +10,7 @@ import { t } from '@/ui/locales/t';
 const useSearch = (recipes: Recipe[], text: string): Recipe[] => {
   const searched = useDeferredValue(text);
   return useMemo(
-    () => sortRecipes(filterRecipes(recipes, { ...NO_FILTERS, text: searched }, 1), 'title'),
+    () => sortRecipes(filterRecipes(recipes, { ...NO_FILTERS, text: searched }, 1), BY_TITLE),
     [recipes, searched],
   );
 };
