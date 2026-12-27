@@ -15,6 +15,7 @@ React, TypeScript, Tailwind, Motion, Firebase (Auth et Firestore).
 ## Documentation
 
 - [Décisions](docs/decisions.md) : ce qui a été décidé, et pourquoi.
+- [Décisions à valider](docs/decisions-a-valider.md) : prises en conversation, pas encore relues.
 - [Exploitation](docs/exploitation.md) : installer, lancer, configurer Firebase, déployer.
 - [Pistes d'amélioration](docs/pistes-amelioration.md) : l'état des lieux et la suite.
 - [Sécurité](SECURITY.md) : signaler une faille.
