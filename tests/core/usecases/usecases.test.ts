@@ -519,6 +519,7 @@ describe('foyer', () => {
 describe('semaine', () => {
   const TOMORROW = { day: '2026-12-24', meal: 'diner' } as const;
   const YESTERDAY = { day: '2026-12-22', meal: 'diner' } as const;
+  const LAST_WEEK = { day: '2026-12-20', meal: 'diner' } as const;
 
   const opened = (entries: WeekRecipe[]) => {
     const kitchen = setup();
@@ -550,7 +551,8 @@ describe('semaine', () => {
 
   it.each([
     ['à placer', null, [['remove', 'foyer', 'cake']]],
-    ['au jour passé', YESTERDAY, [['remove', 'foyer', 'cake']]],
+    ['d’une semaine terminée', LAST_WEEK, [['remove', 'foyer', 'cake']]],
+    ['de cette semaine, au jour passé', YESTERDAY, []],
     ['déjà placée', TOMORROW, []],
   ])('retirée des courses, une recette %s', (_, slot, calls) => {
     const { courses, week } = opened([{ recipeId: 'cake', servings: 6, slot }]);

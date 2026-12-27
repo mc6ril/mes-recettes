@@ -219,7 +219,7 @@ service cloud.firestore {
           let day = request.resource.data.get('day', null);
           let meal = request.resource.data.get('meal', null);
           return (day == null && meal == null)
-            || (day is string && day.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') && meal in ['dejeuner', 'diner']);
+            || (day is string && day.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') && meal in ['dejeuner', 'gouter', 'diner']);
         }
 
         allow read, delete: if belongs();

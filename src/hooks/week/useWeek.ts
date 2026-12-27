@@ -1,5 +1,5 @@
-import { useCallback, useMemo } from 'react';
-import type { PlannedRecipe, WeekSlot } from '@/core/semaine/interface';
+import { useCallback, useMemo, useState } from 'react';
+import type { PlannedRecipe, WeekShown, WeekSlot } from '@/core/semaine/interface';
 import { WeekPlan } from '@/core/semaine/WeekPlan';
 import { useContainer } from '@/hooks/app/useContainer';
 import { useKitchen } from '@/hooks/app/useKitchen';
@@ -12,11 +12,12 @@ export const useWeek = () => {
   const { week: weekUseCases, recipes: recipeUseCases } = useContainer();
   const { week, weekError, recipes } = useKitchen();
   const today = useToday();
+  const [shown, setShown] = useState<WeekShown>('current');
   const report = useReport();
   const plan = useMemo(() => {
-    const { days, unplaced, empty } = new WeekPlan({ week: week ?? [], recipes }, today);
+    const { days, unplaced, empty } = new WeekPlan({ week: week ?? [], recipes }, { today, shown });
     return { days, unplaced, empty };
-  }, [week, recipes, today]);
+  }, [week, recipes, today, shown]);
 
   const move = useCallback(
     ({ recipe, slot: current }: PlannedRecipe, slot: WeekSlot | null) => {
@@ -38,5 +39,15 @@ export const useWeek = () => {
     [report, recipeUseCases],
   );
 
-  return { ...plan, loading: week === null, error: weekError, today, move, remove, markCooked };
+  return {
+    ...plan,
+    loading: week === null,
+    error: weekError,
+    today,
+    shown,
+    setShown,
+    move,
+    remove,
+    markCooked,
+  };
 };

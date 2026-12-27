@@ -33,7 +33,10 @@ export class WeekUseCases implements WeekUseCasesInterface {
 
   releaseUnplaced(recipeId: string): Result<void> {
     const { week, recipes } = this.#ports.store.getSnapshot();
-    const { unplaced } = new WeekPlan({ week: week ?? [], recipes }, dayKey(this.#ports.now()));
+    const { unplaced } = new WeekPlan(
+      { week: week ?? [], recipes },
+      { today: dayKey(this.#ports.now()), shown: 'current' },
+    );
     return unplaced.some(({ recipe }) => recipe.id === recipeId) ? this.remove(recipeId) : ok(undefined);
   }
 

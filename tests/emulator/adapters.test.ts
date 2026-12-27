@@ -195,7 +195,7 @@ it('partage la semaine : changer les portions garde le repas prévu', async () =
   anne.week.keep('foyer', 'cake', 2);
   await vi.waitFor(() => expect(week.get()).toEqual([{ recipeId: 'cake', servings: 2, slot: null }]));
 
-  const slot = { day: '2026-12-28', meal: 'diner' } as const;
+  const slot = { day: '2026-12-28', meal: 'gouter' } as const;
   anne.week.place('foyer', { recipeId: 'cake', servings: 2, slot });
   anne.week.keep('foyer', 'cake', 4);
   await vi.waitFor(() => expect(week.get()).toEqual([{ recipeId: 'cake', servings: 4, slot }]));

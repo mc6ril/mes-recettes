@@ -22,7 +22,7 @@ const Segmented = <T extends string>({ label, value, onChange, options }: Segmen
           aria-pressed={option.value === value}
           onClick={() => onChange(option.value)}
           className={cx(
-            'relative h-9 rounded-sm px-4',
+            'relative min-h-9 rounded-sm px-3.5',
             ACTION_TEXT,
             option.value === value ? 'text-ink' : 'text-ink-muted',
           )}

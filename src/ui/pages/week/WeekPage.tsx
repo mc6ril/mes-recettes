@@ -12,7 +12,8 @@ import { t } from '@/ui/locales/t';
 import { paths } from '@/ui/routing/paths';
 
 const WeekContent = () => {
-  const { days, unplaced, empty, loading, error, today, move, remove, markCooked } = useWeek();
+  const { days, unplaced, empty, loading, error, today, shown, setShown, move, remove, markCooked } =
+    useWeek();
   const navigate = useNavigate();
   if (error) {
     return <Notice tone="error">{errorMessage(error)}</Notice>;
@@ -39,6 +40,8 @@ const WeekContent = () => {
       days={days}
       unplaced={unplaced}
       today={today}
+      shown={shown}
+      onShow={setShown}
       onMove={move}
       onCooked={markCooked}
       onRemove={remove}

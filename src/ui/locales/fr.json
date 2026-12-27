@@ -296,16 +296,22 @@
     "stopTimer": "Arrêter le minuteur de l’étape {{step}}"
   },
   "week": {
-    "title": "Cette semaine",
+    "title": "Ma semaine",
+    "shown": {
+      "label": "Semaine affichée",
+      "current": "Cette semaine",
+      "next": "Semaine prochaine"
+    },
     "emptyTitle": "Aucune recette prévue",
     "emptyText": "Ajoute des recettes à tes courses : tu les retrouveras ici, même une fois les courses terminées.",
     "unplaced": "À placer",
     "allPlaced": "Toutes tes recettes ont leur jour.",
     "today": "Aujourd’hui",
-    "meals": { "dejeuner": "Midi", "diner": "Soir" },
-    "slots": { "dejeuner": "{{day}} midi", "diner": "{{day}} soir" },
+    "meals": { "dejeuner": "Midi", "gouter": "Goûter", "diner": "Soir" },
+    "slots": { "dejeuner": "{{day}} midi", "gouter": "{{day}} au goûter", "diner": "{{day}} soir" },
     "placed": {
       "dejeuner": "« {{title}} » est prévue {{day}} midi",
+      "gouter": "« {{title}} » est prévue {{day}} au goûter",
       "diner": "« {{title}} » est prévue {{day}} soir",
       "later": "« {{title}} » est à placer"
     },

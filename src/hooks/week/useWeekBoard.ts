@@ -22,6 +22,17 @@ export const useWeekBoard = ({ days, unplaced, onMove }: WeekBoard) => {
     };
   }, [days, unplaced]);
 
+  const board = useMemo(
+    () =>
+      days.map(({ meals, ...rest }) => ({
+        ...rest,
+        meals: meals.filter(
+          ({ meal, planned: list }) => list.length > 0 || (!rest.past && meal !== 'gouter'),
+        ),
+      })),
+    [days],
+  );
+
   const { drag, start, endsDrag } = useDragToTarget({
     onDrop: (recipeId, targetId) => {
       const dropped = planned.find(({ recipe }) => recipe.id === recipeId);
@@ -32,6 +43,8 @@ export const useWeekBoard = ({ days, unplaced, onMove }: WeekBoard) => {
   });
 
   return {
+    board,
+    openDays: days.filter(({ past }) => !past),
     drag,
     start,
     moving,
