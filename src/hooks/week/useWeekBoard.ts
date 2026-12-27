@@ -26,9 +26,7 @@ export const useWeekBoard = ({ days, unplaced, onMove }: WeekBoard) => {
     () =>
       days.map(({ meals, ...rest }) => ({
         ...rest,
-        meals: meals.filter(
-          ({ meal, planned: list }) => list.length > 0 || (!rest.past && meal !== 'gouter'),
-        ),
+        meals: meals.filter(({ planned: list }) => list.length > 0 || !rest.past),
       })),
     [days],
   );

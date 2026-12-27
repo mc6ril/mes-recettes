@@ -78,7 +78,7 @@ const WeekBoard = ({ days, unplaced, today, shown, onShow, onMove, onCooked, onR
                 </Text>
               )}
             </div>
-            <div className="grid grid-cols-1 gap-2 empty:hidden @lg:grid-fit-56 @lg:gap-4">
+            <div className="grid grid-cols-1 gap-2 empty:hidden @5xl:grid-cols-3 @5xl:gap-4">
               {meals.map(({ meal, planned }) => (
                 <div key={meal} {...dropZone(slotId({ day, meal }), !past)}>
                   <Text variant="caption">{t(`week.meals.${meal}`)}</Text>

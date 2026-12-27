@@ -126,7 +126,7 @@ test('organiser sa semaine, puis noter une recette comme faite', async ({ page }
   await expect(page.getByRole('link', { name: 'Cake au citron' })).toBeHidden();
   await show('Semaine prochaine');
   await expect(monday.getByRole('link', { name: 'Cake au citron' })).toBeVisible();
-  await expect(page.locator('[data-drop-target$="-gouter"]')).toContainText('Quiche aux poireaux');
+  await expect(page.locator('[data-drop-target$="-gouter"]').first()).toContainText('Quiche aux poireaux');
 
   await page.getByRole('button', { name: 'Actions pour Quiche aux poireaux' }).click();
   await page.getByRole('menuitem', { name: 'Retirer de ma semaine' }).click();
