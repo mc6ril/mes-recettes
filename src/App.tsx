@@ -1,4 +1,5 @@
 import { MotionConfig } from 'motion/react';
+import { lazy, Suspense } from 'react';
 import { HashRouter, Navigate, Route, Routes } from 'react-router';
 import type { Container } from '@/app/container';
 import { useApplyTheme } from '@/hooks/app/useTheme';
@@ -19,6 +20,8 @@ import KitchenRoutes from '@/ui/routing/KitchenRoutes';
 import { paths } from '@/ui/routing/paths';
 import RememberInvitation from '@/ui/routing/RememberInvitation';
 
+const SharedRecipePage = lazy(() => import('@/ui/pages/recipe/SharedRecipePage'));
+
 const SignedOutRoutes = () => (
   <Routes>
     <Route path={paths.signIn} element={<SignInPage />} />
@@ -26,6 +29,14 @@ const SignedOutRoutes = () => (
     <Route path={paths.forgotPassword} element={<ForgotPasswordPage />} />
     <Route path={paths.join(':token')} element={<RememberInvitation kind="pendingInvitation" />} />
     <Route path={paths.befriend(':token')} element={<RememberInvitation kind="pendingFriendInvitation" />} />
+    <Route
+      path={paths.shared(':token')}
+      element={
+        <Suspense fallback={<StartLoader />}>
+          <SharedRecipePage />
+        </Suspense>
+      }
+    />
     <Route path="*" element={<Navigate to={paths.signIn} replace />} />
   </Routes>
 );

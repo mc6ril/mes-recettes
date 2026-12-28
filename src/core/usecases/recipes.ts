@@ -6,6 +6,7 @@ import { BaseMatch } from '../base/BaseMatch';
 import { RecipeParts } from '../carnet/RecipeParts';
 import type { ShoppingRepositoryInterface } from '../courses/interface';
 import { RecipeHistory } from '../historique/RecipeHistory';
+import type { PublicSharingInterface } from '../partage/interface';
 import { exportRecipes } from '../recettes/exportRecipes';
 import { fromForm, type RecipeForm } from '../recettes/form';
 import { parseRecipeFile } from '../recettes/importRecipes';
@@ -27,6 +28,7 @@ type RecipePorts = {
   currentUser: () => AuthUser | null;
   now: () => Date;
   sharing: Pick<FriendUseCasesInterface, 'share'>;
+  links: Pick<PublicSharingInterface, 'forget'>;
   week: Pick<WeekUseCasesInterface, 'remove'>;
 };
 
@@ -45,6 +47,7 @@ export const createRecipeUseCases = ({
   currentUser,
   now,
   sharing,
+  links,
   week,
 }: RecipePorts) => ({
   /** Crée la recette, ou modifie celle d'identifiant `recipeId`. */
@@ -75,7 +78,12 @@ export const createRecipeUseCases = ({
       by: user ? userLabel(user) : 'Moi',
     });
     const saved = recipes.save(householdId.value, signed);
-    return saved.ok ? ok({ id, unshared: sharing.share(before, { saved: [signed] }) > 0 }) : saved;
+    if (!saved.ok) {
+      return saved;
+    }
+    const unshared = sharing.share(before, { saved: [signed] }) > 0;
+    const cut = signed.keepPrivate ? links.forget([id]) : ok(undefined);
+    return cut.ok ? ok({ id, unshared }) : cut;
   },
 
   remove: (recipeId: string): Result<void> => {
@@ -91,6 +99,10 @@ export const createRecipeUseCases = ({
       return removed;
     }
     sharing.share(before, { removedIds: [recipeId] });
+    const cut = links.forget([recipeId]);
+    if (!cut.ok) {
+      return cut;
+    }
     const forgotten = week.remove(recipeId);
     const selected = before.shopping.selection.some((choice) => choice.recipeId === recipeId);
     return forgotten.ok && selected ? shopping.unselect(householdId.value, recipeId) : forgotten;
@@ -169,7 +181,9 @@ export const createRecipeUseCases = ({
       savedCount = done;
       onProgress(done, changed.length);
     });
-    const unshared = sharing.share(before, { saved: own.slice(0, savedCount) });
+    const written = own.slice(0, savedCount);
+    const unshared = sharing.share(before, { saved: written });
+    links.forget(written.filter(({ keepPrivate }) => keepPrivate).map(({ id }) => id));
     const saved =
       kept.ok && shared.length > 0
         ? await recipes.restoreAll(householdId.value, shared, (done) =>

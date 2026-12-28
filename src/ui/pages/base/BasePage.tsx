@@ -12,6 +12,7 @@ import Title from '@/ui/components/atoms/text/Title';
 import ConfirmDialog from '@/ui/components/molecules/dialog/ConfirmDialog';
 import BaseCandidatesDialog from '@/ui/components/organisms/base/BaseCandidatesDialog';
 import BaseRecipeRow from '@/ui/components/organisms/base/BaseRecipeRow';
+import ReportedPanel from '@/ui/components/organisms/base/ReportedPanel';
 import ImportPanel from '@/ui/components/organisms/household/ImportPanel';
 import Panel from '@/ui/components/organisms/household/Panel';
 import { foundLabel, withdrawalLabel } from '@/ui/labels/recipe';
@@ -45,6 +46,7 @@ const BasePage = () => {
           <Text variant="caption">{t('commonBook.importHint')}</Text>
         </Panel>
       </div>
+      <ReportedPanel />
       <section aria-label={t('commonBook.listLabel')} className="flex flex-col gap-4">
         <SearchInput
           value={baseText}

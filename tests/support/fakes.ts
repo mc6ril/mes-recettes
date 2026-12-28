@@ -6,6 +6,7 @@ import type { ShoppingRepositoryInterface } from '@/core/courses/interface';
 import type { ShoppingData } from '@/core/courses/model';
 import type { HouseholdGatewayInterface } from '@/core/foyer/interface';
 import type { Household, Invitation } from '@/core/foyer/model';
+import type { PublicLink, PublicRecipe, PublicRecipeGatewayInterface } from '@/core/partage/interface';
 import type { RecipeRepositoryInterface } from '@/core/recettes/interface';
 import type { Recipe } from '@/core/recettes/model';
 import type { WeekRecipe, WeekRepositoryInterface } from '@/core/semaine/interface';
@@ -293,4 +294,31 @@ export const fakeFriends = (calls: unknown[][] = []) => {
     },
   };
   return { watches, received: received.watches, sent: sent.watches, calls, invitations, gateway };
+};
+
+export const fakePublicRecipes = (calls: unknown[][] = []) => {
+  const { watches, watch } = watcher<PublicLink[]>();
+  const published = new Map<string, PublicRecipe>();
+  const record =
+    (name: string) =>
+    async (...args: unknown[]) => {
+      calls.push([name, ...args]);
+      return ok(undefined);
+    };
+  const gateway: PublicRecipeGatewayInterface = {
+    watchLinks: watch,
+    publish: record('publish'),
+    withdraw: record('withdraw'),
+    drop: (...args) => {
+      calls.push(['drop', ...args]);
+      return ok(undefined);
+    },
+    withdrawAll: record('withdrawAll'),
+    read: async (token) => ok(published.get(token) ?? null),
+    report: record('report'),
+    reported: async () => ok([...published.values()]),
+    dismiss: record('dismiss'),
+    moderate: record('moderate'),
+  };
+  return { watches, calls, published, gateway };
 };

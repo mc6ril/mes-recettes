@@ -3,6 +3,7 @@ import type { AuthGatewayInterface } from '../auth/interface';
 import type { AuthUser, PasswordChangeForm } from '../auth/model';
 import type { HouseholdGatewayInterface } from '../foyer/interface';
 import type { Member } from '../foyer/model';
+import type { PublicRecipeGatewayInterface } from '../partage/interface';
 import type { Result } from '../shared/errors';
 
 export type DepartureKind = 'erase' | 'hand-over' | 'leave';
@@ -19,6 +20,7 @@ export type AccountPorts = {
   >;
   households: Pick<HouseholdGatewayInterface, 'listFor' | 'removeMember' | 'handOver' | 'erase'>;
   friends: Pick<FriendGatewayInterface, 'endAll' | 'forget'>;
+  links: Pick<PublicRecipeGatewayInterface, 'withdrawAll'>;
   store: { open(userId: string, email: string | null): void; close(): void };
   currentUser: () => AuthUser | null;
   flush: () => Promise<Result<void>>;

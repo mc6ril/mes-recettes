@@ -625,3 +625,54 @@ test('changer son mot de passe, puis supprimer son compte', async ({ page, brows
   await signIn(other, 'bruno@exemple.fr');
   await expect(other.getByText('E-mail ou mot de passe incorrect.')).toBeVisible();
 });
+
+test('partager une recette par lien, l’ajouter à un autre carnet, puis la retirer', async ({
+  page,
+  browser,
+  contextOptions,
+}) => {
+  await openKitchen(page);
+  await page.getByRole('link', { name: 'Cake au citron' }).click();
+  await page.getByRole('button', { name: 'Plus d’actions' }).click();
+  await page.getByRole('menuitem', { name: 'Partager par lien' }).click();
+  await page.getByRole('button', { name: 'Créer le lien' }).click();
+  await expect(page.getByRole('button', { name: 'Créer le lien' })).toHaveCount(0);
+  if (!(await page.getByLabel('Lien de la recette').isVisible())) {
+    await page.getByRole('button', { name: 'Plus d’actions' }).click();
+    await page.getByRole('menuitem', { name: 'Partager par lien' }).click();
+  }
+  const link = await page.getByLabel('Lien de la recette').inputValue();
+
+  const visitor = await newDevice(browser, contextOptions);
+  await visitor.goto(link);
+  await expect(visitor.getByRole('heading', { name: 'Cake au citron' })).toBeVisible();
+  await expect(visitor.getByText('Servir une petite part')).toHaveCount(0);
+  await expect(visitor.getByText('au lieu de')).toHaveCount(0);
+  await visitor.getByRole('button', { name: 'Signaler cette recette' }).click();
+  await expect(visitor.getByText('Merci, cette recette sera vérifiée')).toBeVisible();
+
+  await createAccount('bruno@exemple.fr', 'Bruno');
+  await visitor.getByRole('button', { name: 'Ajouter à mon carnet' }).click();
+  await visitor.getByRole('link', { name: 'Se connecter' }).click();
+  await expect(visitor.getByRole('heading', { name: 'À table !' })).toBeVisible();
+  await signIn(visitor, 'bruno@exemple.fr');
+  await createHousehold(visitor, 'Les voisins');
+  await visitor.getByRole('button', { name: 'Ajouter à mon carnet' }).click();
+  await expect(visitor.getByText('Recette ajoutée à ton carnet')).toBeVisible();
+  await expect(visitor.getByText('Pas encore cuisinée')).toBeVisible();
+
+  await makeAdmin(await createAccount('chef@exemple.fr', 'Chef'));
+  const admin = await newDevice(browser, contextOptions);
+  await admin.goto('/');
+  await signIn(admin, 'chef@exemple.fr');
+  await createHousehold(admin, 'Cuisine');
+  await openBase(admin);
+  await admin.getByRole('button', { name: 'Garder Cake au citron' }).click();
+  await expect(admin.getByRole('heading', { name: 'Recettes signalées' })).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Ne plus partager' }).click();
+  await expect(page.getByText('Le lien ne fonctionne plus')).toBeVisible();
+  const late = await newDevice(browser, contextOptions);
+  await late.goto(link);
+  await expect(late.getByRole('heading', { name: 'Impossible d’ouvrir cette recette' })).toBeVisible();
+});

@@ -1,4 +1,5 @@
 import { FriendUseCases } from '@/core/amis/FriendUseCases';
+import { PublicSharing } from '@/core/partage/PublicSharing';
 import { exportRecipes } from '@/core/recettes/exportRecipes';
 import { emptyForm, newRow, toForm } from '@/core/recettes/form';
 import type { Recipe } from '@/core/recettes/model';
@@ -13,6 +14,7 @@ import {
   fakeBase,
   fakeFriends,
   fakeHouseholds,
+  fakePublicRecipes,
   fakeRecipes,
   fakeShopping,
   fakeWeek,
@@ -31,6 +33,7 @@ const setup = (ready = true, base: Recipe[] = [], ownIds = ['cake', 'libre'], fr
   const week = fakeWeek();
   const shared = fakeBase();
   const friends = fakeFriends();
+  const publicRecipes = fakePublicRecipes();
   const store = new KitchenStore({
     households: households.gateway,
     recipes: recipes.repository,
@@ -38,6 +41,7 @@ const setup = (ready = true, base: Recipe[] = [], ownIds = ['cake', 'libre'], fr
     week: week.repository,
     base: shared.repository,
     friends: friends.gateway,
+    links: publicRecipes.gateway,
   });
   store.open('jean');
   if (ready) {
@@ -71,6 +75,14 @@ const setup = (ready = true, base: Recipe[] = [], ownIds = ['cake', 'libre'], fr
     shopping: shopping.repository,
     now,
   });
+  const links = new PublicSharing({
+    store,
+    links: publicRecipes.gateway,
+    recipes: recipes.repository,
+    newToken: () => 'jeton',
+    now,
+    currentUser: () => user(),
+  });
   const files: { name: string; content: string }[] = [];
   return {
     households,
@@ -81,6 +93,7 @@ const setup = (ready = true, base: Recipe[] = [], ownIds = ['cake', 'libre'], fr
     files,
     shared,
     friends,
+    publicRecipes,
     base: createBaseUseCases({ store, base: shared.repository, sharing }),
     recipe: createRecipeUseCases({
       store,
@@ -91,6 +104,7 @@ const setup = (ready = true, base: Recipe[] = [], ownIds = ['cake', 'libre'], fr
       currentUser: () => user(),
       now,
       sharing,
+      links,
       week: weekUseCases,
     }),
     courses: createShoppingUseCases({
@@ -129,6 +143,18 @@ describe('recettes', () => {
     const { recipe: useCases, recipes } = setup();
     useCases.markCooked('cake');
     expect(recipes.calls).toEqual([['addCooked', 'foyer', 'cake', '2026-12-23']]);
+  });
+
+  it('coupe le lien public d’une recette supprimée ou gardée pour le foyer', () => {
+    const { recipe: useCases, publicRecipes } = setup();
+    const link = { recipeId: 'cake', token: 'jeton' };
+    publicRecipes.watches[0]?.emit([link]);
+    useCases.save(toForm(recipe({ id: 'cake', title: 'Cake' })), 'cake');
+    expect(publicRecipes.calls).toEqual([]);
+    useCases.save(toForm(recipe({ id: 'cake', title: 'Cake', keepPrivate: true })), 'cake');
+    expect(publicRecipes.calls).toEqual([['drop', 'foyer', link]]);
+    useCases.remove('cake');
+    expect(publicRecipes.calls).toHaveLength(2);
   });
 
   it('retire la recette supprimée des courses', () => {

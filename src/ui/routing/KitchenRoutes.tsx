@@ -29,6 +29,7 @@ const MembersPanel = lazy(() => import('@/ui/components/organisms/household/Memb
 const RecipeFormPage = lazy(() => import('@/ui/pages/recipe/RecipeFormPage'));
 const SettingsPage = lazy(() => import('@/ui/pages/household/SettingsPage'));
 
+const SharedRecipePage = lazy(() => import('@/ui/pages/recipe/SharedRecipePage'));
 const WeekPage = lazy(() => import('@/ui/pages/week/WeekPage'));
 
 const Shell = () => (
@@ -68,13 +69,17 @@ const AdminOnly = () => {
 };
 
 const usePendingPath = (): string | null => {
-  const { pendingInvitation, pendingFriendInvitation } = useContainer();
+  const { pendingInvitation, pendingFriendInvitation, pendingSharedRecipe } = useContainer();
   const token = pendingInvitation.pending();
   if (token) {
     return paths.join(token);
   }
   const friendToken = pendingFriendInvitation.pending();
-  return friendToken ? paths.befriend(friendToken) : null;
+  if (friendToken) {
+    return paths.befriend(friendToken);
+  }
+  const sharedToken = pendingSharedRecipe.pending();
+  return sharedToken ? paths.shared(sharedToken) : null;
 };
 
 const KitchenRoutes = () => {
@@ -92,6 +97,7 @@ const KitchenRoutes = () => {
         <Route path={paths.join(':token')} element={<JoinPage />} />
         <Route element={<Home />}>
           <Route path={paths.befriend(':token')} element={<FriendInvitationPage />} />
+          <Route path={paths.shared(':token')} element={<SharedRecipePage />} />
           <Route path={paths.cook(':id')} element={<CookPage />} />
           <Route element={<Shell />}>
             <Route element={<RecipesSection />}>
