@@ -1,3 +1,4 @@
+import type { HighProteinInterface } from '../nutrition/interface';
 import { fold } from '../shared/text';
 import { RecipeVariant } from '../variantes/RecipeVariant';
 import type { Meal, Recipe } from './model';
@@ -9,7 +10,10 @@ export type RecipeFilters = {
   inSeason: boolean;
   maxMinutes: number | null;
   meal: Meal | null;
+  /** Identifiant d'un foyer ami, ou `ALL_FRIENDS`. */
   friendId: string | null;
+  batchCooking: boolean;
+  highProtein: boolean;
 };
 
 export const SORT_CRITERIA = ['title', 'lastCooked', 'duration'] as const;
@@ -27,6 +31,8 @@ export const NO_FILTERS: RecipeFilters = {
   maxMinutes: null,
   meal: null,
   friendId: null,
+  batchCooking: false,
+  highProtein: false,
 };
 
 export const isFiltering = ({
@@ -36,8 +42,14 @@ export const isFiltering = ({
   maxMinutes,
   meal,
   friendId,
+  batchCooking,
+  highProtein,
 }: RecipeFilters): boolean =>
-  text !== '' || inSeason || [category, maxMinutes, meal, friendId].some((criterion) => criterion !== null);
+  text !== '' ||
+  inSeason ||
+  batchCooking ||
+  highProtein ||
+  [category, maxMinutes, meal, friendId].some((criterion) => criterion !== null);
 
 const searchable = new WeakMap<Recipe, string>();
 
@@ -60,7 +72,12 @@ const searchText = (recipe: Recipe): string => {
 };
 
 /** Tous les critères se cumulent ; une recette sans durée ou sans repas indiqué sort du filtre concerné. */
-export const filterRecipes = (recipes: Recipe[], filters: RecipeFilters, month: number): Recipe[] => {
+export const filterRecipes = (
+  recipes: Recipe[],
+  filters: RecipeFilters,
+  month: number,
+  highProtein: HighProteinInterface,
+): Recipe[] => {
   const words = fold(filters.text).split(/\s+/).filter(Boolean);
   return recipes.filter(
     (recipe) =>
@@ -69,7 +86,9 @@ export const filterRecipes = (recipes: Recipe[], filters: RecipeFilters, month: 
       (filters.maxMinutes === null ||
         (recipe.totalMinutes !== null && recipe.totalMinutes <= filters.maxMinutes)) &&
       (filters.meal === null || recipe.meals.includes(filters.meal)) &&
-      words.every((word) => searchText(recipe).includes(word)),
+      (!filters.batchCooking || recipe.batchCooking) &&
+      words.every((word) => searchText(recipe).includes(word)) &&
+      (!filters.highProtein || highProtein.matches(recipe)),
   );
 };
 

@@ -3,6 +3,7 @@ import type { RecipeForm } from '@/core/recettes/form';
 import type { Balance } from '@/core/recettes/model';
 import { capitalize } from '@/core/shared/text';
 import Chip from '@/ui/components/atoms/action/Chip';
+import Checkbox from '@/ui/components/atoms/form/Checkbox';
 import { Input, Select, Textarea } from '@/ui/components/atoms/form/fields';
 import Text from '@/ui/components/atoms/text/Text';
 import Field from '@/ui/components/molecules/form/Field';
@@ -148,6 +149,11 @@ const RecipeFormFields = ({ form, onChange, categories, withVariant, aside }: Re
               ))}
             </div>
           </fieldset>
+          <Checkbox
+            label={t('recipeForm.batchCooking')}
+            checked={form.batchCooking}
+            onChange={set('batchCooking')}
+          />
           <div className="grid grid-fit-64 gap-5">
             <Field label={t('recipeForm.balance')}>
               <Select

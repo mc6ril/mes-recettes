@@ -131,6 +131,7 @@ describe('exportRecipes', () => {
     const { variant: _variant, ...stored } = line();
     const {
       history: _history,
+      batchCooking: _batchCooking,
       keepPrivate: _keepPrivate,
       copiedFrom: _copiedFrom,
       ...withoutHistory

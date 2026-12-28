@@ -31,6 +31,7 @@ export type RecipeField =
   | 'months'
   | 'meals'
   | 'balance'
+  | 'batchCooking'
   | 'servings'
   | 'times'
   | 'drink'
@@ -74,6 +75,8 @@ export type Recipe = {
   lastCooked: string | null;
   cookedOn: string[];
   history: RecipeEdit[];
+  /** Se prépare d'avance, en quantité. */
+  batchCooking: boolean;
   keepPrivate: boolean;
   copiedFrom: string | null;
 };

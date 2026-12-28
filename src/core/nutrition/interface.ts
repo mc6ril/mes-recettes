@@ -1,5 +1,5 @@
 import type { CatalogueIngredient } from '../ingredients/model';
-import type { Nutrition } from '../recettes/model';
+import type { Nutrition, Recipe } from '../recettes/model';
 
 /** Apports pour 100 g ; `ciqual` : aliment choisi dans la table de l'Anses, null si estimé à la main. */
 export type IngredientNutrition = {
@@ -77,6 +77,10 @@ export type NutritionSummary =
       /** Vide si la recette n'est pas un plat ou si trop d'ingrédients manquent. */
       benchmarks: Benchmark[];
     };
+
+export interface HighProteinInterface {
+  matches(recipe: Recipe): boolean;
+}
 
 export interface RecipeNutritionInterface {
   readonly summary: NutritionSummary;

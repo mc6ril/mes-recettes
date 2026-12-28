@@ -1,3 +1,4 @@
+import { ALL_FRIENDS } from '@/core/amis/interface';
 import { RecipeOrigins } from '@/core/amis/RecipeOrigins';
 import { BaseCandidates } from '@/core/base/BaseCandidates';
 import { BaseMatch } from '@/core/base/BaseMatch';
@@ -82,6 +83,7 @@ describe('origine d’une recette', () => {
     expect(origins.friendOf('base')).toBeNull();
     expect(origins.sharedBy('voisins').map(({ id }) => id)).toEqual(['vue']);
     expect(origins.from('voisins').map(({ id }) => id)).toEqual(['vue']);
+    expect(origins.from(ALL_FRIENDS).map(({ id }) => id)).toEqual(['vue']);
     expect(origins.from(null)).toBe(collection.recipes);
     expect(origins.from('plus-amis')).toBe(collection.recipes);
     expect(origins.household.map(({ id }) => id)).toEqual(['base', 'copie', 'pareille']);

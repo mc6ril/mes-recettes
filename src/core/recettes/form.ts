@@ -27,6 +27,7 @@ export type RecipeForm = {
   ingredients: IngredientRow[];
   steps: string;
   adaptedSteps: string;
+  batchCooking: boolean;
   keepPrivate: boolean;
 };
 
@@ -51,6 +52,7 @@ export const emptyForm = (): RecipeForm => ({
   ingredients: [newRow()],
   steps: '',
   adaptedSteps: '',
+  batchCooking: false,
   keepPrivate: false,
 });
 
@@ -85,6 +87,7 @@ export const toForm = (recipe: Recipe): RecipeForm => ({
   ingredients: recipe.ingredients.map(toRow),
   steps: recipe.steps.join('\n\n'),
   adaptedSteps: recipe.adaptedSteps.join('\n\n'),
+  batchCooking: recipe.batchCooking,
   keepPrivate: recipe.keepPrivate,
 });
 
@@ -101,7 +104,7 @@ const newId = (title: string, suffix: string): string => `${slug(title) || 'rece
 
 const BLANK: Omit<
   Recipe,
-  'id' | 'title' | 'category' | 'ingredients' | 'steps' | 'adaptedSteps' | 'keepPrivate'
+  'id' | 'title' | 'category' | 'ingredients' | 'steps' | 'adaptedSteps' | 'batchCooking' | 'keepPrivate'
 > = {
   subcategory: null,
   months: [],
@@ -215,6 +218,7 @@ export const fromForm = (form: RecipeForm, { existing, suffix }: FormContext): R
     ingredients: ingredients.value,
     steps,
     adaptedSteps: parseSteps(form.adaptedSteps),
+    batchCooking: form.batchCooking,
     keepPrivate: form.keepPrivate,
   });
 };

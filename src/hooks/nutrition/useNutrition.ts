@@ -1,4 +1,5 @@
 import { useDeferredValue, useMemo, useState } from 'react';
+import { HighProtein } from '@/core/nutrition/HighProtein';
 import { IngredientBook } from '@/core/nutrition/IngredientBook';
 import type { Benchmark, IngredientSheet, NutritionSummary } from '@/core/nutrition/interface';
 import { NutritionTable } from '@/core/nutrition/NutritionTable';
@@ -8,6 +9,8 @@ import type { Recipe } from '@/core/recettes/model';
 import { RecipeDraft } from '@/core/recettes/RecipeDraft';
 
 const TABLE = new NutritionTable();
+
+export const HIGH_PROTEIN = new HighProtein(TABLE);
 
 const BOOK = new IngredientBook(TABLE);
 

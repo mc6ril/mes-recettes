@@ -1,6 +1,6 @@
 import type { RecipeCollection } from '../base/interface';
 import type { Recipe } from '../recettes/model';
-import type { FriendRecipe, RecipeOriginsInterface } from './interface';
+import { ALL_FRIENDS, type FriendRecipe, type RecipeOriginsInterface } from './interface';
 
 export class RecipeOrigins implements RecipeOriginsInterface {
   readonly #recipes: Recipe[];
@@ -40,7 +40,13 @@ export class RecipeOrigins implements RecipeOriginsInterface {
   }
 
   from(friendId: string | null): Recipe[] {
-    const shared = friendId === null ? [] : this.sharedBy(friendId);
+    const shared = friendId === null ? [] : this.#sharedWithin(friendId);
     return shared.length > 0 ? shared : this.#recipes;
+  }
+
+  #sharedWithin(friendId: string): Recipe[] {
+    return friendId === ALL_FRIENDS
+      ? this.#recipes.filter(({ id }) => this.friendOf(id) !== null)
+      : this.sharedBy(friendId);
   }
 }
