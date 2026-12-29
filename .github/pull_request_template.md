@@ -1,3 +1,5 @@
+Closes #<!-- numéro du ticket -->
+
 ## Quoi
 
 <!-- Ce que change cette PR, en quelques lignes. -->

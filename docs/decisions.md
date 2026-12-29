@@ -1,6 +1,7 @@
 # Décisions
 
 Règles validées du projet, une ligne chacune : la décision, puis pourquoi.
+Les choix structurants, avec leur contexte, sont dans les [ADR](adr/README.md).
 Une décision prise en conversation va d'abord dans [decisions-a-valider.md](decisions-a-valider.md).
 
 ## Architecture
@@ -143,6 +144,6 @@ Une décision prise en conversation va d'abord dans [decisions-a-valider.md](dec
 - Une branche par ajout, partie de `main-dev`, PR vers `main-dev`. Une PR se relit et s'annule seule.
 - `main` n'avance que par le workflow Release, qui déploie. Ce qui est sur `main` est en ligne.
 - Règles de branches versionnées dans `.github/rulesets/`. On peut les relire et les remettre.
-- Compte GitHub `mc6ril` uniquement. Projet personnel.
+- Chacun contribue depuis son compte GitHub personnel ; pour Cyril, `mc6ril` uniquement. Projet personnel.
 - Code, commits, PR et docs en français.
 - README = le projet ; le reste dans `docs/` ; règles IA dans `CLAUDE.md`.
