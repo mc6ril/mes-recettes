@@ -5,6 +5,9 @@ rules_version = '2';
 // - households/{id}/recipes, notebook, selection, week, extras, checks : données partagées par ses membres ;
 // - households/{lecteur}/friends/{auteur} : recettes qu'un foyer ami partage ; l'existence du document fait l'amitié ;
 // - baseRecipes/{id} : base commune, lue par tous, écrite par l'administrateur (admins/{uid}) ;
+// - publicRecipes/{token} : recette partagée par lien, lue sans compte par qui connaît le jeton, jamais listée ;
+// - households/{id}/links/{recipeId} : jeton du lien d'une recette, toujours écrit et effacé avec elle ;
+// - reports/{token} : recette partagée signalée, lue par l'administrateur ;
 // - invitations/{token} : lien d'invitation à usage unique, valable 7 jours au plus ;
 // - friendInvitations/{token} : lien entre deux foyers, qui ne fait jamais entrer personne dans un foyer ;
 //   avec un champ email, demande que seule cette adresse peut trouver, accepter ou refuser ;
@@ -81,6 +84,57 @@ service cloud.firestore {
     function isImpersonal() {
       return !request.resource.data.keys().hasAny(
         ['notes', 'healthNotes', 'suggestions', 'freeNote', 'lastCooked', 'cookedOn', 'history']);
+    }
+
+    function publicRecipePath(token) {
+      return /databases/$(database)/documents/publicRecipes/$(token);
+    }
+
+    function linkPath(householdId, recipeId) {
+      return /databases/$(database)/documents/households/$(householdId)/links/$(recipeId);
+    }
+
+    match /publicRecipes/{token} {
+      function validContent() {
+        let data = request.resource.data;
+        return data.keys().hasOnly(['householdId', 'recipeId', 'content', 'sharedAt'])
+          && data.recipeId is string
+          && data.content is string
+          && data.content.size() <= 100000
+          && data.sharedAt == request.time;
+      }
+
+      allow get: if true;
+      allow create: if token.size() >= 32
+        && validContent()
+        && memberOf(request.resource.data.householdId)
+        && getAfter(linkPath(request.resource.data.householdId, request.resource.data.recipeId)).data.token == token;
+      allow update: if validContent()
+        && changedOnly(['content', 'sharedAt'])
+        && memberOf(resource.data.householdId);
+      allow delete: if (memberOf(resource.data.householdId) || isAdmin())
+        && !existsAfter(linkPath(resource.data.householdId, resource.data.recipeId));
+    }
+
+    match /households/{householdId}/links/{recipeId} {
+      function publishedTogether() {
+        let shared = getAfter(publicRecipePath(request.resource.data.token)).data;
+        return shared.householdId == householdId && shared.recipeId == recipeId;
+      }
+
+      allow read: if memberOf(householdId);
+      allow create: if memberOf(householdId)
+        && request.resource.data.keys().hasOnly(['token'])
+        && publishedTogether();
+      allow delete: if (memberOf(householdId) || isAdmin())
+        && !existsAfter(publicRecipePath(resource.data.token));
+    }
+
+    match /reports/{token} {
+      allow read, delete: if isAdmin();
+      allow create: if request.resource.data.keys().hasOnly(['at'])
+        && request.resource.data.at == request.time
+        && exists(publicRecipePath(token));
     }
 
     match /admins/{userId} {

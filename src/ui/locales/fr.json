@@ -114,9 +114,18 @@
       "duration": "Durée"
     },
     "orders": {
-      "title": { "natural": "De A à Z", "reversed": "De Z à A" },
-      "lastCooked": { "natural": "Récente", "reversed": "Ancienne" },
-      "duration": { "natural": "Courte", "reversed": "Longue" }
+      "title": {
+        "natural": "De A à Z",
+        "reversed": "De Z à A"
+      },
+      "lastCooked": {
+        "natural": "Récente",
+        "reversed": "Ancienne"
+      },
+      "duration": {
+        "natural": "Courte",
+        "reversed": "Longue"
+      }
     }
   },
   "recipe": {
@@ -182,6 +191,24 @@
     "removeText": "« {{title}} » sera supprimée définitivement, pour tout ton foyer.",
     "removeSharedText": "« {{title}} » disparaîtra du carnet de ton foyer. Tu pourras la réafficher depuis Foyer, dans Carnet.",
     "removed": "Recette supprimée"
+  },
+  "publicLink": {
+    "title": "Partager par lien",
+    "text": "Toute personne qui a le lien peut lire cette recette, même sans compte. Le nom de ton foyer, tes notes et tes variantes n’y figurent pas.",
+    "link": "Lien de la recette",
+    "hint": "Tu as modifié la recette ? Renvoie le lien pour partager la nouvelle version.",
+    "create": "Créer le lien",
+    "send": "Envoyer le lien",
+    "stop": "Ne plus partager",
+    "stopped": "Le lien ne fonctionne plus"
+  },
+  "sharedRecipe": {
+    "add": "Ajouter à mon carnet",
+    "added": "Recette ajoutée à ton carnet",
+    "report": "Signaler cette recette",
+    "reported": "Merci, cette recette sera vérifiée",
+    "goneTitle": "Impossible d’ouvrir cette recette",
+    "discover": "Aller à Mes recettes"
   },
   "notes": {
     "title": "Notes",
@@ -309,8 +336,16 @@
     "unplaced": "À placer",
     "allPlaced": "Toutes tes recettes ont leur jour.",
     "today": "Aujourd’hui",
-    "meals": { "dejeuner": "Midi", "gouter": "Goûter", "diner": "Soir" },
-    "slots": { "dejeuner": "{{day}} midi", "gouter": "{{day}} au goûter", "diner": "{{day}} soir" },
+    "meals": {
+      "dejeuner": "Midi",
+      "gouter": "Goûter",
+      "diner": "Soir"
+    },
+    "slots": {
+      "dejeuner": "{{day}} midi",
+      "gouter": "{{day}} au goûter",
+      "diner": "{{day}} soir"
+    },
     "placed": {
       "dejeuner": "« {{title}} » est prévue {{day}} midi",
       "gouter": "« {{title}} » est prévue {{day}} au goûter",
@@ -372,7 +407,7 @@
     "partial": "estimation partielle",
     "energyPerRecipe": "≈ {{kcal}} kcal pour toute la recette",
     "energyPerServing": "≈ {{kcal}} kcal par {{unit}}",
-    "per100": "{{kcal}}\u00a0kcal · protéines\u00a0{{protein}}\u00a0g · glucides\u00a0{{carbs}}\u00a0g · lipides\u00a0{{fat}}\u00a0g",
+    "per100": "{{kcal}} kcal · protéines {{protein}} g · glucides {{carbs}} g · lipides {{fat}} g",
     "grams": "{{grams}} g",
     "share": "{{share}} %",
     "incomplete": "Il manque des informations pour calculer les apports de cette recette.",
@@ -397,7 +432,7 @@
     "draftUnavailable": "Les repères s’affichent seulement pour les plats.",
     "source": "Repères inspirés des <who>conseils de l’OMS</who> pour une journée, que nous avons adaptés à un plat. L’équilibre se joue sur toute la journée.",
     "causes": "Surtout : {{causes}}",
-    "cause": "{{name}} ({{share}}\u00a0%)",
+    "cause": "{{name}} ({{share}} %)",
     "levels": {
       "good": "bien",
       "low": "un peu juste",
@@ -410,16 +445,16 @@
       "saturated": "Graisses saturées"
     },
     "values": {
-      "produce": "{{value}}\u00a0g",
-      "fiber": "{{value}}\u00a0g",
-      "protein": "{{value}}\u00a0%",
-      "saturated": "{{value}}\u00a0%"
+      "produce": "{{value}} g",
+      "fiber": "{{value}} g",
+      "protein": "{{value}} %",
+      "saturated": "{{value}} %"
     },
     "details": {
-      "produce": "{{value}}\u00a0g, conseillé : au moins {{target}}\u00a0g",
-      "fiber": "{{value}}\u00a0g, conseillé : au moins {{target}}\u00a0g",
-      "protein": "{{value}}\u00a0% des calories, conseillé : au moins {{target}}\u00a0%",
-      "saturated": "{{value}}\u00a0% des calories, conseillé : au plus {{target}}\u00a0%"
+      "produce": "{{value}} g, conseillé : au moins {{target}} g",
+      "fiber": "{{value}} g, conseillé : au moins {{target}} g",
+      "protein": "{{value}} % des calories, conseillé : au moins {{target}} %",
+      "saturated": "{{value}} % des calories, conseillé : au plus {{target}} %"
     }
   },
   "household": {
@@ -445,7 +480,7 @@
       "joinTitle": "Rejoindre « {{name}} »",
       "joinText": "Vous partagerez les mêmes recettes et la même liste de courses.",
       "join": "Rejoindre le foyer",
-      "friendTitle": "Devenir amis avec «\u00a0{{name}}\u00a0»",
+      "friendTitle": "Devenir amis avec « {{name}} »",
       "befriend": "Devenir amis",
       "notNow": "Pas maintenant",
       "befriended": "Vos deux foyers sont amis"
@@ -628,6 +663,18 @@
     "candidatesNoMatch": "Aucune recette trouvée.",
     "addOne": "Ajouter {{title}}"
   },
+  "reportedRecipes": {
+    "title": "Recettes signalées",
+    "text": "Ces recettes partagées par lien ont été signalées.",
+    "keep": "Garder",
+    "keepOne": "Garder {{title}}",
+    "kept": "Signalement classé",
+    "withdraw": "Retirer la recette",
+    "withdrawOne": "Retirer {{title}}",
+    "withdrawTitle": "Retirer cette recette partagée ?",
+    "withdrawText": "Le lien vers « {{title}} » ne fonctionnera plus. La recette reste dans le carnet de son foyer.",
+    "withdrawn": "Recette partagée retirée"
+  },
   "dates": {
     "allYear": "Toute l’année",
     "period": "{{from}} à {{to}}",
@@ -684,6 +731,8 @@
     "sync-permission-denied": "Cette action n’est pas autorisée. Recharge la page et recommence.",
     "sync-quota-exceeded": "L’app a atteint sa limite d’utilisation pour aujourd’hui. Réessaie demain.",
     "sync-pending-writes": "Certaines modifications ne sont pas encore enregistrées. Connecte-toi d’abord à Internet.",
-    "sync-failed": "L’enregistrement a échoué. Recommence."
+    "sync-failed": "L’enregistrement a échoué. Recommence.",
+    "recipe-not-shareable": "Cette recette ne peut pas être partagée par lien.",
+    "shared-recipe-not-found": "Ce lien ne fonctionne plus : la recette n’est plus partagée."
   }
 }

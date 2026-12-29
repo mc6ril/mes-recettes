@@ -5,9 +5,11 @@ import { t } from '@/ui/locales/t';
 export const useShareLink = () => {
   const { links } = useContainer();
   const show = useToast();
-  return async (title: string, url: string) => {
-    if ((await links.share({ title, url })) === 'copied') {
+  return async (title: string, url: string): Promise<boolean> => {
+    const outcome = await links.share({ title, url });
+    if (outcome === 'copied') {
       show(t('common.linkCopied'));
     }
+    return outcome !== 'cancelled';
   };
 };

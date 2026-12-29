@@ -38,6 +38,8 @@ export const APP_ERROR_CODES = [
   'recipe-number-invalid',
   'recipe-not-found',
   'recipe-already-shared',
+  'recipe-not-shareable',
+  'shared-recipe-not-found',
   'extra-name-empty',
   'import-not-json',
   'import-not-recognized',

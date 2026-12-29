@@ -3,7 +3,14 @@ import { AccountDeparture } from '@/core/compte/AccountDeparture';
 import { AccountUseCases } from '@/core/compte/AccountUseCases';
 import type { Household } from '@/core/foyer/model';
 import { fail, ok, type Result } from '@/core/shared/errors';
-import { FakeAuthGateway, fakeFriends, fakeHouseholds, household, user } from '../../support/fakes';
+import {
+  FakeAuthGateway,
+  fakeFriends,
+  fakeHouseholds,
+  fakePublicRecipes,
+  household,
+  user,
+} from '../../support/fakes';
 
 const shared = household({ memberIds: ['jean', 'anne'], memberNames: { jean: 'Jean', anne: 'Anne' } });
 const joined = household({ ...shared, id: 'autre', ownerId: 'anne', memberIds: ['anne', 'jean'] });
@@ -33,6 +40,7 @@ const setup = ({
     auth,
     households: households.gateway,
     friends: fakeFriends(log).gateway,
+    links: fakePublicRecipes(log).gateway,
     store: { open: (...args) => log.push(['ouvre', ...args]), close: () => log.push(['ferme']) },
     currentUser: () => current,
     flush: async () => flushed,
@@ -93,6 +101,7 @@ describe('supprimer son compte', () => {
       ['confirmIdentity', 'secret-123'],
       ['ferme'],
       ['endAll', 'foyer'],
+      ['withdrawAll', 'foyer'],
       ['erase', 'foyer'],
       ['forget', 'jean.d@exemple.fr'],
       ['deleteAccount'],

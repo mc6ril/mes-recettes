@@ -7,6 +7,7 @@ import {
   fakeBase,
   fakeFriends,
   fakeHouseholds,
+  fakePublicRecipes,
   fakeRecipes,
   fakeShopping,
   fakeWeek,
@@ -31,6 +32,7 @@ const setup = (own: Recipe[] = [cake]) => {
     week: fakeWeek().repository,
     base: fakeBase().repository,
     friends: friends.gateway,
+    links: fakePublicRecipes().gateway,
   });
   const useCases = new FriendUseCases({
     store,

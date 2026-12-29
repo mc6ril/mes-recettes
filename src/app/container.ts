@@ -11,6 +11,7 @@ import { watchBrowserNetwork } from '@/adapters/firestore/browserNetwork';
 import { FirestoreBase } from '@/adapters/firestore/FirestoreBase';
 import { FirestoreFriends } from '@/adapters/firestore/FirestoreFriends';
 import { FirestoreHouseholds } from '@/adapters/firestore/FirestoreHouseholds';
+import { FirestorePublicRecipes } from '@/adapters/firestore/FirestorePublicRecipes';
 import { FirestoreRecipes } from '@/adapters/firestore/FirestoreRecipes';
 import { FirestoreShopping } from '@/adapters/firestore/FirestoreShopping';
 import { FirestoreWeek } from '@/adapters/firestore/FirestoreWeek';
@@ -23,6 +24,7 @@ import { browserPendingInvitation } from '@/adapters/storage/pendingInvitation';
 import { FriendUseCases } from '@/core/amis/FriendUseCases';
 import { AccountUseCases } from '@/core/compte/AccountUseCases';
 import { AppInstall } from '@/core/install/AppInstall';
+import { PublicSharing } from '@/core/partage/PublicSharing';
 import { WeekUseCases } from '@/core/semaine/WeekUseCases';
 import { AuthSession } from '@/core/store/AuthSession';
 import { KitchenStore } from '@/core/store/KitchenStore';
@@ -53,6 +55,8 @@ export const createContainer = () => {
 
   const friendGateway = new FirestoreFriends(database.open, sync);
 
+  const publicRecipes = new FirestorePublicRecipes(database.open, sync);
+
   const session = new AuthSession(app ? createFirebaseAuthGateway(app, emulated) : null);
   const kitchen = new KitchenStore({
     households,
@@ -61,11 +65,21 @@ export const createContainer = () => {
     week: weekRepository,
     base,
     friends: friendGateway,
+    links: publicRecipes,
   });
   const currentUser = () => session.getSnapshot().user;
   const friends = new FriendUseCases({
     store: kitchen,
     friends: friendGateway,
+    newToken: randomToken,
+    now,
+    currentUser,
+  });
+
+  const publicSharing = new PublicSharing({
+    store: kitchen,
+    links: publicRecipes,
+    recipes: recipeRepository,
     newToken: randomToken,
     now,
     currentUser,
@@ -101,6 +115,7 @@ export const createContainer = () => {
       auth: session,
       households,
       friends: friendGateway,
+      links: publicRecipes,
       store: kitchen,
       currentUser,
       flush,
@@ -114,10 +129,12 @@ export const createContainer = () => {
       currentUser,
       now,
       sharing: friends,
+      links: publicSharing,
       week,
     }),
     base: createBaseUseCases({ store: kitchen, base, sharing: friends }),
     friends,
+    publicSharing,
     shopping: createShoppingUseCases({
       store: kitchen,
       shopping: shoppingRepository,
@@ -135,6 +152,7 @@ export const createContainer = () => {
     }),
     pendingInvitation: browserPendingInvitation(window.localStorage, 'mes-recettes:invitation'),
     pendingFriendInvitation: browserPendingInvitation(window.localStorage, 'mes-recettes:invitation-ami'),
+    pendingSharedRecipe: browserPendingInvitation(window.localStorage, 'mes-recettes:recette-partagee'),
     preferences: browserDevicePreferences(window.localStorage),
     cookingDevice: browserCookingDevice,
     files: browserTextFileReader,

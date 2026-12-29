@@ -91,6 +91,7 @@ export class AccountUseCases implements AccountUseCasesInterface {
       return this.#ports.households.removeMember(household, userId);
     }
     const ended = await this.#ports.friends.endAll(household.id);
-    return ended.ok ? this.#ports.households.erase(household.id) : ended;
+    const withdrawn = ended.ok ? await this.#ports.links.withdrawAll(household.id) : ended;
+    return withdrawn.ok ? this.#ports.households.erase(household.id) : withdrawn;
   }
 }

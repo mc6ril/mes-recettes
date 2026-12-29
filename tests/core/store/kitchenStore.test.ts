@@ -3,6 +3,7 @@ import {
   fakeBase,
   fakeFriends,
   fakeHouseholds,
+  fakePublicRecipes,
   fakeRecipes,
   fakeShopping,
   fakeWeek,
@@ -26,6 +27,7 @@ const setup = (admin = false) => {
     week: week.repository,
     base: fakeBase(admin).repository,
     friends: friends.gateway,
+    links: fakePublicRecipes().gateway,
   });
   return { households, recipes, shopping, week, friends, store };
 };

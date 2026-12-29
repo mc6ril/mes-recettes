@@ -15,6 +15,7 @@ export const paths = {
   editBase: (id: string) => `/foyer/base/${id}/modifier`,
   join: (token: string) => `/rejoindre/${token}`,
   befriend: (token: string) => `/amis/${token}`,
+  shared: (token: string) => `/partage/${token}`,
   signIn: '/connexion',
   signUp: '/inscription',
   forgotPassword: '/mot-de-passe',
