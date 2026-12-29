@@ -20,7 +20,7 @@
     "lint": "biome check ."
   },
   "dependencies": {
-    "@fontsource-variable/bricolage-grotesque": "5.3.2",
+    "@fontsource-variable/bricolage-grotesque": "6.0.0",
     "@fontsource-variable/instrument-sans": "6.0.0",
     "firebase": "13.5.1",
     "lucide-react": "1.96.0",
