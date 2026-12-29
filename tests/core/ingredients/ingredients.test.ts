@@ -30,6 +30,16 @@ describe('findIngredient', () => {
     ['dos de cabillaud', 'filet-de-cabillaud'],
     ['gigot d’agneau', 'gigot-d-agneau'],
     ['vin rouge', 'vin-rouge'],
+    ['farine de blé', 'farine'],
+    ['farine complète', 'farine-complete'],
+    ['farine intégrale', 'farine-integrale'],
+    ['farine intégrale complète', 'farine-integrale'],
+    ['farine semi-intégrale', 'farine-semi-complete'],
+    ['farine bise', 'farine-t80'],
+    ['farine de blé noir', 'farine-de-sarrasin'],
+    ['farine de kamut', 'farine-de-khorasan'],
+    ['farine d’épeautre', 'farine-d-epeautre-integrale'],
+    ['farine d’engrain', 'farine-de-petit-epeautre'],
   ])('reconnaît « %s »', (name, id) => {
     expect(findIngredient(name)?.id).toBe(id);
   });

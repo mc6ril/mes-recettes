@@ -575,20 +575,126 @@
   },
   { "id": "faisselle", "name": "faisselle", "aisle": "Crèmerie et fromages" },
   { "id": "farfalle", "name": "farfalle", "aisle": "Épicerie salée" },
-  { "id": "farine", "name": "farine", "aisle": "Épicerie salée", "aliases": ["farine t55"] },
+  {
+    "id": "farine",
+    "name": "farine",
+    "aisle": "Épicerie salée",
+    "aliases": ["farine t55", "farine de blé", "farine de froment", "farine blanche"]
+  },
+  {
+    "id": "farine-a-gateaux",
+    "name": "farine à gâteaux",
+    "aisle": "Épicerie salée",
+    "aliases": ["farine avec levure incorporée", "farine à la levure incorporée", "farine auto-levante"]
+  },
   { "id": "farine-complete", "name": "farine complète", "aisle": "Épicerie salée" },
+  { "id": "farine-d-amarante", "name": "farine d'amarante", "aisle": "Épicerie salée" },
+  { "id": "farine-d-avoine", "name": "farine d'avoine", "aisle": "Épicerie salée" },
   {
     "id": "farine-d-epeautre-integrale",
     "name": "farine d'épeautre intégrale",
     "aisle": "Épicerie salée",
-    "aliases": ["farine d'épeautre", "farine d'épeautre complète"]
+    "aliases": ["farine d'épeautre", "farine d'épeautre complète", "farine de grand épeautre"]
+  },
+  { "id": "farine-d-orge", "name": "farine d'orge", "aisle": "Épicerie salée" },
+  {
+    "id": "farine-de-caroube",
+    "name": "farine de caroube",
+    "aisle": "Épicerie salée",
+    "aliases": ["poudre de caroube"]
   },
   { "id": "farine-de-chataigne", "name": "farine de châtaigne", "aisle": "Épicerie salée" },
+  {
+    "id": "farine-de-coco",
+    "name": "farine de coco",
+    "aisle": "Épicerie salée",
+    "aliases": ["farine de noix de coco"]
+  },
+  { "id": "farine-de-fonio", "name": "farine de fonio", "aisle": "Épicerie salée" },
+  {
+    "id": "farine-de-force",
+    "name": "farine de force",
+    "aisle": "Épicerie salée",
+    "aliases": ["farine de gruau", "farine manitoba", "farine de manitoba"]
+  },
+  {
+    "id": "farine-de-khorasan",
+    "name": "farine de khorasan",
+    "aisle": "Épicerie salée",
+    "aliases": ["farine de kamut", "farine de blé khorasan"]
+  },
+  {
+    "id": "farine-de-lentilles",
+    "name": "farine de lentilles",
+    "aisle": "Épicerie salée",
+    "aliases": ["farine de lentilles vertes"]
+  },
+  { "id": "farine-de-lentilles-corail", "name": "farine de lentilles corail", "aisle": "Épicerie salée" },
+  { "id": "farine-de-lupin", "name": "farine de lupin", "aisle": "Épicerie salée" },
   { "id": "farine-de-mais", "name": "farine de maïs", "aisle": "Épicerie salée" },
+  { "id": "farine-de-manioc", "name": "farine de manioc", "aisle": "Épicerie salée" },
+  { "id": "farine-de-millet", "name": "farine de millet", "aisle": "Épicerie salée" },
+  {
+    "id": "farine-de-petit-epeautre",
+    "name": "farine de petit épeautre",
+    "aisle": "Épicerie salée",
+    "aliases": ["farine d'engrain", "farine de petit épeautre intégrale", "farine de petit épeautre complète"]
+  },
   { "id": "farine-de-pois-chiche", "name": "farine de pois chiche", "aisle": "Épicerie salée" },
+  { "id": "farine-de-quinoa", "name": "farine de quinoa", "aisle": "Épicerie salée" },
   { "id": "farine-de-riz", "name": "farine de riz", "aisle": "Épicerie salée" },
-  { "id": "farine-de-sarrasin", "name": "farine de sarrasin", "aisle": "Épicerie salée" },
-  { "id": "farine-de-seigle", "name": "farine de seigle", "aisle": "Épicerie salée" },
+  {
+    "id": "farine-de-sarrasin",
+    "name": "farine de sarrasin",
+    "aisle": "Épicerie salée",
+    "aliases": ["farine de blé noir"]
+  },
+  {
+    "id": "farine-de-seigle",
+    "name": "farine de seigle",
+    "aisle": "Épicerie salée",
+    "aliases": ["farine de seigle T130"]
+  },
+  {
+    "id": "farine-de-seigle-integrale",
+    "name": "farine de seigle intégrale",
+    "aisle": "Épicerie salée",
+    "aliases": ["farine de seigle T170", "farine de seigle complète"]
+  },
+  {
+    "id": "farine-de-seigle-t85",
+    "name": "farine de seigle T85",
+    "aisle": "Épicerie salée",
+    "aliases": ["farine de seigle claire"]
+  },
+  {
+    "id": "farine-de-soja",
+    "name": "farine de soja",
+    "aisle": "Épicerie salée",
+    "aliases": ["farine de soja complète"]
+  },
+  { "id": "farine-de-sorgho", "name": "farine de sorgho", "aisle": "Épicerie salée" },
+  { "id": "farine-de-teff", "name": "farine de teff", "aisle": "Épicerie salée" },
+  {
+    "id": "farine-integrale",
+    "name": "farine intégrale",
+    "aisle": "Épicerie salée",
+    "aliases": ["farine intégrale complète", "farine complète intégrale", "farine T150"]
+  },
+  {
+    "id": "farine-semi-complete",
+    "name": "farine semi-complète",
+    "aisle": "Épicerie salée",
+    "aliases": ["farine semi-intégrale", "farine T110"]
+  },
+  {
+    "id": "farine-t45",
+    "name": "farine T45",
+    "aisle": "Épicerie salée",
+    "aliases": ["farine à pâtisserie", "farine pâtissière", "farine fluide"]
+  },
+  { "id": "farine-t65", "name": "farine T65", "aisle": "Épicerie salée", "aliases": ["farine de tradition"] },
+  { "id": "farine-t80", "name": "farine T80", "aisle": "Épicerie salée", "aliases": ["farine bise"] },
   {
     "id": "faux-filet",
     "name": "faux-filet",
