@@ -177,6 +177,8 @@ test('inviter quelqu’un et cocher à deux en temps réel', async ({ page, brow
 
 test('écrire une recette puis la cuisiner', async ({ page }) => {
   await openKitchen(page);
+  await expect(page.getByRole('button', { name: 'Riche en protéines' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Batch cooking' })).toBeHidden();
   await page.getByRole('button', { name: 'Nouvelle recette' }).click();
   await page.getByLabel('Titre').fill('Riz au lait');
   await page.getByLabel('Catégorie').fill('Desserts');
@@ -186,6 +188,7 @@ test('écrire une recette puis la cuisiner', async ({ page }) => {
   await page
     .getByLabel('Étapes', { exact: true })
     .fill('Portez le lait à ébullition.\n\nLaissez cuire 25 min.');
+  await page.getByText(/^Batch cooking/).click();
   await page.getByRole('button', { name: 'Enregistrer la recette' }).click();
 
   await expect(page.getByRole('heading', { name: 'Riz au lait' })).toBeVisible();
@@ -196,6 +199,11 @@ test('écrire une recette puis la cuisiner', async ({ page }) => {
   await expect(page.getByText(/2[45]:\d\d/)).toBeVisible();
   await page.getByRole('button', { name: 'C’est prêt' }).click();
   await expect(page.getByText(/Faite pour la dernière fois le/)).toBeVisible();
+
+  await page.getByRole('link', { name: 'Recettes', exact: true }).first().click();
+  await page.getByRole('button', { name: 'Batch cooking' }).click();
+  await expect(page.getByText('1 recette sur 4')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Riz au lait' })).toBeVisible();
 });
 
 test('remplacer un ingrédient par deux autres, jusque dans les courses', async ({ page }) => {

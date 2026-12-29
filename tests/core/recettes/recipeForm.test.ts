@@ -46,6 +46,14 @@ describe('fromForm', () => {
     expect(read(' ')).toMatchObject({ value: { adaptedSteps: [] } });
   });
 
+  it('garde le choix batch cooking à l’aller et au retour', () => {
+    const existing = recipe({ batchCooking: true });
+    expect(toForm(existing).batchCooking).toBe(true);
+    expect(fromForm({ ...filled, batchCooking: true }, { existing: null, suffix: 'x1' })).toMatchObject({
+      value: { batchCooking: true },
+    });
+  });
+
   it('refuse un temps qui n’est pas un nombre', () => {
     expect(
       fromForm({ ...filled, totalMinutes: 'une heure' }, { existing: null, suffix: 'x1' }),

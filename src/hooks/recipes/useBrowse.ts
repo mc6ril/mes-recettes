@@ -1,6 +1,7 @@
 import { useContext, useDeferredValue, useLayoutEffect, useMemo } from 'react';
 import { categoriesOf, filterRecipes, sortRecipes } from '@/core/recettes/filters';
 import { useKitchen } from '@/hooks/app/useKitchen';
+import { HIGH_PROTEIN } from '@/hooks/nutrition/useNutrition';
 import { useRecipeOrigins } from '@/hooks/recipe/useRecipeOrigins';
 import { type Browse, BrowseContext, type ListAnchor } from '@/ui/providers/BrowseProvider';
 
@@ -20,7 +21,7 @@ export const useVisibleRecipes = () => {
   const deferred = useDeferredValue(filters);
   const month = new Date().getMonth() + 1;
   const visible = useMemo(
-    () => sortRecipes(filterRecipes(origins.from(deferred.friendId), deferred, month), sort),
+    () => sortRecipes(filterRecipes(origins.from(deferred.friendId), deferred, month, HIGH_PROTEIN), sort),
     [origins, deferred, month, sort],
   );
   const categories = useMemo(() => categoriesOf(recipes), [recipes]);
@@ -28,7 +29,8 @@ export const useVisibleRecipes = () => {
     () => friends.filter(({ id }) => origins.sharedBy(id).length > 0),
     [friends, origins],
   );
-  return { visible, categories, sharers, total: recipes.length };
+  const hasBatchCooking = useMemo(() => recipes.some(({ batchCooking }) => batchCooking), [recipes]);
+  return { visible, categories, sharers, hasBatchCooking, total: recipes.length };
 };
 
 const HOLD_MS = 1000;

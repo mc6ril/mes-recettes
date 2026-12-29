@@ -39,9 +39,17 @@ describe('RecipeChanges', () => {
   });
 
   it('nomme les autres champs modifiés, sans les notes ni les réalisations', () => {
-    const after = { ...before, title: 'Autre', steps: ['Cuisez.'], freeNote: 'x', cookedOn: ['2026-12-23'] };
+    const after = {
+      ...before,
+      title: 'Autre',
+      batchCooking: true,
+      steps: ['Cuisez.'],
+      freeNote: 'x',
+      cookedOn: ['2026-12-23'],
+    };
     expect(new RecipeChanges(before, after).all).toEqual([
       { kind: 'field', field: 'title' },
+      { kind: 'field', field: 'batchCooking' },
       { kind: 'field', field: 'steps' },
     ]);
   });

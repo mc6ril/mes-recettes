@@ -57,6 +57,9 @@ export interface ReceivedRecipesInterface {
   readonly recipes: Recipe[];
 }
 
+/** Tous les foyers amis à la fois, là où l'identifiant d'un seul est attendu. */
+export const ALL_FRIENDS = 'tous-les-amis';
+
 export interface RecipeOriginsInterface {
   readonly household: Recipe[];
   original(recipeId: string): Recipe | null;

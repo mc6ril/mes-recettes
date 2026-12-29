@@ -21,11 +21,19 @@ export class RecipeUpgrade implements RecipeUpgradeInterface {
   }
 
   get recipe(): Recipe {
-    const { ingredients, history = [], keepPrivate = false, copiedFrom = null, ...stored } = this.#stored;
+    const {
+      ingredients,
+      history = [],
+      batchCooking = false,
+      keepPrivate = false,
+      copiedFrom = null,
+      ...stored
+    } = this.#stored;
     return {
       ...EMPTY_NOTEBOOK,
       ...stored,
       history,
+      batchCooking,
       keepPrivate,
       copiedFrom,
       ingredients: ingredients.map((line) => this.#line(line)),

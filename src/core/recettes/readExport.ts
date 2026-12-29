@@ -64,6 +64,7 @@ const isRecipeShape = shape({
   lastCooked: orNull(text),
   cookedOn: listOf(text),
   history: optional(listOf(shape(EDIT))),
+  batchCooking: optional(flag),
   keepPrivate: optional(flag),
   copiedFrom: optional(orNull(text)),
 } satisfies Record<keyof Recipe, Check>);

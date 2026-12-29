@@ -1,5 +1,5 @@
 import { ArrowDownUp, Dices } from 'lucide-react';
-import type { Friend } from '@/core/amis/interface';
+import { ALL_FRIENDS, type Friend } from '@/core/amis/interface';
 import { isFiltering, NO_FILTERS, SORT_CRITERIA } from '@/core/recettes/filters';
 import type { Recipe } from '@/core/recettes/model';
 import { useOpenRecipe } from '@/hooks/recipe/useOpenRecipe';
@@ -16,15 +16,21 @@ const QUICK_MINUTES = 30;
 type RecipeFiltersProps = {
   categories: { name: string; count: number }[];
   sharers: Friend[];
+  hasBatchCooking: boolean;
   visible: Recipe[];
 };
 
-const RecipeFilters = ({ categories, sharers, visible }: RecipeFiltersProps) => {
+const RecipeFilters = ({ categories, sharers, hasBatchCooking, visible }: RecipeFiltersProps) => {
   const { filters, setFilters, sort, setSort } = useBrowse();
   const openRecipe = useOpenRecipe();
 
   const direction = sort.reversed ? 'reversed' : 'natural';
   const order = t(`filters.orders.${sort.criterion}.${direction}`);
+
+  const households = [
+    ...(sharers.length > 1 ? [{ id: ALL_FRIENDS, label: t('filters.allFriends') }] : []),
+    ...sharers.map(({ id, name }) => ({ id, label: t('filters.fromFriend', { name }) })),
+  ];
 
   const chooseCategory = (category: string | null) => setFilters({ ...filters, category });
   const chooseFriend = (friendId: string | null) => setFilters({ ...filters, friendId });
@@ -74,7 +80,7 @@ const RecipeFilters = ({ categories, sharers, visible }: RecipeFiltersProps) => 
             onChange={(id) => chooseFriend(id || null)}
             options={[
               { value: '', label: t('filters.allHouseholds') },
-              ...sharers.map(({ id, name }) => ({ value: id, label: t('filters.fromFriend', { name }) })),
+              ...households.map(({ id, label }) => ({ value: id, label })),
             ]}
           />
         )}
@@ -97,13 +103,13 @@ const RecipeFilters = ({ categories, sharers, visible }: RecipeFiltersProps) => 
             {t('filters.friends')}
           </Text>
           <div className="flex flex-wrap gap-2">
-            {sharers.map(({ id, name }) => (
+            {households.map(({ id, label }) => (
               <Chip
                 key={id}
                 active={filters.friendId === id}
                 onClick={() => chooseFriend(filters.friendId === id ? null : id)}
               >
-                {t('filters.fromFriend', { name })}
+                {label}
               </Chip>
             ))}
           </div>
@@ -124,6 +130,20 @@ const RecipeFilters = ({ categories, sharers, visible }: RecipeFiltersProps) => 
         >
           {t('filters.quick', { minutes: QUICK_MINUTES })}
         </Chip>
+        <Chip
+          active={filters.highProtein}
+          onClick={() => setFilters({ ...filters, highProtein: !filters.highProtein })}
+        >
+          {t('filters.highProtein')}
+        </Chip>
+        {hasBatchCooking && (
+          <Chip
+            active={filters.batchCooking}
+            onClick={() => setFilters({ ...filters, batchCooking: !filters.batchCooking })}
+          >
+            {t('filters.batchCooking')}
+          </Chip>
+        )}
         <div className="flex min-w-0 gap-2 sm:ml-auto">
           <Select
             label={t('filters.sort')}

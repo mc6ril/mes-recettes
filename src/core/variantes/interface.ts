@@ -23,10 +23,14 @@ export type StoredLine = Omit<IngredientLine, 'variant'> & {
   adaptation?: LegacyAdaptation | null;
 };
 
-export type StoredRecipe = Omit<RecipeContent, 'ingredients' | 'history' | 'keepPrivate' | 'copiedFrom'> &
+export type StoredRecipe = Omit<
+  RecipeContent,
+  'ingredients' | 'history' | 'batchCooking' | 'keepPrivate' | 'copiedFrom'
+> &
   Partial<Notebook> & {
     ingredients: StoredLine[];
     history?: RecipeEdit[];
+    batchCooking?: boolean;
     keepPrivate?: boolean;
     copiedFrom?: string | null;
   };

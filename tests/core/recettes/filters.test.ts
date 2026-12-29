@@ -1,4 +1,11 @@
-import { categoriesOf, filterRecipes, isFiltering, NO_FILTERS, sortRecipes } from '@/core/recettes/filters';
+import {
+  categoriesOf,
+  filterRecipes,
+  isFiltering,
+  NO_FILTERS,
+  type RecipeFilters,
+  sortRecipes,
+} from '@/core/recettes/filters';
 import { isInSeason, seasonPeriods } from '@/core/recettes/season';
 import { line, recipe } from '../../support/fixtures';
 
@@ -28,27 +35,42 @@ const cookies = recipe({
   lastCooked: '2023-08',
 });
 const all = [veloute, gaspacho, cookies];
+const nothingRich = { matches: () => false };
+const visibleIn = (month: number, filters: RecipeFilters) => filterRecipes(all, filters, month, nothingRich);
 const ids = (list: { id: string }[]) => list.map(({ id }) => id);
 
 describe('filterRecipes', () => {
   it('cherche sans accent dans le titre et les ingrédients', () => {
-    expect(ids(filterRecipes(all, { ...NO_FILTERS, text: 'veloute' }, 12))).toEqual(['veloute']);
-    expect(ids(filterRecipes(all, { ...NO_FILTERS, text: 'TOMATE' }, 12))).toEqual(['gaspacho']);
+    expect(ids(visibleIn(12, { ...NO_FILTERS, text: 'veloute' }))).toEqual(['veloute']);
+    expect(ids(visibleIn(12, { ...NO_FILTERS, text: 'TOMATE' }))).toEqual(['gaspacho']);
   });
 
   it('demande tous les mots, dans n’importe quel ordre', () => {
-    expect(ids(filterRecipes(all, { ...NO_FILTERS, text: 'sesame cookies' }, 12))).toEqual(['cookies']);
+    expect(ids(visibleIn(12, { ...NO_FILTERS, text: 'sesame cookies' }))).toEqual(['cookies']);
   });
 
   it('garde la saison du mois en cours', () => {
-    expect(ids(filterRecipes(all, { ...NO_FILTERS, inSeason: true }, 12))).toEqual(['veloute', 'cookies']);
+    expect(ids(visibleIn(12, { ...NO_FILTERS, inSeason: true }))).toEqual(['veloute', 'cookies']);
   });
 
   it('cumule catégorie, temps et repas', () => {
-    expect(ids(filterRecipes(all, { ...NO_FILTERS, category: 'Soupes', maxMinutes: 30 }, 12))).toEqual([
-      'gaspacho',
-    ]);
-    expect(ids(filterRecipes(all, { ...NO_FILTERS, meal: 'diner' }, 12))).toEqual(['gaspacho']);
+    expect(ids(visibleIn(12, { ...NO_FILTERS, category: 'Soupes', maxMinutes: 30 }))).toEqual(['gaspacho']);
+    expect(ids(visibleIn(12, { ...NO_FILTERS, meal: 'diner' }))).toEqual(['gaspacho']);
+  });
+});
+
+describe('batch cooking et protéines', () => {
+  const chili = recipe({ id: 'chili', category: 'Viande', batchCooking: true });
+
+  it('garde les recettes à préparer d’avance, quelle que soit leur catégorie', () => {
+    const filters = { ...NO_FILTERS, batchCooking: true };
+    expect(ids(filterRecipes([...all, chili], filters, 12, nothingRich))).toEqual(['chili']);
+  });
+
+  it('garde les recettes riches en protéines', () => {
+    const richOnly = { matches: ({ id }: { id: string }) => id === 'chili' };
+    const filters = { ...NO_FILTERS, highProtein: true };
+    expect(ids(filterRecipes([...all, chili], filters, 12, richOnly))).toEqual(['chili']);
   });
 });
 
@@ -107,6 +129,8 @@ describe('filtres en cours', () => {
     expect(isFiltering({ ...NO_FILTERS, category: 'Soupes' })).toBe(true);
     expect(isFiltering({ ...NO_FILTERS, inSeason: true })).toBe(true);
     expect(isFiltering({ ...NO_FILTERS, text: 'riz' })).toBe(true);
+    expect(isFiltering({ ...NO_FILTERS, batchCooking: true })).toBe(true);
+    expect(isFiltering({ ...NO_FILTERS, highProtein: true })).toBe(true);
   });
 
   it('aucun une fois le dernier critère retiré', () => {

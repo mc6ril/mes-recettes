@@ -14,7 +14,7 @@ import { t } from '@/ui/locales/t';
 import { paths } from '@/ui/routing/paths';
 
 const RecipesPage = () => {
-  const { visible, categories, sharers, total } = useVisibleRecipes();
+  const { visible, categories, sharers, hasBatchCooking, total } = useVisibleRecipes();
   const { setFilters } = useBrowse();
   const navigate = useNavigate();
   useListScroll();
@@ -47,7 +47,12 @@ const RecipesPage = () => {
           {t('recipes.new')}
         </Button>
       </div>
-      <RecipeFilters categories={categories} sharers={sharers} visible={visible} />
+      <RecipeFilters
+        categories={categories}
+        sharers={sharers}
+        hasBatchCooking={hasBatchCooking}
+        visible={visible}
+      />
       <Text variant="muted" live>
         {foundLabel(visible.length, total)}
       </Text>
