@@ -30,8 +30,7 @@ import type {
   SharedChanges,
   SharingHousehold,
 } from '@/core/friends/interface';
-import type { KitchenLanguage } from '@/core/language/interface';
-import { ReceivedRecipes } from '@/core/recipe-storage/ReceivedRecipes';
+import type { RecipeCodecInterface } from '@/core/recipe-storage/interface';
 import { type AppError, fail, ok, type Result } from '@/core/shared/errors';
 
 const MAX_RECEIVED = 20;
@@ -40,10 +39,10 @@ const ENDED_CODES = ['permission-denied', 'not-found'];
 
 const text = (value: unknown): string => (typeof value === 'string' ? value : '');
 
-const toFriend = (document: StoredDocument, language: KitchenLanguage): Friend => ({
+const toFriend = (document: StoredDocument, codec: RecipeCodecInterface): Friend => ({
   id: document.id,
   name: text(document.get('name')),
-  recipes: new ReceivedRecipes(document.get('recipes'), language).recipes,
+  recipes: codec.readShared(document.get('recipes')),
   awaiting: document.get('awaiting') === true,
   invitation: text(document.get('invitation')),
 });
@@ -98,12 +97,12 @@ const inOrder = async (steps: (() => Promise<Result<void>>)[]): Promise<Result<v
 export class FirestoreFriends implements FriendGatewayInterface {
   readonly #open: () => Firestore;
   readonly #monitor: SyncMonitor;
-  readonly #language: KitchenLanguage;
+  readonly #codec: RecipeCodecInterface;
 
-  constructor(open: () => Firestore, monitor: SyncMonitor, language: KitchenLanguage) {
+  constructor(open: () => Firestore, monitor: SyncMonitor, codec: RecipeCodecInterface) {
     this.#open = open;
     this.#monitor = monitor;
-    this.#language = language;
+    this.#codec = codec;
   }
 
   watch(householdId: string, onChange: (friends: Friend[]) => void, onError: (error: AppError) => void) {
@@ -115,7 +114,7 @@ export class FirestoreFriends implements FriendGatewayInterface {
           if (type === 'removed') {
             friends.delete(document.id);
           } else {
-            friends.set(document.id, toFriend(document, this.#language));
+            friends.set(document.id, toFriend(document, this.#codec));
           }
         }
         onChange([...friends.values()]);

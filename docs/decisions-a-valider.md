@@ -30,3 +30,4 @@ Dernière relecture le 27/12/2026, version 0.14.0.
 - Une unité importée hors de la liste reste proposée sur sa ligne : ouvrir ou modifier une recette ne doit rien perdre.
 - Quantité illisible (« un peu ») : elle rejoint le nom au lieu d'être refusée ou transformée en nombre.
 - Dossiers du core en anglais, un sujet par dossier, sans boucle entre eux, cas d'usage réunis dans `use-cases` : ADR [0012](adr/0012-un-dossier-du-core-par-sujet.md).
+- La conversion d'une recette enregistrée est un seul objet du core, `RecipeCodec`, créé dans le container et fourni aux adapters : lire une ancienne recette autrement ne doit pas toucher à Firestore. Pas de second endroit que `app/container.ts` pour créer et relier les objets.

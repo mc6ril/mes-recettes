@@ -8,10 +8,8 @@ import {
   type WriteBatch,
   writeBatch,
 } from 'firebase/firestore';
-import type { KitchenLanguage } from '@/core/language/interface';
 import type { Recipe } from '@/core/recipe/model';
 import type { StoredRecipe } from '@/core/recipe-storage/interface';
-import { RecipeUpgrade } from '@/core/recipe-storage/RecipeUpgrade';
 import { ok, type Result } from '@/core/shared/errors';
 import { confirmed } from './confirmed';
 
@@ -28,8 +26,8 @@ export const fieldsOf = (document: StoredDocument): DocumentData => {
   return fields;
 };
 
-export const toRecipe = (document: StoredDocument, language: KitchenLanguage): Recipe =>
-  new RecipeUpgrade({ ...fieldsOf(document), id: document.id } as StoredRecipe, language).recipe;
+export const toStoredRecipe = (document: StoredDocument): StoredRecipe =>
+  ({ ...fieldsOf(document), id: document.id }) as StoredRecipe;
 
 export const put = (batch: WriteBatch, shelf: CollectionReference, id: string, fields: DocumentData) =>
   batch.set(doc(shelf, id), { ...fields, updatedAt: serverTimestamp() });

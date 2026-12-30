@@ -1,4 +1,4 @@
-import type { Notebook, RecipeContent } from '../notebook/interface';
+import type { Notebook, RecipeContent, RecipePartsInterface } from '../notebook/interface';
 import type { IngredientLine, Recipe, RecipeEdit, Variant } from '../recipe/model';
 
 export type LegacyAdaptation = { kind: 'replace' | 'remove' | 'add'; text: string };
@@ -30,4 +30,14 @@ export interface RecipeUpgradeInterface {
 
 export interface ReceivedRecipesInterface {
   readonly recipes: Recipe[];
+}
+
+/** Passage d'une recette à sa forme enregistrée, et retour. */
+export interface RecipeCodecInterface {
+  /** Recette de la base ou du foyer, même enregistrée par une ancienne version. */
+  read(stored: StoredRecipe): Recipe;
+  /** Recettes reçues d'un autre foyer, par identifiant ; une recette illisible est ignorée. */
+  readShared(contents: unknown): Recipe[];
+  /** Sépare la recette de ce que le foyer en a noté. */
+  split(recipe: Recipe): RecipePartsInterface;
 }

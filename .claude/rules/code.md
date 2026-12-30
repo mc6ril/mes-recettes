@@ -9,7 +9,7 @@ paths:
 ## Où ranger
 
 - Règle métier : `src/core/<sujet>/`, un sujet par dossier, sans boucle entre dossiers. Enchaînement de plusieurs sujets : `src/core/use-cases/`. Accès extérieur (Firebase, navigateur, stockage) : `src/adapters/`. Lien avec React : `src/hooks/<fonctionnalité>/`. Affichage : `src/ui/`.
-- `core` n'importe ni `adapters`, ni `hooks`, ni `ui`, ni React, ni Firebase. `adapters` n'importe que le `core`.
+- `core` n'importe ni `adapters`, ni `hooks`, ni `ui`, ni React, ni Firebase. `adapters` n'importe du `core` que ses contrats, ses types et `shared/errors` : une conversion est codée dans le `core` et fournie par le container (`RecipeCodec`). `adapterContract.test.ts` le vérifie.
 - `core` ne contient aucun texte à afficher : ni phrase, ni libellé, ni mot par défaut, ni mise en forme, ni ordre alphabétique d'une langue. Il renvoie des codes, des identifiants et des nombres ; `ui/labels/` écrit les mots, `ui/locales/` les contient. Ce qui dépend de la langue lui est fourni par `KitchenLanguage` (`core/language/interface.ts`). `tests/core/architecture/coreContract.test.ts` le vérifie : ne pas y ajouter d'exception pour faire passer un texte.
 - Seul `src/app/container.ts` importe des adapters. Un hook les atteint par `useContainer()`.
 - Contrats et types : `core/<sujet>/interface.ts` ou `model.ts`, chez le sujet qui les définit, pas chez celui qui s'en sert.

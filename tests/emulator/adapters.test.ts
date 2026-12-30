@@ -20,6 +20,7 @@ import type { Household } from '@/core/household/model';
 import type { Recipe } from '@/core/recipe/model';
 import type { RecipeCollection } from '@/core/recipe-book/interface';
 import { RecipeBook } from '@/core/recipe-book/RecipeBook';
+import { RecipeCodec } from '@/core/recipe-storage/RecipeCodec';
 import type { AppError } from '@/core/shared/errors';
 import type { ShoppingData } from '@/core/shopping/model';
 import type { WeekRecipe } from '@/core/week/interface';
@@ -41,6 +42,8 @@ const memoryStorage = () => {
   };
 };
 
+const codec = new RecipeCodec(kitchenLanguage);
+
 /** Un appareil connecté : mêmes adapters que l'application. */
 const device = (uid: string, now = () => new Date()) => {
   const settings = {
@@ -54,9 +57,9 @@ const device = (uid: string, now = () => new Date()) => {
   const open = () => db;
   return {
     monitor,
-    base: new FirestoreBase(open),
+    base: new FirestoreBase(open, codec),
     households: new FirestoreHouseholds(open),
-    recipes: new FirestoreRecipes(open, monitor, new BrowserSyncMarks(memoryStorage()), now, kitchenLanguage),
+    recipes: new FirestoreRecipes(open, monitor, new BrowserSyncMarks(memoryStorage()), now, codec),
     shopping: new FirestoreShopping(open, monitor),
     week: new FirestoreWeek(open, monitor),
   };
