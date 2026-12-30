@@ -15,6 +15,7 @@ import { SyncMonitor } from '@/adapters/firestore/sync/SyncMonitor';
 import type { Friend, FriendInvitation, SentRequest, SharingHousehold } from '@/core/friends/interface';
 import { SharedRecipes } from '@/core/friends/SharedRecipes';
 import type { Recipe } from '@/core/recipe/model';
+import { RecipeCodec } from '@/core/recipe-storage/RecipeCodec';
 import type { AppError } from '@/core/shared/errors';
 import { kitchenLanguage } from '@/ui/locales/kitchenLanguage';
 import { recipe } from '../support/fixtures';
@@ -32,7 +33,7 @@ const device = (uid: string) => {
     .authenticatedContext(uid, { email: `${uid}@exemple.fr`, email_verified: true })
     .firestore(settings) as unknown as Firestore;
   const monitor = new SyncMonitor();
-  const friends = new FirestoreFriends(() => db, monitor, kitchenLanguage);
+  const friends = new FirestoreFriends(() => db, monitor, new RecipeCodec(kitchenLanguage));
   return { db, monitor, friends, households: new FirestoreHouseholds(() => db) };
 };
 

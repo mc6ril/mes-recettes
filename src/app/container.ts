@@ -23,6 +23,7 @@ import { browserDevicePreferences } from '@/adapters/storage/devicePreferences';
 import { browserPendingInvitation } from '@/adapters/storage/pendingInvitation';
 import { googleSignInMode } from '@/core/auth/googleSignInMode';
 import { AppInstall } from '@/core/install/AppInstall';
+import { RecipeCodec } from '@/core/recipe-storage/RecipeCodec';
 import { AuthSession } from '@/core/store/AuthSession';
 import { KitchenStore } from '@/core/store/KitchenStore';
 import { AccountUseCases } from '@/core/use-cases/AccountUseCases';
@@ -49,15 +50,16 @@ export const createContainer = () => {
   const sync = new SyncMonitor();
   watchBrowserNetwork(sync);
 
-  const base = new FirestoreBase(database.open);
+  const codec = new RecipeCodec(language);
+  const base = new FirestoreBase(database.open, codec);
   const households = new FirestoreHouseholds(database.open);
-  const recipeRepository = new FirestoreRecipes(database.open, sync, marks, now, language);
+  const recipeRepository = new FirestoreRecipes(database.open, sync, marks, now, codec);
   const shoppingRepository = new FirestoreShopping(database.open, sync);
   const weekRepository = new FirestoreWeek(database.open, sync);
 
-  const friendGateway = new FirestoreFriends(database.open, sync, language);
+  const friendGateway = new FirestoreFriends(database.open, sync, codec);
 
-  const publicRecipes = new FirestorePublicRecipes(database.open, sync, language);
+  const publicRecipes = new FirestorePublicRecipes(database.open, sync, codec);
 
   const googleMode = googleSignInMode({
     userAgent: navigator.userAgent,

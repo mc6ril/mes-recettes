@@ -19,6 +19,7 @@ import {
 import { FirestoreHouseholds } from '@/adapters/firestore/repositories/FirestoreHouseholds';
 import { FirestorePublicRecipes } from '@/adapters/firestore/repositories/FirestorePublicRecipes';
 import { SyncMonitor } from '@/adapters/firestore/sync/SyncMonitor';
+import { RecipeCodec } from '@/core/recipe-storage/RecipeCodec';
 import type { PublicLink } from '@/core/sharing/interface';
 import { kitchenLanguage } from '@/ui/locales/kitchenLanguage';
 import { recipe } from '../support/fixtures';
@@ -34,7 +35,7 @@ let env: RulesTestEnvironment;
 
 const adapters = (db: Firestore) => ({
   db,
-  recipes: new FirestorePublicRecipes(() => db, new SyncMonitor(), kitchenLanguage),
+  recipes: new FirestorePublicRecipes(() => db, new SyncMonitor(), new RecipeCodec(kitchenLanguage)),
   households: new FirestoreHouseholds(() => db),
 });
 

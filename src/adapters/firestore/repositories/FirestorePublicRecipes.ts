@@ -16,8 +16,7 @@ import { confirmed } from '@/adapters/firestore/documents/confirmed';
 import type { StoredDocument } from '@/adapters/firestore/documents/documents';
 import { toSyncFailure } from '@/adapters/firestore/documents/firestoreErrors';
 import type { SyncMonitor } from '@/adapters/firestore/sync/SyncMonitor';
-import type { KitchenLanguage } from '@/core/language/interface';
-import { ReceivedRecipes } from '@/core/recipe-storage/ReceivedRecipes';
+import type { RecipeCodecInterface } from '@/core/recipe-storage/interface';
 import { type AppError, ok, type Result } from '@/core/shared/errors';
 import type { PublicLink, PublicRecipe, PublicRecipeGatewayInterface } from '@/core/sharing/interface';
 
@@ -26,9 +25,9 @@ const toLink = (document: StoredDocument): PublicLink => ({
   token: String(document.get('token')),
 });
 
-const toPublicRecipe = (document: DocumentSnapshot, language: KitchenLanguage): PublicRecipe[] => {
+const toPublicRecipe = (document: DocumentSnapshot, codec: RecipeCodecInterface): PublicRecipe[] => {
   const recipeId = String(document.get('recipeId'));
-  return new ReceivedRecipes({ [recipeId]: document.get('content') }, language).recipes.map((recipe) => ({
+  return codec.readShared({ [recipeId]: document.get('content') }).map((recipe) => ({
     token: document.id,
     householdId: String(document.get('householdId')),
     recipe,
@@ -38,12 +37,12 @@ const toPublicRecipe = (document: DocumentSnapshot, language: KitchenLanguage): 
 export class FirestorePublicRecipes implements PublicRecipeGatewayInterface {
   readonly #open: () => Firestore;
   readonly #monitor: SyncMonitor;
-  readonly #language: KitchenLanguage;
+  readonly #codec: RecipeCodecInterface;
 
-  constructor(open: () => Firestore, monitor: SyncMonitor, language: KitchenLanguage) {
+  constructor(open: () => Firestore, monitor: SyncMonitor, codec: RecipeCodecInterface) {
     this.#open = open;
     this.#monitor = monitor;
-    this.#language = language;
+    this.#codec = codec;
   }
 
   watchLinks(
@@ -100,7 +99,7 @@ export class FirestorePublicRecipes implements PublicRecipeGatewayInterface {
   async read(token: string): Promise<Result<PublicRecipe | null>> {
     try {
       const document = await getDoc(this.#shared(token));
-      return ok(toPublicRecipe(document, this.#language)[0] ?? null);
+      return ok(toPublicRecipe(document, this.#codec)[0] ?? null);
     } catch (error) {
       return toSyncFailure(error);
     }
@@ -116,7 +115,7 @@ export class FirestorePublicRecipes implements PublicRecipeGatewayInterface {
     try {
       const { docs } = await getDocsFromServer(collection(this.#open(), 'reports'));
       const shared = await Promise.all(docs.map(({ id }) => getDoc(this.#shared(id))));
-      return ok(shared.flatMap((document) => toPublicRecipe(document, this.#language)));
+      return ok(shared.flatMap((document) => toPublicRecipe(document, this.#codec)));
     } catch (error) {
       return toSyncFailure(error);
     }

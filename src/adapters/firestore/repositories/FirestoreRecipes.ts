@@ -19,16 +19,15 @@ import {
   putRemoved,
   putReturned,
   type StoredDocument,
-  toRecipe,
+  toStoredRecipe,
   writeInBatches,
 } from '@/adapters/firestore/documents/documents';
 import { ChangeFeed } from '@/adapters/firestore/sync/ChangeFeed';
 import type { SyncMonitor } from '@/adapters/firestore/sync/SyncMonitor';
 import type { SyncMarksInterface } from '@/adapters/firestore/sync/type';
-import type { KitchenLanguage } from '@/core/language/interface';
-import { RecipeParts } from '@/core/notebook/RecipeParts';
 import type { Recipe } from '@/core/recipe/model';
 import type { RecipeRepositoryInterface, RecipeSources } from '@/core/recipe-book/interface';
+import type { RecipeCodecInterface } from '@/core/recipe-storage/interface';
 import type { AppError, Result } from '@/core/shared/errors';
 
 type Shelf = 'recipes' | 'notebook';
@@ -42,20 +41,20 @@ export class FirestoreRecipes implements RecipeRepositoryInterface {
   readonly #monitor: SyncMonitor;
   readonly #marks: SyncMarksInterface;
   readonly #now: () => Date;
-  readonly #language: KitchenLanguage;
+  readonly #codec: RecipeCodecInterface;
 
   constructor(
     open: () => Firestore,
     monitor: SyncMonitor,
     marks: SyncMarksInterface,
     now: () => Date,
-    language: KitchenLanguage,
+    codec: RecipeCodecInterface,
   ) {
     this.#open = open;
     this.#monitor = monitor;
     this.#marks = marks;
     this.#now = now;
-    this.#language = language;
+    this.#codec = codec;
   }
 
   #shelf(householdId: string, shelf: Shelf) {
@@ -77,12 +76,12 @@ export class FirestoreRecipes implements RecipeRepositoryInterface {
     ) => new ChangeFeed(shelf, this.#marks, this.#now, (documents) => receive(read(documents)), onError);
     const feeds = [
       follow(collection(this.#open(), 'baseRecipes'), (documents) => ({
-        base: documents.filter(isKept).map((document) => toRecipe(document, this.#language)),
+        base: documents.filter(isKept).map((document) => this.#codec.read(toStoredRecipe(document))),
       })),
       follow(this.#shelf(householdId, 'recipes'), (documents) => ({
         own: documents
           .filter((document) => isKept(document) && !isReturned(document))
-          .map((document) => toRecipe(document, this.#language)),
+          .map((document) => this.#codec.read(toStoredRecipe(document))),
         removedIds: documents.filter((document) => !isKept(document)).map(({ id }) => id),
       })),
       follow(this.#shelf(householdId, 'notebook'), (documents) => ({
@@ -155,7 +154,7 @@ export class FirestoreRecipes implements RecipeRepositoryInterface {
   }
 
   #put(batch: WriteBatch, householdId: string, recipe: Recipe) {
-    const { content, notebook } = new RecipeParts(recipe);
+    const { content, notebook } = this.#codec.split(recipe);
     const { id, ...fields } = content;
     put(batch, this.#shelf(householdId, 'recipes'), id, fields);
     put(batch, this.#shelf(householdId, 'notebook'), id, notebook);
@@ -163,7 +162,7 @@ export class FirestoreRecipes implements RecipeRepositoryInterface {
 
   #putBack(batch: WriteBatch, householdId: string, recipe: Recipe) {
     putReturned(batch, this.#shelf(householdId, 'recipes'), recipe.id);
-    put(batch, this.#shelf(householdId, 'notebook'), recipe.id, new RecipeParts(recipe).notebook);
+    put(batch, this.#shelf(householdId, 'notebook'), recipe.id, this.#codec.split(recipe).notebook);
   }
 
   #note(householdId: string, recipeId: string, fields: DocumentData): Result<void> {

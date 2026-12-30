@@ -8,10 +8,12 @@ import {
   makeAdmin,
   manyRecipes,
   newDevice,
+  OLD_SHEET,
   openBase,
   openKitchen,
   openTab,
   PASSWORD,
+  pasteInto,
   resetEmulators,
   showFriend,
   signIn,
@@ -244,6 +246,43 @@ test('remplacer un ingrédient par deux autres, jusque dans les courses', async 
   await expect(page.getByRole('checkbox', { name: 'Farine complète, 30 g' })).toBeVisible();
   await expect(page.getByRole('checkbox', { name: "Poudre d'amandes, 20 g" })).toBeVisible();
   await expect(page.getByRole('checkbox', { name: 'Farine, 50 g' })).toHaveCount(0);
+});
+
+test('modifier une ancienne fiche sans rien perdre, et y coller des ingrédients', async ({ page }) => {
+  await openKitchen(page);
+  await openTab(page, 'Carnet');
+  await page.getByLabel('Fichier de recettes').setInputFiles({
+    name: 'ancienne-fiche.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(OLD_SHEET),
+  });
+  await expect(page.getByText('1 recette importée.')).toBeVisible();
+  await page.getByRole('link', { name: 'Recettes', exact: true }).click();
+  await page.getByRole('link', { name: 'Soupe de maïs' }).click();
+  await page.getByRole('button', { name: 'Plus d’actions' }).click();
+  await page.getByRole('menuitem', { name: 'Modifier' }).click();
+
+  const amount = (position: number) => page.getByLabel(`Quantité de l’ingrédient ${position}`);
+  const unit = (position: number) => page.getByLabel(`Unité de l’ingrédient ${position}`);
+  await expect(unit(1)).toHaveValue('épi');
+  await amount(1).fill('3');
+  await expect(amount(2)).toHaveValue('2 à 3');
+  await expect(unit(2)).toHaveValue('gousse');
+  await expect(page.getByLabel('Quantité du remplaçant 1 de l’ingrédient 3')).toHaveValue('10');
+
+  await page.getByRole('button', { name: 'Ajouter un ingrédient' }).click();
+  await pasteInto(page.getByLabel('Ingrédient 4', { exact: true }), '1/2 l de lait\n2 c. à soupe de miel');
+  await expect(amount(4)).toHaveValue('1/2');
+  await expect(unit(4)).toHaveValue('l');
+  await expect(unit(5)).toHaveValue('cs');
+  await page.getByRole('button', { name: 'Enregistrer la recette' }).click();
+
+  const ingredients = page.getByRole('listitem');
+  await expect(ingredients.filter({ hasText: 'Maïs' })).toContainText('3 épis');
+  await expect(ingredients.filter({ hasText: 'Ail' })).toContainText('2 à 3 gousses');
+  await expect(ingredients.filter({ hasText: 'au lieu de' })).toContainText('20 g 10 g');
+  await expect(ingredients.filter({ hasText: 'Lait' })).toContainText('0,5 l');
+  await expect(ingredients.filter({ hasText: 'Miel' })).toContainText('2 c. à s.');
 });
 
 test('situer un plat par rapport aux repères, pas un dessert', async ({ page }) => {

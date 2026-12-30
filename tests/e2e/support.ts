@@ -1,4 +1,4 @@
-import { type Browser, expect, type Page } from '@playwright/test';
+import { type Browser, expect, type Locator, type Page } from '@playwright/test';
 
 const PROJECT = 'demo-recettes';
 const AUTH = 'http://127.0.0.1:9099';
@@ -105,6 +105,29 @@ export const manyRecipes = (count: number): string =>
       etapes: ['Faites cuire.'],
     })),
   );
+
+/** Fiche d'une ancienne version : unité hors liste, fourchette, variante écrite en texte. */
+export const OLD_SHEET = JSON.stringify([
+  {
+    id: 'soupe-de-mais',
+    titre: 'Soupe de maïs',
+    categorie: 'Végétarien',
+    ingredients: [
+      { ingredientId: 'mais', nom: 'maïs', quantite: 2, unite: 'épi' },
+      { ingredientId: 'ail', nom: 'ail', quantite: 2, quantiteMax: 3, unite: 'gousse' },
+      { ingredientId: 'beurre', nom: 'beurre', quantite: 20, unite: 'g', adaptation: '10 g' },
+    ],
+    etapes: ['Faites cuire.'],
+  },
+]);
+
+/** Colle un texte sans passer par le presse-papiers de l'appareil. */
+export const pasteInto = (field: Locator, text: string) =>
+  field.evaluate((input, pasted) => {
+    const clipboardData = new DataTransfer();
+    clipboardData.setData('text', pasted);
+    input.dispatchEvent(new ClipboardEvent('paste', { clipboardData, bubbles: true, cancelable: true }));
+  }, text);
 
 /** Foyer prêt avec trois recettes fictives. */
 export const openKitchen = async (page: Page) => {
