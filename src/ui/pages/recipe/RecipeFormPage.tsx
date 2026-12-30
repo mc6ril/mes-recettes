@@ -1,5 +1,5 @@
 import { useNavigate, useParams } from 'react-router';
-import type { RecipeForm } from '@/core/recettes/form';
+import type { RecipeForm } from '@/core/recipe-form/model';
 import { useContainer } from '@/hooks/app/useContainer';
 import { useKitchen, useRecipe } from '@/hooks/app/useKitchen';
 import { useToast } from '@/hooks/app/useReport';

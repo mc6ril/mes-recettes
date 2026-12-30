@@ -1,14 +1,14 @@
-import type { Friend, FriendGatewayInterface, FriendInvitation, SentRequest } from '../amis/interface';
-import type { BaseRepositoryInterface, RecipeCollection, RecipeSources } from '../base/interface';
-import { RecipeBook } from '../base/RecipeBook';
-import type { ShoppingRepositoryInterface } from '../courses/interface';
-import type { ShoppingData } from '../courses/model';
-import type { HouseholdGatewayInterface } from '../foyer/interface';
-import type { Household } from '../foyer/model';
-import type { PublicLink, PublicRecipeGatewayInterface } from '../partage/interface';
-import type { RecipeRepositoryInterface } from '../recettes/interface';
-import type { WeekRecipe, WeekRepositoryInterface } from '../semaine/interface';
+import type { BaseRepositoryInterface } from '../base/interface';
+import type { Friend, FriendGatewayInterface, FriendInvitation, SentRequest } from '../friends/interface';
+import type { HouseholdGatewayInterface } from '../household/interface';
+import type { Household } from '../household/model';
+import type { RecipeCollection, RecipeRepositoryInterface, RecipeSources } from '../recipe-book/interface';
+import { RecipeBook } from '../recipe-book/RecipeBook';
 import type { AppError } from '../shared/errors';
+import type { PublicLink, PublicRecipeGatewayInterface } from '../sharing/interface';
+import type { ShoppingRepositoryInterface } from '../shopping/interface';
+import type { ShoppingData } from '../shopping/model';
+import type { WeekRecipe, WeekRepositoryInterface } from '../week/interface';
 
 export type KitchenStatus = 'loading' | 'no-household' | 'ready' | 'error';
 

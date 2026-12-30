@@ -1,4 +1,4 @@
-import type { Recipe } from '@/core/recettes/model';
+import type { Recipe } from '@/core/recipe/model';
 import RichText from '@/ui/components/atoms/text/RichText';
 import Text from '@/ui/components/atoms/text/Text';
 import { t } from '@/ui/locales/t';

@@ -16,10 +16,10 @@ import { confirmed } from '@/adapters/firestore/documents/confirmed';
 import type { StoredDocument } from '@/adapters/firestore/documents/documents';
 import { toSyncFailure } from '@/adapters/firestore/documents/firestoreErrors';
 import type { SyncMonitor } from '@/adapters/firestore/sync/SyncMonitor';
-import { ReceivedRecipes } from '@/core/amis/ReceivedRecipes';
-import type { KitchenLanguage } from '@/core/langue/interface';
-import type { PublicLink, PublicRecipe, PublicRecipeGatewayInterface } from '@/core/partage/interface';
+import type { KitchenLanguage } from '@/core/language/interface';
+import { ReceivedRecipes } from '@/core/recipe-storage/ReceivedRecipes';
 import { type AppError, ok, type Result } from '@/core/shared/errors';
+import type { PublicLink, PublicRecipe, PublicRecipeGatewayInterface } from '@/core/sharing/interface';
 
 const toLink = (document: StoredDocument): PublicLink => ({
   recipeId: document.id,

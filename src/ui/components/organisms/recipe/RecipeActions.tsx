@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
-import type { Recipe } from '@/core/recettes/model';
+import type { Recipe } from '@/core/recipe/model';
 import { useContainer } from '@/hooks/app/useContainer';
 import { useReport } from '@/hooks/app/useReport';
 import { usePublicLink } from '@/hooks/recipe/usePublicLink';

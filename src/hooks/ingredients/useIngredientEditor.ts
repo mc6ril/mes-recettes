@@ -1,7 +1,7 @@
 import { useId, useLayoutEffect, useRef } from 'react';
-import { type IngredientRow, newRow } from '@/core/recettes/form';
-import { isBlank } from '@/core/recettes/IngredientFields';
-import { IngredientText } from '@/core/recettes/IngredientText';
+import { isBlank } from '@/core/recipe-form/entryFields';
+import { IngredientText } from '@/core/recipe-form/IngredientText';
+import { type IngredientRow, newRow } from '@/core/recipe-form/model';
 import { spliced } from '@/core/shared/list';
 import { useLanguage } from '@/hooks/app/useLanguage';
 

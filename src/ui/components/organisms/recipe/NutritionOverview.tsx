@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { Recipe } from '@/core/recettes/model';
+import type { Recipe } from '@/core/recipe/model';
 import { useRecipeNutrition } from '@/hooks/nutrition/useNutrition';
 import TextLink from '@/ui/components/atoms/link/TextLink';
 import Phrase from '@/ui/components/atoms/text/Phrase';

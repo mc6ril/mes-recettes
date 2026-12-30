@@ -1,6 +1,6 @@
 import { Timer } from 'lucide-react';
 import { AnimatePresence, motion, type PanInfo } from 'motion/react';
-import { stepDurations } from '@/core/recettes/cooking';
+import { stepDurations } from '@/core/recipe/steps';
 import { useLanguage } from '@/hooks/app/useLanguage';
 import Button from '@/ui/components/atoms/action/Button';
 import RichText from '@/ui/components/atoms/text/RichText';

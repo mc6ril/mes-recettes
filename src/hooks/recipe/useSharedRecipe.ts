@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
-import type { PublicRecipe } from '@/core/partage/interface';
 import type { Result } from '@/core/shared/errors';
+import type { PublicRecipe } from '@/core/sharing/interface';
 import { useContainer } from '@/hooks/app/useContainer';
 import { useReport } from '@/hooks/app/useReport';
 import { useAuthState } from '@/hooks/auth/useAuth';

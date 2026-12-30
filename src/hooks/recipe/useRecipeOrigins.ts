@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { RecipeOrigins } from '@/core/amis/RecipeOrigins';
+import { RecipeOrigins } from '@/core/recipe-book/RecipeOrigins';
 import { useKitchen } from '@/hooks/app/useKitchen';
 
 export const useRecipeOrigins = (): RecipeOrigins => {

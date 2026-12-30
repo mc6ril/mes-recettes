@@ -1,6 +1,6 @@
-import type { Dish, IngredientLine } from '../recettes/model';
+import type { Dish, IngredientLine } from '../recipe/model';
 import { slug } from '../shared/text';
-import { RecipeVariant } from '../variantes/RecipeVariant';
+import { RecipeVariant } from '../variants/RecipeVariant';
 import { DishBenchmarks } from './DishBenchmarks';
 import { IngredientWeight } from './IngredientWeight';
 import type {

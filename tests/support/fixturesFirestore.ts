@@ -1,4 +1,4 @@
-import type { Household } from '@/core/foyer/model';
+import type { Household } from '@/core/household/model';
 
 export { recipe } from './fixtures';
 

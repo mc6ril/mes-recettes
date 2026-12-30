@@ -3,7 +3,7 @@ import { IngredientWeight } from '@/core/nutrition/IngredientWeight';
 import type { IngredientNutrition, NutritionTableInterface } from '@/core/nutrition/interface';
 import { NutritionTable } from '@/core/nutrition/NutritionTable';
 import { RecipeNutrition } from '@/core/nutrition/RecipeNutrition';
-import type { Recipe } from '@/core/recettes/model';
+import type { Recipe } from '@/core/recipe/model';
 import { ingredient, line, recipe } from '../../support/fixtures';
 
 const flour: IngredientNutrition = {

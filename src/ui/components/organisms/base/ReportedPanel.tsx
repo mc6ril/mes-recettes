@@ -1,6 +1,6 @@
 import { Check, Trash2 } from 'lucide-react';
 import { useState } from 'react';
-import type { PublicRecipe } from '@/core/partage/interface';
+import type { PublicRecipe } from '@/core/sharing/interface';
 import { useReportedRecipes } from '@/hooks/base/useReportedRecipes';
 import Button from '@/ui/components/atoms/action/Button';
 import TextLink from '@/ui/components/atoms/link/TextLink';

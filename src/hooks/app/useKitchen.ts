@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
-import type { Household } from '@/core/foyer/model';
-import type { Recipe } from '@/core/recettes/model';
+import type { Household } from '@/core/household/model';
+import type { Recipe } from '@/core/recipe/model';
 import type { KitchenState } from '@/core/store/KitchenStore';
 import { useContainer } from '@/hooks/app/useContainer';
 

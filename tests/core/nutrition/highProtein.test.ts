@@ -1,5 +1,5 @@
 import { HighProtein } from '@/core/nutrition/HighProtein';
-import type { Nutrition } from '@/core/recettes/model';
+import type { Nutrition } from '@/core/recipe/model';
 import { recipe } from '../../support/fixtures';
 
 const highProtein = new HighProtein({ find: () => null });

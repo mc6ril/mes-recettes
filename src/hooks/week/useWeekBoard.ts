@@ -1,5 +1,5 @@
 import { type MouseEvent, useMemo, useState } from 'react';
-import type { PlannedRecipe, WeekDay, WeekSlot } from '@/core/semaine/interface';
+import type { PlannedRecipe, WeekDay, WeekSlot } from '@/core/week/interface';
 import { useDragToTarget } from '@/hooks/drag/useDragToTarget';
 
 export const UNPLACED = 'unplaced';

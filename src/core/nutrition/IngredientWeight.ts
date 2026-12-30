@@ -1,4 +1,4 @@
-import type { Ingredient } from '../recettes/model';
+import type { Ingredient } from '../ingredients/model';
 import type { IngredientNutrition, IngredientWeightInterface } from './interface';
 
 const GRAMS: Partial<Record<string, number>> = { g: 1, kg: 1000, pincée: 0.4 };

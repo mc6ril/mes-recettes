@@ -10,7 +10,7 @@ paths:
 # Tests
 
 - Écrire le test d'abord et le voir échouer, puis le minimum de code. Un bug se corrige de la même façon.
-- `tests/core/<domaine>/` pour le core et les libellés, `tests/emulator/` pour les règles Firestore et les adapters, `tests/e2e/` pour les parcours critiques. Pas de test du rendu.
+- `tests/core/<sujet>/` pour le core et les libellés, `tests/emulator/` pour les règles Firestore et les adapters, `tests/e2e/` pour les parcours critiques. Pas de test du rendu.
 - Titre en français qui énonce la règle : « compte par portion, pas pour toute la recette ».
 - Réutiliser `tests/support/fixtures.ts` et `fakes.ts`. Un test ne précise que ce qui compte pour lui.
 - Faux adapters passés en paramètre, pas de `vi.mock`.

@@ -1,17 +1,17 @@
-import type { Friend, FriendGatewayInterface, FriendInvitation, SentRequest } from '@/core/amis/interface';
 import type { AuthGatewayInterface, AuthListener } from '@/core/auth/interface';
 import type { AuthUser } from '@/core/auth/model';
-import type { BaseRepositoryInterface, RecipeSources } from '@/core/base/interface';
-import type { ShoppingRepositoryInterface } from '@/core/courses/interface';
-import type { ShoppingData } from '@/core/courses/model';
-import type { HouseholdGatewayInterface } from '@/core/foyer/interface';
-import type { Household, Invitation } from '@/core/foyer/model';
-import type { PublicLink, PublicRecipe, PublicRecipeGatewayInterface } from '@/core/partage/interface';
-import type { RecipeRepositoryInterface } from '@/core/recettes/interface';
-import type { Recipe } from '@/core/recettes/model';
-import type { WeekRecipe, WeekRepositoryInterface } from '@/core/semaine/interface';
+import type { BaseRepositoryInterface } from '@/core/base/interface';
+import type { Friend, FriendGatewayInterface, FriendInvitation, SentRequest } from '@/core/friends/interface';
+import type { HouseholdGatewayInterface } from '@/core/household/interface';
+import type { Household, Invitation } from '@/core/household/model';
+import type { Recipe } from '@/core/recipe/model';
+import type { RecipeRepositoryInterface, RecipeSources } from '@/core/recipe-book/interface';
 import type { AppError, Result } from '@/core/shared/errors';
 import { ok } from '@/core/shared/errors';
+import type { PublicLink, PublicRecipe, PublicRecipeGatewayInterface } from '@/core/sharing/interface';
+import type { ShoppingRepositoryInterface } from '@/core/shopping/interface';
+import type { ShoppingData } from '@/core/shopping/model';
+import type { WeekRecipe, WeekRepositoryInterface } from '@/core/week/interface';
 
 export const user = (overrides: Partial<AuthUser> = {}): AuthUser => ({
   id: 'jean',

@@ -1,4 +1,4 @@
-import type { TextOrder } from '../langue/interface';
+import type { TextOrder } from '../shared/text';
 import { fold } from '../shared/text';
 import catalogue from './catalogue.json';
 import type { IngredientCatalogueInterface } from './interface';

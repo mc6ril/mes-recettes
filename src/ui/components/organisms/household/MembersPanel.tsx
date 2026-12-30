@@ -1,6 +1,6 @@
 import { Link2 } from 'lucide-react';
 import { useState } from 'react';
-import { membersOf } from '@/core/foyer/model';
+import { membersOf } from '@/core/household/model';
 import { useContainer } from '@/hooks/app/useContainer';
 import { useHousehold } from '@/hooks/app/useKitchen';
 import { useCurrentUser, useFormAction } from '@/hooks/auth/useAuth';

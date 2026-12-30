@@ -19,7 +19,7 @@ import {
 import { FirestoreHouseholds } from '@/adapters/firestore/repositories/FirestoreHouseholds';
 import { FirestorePublicRecipes } from '@/adapters/firestore/repositories/FirestorePublicRecipes';
 import { SyncMonitor } from '@/adapters/firestore/sync/SyncMonitor';
-import type { PublicLink } from '@/core/partage/interface';
+import type { PublicLink } from '@/core/sharing/interface';
 import { kitchenLanguage } from '@/ui/locales/kitchenLanguage';
 import { recipe } from '../support/fixtures';
 

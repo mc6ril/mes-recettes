@@ -1,4 +1,4 @@
-import type { Recipe } from '../recettes/model';
+import type { Recipe } from '../recipe/model';
 import type { HighProteinInterface, NutritionTableInterface } from './interface';
 import { RecipeNutrition } from './RecipeNutrition';
 

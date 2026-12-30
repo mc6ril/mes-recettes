@@ -1,7 +1,7 @@
 import { ArrowLeft, ArrowRight, List, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router';
-import type { Recipe } from '@/core/recettes/model';
+import type { Recipe } from '@/core/recipe/model';
 import { useContainer } from '@/hooks/app/useContainer';
 import { useRecipe } from '@/hooks/app/useKitchen';
 import { useReport } from '@/hooks/app/useReport';

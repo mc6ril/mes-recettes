@@ -1,4 +1,4 @@
-import type { PlannedRecipe, WeekDay, WeekShown, WeekSlot } from '@/core/semaine/interface';
+import type { PlannedRecipe, WeekDay, WeekShown, WeekSlot } from '@/core/week/interface';
 import Button from '@/ui/components/atoms/action/Button';
 import Text from '@/ui/components/atoms/text/Text';
 import Modal from '@/ui/components/molecules/dialog/Modal';

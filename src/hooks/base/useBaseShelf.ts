@@ -1,7 +1,8 @@
 import { useDeferredValue, useMemo } from 'react';
 import { BaseCandidates } from '@/core/base/BaseCandidates';
-import { BY_TITLE, filterRecipes, NO_FILTERS, sortRecipes } from '@/core/recettes/filters';
-import type { Recipe } from '@/core/recettes/model';
+import type { Recipe } from '@/core/recipe/model';
+import { filterRecipes, NO_FILTERS } from '@/core/recipe-search/filters';
+import { BY_TITLE, sortRecipes } from '@/core/recipe-search/sort';
 import { useContainer } from '@/hooks/app/useContainer';
 import { useKitchen } from '@/hooks/app/useKitchen';
 import { useLanguage } from '@/hooks/app/useLanguage';

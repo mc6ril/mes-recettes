@@ -1,5 +1,6 @@
-import type { Recipe } from '../recettes/model';
-import type { BaseCandidatesInterface, HouseholdShelves } from './interface';
+import type { Recipe } from '../recipe/model';
+import type { HouseholdShelves } from '../recipe-book/interface';
+import type { BaseCandidatesInterface } from './interface';
 
 export class BaseCandidates implements BaseCandidatesInterface {
   readonly #collection: HouseholdShelves;

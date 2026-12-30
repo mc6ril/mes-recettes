@@ -1,6 +1,6 @@
 import { validateSignIn, validateSignUp } from '@/core/auth/validation';
 import { AuthSession } from '@/core/store/AuthSession';
-import { createAuthUseCases } from '@/core/usecases/auth';
+import { createAuthUseCases } from '@/core/use-cases/authUseCases';
 import { FakeAuthGateway, user } from '../../support/fakes';
 
 const form = {

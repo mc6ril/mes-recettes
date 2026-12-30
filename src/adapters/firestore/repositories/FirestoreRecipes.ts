@@ -25,11 +25,10 @@ import {
 import { ChangeFeed } from '@/adapters/firestore/sync/ChangeFeed';
 import type { SyncMonitor } from '@/adapters/firestore/sync/SyncMonitor';
 import type { SyncMarksInterface } from '@/adapters/firestore/sync/type';
-import type { RecipeSources } from '@/core/base/interface';
-import { RecipeParts } from '@/core/carnet/RecipeParts';
-import type { KitchenLanguage } from '@/core/langue/interface';
-import type { RecipeRepositoryInterface } from '@/core/recettes/interface';
-import type { Recipe } from '@/core/recettes/model';
+import type { KitchenLanguage } from '@/core/language/interface';
+import { RecipeParts } from '@/core/notebook/RecipeParts';
+import type { Recipe } from '@/core/recipe/model';
+import type { RecipeRepositoryInterface, RecipeSources } from '@/core/recipe-book/interface';
 import type { AppError, Result } from '@/core/shared/errors';
 
 type Shelf = 'recipes' | 'notebook';

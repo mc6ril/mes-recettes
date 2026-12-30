@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { ImportReport } from '@/core/usecases/recipes';
+import type { ImportReport } from '@/core/use-cases/recipeUseCases';
 import { useContainer } from '@/hooks/app/useContainer';
 import { useFormAction } from '@/hooks/auth/useAuth';
 

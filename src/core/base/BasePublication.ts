@@ -1,4 +1,4 @@
-import type { Recipe } from '../recettes/model';
+import type { Recipe } from '../recipe/model';
 import type { BasePublicationInterface } from './interface';
 
 export class BasePublication implements BasePublicationInterface {
