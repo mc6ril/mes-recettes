@@ -1,5 +1,5 @@
 import { Wine } from 'lucide-react';
-import type { Recipe } from '@/core/recettes/model';
+import type { Recipe } from '@/core/recipe/model';
 import Phrase from '@/ui/components/atoms/text/Phrase';
 import Text from '@/ui/components/atoms/text/Text';
 import Title from '@/ui/components/atoms/text/Title';

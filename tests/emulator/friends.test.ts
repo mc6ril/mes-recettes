@@ -12,9 +12,9 @@ import {
 import { FirestoreFriends } from '@/adapters/firestore/repositories/FirestoreFriends';
 import { FirestoreHouseholds } from '@/adapters/firestore/repositories/FirestoreHouseholds';
 import { SyncMonitor } from '@/adapters/firestore/sync/SyncMonitor';
-import type { Friend, FriendInvitation, SentRequest, SharingHousehold } from '@/core/amis/interface';
-import { SharedRecipes } from '@/core/amis/SharedRecipes';
-import type { Recipe } from '@/core/recettes/model';
+import type { Friend, FriendInvitation, SentRequest, SharingHousehold } from '@/core/friends/interface';
+import { SharedRecipes } from '@/core/friends/SharedRecipes';
+import type { Recipe } from '@/core/recipe/model';
 import type { AppError } from '@/core/shared/errors';
 import { kitchenLanguage } from '@/ui/locales/kitchenLanguage';
 import { recipe } from '../support/fixtures';

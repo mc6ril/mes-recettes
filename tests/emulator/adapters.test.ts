@@ -16,13 +16,13 @@ import { FirestoreShopping } from '@/adapters/firestore/repositories/FirestoreSh
 import { FirestoreWeek } from '@/adapters/firestore/repositories/FirestoreWeek';
 import { SyncMonitor } from '@/adapters/firestore/sync/SyncMonitor';
 import { BrowserSyncMarks } from '@/adapters/storage/BrowserSyncMarks';
-import type { RecipeCollection } from '@/core/base/interface';
-import { RecipeBook } from '@/core/base/RecipeBook';
-import type { ShoppingData } from '@/core/courses/model';
-import type { Household } from '@/core/foyer/model';
-import type { Recipe } from '@/core/recettes/model';
-import type { WeekRecipe } from '@/core/semaine/interface';
+import type { Household } from '@/core/household/model';
+import type { Recipe } from '@/core/recipe/model';
+import type { RecipeCollection } from '@/core/recipe-book/interface';
+import { RecipeBook } from '@/core/recipe-book/RecipeBook';
 import type { AppError } from '@/core/shared/errors';
+import type { ShoppingData } from '@/core/shopping/model';
+import type { WeekRecipe } from '@/core/week/interface';
 import { kitchenLanguage } from '@/ui/locales/kitchenLanguage';
 import { household, recipe } from '../support/fixturesFirestore';
 

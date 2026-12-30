@@ -4,9 +4,9 @@ import { IngredientBook } from '@/core/nutrition/IngredientBook';
 import type { Benchmark, IngredientSheet, NutritionSummary } from '@/core/nutrition/interface';
 import { NutritionTable } from '@/core/nutrition/NutritionTable';
 import { RecipeNutrition } from '@/core/nutrition/RecipeNutrition';
-import type { RecipeForm } from '@/core/recettes/form';
-import type { Recipe } from '@/core/recettes/model';
-import { RecipeDraft } from '@/core/recettes/RecipeDraft';
+import type { Recipe } from '@/core/recipe/model';
+import type { RecipeForm } from '@/core/recipe-form/model';
+import { RecipeDraft } from '@/core/recipe-form/RecipeDraft';
 import { useLanguage } from '@/hooks/app/useLanguage';
 
 const TABLE = new NutritionTable();

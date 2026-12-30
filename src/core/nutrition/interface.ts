@@ -1,5 +1,5 @@
 import type { CatalogueIngredient } from '../ingredients/model';
-import type { Nutrition, Recipe } from '../recettes/model';
+import type { Nutrition, Recipe } from '../recipe/model';
 
 /** Apports pour 100 g ; `ciqual` : aliment choisi dans la table de l'Anses, null si estimé à la main. */
 export type IngredientNutrition = {

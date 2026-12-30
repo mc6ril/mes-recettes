@@ -1,4 +1,4 @@
-import type { WeekSlot } from '@/core/semaine/interface';
+import type { WeekSlot } from '@/core/week/interface';
 import { LANGUAGE, t } from '@/ui/locales/t';
 
 const WEEKDAY = new Intl.DateTimeFormat(LANGUAGE, {

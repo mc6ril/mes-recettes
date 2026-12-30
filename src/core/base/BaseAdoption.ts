@@ -1,6 +1,7 @@
-import type { Recipe } from '../recettes/model';
+import type { Recipe } from '../recipe/model';
+import type { HouseholdShelves } from '../recipe-book/interface';
 import { BaseMatch } from './BaseMatch';
-import type { BaseAdoptionInterface, HouseholdShelves } from './interface';
+import type { BaseAdoptionInterface } from './interface';
 
 export class BaseAdoption implements BaseAdoptionInterface {
   readonly #collection: HouseholdShelves;

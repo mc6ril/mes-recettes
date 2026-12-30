@@ -1,28 +1,5 @@
-import type { FriendRecipe } from '../amis/interface';
-import type { Notebook } from '../carnet/interface';
-import type { Recipe } from '../recettes/model';
+import type { Recipe } from '../recipe/model';
 import type { Result } from '../shared/errors';
-
-export type RecipeSources = {
-  base: Recipe[];
-  own: Recipe[];
-  removedIds: string[];
-  notebooks: Map<string, Partial<Notebook>>;
-};
-
-export type RecipeCollection = {
-  recipes: Recipe[];
-  base: Recipe[];
-  ownIds: string[];
-  hiddenIds: string[];
-  friendRecipes: FriendRecipe[];
-};
-
-export type HouseholdShelves = Pick<RecipeCollection, 'recipes' | 'base' | 'ownIds'>;
-
-export interface RecipeBookInterface {
-  readonly collection: RecipeCollection;
-}
 
 export interface BaseMatchInterface {
   matches(recipe: Recipe): boolean;

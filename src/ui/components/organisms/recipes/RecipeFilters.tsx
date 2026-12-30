@@ -1,7 +1,9 @@
 import { ArrowDownUp, Dices } from 'lucide-react';
-import { ALL_FRIENDS, type Friend } from '@/core/amis/interface';
-import { isFiltering, NO_FILTERS, SORT_CRITERIA } from '@/core/recettes/filters';
-import type { Recipe } from '@/core/recettes/model';
+import type { Friend } from '@/core/friends/interface';
+import type { Recipe } from '@/core/recipe/model';
+import { ALL_FRIENDS } from '@/core/recipe-book/interface';
+import { isFiltering, NO_FILTERS } from '@/core/recipe-search/filters';
+import { SORT_CRITERIA } from '@/core/recipe-search/sort';
 import { useOpenRecipe } from '@/hooks/recipe/useOpenRecipe';
 import { useBrowse } from '@/hooks/recipes/useBrowse';
 import Button from '@/ui/components/atoms/action/Button';

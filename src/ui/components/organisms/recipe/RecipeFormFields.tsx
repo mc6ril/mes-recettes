@@ -1,6 +1,6 @@
 import { type ReactNode, useId } from 'react';
-import type { RecipeForm } from '@/core/recettes/form';
-import type { Balance } from '@/core/recettes/model';
+import type { Balance } from '@/core/recipe/model';
+import type { RecipeForm } from '@/core/recipe-form/model';
 import Chip from '@/ui/components/atoms/action/Chip';
 import Checkbox from '@/ui/components/atoms/form/Checkbox';
 import { Input, Select, Textarea } from '@/ui/components/atoms/form/fields';

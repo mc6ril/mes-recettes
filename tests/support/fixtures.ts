@@ -1,7 +1,8 @@
-import type { Friend } from '@/core/amis/interface';
-import { type IngredientRow, newRow } from '@/core/recettes/form';
-import { IngredientText } from '@/core/recettes/IngredientText';
-import type { Ingredient, IngredientLine, Recipe } from '@/core/recettes/model';
+import type { Friend } from '@/core/friends/interface';
+import type { Ingredient } from '@/core/ingredients/model';
+import type { IngredientLine, Recipe } from '@/core/recipe/model';
+import { IngredientText } from '@/core/recipe-form/IngredientText';
+import { type IngredientRow, newRow } from '@/core/recipe-form/model';
 import { kitchenLanguage } from '@/ui/locales/kitchenLanguage';
 
 export const ingredient = (overrides: Partial<Ingredient> = {}): Ingredient => ({

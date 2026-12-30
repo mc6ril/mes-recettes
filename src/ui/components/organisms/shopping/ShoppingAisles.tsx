@@ -1,4 +1,4 @@
-import type { ShoppingList } from '@/core/courses/model';
+import type { ShoppingList } from '@/core/shopping/model';
 import { type ShoppingEntry, useShoppingAisles } from '@/hooks/shopping/useShoppingAisles';
 import Text from '@/ui/components/atoms/text/Text';
 import Title from '@/ui/components/atoms/text/Title';

@@ -1,5 +1,6 @@
 import { useContext, useDeferredValue, useLayoutEffect, useMemo } from 'react';
-import { categoriesOf, filterRecipes, sortRecipes } from '@/core/recettes/filters';
+import { categoriesOf, filterRecipes } from '@/core/recipe-search/filters';
+import { sortRecipes } from '@/core/recipe-search/sort';
 import { useKitchen } from '@/hooks/app/useKitchen';
 import { useLanguage } from '@/hooks/app/useLanguage';
 import { HIGH_PROTEIN } from '@/hooks/nutrition/useNutrition';

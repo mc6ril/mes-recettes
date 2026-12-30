@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { SharedRecipes } from '@/core/amis/SharedRecipes';
+import { SharedRecipes } from '@/core/friends/SharedRecipes';
 import { useContainer } from '@/hooks/app/useContainer';
 import { useKitchen } from '@/hooks/app/useKitchen';
 import { useFormAction } from '@/hooks/auth/useAuth';

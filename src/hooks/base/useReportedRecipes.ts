@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import type { PublicRecipe } from '@/core/partage/interface';
 import type { Result } from '@/core/shared/errors';
+import type { PublicRecipe } from '@/core/sharing/interface';
 import { useContainer } from '@/hooks/app/useContainer';
 import { useReport } from '@/hooks/app/useReport';
 import { t } from '@/ui/locales/t';

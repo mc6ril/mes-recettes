@@ -1,4 +1,4 @@
-import { seasonPeriods } from '@/core/recettes/season';
+import { seasonPeriods } from '@/core/recipe/season';
 import { LANGUAGE, t } from '@/ui/locales/t';
 import { capitalize } from './text';
 

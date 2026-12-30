@@ -1,5 +1,5 @@
-import { RecipeParts } from '../carnet/RecipeParts';
-import type { Recipe } from '../recettes/model';
+import { RecipeParts } from '../notebook/RecipeParts';
+import type { Recipe } from '../recipe/model';
 import { sameContent } from '../shared/sameContent';
 import type { BaseMatchInterface } from './interface';
 

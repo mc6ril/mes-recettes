@@ -1,8 +1,9 @@
 import { type FormEvent, type ReactNode, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { categoriesOf } from '@/core/recettes/filters';
-import { emptyForm, type RecipeForm, toForm } from '@/core/recettes/form';
-import type { Recipe } from '@/core/recettes/model';
+import type { Recipe } from '@/core/recipe/model';
+import { emptyForm, type RecipeForm } from '@/core/recipe-form/model';
+import { toForm } from '@/core/recipe-form/toForm';
+import { categoriesOf } from '@/core/recipe-search/filters';
 import type { Result } from '@/core/shared/errors';
 import { useLanguage } from '@/hooks/app/useLanguage';
 import { useFormAction } from '@/hooks/auth/useAuth';

@@ -8,11 +8,11 @@ import {
   type WriteBatch,
   writeBatch,
 } from 'firebase/firestore';
-import type { KitchenLanguage } from '@/core/langue/interface';
-import type { Recipe } from '@/core/recettes/model';
+import type { KitchenLanguage } from '@/core/language/interface';
+import type { Recipe } from '@/core/recipe/model';
+import type { StoredRecipe } from '@/core/recipe-storage/interface';
+import { RecipeUpgrade } from '@/core/recipe-storage/RecipeUpgrade';
 import { ok, type Result } from '@/core/shared/errors';
-import type { StoredRecipe } from '@/core/variantes/interface';
-import { RecipeUpgrade } from '@/core/variantes/RecipeUpgrade';
 import { confirmed } from './confirmed';
 
 const BATCH_SIZE = 100;

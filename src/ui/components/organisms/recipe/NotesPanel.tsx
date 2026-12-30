@@ -1,6 +1,6 @@
 import { HeartPulse, Lightbulb, StickyNote } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
-import { noteCount, type Recipe } from '@/core/recettes/model';
+import { noteCount, type Recipe } from '@/core/recipe/model';
 import { useContainer } from '@/hooks/app/useContainer';
 import { useReport } from '@/hooks/app/useReport';
 import Button from '@/ui/components/atoms/action/Button';

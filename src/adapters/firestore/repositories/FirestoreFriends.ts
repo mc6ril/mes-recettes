@@ -29,9 +29,9 @@ import type {
   SentRequest,
   SharedChanges,
   SharingHousehold,
-} from '@/core/amis/interface';
-import { ReceivedRecipes } from '@/core/amis/ReceivedRecipes';
-import type { KitchenLanguage } from '@/core/langue/interface';
+} from '@/core/friends/interface';
+import type { KitchenLanguage } from '@/core/language/interface';
+import { ReceivedRecipes } from '@/core/recipe-storage/ReceivedRecipes';
 import { type AppError, fail, ok, type Result } from '@/core/shared/errors';
 
 const MAX_RECEIVED = 20;
