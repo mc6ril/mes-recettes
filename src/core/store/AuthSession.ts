@@ -40,8 +40,8 @@ export class AuthSession implements AuthGatewayInterface {
     this.#set({ status: needsEmailVerification(user) ? 'unverified' : 'signed-in', user, error: null });
   }
 
-  #signedOut() {
-    this.#set({ status: 'signed-out', user: null, error: null });
+  #signedOut(error: AppError | null = null) {
+    this.#set({ status: 'signed-out', user: null, error });
   }
 
   start(): void {
@@ -52,11 +52,11 @@ export class AuthSession implements AuthGatewayInterface {
     if (this.#unsubscribe) {
       return;
     }
-    this.#unsubscribe = this.#gateway.onChange((user) => {
+    this.#unsubscribe = this.#gateway.onChange((user, error) => {
       if (user) {
         this.#signedIn(user);
       } else {
-        this.#signedOut();
+        this.#signedOut(error);
       }
     });
   }

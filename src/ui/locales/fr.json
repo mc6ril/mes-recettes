@@ -44,6 +44,7 @@
     "signIn": {
       "title": "À table !",
       "text": "Connecte-toi pour retrouver tes recettes et ta liste de courses.",
+      "googleElsewhere": "Pour continuer avec Google, ouvre cette page dans Safari ou Chrome. Ici, tu peux te connecter avec ton e-mail.",
       "forgotPassword": "Mot de passe oublié ?",
       "submit": "Se connecter",
       "noAccount": "Pas encore de compte ? <link>Créer un compte</link>"

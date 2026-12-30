@@ -1,7 +1,8 @@
-import type { Result } from '../shared/errors';
+import type { AppError, Result } from '../shared/errors';
 import type { AuthUser, SignUpCredentials } from './model';
 
-export type AuthListener = (user: AuthUser | null) => void;
+/** `error` : pourquoi une connexion commencée chez Google n'a pas abouti. */
+export type AuthListener = (user: AuthUser | null, error?: AppError) => void;
 
 /** Fournisseur d'identité : les erreurs techniques sont traduites en codes `auth-*`. */
 export interface AuthGatewayInterface {

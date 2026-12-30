@@ -7,6 +7,7 @@ import {
   indexedDBLocalPersistence,
   initializeAuth,
 } from 'firebase/auth';
+import type { GoogleSignInMode } from '@/core/auth/googleSignInMode';
 import type { AuthGatewayInterface } from '@/core/auth/interface';
 import { FirebaseAuthGateway } from './FirebaseAuthGateway';
 import { prepareGoogleWindow } from './googleWindow';
@@ -14,7 +15,11 @@ import { prepareGoogleWindow } from './googleWindow';
 const EMULATOR_URL = 'http://127.0.0.1:9099';
 
 /** Firebase Auth (session conservée dans le navigateur, e-mails en français). */
-export const createFirebaseAuthGateway = (app: FirebaseApp, emulated: boolean): AuthGatewayInterface => {
+export const createFirebaseAuthGateway = (
+  app: FirebaseApp,
+  emulated: boolean,
+  googleMode: GoogleSignInMode,
+): AuthGatewayInterface => {
   const configure = (auth: Auth): Auth => {
     auth.languageCode = 'fr';
     if (emulated) {
@@ -28,5 +33,5 @@ export const createFirebaseAuthGateway = (app: FirebaseApp, emulated: boolean): 
       persistence: [indexedDBLocalPersistence, browserLocalPersistence, browserSessionPersistence],
     }),
   );
-  return new FirebaseAuthGateway(auth, () => prepareGoogleWindow(app, configure));
+  return new FirebaseAuthGateway(auth, () => prepareGoogleWindow(app, configure, googleMode));
 };

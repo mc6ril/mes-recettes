@@ -322,6 +322,35 @@ test('exporter, modifier, puis restaurer la sauvegarde', async ({ page }) => {
   await expect(page.getByRole('link', { name: 'Cake au citron' })).toBeVisible();
 });
 
+test('se connecter avec Google sans quitter l’onglet sur téléphone', async ({ page, context }) => {
+  await page.goto('/');
+  const phone = test.info().project.name === 'téléphone';
+  const opened = phone ? null : page.waitForEvent('popup');
+  await page.getByRole('button', { name: 'Continuer avec Google' }).click();
+  const google = (await opened) ?? page;
+  const addAccount = google.getByRole('button', { name: 'Add new account' });
+  await expect(addAccount).toBeVisible();
+  await google.waitForLoadState();
+  await addAccount.click();
+  await google.locator('#email-input').fill('jean.d@exemple.fr');
+  await google.getByRole('button', { name: /Sign in with Google/ }).click();
+  await expect(page.getByLabel('Nom du foyer')).toBeVisible();
+  expect(context.pages()).toHaveLength(1);
+});
+
+test('dans Messenger, inviter à ouvrir un vrai navigateur', async ({ browser }) => {
+  const context = await browser.newContext({
+    userAgent:
+      'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 [FBAN/MessengerForiOS]',
+  });
+  const page = await context.newPage();
+  await page.goto('/');
+  await expect(page.getByText('ouvre cette page dans Safari ou Chrome')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Continuer avec Google' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Se connecter' })).toBeVisible();
+  await context.close();
+});
+
 test('rouvrir l’app sans attendre Google, retrouver sa place dans la liste', async ({ page }) => {
   const google: string[] = [];
   page.on('request', (request) => {

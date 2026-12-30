@@ -99,6 +99,7 @@ export class FirebaseAuthGateway implements AuthGatewayInterface {
    * l'adresse la croit non confirmée pendant jusqu'à une heure (les règles Firestore refuseraient
    * tout) : il est rafraîchi avant d'annoncer un utilisateur confirmé.
    * Sans session, la connexion Google se prépare aussitôt : l'écran suivant est celui de connexion.
+   * Au retour de Google, la personne est connectée avant : cet écran ne réapparaît pas entre-temps.
    */
   onChange(listener: AuthListener): () => void {
     let queue = Promise.resolve();
@@ -106,7 +107,18 @@ export class FirebaseAuthGateway implements AuthGatewayInterface {
       if (!user) {
         this.#googleWindow();
       }
-      queue = queue.then(async () => listener(user ? toAuthUser(await withFreshClaims(user)) : null));
+      queue = queue.then(async () => {
+        if (user) {
+          listener(toAuthUser(await withFreshClaims(user)));
+          return;
+        }
+        const resumed = await this.#resumeGoogle();
+        if (!resumed.ok) {
+          listener(null, resumed.error);
+        } else if (!resumed.value) {
+          listener(null);
+        }
+      });
     });
   }
 
@@ -128,10 +140,19 @@ export class FirebaseAuthGateway implements AuthGatewayInterface {
 
   async signInWithGoogle(): Promise<Result<AuthUser>> {
     const signedIn = await attempt(this.#googleWindow().signIn);
-    if (!signedIn.ok) {
-      return signedIn;
+    return signedIn.ok ? this.#open(signedIn.value) : signedIn;
+  }
+
+  /** Ouvre la session, que `onChange` annonce ensuite ; null si on ne revient pas de Google. */
+  async #resumeGoogle(): Promise<Result<AuthUser | null>> {
+    const resumed = await attempt(this.#googleWindow().resume);
+    if (!resumed.ok) {
+      return resumed;
     }
-    const { value: user } = signedIn;
+    return resumed.value ? this.#open(resumed.value) : ok(null);
+  }
+
+  async #open(user: User): Promise<Result<AuthUser>> {
     const opened = await attempt(() => updateCurrentUser(this.#auth, user));
     return opened.ok ? ok(toAuthUser(user)) : opened;
   }
