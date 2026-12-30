@@ -28,7 +28,7 @@ export class RecipeDraft implements RecipeDraftInterface {
 
   get #ingredients(): IngredientLine[] {
     return this.#form.ingredients.flatMap(({ group, variant, ...entry }) => {
-      const ingredient = parseEntry(entry, this.#language.reader);
+      const ingredient = parseEntry(entry, this.#language);
       if (!ingredient) {
         return [];
       }

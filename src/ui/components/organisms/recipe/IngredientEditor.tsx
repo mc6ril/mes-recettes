@@ -1,5 +1,6 @@
 import { Plus, Replace, Trash2 } from 'lucide-react';
 import type { IngredientRow } from '@/core/recettes/form';
+import { isBlank } from '@/core/recettes/IngredientFields';
 import { useIngredientEditor } from '@/hooks/ingredients/useIngredientEditor';
 import Button from '@/ui/components/atoms/action/Button';
 import Text from '@/ui/components/atoms/text/Text';
@@ -17,16 +18,23 @@ type IngredientEditorProps = {
 const IngredientEditor = ({ rows, onChange, withVariant }: IngredientEditorProps) => {
   const { inputId, update, addAfter, remove, pasteLines } = useIngredientEditor({ rows, onChange });
 
-  const addVariant = (row: IngredientRow, index: number) =>
-    update(index, { ...row, variant: { kind: 'replace', by: [{ text: row.text, known: row.known }] } });
+  const addVariant = (row: IngredientRow, index: number) => {
+    const { quantity, unit, name, known } = row;
+    update(index, { ...row, variant: { kind: 'replace', by: [{ quantity, unit, name, known }] } });
+  };
 
   return (
-    <div className="flex min-w-0 flex-col gap-4">
-      <div aria-hidden className="entry-columns pr-13">
-        <Text variant="caption">{t('ingredientForm.amount')}</Text>
-        <Text variant="caption">{t('ingredientForm.name')}</Text>
+    <div className="@container flex min-w-0 flex-col gap-4">
+      <div aria-hidden className="mr-13 @container">
+        <div className="entry-columns">
+          <Text variant="caption">{t('ingredientForm.amount')}</Text>
+          <Text variant="caption">{t('ingredientForm.unit')}</Text>
+          <Text variant="caption" className="entry-name">
+            {t('ingredientForm.name')}
+          </Text>
+        </div>
       </div>
-      <ul className="flex flex-col gap-3">
+      <ul className="flex flex-col gap-6 @md:gap-3">
         {rows.map((row, index) => (
           <li key={index} className="flex flex-col gap-3">
             <div className="flex items-start gap-2">
@@ -34,12 +42,13 @@ const IngredientEditor = ({ rows, onChange, withVariant }: IngredientEditorProps
                 id={inputId(index)}
                 label={t('ingredientForm.nameAt', { position: index + 1 })}
                 amountLabel={t('ingredientForm.amountAt', { position: index + 1 })}
-                value={row.text}
-                onChange={(text) => update(index, { ...row, text })}
+                unitLabel={t('ingredientForm.unitAt', { position: index + 1 })}
+                value={row}
+                onChange={(fields) => update(index, { ...row, ...fields })}
                 onEnter={() => addAfter(index)}
                 onPasteLines={(lines) => pasteLines(index, lines)}
               />
-              {withVariant && row.variant.kind === 'none' && row.text.trim() !== '' ? (
+              {withVariant && row.variant.kind === 'none' && !isBlank(row) ? (
                 <ActionMenu
                   label={t('ingredientForm.actionsAt', { position: index + 1 })}
                   actions={[

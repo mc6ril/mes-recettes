@@ -1,15 +1,19 @@
 import { useId, useState } from 'react';
+import type { IngredientEntry } from '@/core/recettes/form';
+import type { EntryFields } from '@/core/recettes/interface';
 import { useIngredientEntry } from '@/hooks/ingredients/useIngredientEntry';
-import { Input } from '@/ui/components/atoms/form/fields';
+import { Input, Select } from '@/ui/components/atoms/form/fields';
 import Text from '@/ui/components/atoms/text/Text';
+import { unitOptions } from '@/ui/labels/quantity';
 import { t } from '@/ui/locales/t';
 
 type IngredientEntryInputProps = {
   id?: string;
   label: string;
   amountLabel: string;
-  value: string;
-  onChange: (value: string) => void;
+  unitLabel: string;
+  value: IngredientEntry;
+  onChange: (fields: EntryFields) => void;
   onEnter?: () => void;
   onPasteLines?: (lines: string[]) => void;
   /** Ingrédient accepté même s'il n'est pas dans le catalogue ; absent : tout est accepté. */
@@ -20,13 +24,14 @@ const IngredientEntryInput = ({
   id,
   label,
   amountLabel,
+  unitLabel,
   value,
   onChange,
   onEnter,
   onPasteLines,
   catalogueExcept,
 }: IngredientEntryInputProps) => {
-  const entry = useIngredientEntry({ text: value, onChange });
+  const entry = useIngredientEntry({ entry: value, onChange });
   const [left, setLeft] = useState(false);
   const listId = useId();
   const hintId = useId();
@@ -34,21 +39,28 @@ const IngredientEntryInput = ({
   const refused = unknown && catalogueExcept !== undefined && entry.ingredientId !== catalogueExcept;
 
   return (
-    <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+    <div className="@container flex min-w-0 flex-1 flex-col gap-1.5">
       <div className="entry-columns">
         <Input
           label={amountLabel}
-          value={entry.amount}
-          onChange={entry.setAmount}
-          placeholder={entry.name ? undefined : t('ingredientForm.amountPlaceholder')}
+          value={value.quantity}
+          onChange={entry.setQuantity}
+          onBlur={entry.tidy}
+          placeholder={value.name ? undefined : t('ingredientForm.amountPlaceholder')}
           autoComplete="off"
           enterKeyHint="next"
           onEnter={onEnter}
         />
+        <Select
+          label={unitLabel}
+          value={value.unit ?? ''}
+          onChange={entry.setUnit}
+          options={unitOptions([value.unit, value.known?.unit ?? null])}
+        />
         <Input
           id={id}
           label={label}
-          value={entry.name}
+          value={value.name}
           onChange={(name) => {
             setLeft(false);
             entry.setName(name);
@@ -61,6 +73,7 @@ const IngredientEntryInput = ({
           onPasteLines={onPasteLines}
           placeholder={t('ingredientForm.namePlaceholder')}
           list={listId}
+          className="entry-name"
           autoComplete="off"
           enterKeyHint="next"
           invalid={refused}

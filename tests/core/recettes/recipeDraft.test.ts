@@ -1,11 +1,11 @@
-import { emptyForm, newRow, toForm } from '@/core/recettes/form';
+import { emptyForm, toForm } from '@/core/recettes/form';
 import { RecipeDraft } from '@/core/recettes/RecipeDraft';
 import { kitchenLanguage } from '@/ui/locales/kitchenLanguage';
-import { ingredient, line, recipe } from '../../support/fixtures';
+import { ingredient, line, recipe, row } from '../../support/fixtures';
 
 describe('RecipeDraft', () => {
   it('se lit sans titre ni étape, et saute les lignes vides', () => {
-    const form = { ...emptyForm(kitchenLanguage.words), ingredients: [newRow('150 g farine'), newRow(' ')] };
+    const form = { ...emptyForm(kitchenLanguage.words), ingredients: [row('150 g farine'), row(' ')] };
     const { dish } = new RecipeDraft(form, null, kitchenLanguage);
     expect(dish).toMatchObject({ servings: 2, servingsUnit: 'personnes', nutrition: null });
     expect(dish.ingredients).toEqual([
@@ -16,9 +16,7 @@ describe('RecipeDraft', () => {
   it('suit la variante en cours, et l’original tant qu’elle est incomplète', () => {
     const withVariant = (text: string) => ({
       ...emptyForm(kitchenLanguage.words),
-      ingredients: [
-        { ...newRow('150 g farine'), variant: { kind: 'replace' as const, by: [{ text, known: null }] } },
-      ],
+      ingredients: [{ ...row('150 g farine'), variant: { kind: 'replace' as const, by: [row(text)] } }],
     });
     expect(
       new RecipeDraft(withVariant('50 g beurre'), null, kitchenLanguage).dish.ingredients[0]?.variant,

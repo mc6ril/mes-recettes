@@ -1,5 +1,8 @@
 import { type EntryLanguage, IngredientText } from './IngredientText';
 import type { EntryFields, IngredientFieldsInterface } from './interface';
+import type { Ingredient } from './model';
+
+export const isBlank = ({ quantity, name }: EntryFields): boolean => !quantity.trim() && !name.trim();
 
 export class IngredientFields implements IngredientFieldsInterface {
   readonly #fields: EntryFields;
@@ -10,20 +13,46 @@ export class IngredientFields implements IngredientFieldsInterface {
     this.#language = language;
   }
 
-  get text(): string {
-    const { amount, name } = this.#fields;
-    return amount ? `${amount} ${name}` : name;
+  get ingredient(): Ingredient | null {
+    if (isBlank(this.#fields)) {
+      return null;
+    }
+    const { quantity, unit, name } = this.tidied;
+    const { reader } = this.#language;
+    const amount = quantity.trim() ? reader.readQuantity(quantity) : { quantity: null, quantityMax: null };
+    if (!amount) {
+      const free = reader.readName(`${quantity} ${name}`);
+      return free && { ...free, quantity: null, quantityMax: null, unit };
+    }
+    const named = reader.readName(name);
+    return named ? { ...named, ...amount, unit } : reader.read(`${quantity} ${unit ?? ''}`);
   }
 
-  /** Une quantité écrite avec le nom rejoint son champ. */
   get tidied(): EntryFields {
-    const { amount, name } = this.#fields;
-    const written = new IngredientText(name, this.#language);
-    const { fields } = written;
-    const isAmount =
-      amount.trim() === '' ||
-      Boolean(written.ingredient?.unit) ||
-      this.#language.catalogue.find(fields.name) !== null;
-    return fields.amount && isAmount && !this.#language.catalogue.find(name) ? fields : this.#fields;
+    return this.#fromName ?? this.#fromQuantity ?? this.#fields;
+  }
+
+  /** « 110 g de polenta » écrit dans le nom. */
+  get #fromName(): EntryFields | null {
+    const { quantity, unit, name } = this.#fields;
+    const { catalogue } = this.#language;
+    const { fields } = new IngredientText(name, this.#language);
+    if (!fields.quantity || catalogue.find(name)) {
+      return null;
+    }
+    if (!quantity.trim()) {
+      return { ...fields, unit: fields.unit ?? unit };
+    }
+    return fields.unit || catalogue.find(fields.name) ? fields : null;
+  }
+
+  /** « 110 g », ou toute la ligne, écrit dans la quantité. */
+  get #fromQuantity(): EntryFields | null {
+    const { quantity, unit, name } = this.#fields;
+    const { fields } = new IngredientText(quantity, this.#language);
+    if (!fields.quantity || (!fields.unit && !fields.name) || (fields.name && name.trim())) {
+      return null;
+    }
+    return { ...fields, unit: fields.unit ?? unit, name: fields.name || name };
   }
 }

@@ -1,5 +1,8 @@
 import type { Friend } from '@/core/amis/interface';
+import { type IngredientRow, newRow } from '@/core/recettes/form';
+import { IngredientText } from '@/core/recettes/IngredientText';
 import type { Ingredient, IngredientLine, Recipe } from '@/core/recettes/model';
+import { kitchenLanguage } from '@/ui/locales/kitchenLanguage';
 
 export const ingredient = (overrides: Partial<Ingredient> = {}): Ingredient => ({
   ingredientId: 'farine',
@@ -17,6 +20,9 @@ export const line = (overrides: Partial<IngredientLine> = {}): IngredientLine =>
   group: null,
   ...overrides,
 });
+
+/** Ligne du formulaire, telle que rangée après la saisie de `text`. */
+export const row = (text: string): IngredientRow => newRow(new IngredientText(text, kitchenLanguage).fields);
 
 /** Recette fictive : chaque test ne précise que ce qui compte pour lui. */
 export const recipe = (overrides: Partial<Recipe> = {}): Recipe => ({

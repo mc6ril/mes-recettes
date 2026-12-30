@@ -2,7 +2,7 @@ import type { IngredientCatalogueInterface } from '../ingredients/interface';
 import type { IngredientWriting } from '../langue/interface';
 import { slug, squeeze } from '../shared/text';
 import type { IngredientReaderInterface } from './interface';
-import type { Ingredient } from './model';
+import type { Ingredient, NamedIngredient, Quantity } from './model';
 
 const GLYPHS: Record<string, string> = {
   '½': '1/2',
@@ -44,29 +44,45 @@ export class IngredientReader implements IngredientReaderInterface {
     const { unit, rest } = amount
       ? this.#takeUnit(clean.slice(amount[0].length))
       : { unit: null, rest: clean };
-    const named = rest.replace(this.#writing.link, '');
-    const note = /\s*\(([^()]*)\)$/.exec(named);
-    const name = (note ? named.slice(0, note.index) : named).trim() || clean;
-    return {
-      ingredientId: this.#catalogue.find(name)?.id ?? slug(name),
-      name,
-      quantity: amount?.[1] ? this.#toNumber(amount[1]) : null,
-      quantityMax: amount?.[2] ? this.#toNumber(amount[2]) : null,
-      unit,
-      note: note?.[1] ?? null,
-    };
+    return { ...this.#named(rest.replace(this.#writing.link, ''), clean), ...this.#quantity(amount), unit };
+  }
+
+  readQuantity(text: string): Quantity | null {
+    const clean = squeeze(`${this.#withoutGlyphs(text)} `.replace(this.#writing.one, '1 '));
+    const amount = this.#leading.exec(clean);
+    return amount?.[0] === clean ? this.#quantity(amount) : null;
+  }
+
+  readName(text: string): NamedIngredient | null {
+    const clean = squeeze(text);
+    return clean ? this.#named(clean.replace(this.#writing.link, ''), clean) : null;
   }
 
   write({ quantity, quantityMax, unit, name, note }: Ingredient): string {
-    const upTo = quantityMax === null ? '' : ` ${this.#writing.range} ${this.#numberText(quantityMax)}`;
-    return [
-      quantity === null ? '' : this.#numberText(quantity) + upTo,
-      unit ?? '',
-      name,
-      note ? `(${note})` : '',
-    ]
+    return [this.writeQuantity({ quantity, quantityMax }), unit ?? '', name, note ? `(${note})` : '']
       .filter(Boolean)
       .join(' ');
+  }
+
+  writeQuantity({ quantity, quantityMax }: Quantity): string {
+    if (quantity === null) {
+      return '';
+    }
+    const upTo = quantityMax === null ? '' : ` ${this.#writing.range} ${this.#numberText(quantityMax)}`;
+    return this.#numberText(quantity) + upTo;
+  }
+
+  #quantity(amount: RegExpExecArray | null): Quantity {
+    return {
+      quantity: amount?.[1] ? this.#toNumber(amount[1]) : null,
+      quantityMax: amount?.[2] ? this.#toNumber(amount[2]) : null,
+    };
+  }
+
+  #named(text: string, fallback: string): NamedIngredient {
+    const note = /\s*\(([^()]*)\)$/.exec(text);
+    const name = (note ? text.slice(0, note.index) : text).trim() || fallback;
+    return { ingredientId: this.#catalogue.find(name)?.id ?? slug(name), name, note: note?.[1] ?? null };
   }
 
   /** « polenta 110 g » devient « 110 g polenta » ; un numéro qui fait partie du nom reste en place. */

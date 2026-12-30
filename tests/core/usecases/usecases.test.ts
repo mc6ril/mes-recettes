@@ -1,7 +1,7 @@
 import { FriendUseCases } from '@/core/amis/FriendUseCases';
 import { PublicSharing } from '@/core/partage/PublicSharing';
 import { exportRecipes } from '@/core/recettes/exportRecipes';
-import { emptyForm, newRow, toForm } from '@/core/recettes/form';
+import { emptyForm, toForm } from '@/core/recettes/form';
 import type { Recipe } from '@/core/recettes/model';
 import type { WeekRecipe } from '@/core/semaine/interface';
 import { WeekUseCases } from '@/core/semaine/WeekUseCases';
@@ -23,7 +23,7 @@ import {
   sources,
   user,
 } from '../../support/fakes';
-import { friend, ingredient, recipe } from '../../support/fixtures';
+import { friend, ingredient, recipe, row } from '../../support/fixtures';
 
 const NOW = new Date(2026, 11, 23, 12);
 
@@ -138,7 +138,7 @@ describe('recettes', () => {
       {
         ...emptyForm(kitchenLanguage.words),
         title: 'Cake',
-        ingredients: [newRow('1 œuf')],
+        ingredients: [row('1 œuf')],
         steps: 'Battez.',
       },
       null,
@@ -392,7 +392,7 @@ describe('recettes d’amis', () => {
     const form = {
       ...emptyForm(kitchenLanguage.words),
       title: 'Riz',
-      ingredients: [newRow('1 œuf')],
+      ingredients: [row('1 œuf')],
       steps: 'Cuire.',
     };
     useCases.save(form, null);

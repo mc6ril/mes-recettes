@@ -1,8 +1,16 @@
 import type { KitchenLanguage } from '../langue/interface';
-import type { EntryFields, IngredientTextInterface } from './interface';
+import type { EntryFields, IngredientReaderInterface, IngredientTextInterface } from './interface';
 import type { Ingredient } from './model';
 
 export type EntryLanguage = Pick<KitchenLanguage, 'catalogue' | 'reader'>;
+
+export const EMPTY_FIELDS: EntryFields = { quantity: '', unit: null, name: '' };
+
+export const fieldsOf = (ingredient: Ingredient, reader: IngredientReaderInterface): EntryFields => ({
+  quantity: reader.writeQuantity(ingredient),
+  unit: ingredient.unit,
+  name: reader.write({ ...ingredient, quantity: null, quantityMax: null, unit: null }),
+});
 
 export class IngredientText implements IngredientTextInterface {
   readonly #text: string;
@@ -20,14 +28,11 @@ export class IngredientText implements IngredientTextInterface {
   get fields(): EntryFields {
     const { ingredient } = this;
     if (!ingredient) {
-      return { amount: '', name: '' };
+      return EMPTY_FIELDS;
     }
-    const amount = this.#language.reader.write({ ...ingredient, name: '', note: null });
-    const onlyAmount = amount !== '' && ingredient.name === this.#text;
-    return {
-      amount,
-      name: onlyAmount ? '' : this.#language.reader.write({ ...ingredient, quantity: null, unit: null }),
-    };
+    const fields = fieldsOf(ingredient, this.#language.reader);
+    const onlyAmount = fields.quantity !== '' && ingredient.name === this.#text;
+    return onlyAmount ? { ...fields, name: '' } : fields;
   }
 
   get known(): boolean {

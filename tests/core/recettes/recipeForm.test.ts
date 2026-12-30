@@ -1,18 +1,11 @@
-import {
-  emptyForm,
-  fromForm,
-  type IngredientRow,
-  newRow,
-  toForm,
-  type VariantForm,
-} from '@/core/recettes/form';
+import { emptyForm, fromForm, type IngredientRow, toForm, type VariantForm } from '@/core/recettes/form';
 import { kitchenLanguage } from '@/ui/locales/kitchenLanguage';
-import { ingredient, line, recipe } from '../../support/fixtures';
+import { ingredient, line, recipe, row } from '../../support/fixtures';
 
 const filled = {
   ...emptyForm(kitchenLanguage.words),
   title: '  Cake ',
-  ingredients: [newRow('150 g farine'), newRow(' '), newRow('3 œufs')],
+  ingredients: [row('150 g farine'), row(' '), row('3 œufs')],
   steps: 'Mélangez.\n\nEnfournez.',
 };
 
@@ -31,7 +24,7 @@ describe('fromForm', () => {
 
   it.each([
     ['titre', { title: ' ' }, 'recipe-title-empty'],
-    ['ingrédient', { ingredients: [newRow(' ')] }, 'recipe-ingredients-empty'],
+    ['ingrédient', { ingredients: [row(' ')] }, 'recipe-ingredients-empty'],
     ['étape', { steps: ' ' }, 'recipe-steps-empty'],
   ])('refuse sans %s', (_, change, code) => {
     expect(
@@ -90,15 +83,36 @@ describe('fromForm', () => {
   });
 });
 
-describe('variantes', () => {
-  const saved = (variant: VariantForm, row: Partial<IngredientRow> = {}) =>
+describe('unité hors de la liste', () => {
+  const corn = line({ ingredientId: 'mais', name: 'maïs', quantity: 2, unit: 'épi' });
+  const existing = recipe({ ingredients: [corn] });
+  const form = toForm(existing, kitchenLanguage.reader);
+  const save = (change: Partial<IngredientRow>) =>
     fromForm(
-      { ...filled, ingredients: [{ ...newRow('150 g farine'), variant, ...row }] },
+      { ...form, ingredients: form.ingredients.map((entry) => ({ ...entry, ...change })) },
+      { existing, suffix: 'x1', language: kitchenLanguage },
+    );
+
+  it('reste celle de la ligne quand la quantité change', () => {
+    expect(save({ quantity: '3' })).toMatchObject({
+      value: { ingredients: [{ name: 'maïs', quantity: 3, unit: 'épi' }] },
+    });
+  });
+
+  it('se remplace par une unité de la liste', () => {
+    expect(save({ unit: 'g' })).toMatchObject({ value: { ingredients: [{ quantity: 2, unit: 'g' }] } });
+  });
+});
+
+describe('variantes', () => {
+  const saved = (variant: VariantForm, change: Partial<IngredientRow> = {}) =>
+    fromForm(
+      { ...filled, ingredients: [{ ...row('150 g farine'), variant, ...change }] },
       { existing: null, suffix: 'x1', language: kitchenLanguage },
     );
   const by = (...texts: string[]): VariantForm => ({
     kind: 'replace',
-    by: texts.map((text) => ({ text, known: null })),
+    by: texts.map((text) => row(text)),
   });
 
   it('remplace un ingrédient par plusieurs autres, lignes vides ignorées', () => {
@@ -137,7 +151,7 @@ describe('variantes', () => {
   });
 
   it('accepte une autre quantité d’un ingrédient d’origine hors catalogue', () => {
-    expect(saved(by('2 kumquats confits'), { text: '3 kumquats confits' })).toMatchObject({
+    expect(saved(by('2 kumquats confits'), { quantity: '3', name: 'kumquats confits' })).toMatchObject({
       value: { ingredients: [{ variant: { by: [{ quantity: 2 }] } }] },
     });
   });
