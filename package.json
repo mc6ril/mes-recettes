@@ -17,7 +17,9 @@
     "test:e2e": "firebase emulators:exec --only auth,firestore --project demo-recettes \"playwright test\"",
     "typecheck": "tsc -b",
     "format": "biome check --write .",
-    "lint": "biome check ."
+    "lint": "biome check .",
+    "check:locales": "node scripts/check-locales.mjs",
+    "prepare": "husky"
   },
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "6.0.0",
@@ -40,6 +42,7 @@
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.4.0",
     "firebase-tools": "16.0.1",
+    "husky": "9.1.7",
     "postcss": "8.5.35",
     "tailwindcss": "4.3.5",
     "typescript": "7.1.2",

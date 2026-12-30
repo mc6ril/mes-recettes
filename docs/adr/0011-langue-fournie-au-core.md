@@ -12,7 +12,8 @@ Le core ne contient aucun texte à afficher.
 
 - Il renvoie des codes, des identifiants et des nombres. `ui/labels/` les écrit.
 - Ce dont il a besoin d'une langue (noms d'ingrédients, lecture d'une ligne, ordre alphabétique, mots par défaut) est décrit dans `core/langue/interface.ts`, fourni par `ui/locales/` et associé dans `app/container.ts`.
-- Le catalogue garde l'identifiant et le rayon ; les noms sont dans un fichier par langue. Un nom absent s'affiche en français.
+- Le catalogue garde l'identifiant et le rayon ; les noms sont dans un fichier par langue.
+- Tous les fichiers de langue ont les mêmes clés. Avant chaque commit et en CI, un contrôle nomme celles qui manquent.
 - Un test lit les fichiers du core et refuse un texte, une librairie ou le navigateur.
 
 Restent en français dans le core, car ils ne s'affichent pas : les identifiants d'ingrédients et les codes d'unités, enregistrés dans les recettes. Le nom de l'aliment dans la table des apports y reste aussi : il cite la source.
