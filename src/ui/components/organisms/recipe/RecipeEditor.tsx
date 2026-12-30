@@ -4,6 +4,7 @@ import { categoriesOf } from '@/core/recettes/filters';
 import { emptyForm, type RecipeForm, toForm } from '@/core/recettes/form';
 import type { Recipe } from '@/core/recettes/model';
 import type { Result } from '@/core/shared/errors';
+import { useLanguage } from '@/hooks/app/useLanguage';
 import { useFormAction } from '@/hooks/auth/useAuth';
 import { useDraftNutrition } from '@/hooks/nutrition/useNutrition';
 import Button from '@/ui/components/atoms/action/Button';
@@ -38,7 +39,8 @@ const RecipeEditor = ({
   children,
 }: RecipeEditorProps) => {
   const navigate = useNavigate();
-  const [form, setForm] = useState(() => (existing ? toForm(existing) : emptyForm()));
+  const { reader, words, compare } = useLanguage();
+  const [form, setForm] = useState(() => (existing ? toForm(existing, reader) : emptyForm(words)));
   const nutrition = useDraftNutrition(form, existing);
   const { pending, error, run } = useFormAction();
 
@@ -58,7 +60,7 @@ const RecipeEditor = ({
       <RecipeFormFields
         form={form}
         onChange={setForm}
-        categories={categoriesOf(known).map(({ name }) => name)}
+        categories={categoriesOf(known, compare).map(({ name }) => name)}
         withVariant={withVariant}
         aside={<DraftNutrition {...nutrition} servingsUnit={form.servingsUnit} />}
       />

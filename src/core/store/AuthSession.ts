@@ -1,6 +1,6 @@
-import type { AuthGatewayInterface, AuthListener } from '@/core/auth/interface';
-import { type AuthUser, needsEmailVerification, type SignUpCredentials } from '@/core/auth/model';
-import { type AppError, type Failure, fail, ok, type Result } from '@/core/shared/errors';
+import type { AuthGatewayInterface, AuthListener } from '../auth/interface';
+import { type AuthUser, needsEmailVerification, type SignUpCredentials } from '../auth/model';
+import { type AppError, type Failure, fail, ok, type Result } from '../shared/errors';
 
 export type AuthStatus = 'checking' | 'signed-in' | 'unverified' | 'signed-out' | 'unavailable';
 

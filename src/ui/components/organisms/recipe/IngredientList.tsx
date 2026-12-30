@@ -1,5 +1,4 @@
 import type { Ingredient, Recipe } from '@/core/recettes/model';
-import { capitalize } from '@/core/shared/text';
 import type { VariantRow } from '@/core/variantes/interface';
 import { useIngredientRows } from '@/hooks/ingredients/useIngredientRows';
 import Badge from '@/ui/components/atoms/display/Badge';
@@ -8,6 +7,7 @@ import Text from '@/ui/components/atoms/text/Text';
 import Title from '@/ui/components/atoms/text/Title';
 import type { TextTone } from '@/ui/design-system/typography';
 import { quantityLabel } from '@/ui/labels/recipe';
+import { capitalize } from '@/ui/labels/text';
 import { t } from '@/ui/locales/t';
 
 const ROW_TONES: Record<VariantRow['kind'], TextTone> = {

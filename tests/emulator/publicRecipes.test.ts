@@ -20,6 +20,7 @@ import { FirestoreHouseholds } from '@/adapters/firestore/FirestoreHouseholds';
 import { FirestorePublicRecipes } from '@/adapters/firestore/FirestorePublicRecipes';
 import { SyncMonitor } from '@/adapters/firestore/SyncMonitor';
 import type { PublicLink } from '@/core/partage/interface';
+import { kitchenLanguage } from '@/ui/locales/kitchenLanguage';
 import { recipe } from '../support/fixtures';
 
 const TOKEN = 'k3Jd9xQ2mZ7vN4pL8sT1wY6bR0cF5hGa';
@@ -33,7 +34,7 @@ let env: RulesTestEnvironment;
 
 const adapters = (db: Firestore) => ({
   db,
-  recipes: new FirestorePublicRecipes(() => db, new SyncMonitor()),
+  recipes: new FirestorePublicRecipes(() => db, new SyncMonitor(), kitchenLanguage),
   households: new FirestoreHouseholds(() => db),
 });
 

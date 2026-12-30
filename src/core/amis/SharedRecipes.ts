@@ -14,7 +14,9 @@ export class SharedRecipes implements SharedRecipesInterface {
   constructor(shelves: HouseholdShelves) {
     const shareable = new BaseCandidates(shelves).recipes
       .filter(({ keepPrivate }) => !keepPrivate)
-      .sort((a, b) => this.#rank(a).localeCompare(this.#rank(b)));
+      .map((recipe) => ({ recipe, rank: this.#rank(recipe) }))
+      .sort((a, b) => Number(a.rank > b.rank) - Number(a.rank < b.rank))
+      .map(({ recipe }) => recipe);
     let used = 0;
     for (const recipe of shareable) {
       const content = this.#content(recipe);

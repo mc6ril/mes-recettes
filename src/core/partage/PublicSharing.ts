@@ -1,4 +1,4 @@
-import { userLabel } from '../auth/model';
+import { firstNameOf } from '../auth/model';
 import { BasePublication } from '../base/BasePublication';
 import { RecipeHistory } from '../historique/RecipeHistory';
 import { fail, ok, type Result } from '../shared/errors';
@@ -75,10 +75,9 @@ export class PublicSharing implements PublicSharingInterface {
     if (recipes.some(({ id }) => id === recipe.id)) {
       return ok(recipe.id);
     }
-    const user = this.#ports.currentUser();
     const signed = new RecipeHistory(null, { ...recipe, copiedFrom: householdId }).signed({
       at: this.#ports.now().toISOString(),
-      by: user ? userLabel(user) : 'Moi',
+      by: firstNameOf(this.#ports.currentUser(), this.#ports.language.words.author),
     });
     const saved = this.#ports.recipes.save(household.id, signed);
     return saved.ok ? ok(recipe.id) : saved;

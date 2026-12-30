@@ -1,21 +1,27 @@
-export type CatalogueIngredient = { id: string; name: string; aisle: string; aliases?: string[] };
-
-export const PANTRY = 'Placard de base';
-export const OTHER_AISLE = 'Autre';
-
 /** Rayons dans l'ordre où l'on traverse le magasin. */
 export const AISLES = [
-  'Fruits et légumes',
-  'Herbes fraîches',
-  'Viandes et charcuterie',
-  'Poisson',
-  'Crèmerie et fromages',
-  'Boulangerie',
-  'Épicerie salée',
-  'Épicerie sucrée',
-  'Épices et condiments',
-  'Boissons',
-  'Ustensile',
-  OTHER_AISLE,
-  PANTRY,
-];
+  'produce',
+  'herbs',
+  'meat',
+  'fish',
+  'dairy',
+  'bakery',
+  'savoury',
+  'sweet',
+  'spices',
+  'drinks',
+  'utensils',
+  'other',
+  'pantry',
+] as const;
+
+export type AisleId = (typeof AISLES)[number];
+
+export const PANTRY: AisleId = 'pantry';
+
+export const OTHER_AISLE: AisleId = 'other';
+
+export type CatalogueIngredient = { id: string; name: string; aisle: AisleId };
+
+/** Nom affiché et autres appellations reconnues, par identifiant d'ingrédient. */
+export type IngredientNames = Partial<Record<string, { name: string; aliases?: string[] }>>;

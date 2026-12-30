@@ -1,0 +1,2711 @@
+{
+  "abondance": {
+    "name": "abondance"
+  },
+  "abricot": {
+    "name": "abricot",
+    "aliases": ["abricots"]
+  },
+  "abricots-secs": {
+    "name": "abricots secs"
+  },
+  "acide-citrique": {
+    "name": "acide citrique"
+  },
+  "agar-agar": {
+    "name": "agar-agar",
+    "aliases": ["agar agar"]
+  },
+  "agneau-hache": {
+    "name": "agneau haché"
+  },
+  "ail": {
+    "name": "ail",
+    "aliases": ["ail rose"]
+  },
+  "ail-des-ours": {
+    "name": "ail des ours"
+  },
+  "ail-des-ours-seche": {
+    "name": "ail des ours séché"
+  },
+  "ail-en-poudre": {
+    "name": "ail en poudre"
+  },
+  "aile-de-poulet": {
+    "name": "aile de poulet"
+  },
+  "algue-nori": {
+    "name": "algue nori",
+    "aliases": ["nori", "feuille de nori"]
+  },
+  "algue-wakame": {
+    "name": "algue wakamé",
+    "aliases": ["wakamé"]
+  },
+  "amandes": {
+    "name": "amandes",
+    "aliases": ["amandes entières", "amandes émondées"]
+  },
+  "amandes-effilees": {
+    "name": "amandes effilées"
+  },
+  "amaretto": {
+    "name": "Amaretto"
+  },
+  "ananas": {
+    "name": "ananas"
+  },
+  "anchois-a-l-huile": {
+    "name": "anchois à l'huile",
+    "aliases": ["anchois", "filets d'anchois"]
+  },
+  "andouille": {
+    "name": "andouille"
+  },
+  "andouillette": {
+    "name": "andouillette"
+  },
+  "aneth": {
+    "name": "aneth"
+  },
+  "aneth-seche": {
+    "name": "aneth séché"
+  },
+  "aperol": {
+    "name": "Aperol",
+    "aliases": ["apérol"]
+  },
+  "artichaut": {
+    "name": "artichaut"
+  },
+  "artichauts-en-conserve": {
+    "name": "artichauts en conserve",
+    "aliases": ["cœurs d'artichaut", "artichauts marinés", "fonds d'artichaut"]
+  },
+  "asperge-blanche": {
+    "name": "asperge blanche"
+  },
+  "asperge-verte": {
+    "name": "asperge verte"
+  },
+  "aubergine": {
+    "name": "aubergine",
+    "aliases": ["aubergines"]
+  },
+  "avocat": {
+    "name": "avocat"
+  },
+  "bacon": {
+    "name": "bacon",
+    "aliases": ["poitrine fumée", "poitrine de porc fumée"]
+  },
+  "badiane": {
+    "name": "badiane",
+    "aliases": ["anis étoilé"]
+  },
+  "baguette": {
+    "name": "baguette",
+    "aliases": ["baguette tradition"]
+  },
+  "baie-de-genievre": {
+    "name": "baie de genièvre"
+  },
+  "baies-roses": {
+    "name": "baies roses"
+  },
+  "banane": {
+    "name": "banane"
+  },
+  "banane-plantain": {
+    "name": "banane plantain"
+  },
+  "bar": {
+    "name": "bar",
+    "aliases": ["filet de bar", "loup de mer"]
+  },
+  "basilic": {
+    "name": "basilic"
+  },
+  "basilic-seche": {
+    "name": "basilic séché"
+  },
+  "bavette-de-boeuf": {
+    "name": "bavette de bœuf",
+    "aliases": ["bavette"]
+  },
+  "beaufort": {
+    "name": "beaufort"
+  },
+  "betterave-crue": {
+    "name": "betterave crue"
+  },
+  "betterave-cuite": {
+    "name": "betterave cuite",
+    "aliases": ["betterave"]
+  },
+  "beurre": {
+    "name": "beurre",
+    "aliases": ["beurre doux"]
+  },
+  "beurre-de-cacahuete": {
+    "name": "beurre de cacahuète",
+    "aliases": ["pâte de cacahuète", "purée de cacahuète"]
+  },
+  "beurre-sale": {
+    "name": "beurre salé",
+    "aliases": ["beurre demi-sel"]
+  },
+  "bicarbonate": {
+    "name": "bicarbonate"
+  },
+  "biere-blanche": {
+    "name": "bière blanche"
+  },
+  "biere-blonde": {
+    "name": "bière blonde"
+  },
+  "biere-brune": {
+    "name": "bière brune"
+  },
+  "billes-de-mozzarella": {
+    "name": "billes de mozzarella"
+  },
+  "biscottes": {
+    "name": "biscottes"
+  },
+  "ble-precuit": {
+    "name": "blé précuit",
+    "aliases": ["ebly", "blé"]
+  },
+  "blette": {
+    "name": "blette",
+    "aliases": ["bette", "côtes de blette"]
+  },
+  "bleu": {
+    "name": "bleu",
+    "aliases": ["fromage bleu", "bleu d'Auvergne"]
+  },
+  "boeuf-a-braiser": {
+    "name": "bœuf à braiser",
+    "aliases": ["bœuf bourguignon", "bœuf à bourguignon", "bœuf à mijoter", "bœuf pour pot-au-feu"]
+  },
+  "boeuf-hache": {
+    "name": "bœuf haché",
+    "aliases": ["boeuf haché 5%", "steaks haché", "boeuf haché", "bœuf haché 5%"]
+  },
+  "boudin-blanc": {
+    "name": "boudin blanc",
+    "aliases": ["boudins blanc"]
+  },
+  "boudin-noir": {
+    "name": "boudin noir"
+  },
+  "boudoirs": {
+    "name": "boudoirs",
+    "aliases": ["biscuits à la cuillère", "biscuits cuillère"]
+  },
+  "bouillon-de-boeuf": {
+    "name": "bouillon de bœuf"
+  },
+  "bouillon-de-legumes": {
+    "name": "bouillon de légumes"
+  },
+  "bouillon-de-volaille": {
+    "name": "bouillon de volaille",
+    "aliases": ["bouillon de poule", "bouillon de poulet"]
+  },
+  "boulgour": {
+    "name": "boulgour"
+  },
+  "bouquet-garni": {
+    "name": "bouquet garni",
+    "aliases": ["garni"]
+  },
+  "bresaola": {
+    "name": "bresaola"
+  },
+  "bricks": {
+    "name": "bricks",
+    "aliases": ["feuille de brick"]
+  },
+  "brie-de-meaux": {
+    "name": "brie de Meaux"
+  },
+  "brioche": {
+    "name": "brioche"
+  },
+  "brisures-de-speculoos": {
+    "name": "brisures de spéculoos"
+  },
+  "brocoli": {
+    "name": "brocoli",
+    "aliases": ["tête de brocoli"]
+  },
+  "brousse": {
+    "name": "brousse",
+    "aliases": ["brocciu"]
+  },
+  "bucatini": {
+    "name": "bucatini"
+  },
+  "buche-de-chevre": {
+    "name": "bûche de chèvre",
+    "aliases": ["fromage de chèvre"]
+  },
+  "bulots": {
+    "name": "bulots"
+  },
+  "burrata": {
+    "name": "burrata",
+    "aliases": ["grosse burrata"]
+  },
+  "burratina": {
+    "name": "burratina",
+    "aliases": ["burratinas"]
+  },
+  "butter-chicken": {
+    "name": "butter chicken",
+    "aliases": ["mélange d'épices \"butter chicken\""]
+  },
+  "butternut": {
+    "name": "butternut"
+  },
+  "cacahuetes": {
+    "name": "cacahuètes",
+    "aliases": ["cacahuètes grillées"]
+  },
+  "cacao-en-poudre": {
+    "name": "cacao en poudre"
+  },
+  "cafe": {
+    "name": "café",
+    "aliases": ["café expresso", "expresso"]
+  },
+  "caille": {
+    "name": "caille"
+  },
+  "calamars": {
+    "name": "calamars",
+    "aliases": ["calmars", "encornets", "anneaux de calamar"]
+  },
+  "camembert": {
+    "name": "camembert"
+  },
+  "cancoillotte": {
+    "name": "cancoillotte"
+  },
+  "cannelle": {
+    "name": "cannelle",
+    "aliases": ["cannelle en poudre", "cannelle moulue"]
+  },
+  "cannelloni-rigate": {
+    "name": "cannelloni rigate",
+    "aliases": ["pâtes \"cannelloni rigate\""]
+  },
+  "cantal": {
+    "name": "cantal",
+    "aliases": ["cantal entre-deux"]
+  },
+  "capres": {
+    "name": "câpres"
+  },
+  "caramel": {
+    "name": "caramel",
+    "aliases": ["caramel liquide"]
+  },
+  "cardamome": {
+    "name": "cardamome"
+  },
+  "carotte": {
+    "name": "carotte",
+    "aliases": ["carottes"]
+  },
+  "carpaccio-de-boeuf": {
+    "name": "carpaccio de bœuf",
+    "aliases": ["carpaccio de boeuf"]
+  },
+  "casareccia": {
+    "name": "casareccia",
+    "aliases": ["pâtes casareccia"]
+  },
+  "cassis": {
+    "name": "cassis"
+  },
+  "cebette": {
+    "name": "cébette",
+    "aliases": ["cebette"]
+  },
+  "celeri-branche": {
+    "name": "céleri branche",
+    "aliases": ["branche de céleri", "céleri"]
+  },
+  "celeri-rave": {
+    "name": "céleri-rave",
+    "aliases": ["céleri rave", "boule de céleri"]
+  },
+  "cepe": {
+    "name": "cèpe"
+  },
+  "cerfeuil": {
+    "name": "cerfeuil"
+  },
+  "cerises": {
+    "name": "cerises",
+    "aliases": ["cerises dénoyautées"]
+  },
+  "cervelas": {
+    "name": "cervelas"
+  },
+  "chair-a-saucisse": {
+    "name": "chair à saucisse"
+  },
+  "champagne": {
+    "name": "champagne",
+    "aliases": ["crémant"]
+  },
+  "champignon-portobello": {
+    "name": "champignon portobello",
+    "aliases": ["champignons portobello"]
+  },
+  "champignons-de-paris": {
+    "name": "champignons de Paris",
+    "aliases": ["champignons"]
+  },
+  "chaource": {
+    "name": "chaource"
+  },
+  "chapelure": {
+    "name": "chapelure"
+  },
+  "chapelure-complete": {
+    "name": "chapelure complète"
+  },
+  "chataignes": {
+    "name": "châtaignes",
+    "aliases": ["marrons", "châtaignes cuites", "marrons cuits"]
+  },
+  "cheddar": {
+    "name": "cheddar",
+    "aliases": ["cheddar râpé"]
+  },
+  "chevre-frais": {
+    "name": "chèvre frais",
+    "aliases": ["fromage de chèvre frais", "chèvre frais moulé à la louche"]
+  },
+  "chicken-jerk-rub": {
+    "name": "chicken jerk rub",
+    "aliases": ["mélange d'épices \"chicken jerk rub\"", "\"chicken jerk rub\""]
+  },
+  "chipolatas": {
+    "name": "chipolatas"
+  },
+  "chocolat-au-lait": {
+    "name": "chocolat au lait"
+  },
+  "chocolat-blanc": {
+    "name": "chocolat blanc"
+  },
+  "chocolat-noir": {
+    "name": "chocolat noir",
+    "aliases": ["chocolat", "chocolat pâtissier", "chocolat noir pâtissier"]
+  },
+  "chorizo": {
+    "name": "chorizo"
+  },
+  "chou-blanc": {
+    "name": "chou blanc"
+  },
+  "chou-chinois": {
+    "name": "chou chinois",
+    "aliases": ["chou pé-tsaï"]
+  },
+  "chou-de-bruxelles": {
+    "name": "chou de Bruxelles"
+  },
+  "chou-fleur": {
+    "name": "chou-fleur",
+    "aliases": ["chou fleur"]
+  },
+  "chou-frise": {
+    "name": "chou frisé"
+  },
+  "chou-kale": {
+    "name": "chou kale",
+    "aliases": ["kale"]
+  },
+  "chou-pak-choi": {
+    "name": "chou pak choï"
+  },
+  "chou-romanesco": {
+    "name": "chou romanesco",
+    "aliases": ["romanesco"]
+  },
+  "chou-rouge": {
+    "name": "chou rouge"
+  },
+  "chou-vert": {
+    "name": "chou vert",
+    "aliases": ["chou", "chou pointu"]
+  },
+  "ciabatta": {
+    "name": "ciabatta"
+  },
+  "ciboulette": {
+    "name": "ciboulette"
+  },
+  "cidre": {
+    "name": "cidre",
+    "aliases": ["cidre brut"]
+  },
+  "citron": {
+    "name": "citron"
+  },
+  "citron-vert": {
+    "name": "citron vert"
+  },
+  "citronnelle": {
+    "name": "citronnelle",
+    "aliases": ["bâton de citronnelle"]
+  },
+  "clementine": {
+    "name": "clémentine",
+    "aliases": ["mandarine"]
+  },
+  "clou-de-girofle": {
+    "name": "clou de girofle"
+  },
+  "coeurs-de-palmier": {
+    "name": "cœurs de palmier"
+  },
+  "cognac": {
+    "name": "cognac"
+  },
+  "coing": {
+    "name": "coing"
+  },
+  "cointreau": {
+    "name": "Cointreau"
+  },
+  "colin": {
+    "name": "colin",
+    "aliases": ["filet de colin", "colin d'Alaska"]
+  },
+  "colombo": {
+    "name": "colombo",
+    "aliases": ["\"colombo\""]
+  },
+  "compote-de-pommes": {
+    "name": "compote de pommes",
+    "aliases": ["compote"]
+  },
+  "comte": {
+    "name": "comté"
+  },
+  "concentre-de-tomate": {
+    "name": "concentré de tomate"
+  },
+  "conchiglie-rigate": {
+    "name": "conchiglie rigate",
+    "aliases": ["pâtes \"conchiglie rigate\""]
+  },
+  "conchigliette-rigate": {
+    "name": "conchigliette rigate",
+    "aliases": ["pâtes \"conchigliette rigate\""]
+  },
+  "concombre": {
+    "name": "concombre"
+  },
+  "confit-d-oignons": {
+    "name": "confit d'oignons"
+  },
+  "confit-de-figues": {
+    "name": "confit de figues"
+  },
+  "confiture-d-abricot": {
+    "name": "confiture d'abricot"
+  },
+  "confiture-de-fraises": {
+    "name": "confiture de fraises",
+    "aliases": ["confiture"]
+  },
+  "confiture-de-framboises": {
+    "name": "confiture de framboises"
+  },
+  "copeaux-de-noix-de-coco": {
+    "name": "copeaux de noix de coco",
+    "aliases": ["noix de coco râpée"]
+  },
+  "coppa": {
+    "name": "coppa",
+    "aliases": ["coppa corse"]
+  },
+  "coques": {
+    "name": "coques"
+  },
+  "coquillettes": {
+    "name": "coquillettes"
+  },
+  "coquillettes-completes": {
+    "name": "coquillettes complètes",
+    "aliases": ["coquillettes semi-complètes"]
+  },
+  "coriandre": {
+    "name": "coriandre"
+  },
+  "coriandre-en-poudre": {
+    "name": "coriandre en poudre"
+  },
+  "corn-flakes": {
+    "name": "corn-flakes"
+  },
+  "cornichons": {
+    "name": "cornichons"
+  },
+  "cote-de-boeuf": {
+    "name": "côte de bœuf"
+  },
+  "cote-de-porc": {
+    "name": "côte de porc",
+    "aliases": ["côtelette de porc"]
+  },
+  "cote-de-porc-desossee": {
+    "name": "côte de porc désossée"
+  },
+  "cotelettes-d-agneau": {
+    "name": "côtelettes d'agneau",
+    "aliases": ["côtes d'agneau"]
+  },
+  "cottage-cheese": {
+    "name": "cottage cheese"
+  },
+  "coulis-de-tomate": {
+    "name": "coulis de tomate",
+    "aliases": ["passata", "purée de tomate"]
+  },
+  "coulommiers": {
+    "name": "coulommiers"
+  },
+  "courge": {
+    "name": "courge",
+    "aliases": ["courge spaghetti"]
+  },
+  "courgette": {
+    "name": "courgette",
+    "aliases": ["courgettes vertes", "courgettes", "courgette verte", "courgette jaune"]
+  },
+  "couscous": {
+    "name": "couscous",
+    "aliases": ["couscous complet", "graines de couscous"]
+  },
+  "crabe": {
+    "name": "crabe",
+    "aliases": ["chair de crabe", "miettes de crabe"]
+  },
+  "cranberries-sechees": {
+    "name": "cranberries séchées",
+    "aliases": ["cranberries"]
+  },
+  "creme-anglaise": {
+    "name": "crème anglaise"
+  },
+  "creme-chantilly": {
+    "name": "crème chantilly",
+    "aliases": ["chantilly"]
+  },
+  "creme-de-balsamique": {
+    "name": "crème de balsamique"
+  },
+  "creme-de-coco": {
+    "name": "crème de coco"
+  },
+  "creme-de-marrons": {
+    "name": "crème de marrons"
+  },
+  "creme-fraiche": {
+    "name": "crème fraîche",
+    "aliases": ["crème entière", "crème fraîche entière"]
+  },
+  "creme-fraiche-epaisse": {
+    "name": "crème fraîche épaisse",
+    "aliases": ["crème épaisse", "crème fraîche épaisse 30%", "crème fraîche épaisse entière"]
+  },
+  "creme-fraiche-epaisse-15": {
+    "name": "crème fraîche épaisse 15%",
+    "aliases": [
+      "crème fraîche 15%",
+      "crème fraîche légère",
+      "crème épaisse 15%",
+      "crème épaisse légère",
+      "crème fraîche épaisse légère"
+    ]
+  },
+  "creme-fraiche-epaisse-5": {
+    "name": "crème fraîche épaisse 5%",
+    "aliases": ["crème fraîche 5%", "crème épaisse 5%", "crème fraîche épaisse allégée 5%"]
+  },
+  "creme-fraiche-fluide": {
+    "name": "crème fraîche fluide",
+    "aliases": [
+      "crème fluide",
+      "crème liquide",
+      "crème liquide 30%",
+      "crème liquide entière",
+      "crème fraîche fluide 30%",
+      "crème fraîche fluide entière"
+    ]
+  },
+  "creme-fraiche-fluide-15": {
+    "name": "crème fraîche fluide 15%",
+    "aliases": [
+      "crème fluide 15%",
+      "crème liquide 15%",
+      "crème liquide légère",
+      "crème fraîche fluide légère"
+    ]
+  },
+  "creme-fraiche-fluide-5": {
+    "name": "crème fraîche fluide 5%",
+    "aliases": ["crème fluide 5%", "crème liquide 5%", "crème fraîche fluide allégée 5%"]
+  },
+  "creme-vegetale": {
+    "name": "crème végétale"
+  },
+  "cresson": {
+    "name": "cresson"
+  },
+  "crevettes": {
+    "name": "crevettes"
+  },
+  "croissant": {
+    "name": "croissant"
+  },
+  "crottin-de-chevre": {
+    "name": "crottin de chèvre",
+    "aliases": ["crottins de chèvre", "crottin chèvre cendré"]
+  },
+  "croutons-au-sesame": {
+    "name": "croûtons au sésame"
+  },
+  "crozets": {
+    "name": "crozets"
+  },
+  "cuisse-de-canard": {
+    "name": "cuisse de canard"
+  },
+  "cuisse-de-canard-confite": {
+    "name": "cuisse de canard confite",
+    "aliases": ["cuisses de canard confit"]
+  },
+  "cuisse-de-poulet": {
+    "name": "cuisse de poulet",
+    "aliases": ["cuisses de poulet"]
+  },
+  "cumin": {
+    "name": "cumin",
+    "aliases": ["cumin en poudre"]
+  },
+  "curcuma-en-poudre": {
+    "name": "curcuma en poudre"
+  },
+  "curry-en-poudre": {
+    "name": "curry en poudre"
+  },
+  "curry-rouge": {
+    "name": "curry rouge"
+  },
+  "dahl": {
+    "name": "dahl",
+    "aliases": ["mélange d'épices \"dahl\""]
+  },
+  "dattes": {
+    "name": "dattes",
+    "aliases": ["dattes medjool"]
+  },
+  "daurade": {
+    "name": "daurade",
+    "aliases": ["dorade", "filet de dorade"]
+  },
+  "dukkah": {
+    "name": "dukkah",
+    "aliases": ["mélange d'épices \"dukkah\""]
+  },
+  "eau": {
+    "name": "eau",
+    "aliases": ["eau tiède"]
+  },
+  "eau-petillante": {
+    "name": "eau pétillante",
+    "aliases": ["eau gazeuse"]
+  },
+  "echalote": {
+    "name": "échalote",
+    "aliases": ["échalotes", "echalote"]
+  },
+  "echine-de-porc": {
+    "name": "échine de porc"
+  },
+  "ecrevisses": {
+    "name": "écrevisses"
+  },
+  "edam": {
+    "name": "edam"
+  },
+  "edamame": {
+    "name": "edamame",
+    "aliases": ["fèves de soja"]
+  },
+  "emmental": {
+    "name": "emmental",
+    "aliases": ["emmental râpé", "fromage râpé"]
+  },
+  "endive": {
+    "name": "endive"
+  },
+  "entrecote": {
+    "name": "entrecôte"
+  },
+  "epaule-d-agneau": {
+    "name": "épaule d'agneau",
+    "aliases": ["agneau", "sauté d'agneau"]
+  },
+  "epaule-de-porc": {
+    "name": "épaule de porc",
+    "aliases": ["porc", "sauté de porc", "rouelle de porc"]
+  },
+  "epaule-de-veau": {
+    "name": "épaule de veau",
+    "aliases": ["veau", "sauté de veau", "blanquette de veau"]
+  },
+  "epices-a-couscous": {
+    "name": "épices à couscous",
+    "aliases": ["mélange d'épices à couscous"]
+  },
+  "epices-a-tajine": {
+    "name": "épices à tajine",
+    "aliases": ["mélange d'épices à tajine"]
+  },
+  "epices-cajun": {
+    "name": "épices cajun"
+  },
+  "epices-souvlaki": {
+    "name": "épices souvlaki",
+    "aliases": ["mélange d'épices souvlaki"]
+  },
+  "epices-tandoori": {
+    "name": "épices tandoori"
+  },
+  "epices-trappeur": {
+    "name": "épices trappeur"
+  },
+  "epinards": {
+    "name": "épinards"
+  },
+  "epoisses": {
+    "name": "époisses"
+  },
+  "escalope-de-dinde": {
+    "name": "escalope de dinde"
+  },
+  "escalope-de-veau": {
+    "name": "escalope de veau"
+  },
+  "espadon": {
+    "name": "espadon"
+  },
+  "estragon": {
+    "name": "estragon",
+    "aliases": ["estragon ou cerfeuil"]
+  },
+  "extrait-de-vanille": {
+    "name": "extrait de vanille",
+    "aliases": ["vanille liquide", "arôme vanille"]
+  },
+  "faisselle": {
+    "name": "faisselle"
+  },
+  "farfalle": {
+    "name": "farfalle"
+  },
+  "farine": {
+    "name": "farine",
+    "aliases": ["farine t55", "farine de blé", "farine de froment", "farine blanche"]
+  },
+  "farine-a-gateaux": {
+    "name": "farine à gâteaux",
+    "aliases": ["farine avec levure incorporée", "farine à la levure incorporée", "farine auto-levante"]
+  },
+  "farine-complete": {
+    "name": "farine complète"
+  },
+  "farine-d-amarante": {
+    "name": "farine d'amarante"
+  },
+  "farine-d-avoine": {
+    "name": "farine d'avoine"
+  },
+  "farine-d-epeautre-integrale": {
+    "name": "farine d'épeautre intégrale",
+    "aliases": ["farine d'épeautre", "farine d'épeautre complète", "farine de grand épeautre"]
+  },
+  "farine-d-orge": {
+    "name": "farine d'orge"
+  },
+  "farine-de-caroube": {
+    "name": "farine de caroube",
+    "aliases": ["poudre de caroube"]
+  },
+  "farine-de-chataigne": {
+    "name": "farine de châtaigne"
+  },
+  "farine-de-coco": {
+    "name": "farine de coco",
+    "aliases": ["farine de noix de coco"]
+  },
+  "farine-de-fonio": {
+    "name": "farine de fonio"
+  },
+  "farine-de-force": {
+    "name": "farine de force",
+    "aliases": ["farine de gruau", "farine manitoba", "farine de manitoba"]
+  },
+  "farine-de-khorasan": {
+    "name": "farine de khorasan",
+    "aliases": ["farine de kamut", "farine de blé khorasan"]
+  },
+  "farine-de-lentilles": {
+    "name": "farine de lentilles",
+    "aliases": ["farine de lentilles vertes"]
+  },
+  "farine-de-lentilles-corail": {
+    "name": "farine de lentilles corail"
+  },
+  "farine-de-lupin": {
+    "name": "farine de lupin"
+  },
+  "farine-de-mais": {
+    "name": "farine de maïs"
+  },
+  "farine-de-manioc": {
+    "name": "farine de manioc"
+  },
+  "farine-de-millet": {
+    "name": "farine de millet"
+  },
+  "farine-de-petit-epeautre": {
+    "name": "farine de petit épeautre",
+    "aliases": ["farine d'engrain", "farine de petit épeautre intégrale", "farine de petit épeautre complète"]
+  },
+  "farine-de-pois-chiche": {
+    "name": "farine de pois chiche"
+  },
+  "farine-de-quinoa": {
+    "name": "farine de quinoa"
+  },
+  "farine-de-riz": {
+    "name": "farine de riz"
+  },
+  "farine-de-sarrasin": {
+    "name": "farine de sarrasin",
+    "aliases": ["farine de blé noir"]
+  },
+  "farine-de-seigle": {
+    "name": "farine de seigle",
+    "aliases": ["farine de seigle T130"]
+  },
+  "farine-de-seigle-integrale": {
+    "name": "farine de seigle intégrale",
+    "aliases": ["farine de seigle T170", "farine de seigle complète"]
+  },
+  "farine-de-seigle-t85": {
+    "name": "farine de seigle T85",
+    "aliases": ["farine de seigle claire"]
+  },
+  "farine-de-soja": {
+    "name": "farine de soja",
+    "aliases": ["farine de soja complète"]
+  },
+  "farine-de-sorgho": {
+    "name": "farine de sorgho"
+  },
+  "farine-de-teff": {
+    "name": "farine de teff"
+  },
+  "farine-integrale": {
+    "name": "farine intégrale",
+    "aliases": ["farine intégrale complète", "farine complète intégrale", "farine T150"]
+  },
+  "farine-semi-complete": {
+    "name": "farine semi-complète",
+    "aliases": ["farine semi-intégrale", "farine T110"]
+  },
+  "farine-t45": {
+    "name": "farine T45",
+    "aliases": ["farine à pâtisserie", "farine pâtissière", "farine fluide"]
+  },
+  "farine-t65": {
+    "name": "farine T65",
+    "aliases": ["farine de tradition"]
+  },
+  "farine-t80": {
+    "name": "farine T80",
+    "aliases": ["farine bise"]
+  },
+  "faux-filet": {
+    "name": "faux-filet",
+    "aliases": ["contre-filet"]
+  },
+  "fecule-de-mais": {
+    "name": "fécule de maïs",
+    "aliases": ["maïzena"]
+  },
+  "fecule-de-pomme-de-terre": {
+    "name": "fécule de pomme de terre",
+    "aliases": ["fécule"]
+  },
+  "fenouil": {
+    "name": "fenouil",
+    "aliases": ["bulbe de fenouil"]
+  },
+  "feta": {
+    "name": "feta"
+  },
+  "feuilles-de-riz": {
+    "name": "feuilles de riz",
+    "aliases": ["galettes de riz"]
+  },
+  "feves": {
+    "name": "fèves"
+  },
+  "figue": {
+    "name": "figue",
+    "aliases": ["figues noires fraîches", "figue fraîche"]
+  },
+  "figues-sechees": {
+    "name": "figues séchées"
+  },
+  "filet-d-eglefin": {
+    "name": "filet d'églefin",
+    "aliases": ["filet d'eglefin", "églefin"]
+  },
+  "filet-de-boeuf": {
+    "name": "filet de bœuf",
+    "aliases": ["tournedos"]
+  },
+  "filet-de-cabillaud": {
+    "name": "filet de cabillaud",
+    "aliases": ["cabillaud", "dos de cabillaud", "pavé de cabillaud"]
+  },
+  "filet-de-dinde": {
+    "name": "filet de dinde"
+  },
+  "filet-de-poisson-blanc": {
+    "name": "filet de poisson blanc",
+    "aliases": ["filet de flétan ou cabillaud", "filet ou pavé de poisson"]
+  },
+  "filet-de-poulet": {
+    "name": "filet de poulet",
+    "aliases": ["filets de poulet", "blanc de poulet"]
+  },
+  "filet-de-volaille": {
+    "name": "filet de volaille",
+    "aliases": ["filets de volaille"]
+  },
+  "filet-mignon": {
+    "name": "filet mignon"
+  },
+  "flageolets": {
+    "name": "flageolets"
+  },
+  "fleur-d-hibiscus-en-poudre": {
+    "name": "fleur d'hibiscus en poudre"
+  },
+  "fleur-d-oranger": {
+    "name": "fleur d'oranger"
+  },
+  "flocons-d-avoine": {
+    "name": "flocons d'avoine"
+  },
+  "flocons-de-piment": {
+    "name": "flocons de piment",
+    "aliases": ["piment en flocons", "piment en poudre"]
+  },
+  "focaccia": {
+    "name": "focaccia"
+  },
+  "foie-de-veau": {
+    "name": "foie de veau"
+  },
+  "foie-gras": {
+    "name": "foie gras"
+  },
+  "foies-de-volaille": {
+    "name": "foies de volaille"
+  },
+  "fond-de-veau": {
+    "name": "fond de veau"
+  },
+  "fourme-d-ambert": {
+    "name": "fourme d'Ambert"
+  },
+  "fourme-de-montbrison": {
+    "name": "fourme de Montbrison"
+  },
+  "fraise": {
+    "name": "fraise",
+    "aliases": ["fraises"]
+  },
+  "framboise": {
+    "name": "framboise",
+    "aliases": ["framboises"]
+  },
+  "fromage-a-la-creme": {
+    "name": "fromage à la crème",
+    "aliases": ["fromage frais"]
+  },
+  "fromage-a-raclette": {
+    "name": "fromage à raclette",
+    "aliases": ["raclette nature"]
+  },
+  "fromage-blanc": {
+    "name": "fromage blanc"
+  },
+  "fromage-fondu": {
+    "name": "fromage fondu",
+    "aliases": ["vache qui rit"]
+  },
+  "fruit-de-la-passion": {
+    "name": "fruit de la passion"
+  },
+  "fruits-confits": {
+    "name": "fruits confits"
+  },
+  "fruits-de-mer": {
+    "name": "fruits de mer",
+    "aliases": ["cocktail de fruits de mer"]
+  },
+  "fruits-rouges": {
+    "name": "fruits rouges",
+    "aliases": ["mélange de fruits rouges", "fruits rouges surgelés"]
+  },
+  "fusilli": {
+    "name": "fusilli"
+  },
+  "gambas": {
+    "name": "gambas",
+    "aliases": ["crevettes roses", "crevettes crues"]
+  },
+  "garam-masala": {
+    "name": "garam masala"
+  },
+  "gelatine": {
+    "name": "gélatine"
+  },
+  "germes-de-soja": {
+    "name": "germes de soja",
+    "aliases": ["pousses de soja", "pousses de haricot mungo"]
+  },
+  "gesiers-confits": {
+    "name": "gésiers confits",
+    "aliases": ["gésiers"]
+  },
+  "gigot-d-agneau": {
+    "name": "gigot d'agneau"
+  },
+  "gin": {
+    "name": "gin"
+  },
+  "gingembre-en-poudre": {
+    "name": "gingembre en poudre",
+    "aliases": ["gingembre moulu"]
+  },
+  "gingembre-frais": {
+    "name": "gingembre frais",
+    "aliases": ["gingembre"]
+  },
+  "ginger-beer": {
+    "name": "ginger beer"
+  },
+  "girolles": {
+    "name": "girolles",
+    "aliases": ["chanterelles"]
+  },
+  "glacons": {
+    "name": "glaçons",
+    "aliases": ["gros glaçons"]
+  },
+  "gnocchi": {
+    "name": "gnocchi",
+    "aliases": ["gnocchis"]
+  },
+  "gorgonzola": {
+    "name": "gorgonzola"
+  },
+  "gouda": {
+    "name": "gouda"
+  },
+  "gousse-de-vanille": {
+    "name": "gousse de vanille",
+    "aliases": ["vanille"]
+  },
+  "goyave": {
+    "name": "goyave"
+  },
+  "graines-de-chia": {
+    "name": "graines de chia"
+  },
+  "graines-de-courge": {
+    "name": "graines de courge"
+  },
+  "graines-de-cumin": {
+    "name": "graines de cumin"
+  },
+  "graines-de-fenouil": {
+    "name": "graines de fenouil"
+  },
+  "graines-de-lin": {
+    "name": "graines de lin"
+  },
+  "graines-de-pavot": {
+    "name": "graines de pavot"
+  },
+  "graines-de-sesame": {
+    "name": "graines de sésame"
+  },
+  "graines-de-sesame-noir": {
+    "name": "graines de sésame noir"
+  },
+  "graines-de-tournesol": {
+    "name": "graines de tournesol"
+  },
+  "grana-padano": {
+    "name": "grana padano",
+    "aliases": ["grana padano en copeaux", "grana padano râpé", "copeaux de grana padano"]
+  },
+  "granola": {
+    "name": "granola"
+  },
+  "grenade": {
+    "name": "grenade"
+  },
+  "grillade-de-porc": {
+    "name": "grillade de porc"
+  },
+  "groseilles": {
+    "name": "groseilles"
+  },
+  "gruyere-rape": {
+    "name": "gruyère râpé",
+    "aliases": ["gruyère rapé", "gruyère"]
+  },
+  "guacamole": {
+    "name": "guacamole"
+  },
+  "haddock": {
+    "name": "haddock"
+  },
+  "halloumi": {
+    "name": "halloumi"
+  },
+  "hareng-fume": {
+    "name": "hareng fumé",
+    "aliases": ["hareng"]
+  },
+  "haricots-beurre": {
+    "name": "haricots beurre"
+  },
+  "haricots-blancs": {
+    "name": "haricots blancs",
+    "aliases": ["haricot blanc"]
+  },
+  "haricots-plats": {
+    "name": "haricots plats",
+    "aliases": ["haricots coco plats"]
+  },
+  "haricots-rouges": {
+    "name": "haricots rouges"
+  },
+  "haricots-verts": {
+    "name": "haricots verts"
+  },
+  "harissa": {
+    "name": "harissa"
+  },
+  "haut-de-cuisse-de-poulet": {
+    "name": "haut de cuisse de poulet"
+  },
+  "herbes-de-provence": {
+    "name": "herbes de Provence"
+  },
+  "herbes-sauvages": {
+    "name": "herbes sauvages"
+  },
+  "herbes-sechees": {
+    "name": "herbes séchées",
+    "aliases": ["mélange d'herbes séchées"]
+  },
+  "homard": {
+    "name": "homard"
+  },
+  "houmous": {
+    "name": "houmous"
+  },
+  "huile-a-la-truffe": {
+    "name": "huile à la truffe",
+    "aliases": ["huile de truffe"]
+  },
+  "huile-d-arachide": {
+    "name": "huile d'arachide"
+  },
+  "huile-d-olive": {
+    "name": "huile d'olive",
+    "aliases": ["huile olive", "huile d'holive"]
+  },
+  "huile-de-coco": {
+    "name": "huile de coco"
+  },
+  "huile-de-lin": {
+    "name": "huile de lin"
+  },
+  "huile-de-noisette": {
+    "name": "huile de noisette"
+  },
+  "huile-de-noix": {
+    "name": "huile de noix"
+  },
+  "huile-de-sesame": {
+    "name": "huile de sésame"
+  },
+  "huile-neutre": {
+    "name": "huile neutre",
+    "aliases": [
+      "huile de tournesol",
+      "huile",
+      "huile de colza",
+      "huile (neutre de préférence)",
+      "huile végétale",
+      "huile colza",
+      "huile colza, tournesol ou pépins de raisin"
+    ]
+  },
+  "huitres": {
+    "name": "huîtres"
+  },
+  "jambon-blanc": {
+    "name": "jambon blanc",
+    "aliases": ["jambon"]
+  },
+  "jambon-cru": {
+    "name": "jambon cru",
+    "aliases": ["jambon cru italien", "prosciutto", "jambon de Bayonne", "jambon serrano"]
+  },
+  "jarret-de-veau": {
+    "name": "jarret de veau",
+    "aliases": ["osso buco"]
+  },
+  "joue-de-boeuf": {
+    "name": "joue de bœuf"
+  },
+  "jus-d-ananas": {
+    "name": "jus d'ananas"
+  },
+  "jus-d-orange": {
+    "name": "jus d'orange"
+  },
+  "jus-de-citron": {
+    "name": "jus de citron",
+    "aliases": ["jus de citron frais"]
+  },
+  "jus-de-citron-vert": {
+    "name": "jus de citron vert"
+  },
+  "jus-de-pomme": {
+    "name": "jus de pomme"
+  },
+  "jus-de-raisin": {
+    "name": "jus de raisin"
+  },
+  "jus-de-tomate": {
+    "name": "jus de tomate"
+  },
+  "kaki": {
+    "name": "kaki"
+  },
+  "kefir": {
+    "name": "kéfir",
+    "aliases": ["lait fermenté", "lait ribot", "babeurre"]
+  },
+  "ketchup": {
+    "name": "ketchup",
+    "aliases": ["mignonnettes de ketchup"]
+  },
+  "kirsch": {
+    "name": "kirsch",
+    "aliases": ["eau-de-vie"]
+  },
+  "kiwi": {
+    "name": "kiwi"
+  },
+  "knacks": {
+    "name": "knacks",
+    "aliases": ["knacks d'alsace"]
+  },
+  "l-estival": {
+    "name": "l'estival",
+    "aliases": ["mélange d'épices \"l'estival\""]
+  },
+  "lait": {
+    "name": "lait",
+    "aliases": [
+      "lait demi-écrémé",
+      "lait entier et frais, si possible micro-filtré",
+      "lait demi-écremé",
+      "lait tiède"
+    ]
+  },
+  "lait-concentre-non-sucre": {
+    "name": "lait concentré non sucré"
+  },
+  "lait-concentre-sucre": {
+    "name": "lait concentré sucré"
+  },
+  "lait-d-amande": {
+    "name": "lait d'amande",
+    "aliases": ["boisson à l'amande"]
+  },
+  "lait-d-avoine": {
+    "name": "lait d'avoine",
+    "aliases": ["boisson à l'avoine"]
+  },
+  "lait-de-chevre": {
+    "name": "lait de chèvre"
+  },
+  "lait-de-coco": {
+    "name": "lait de coco",
+    "aliases": ["lait de coco léger"]
+  },
+  "lait-de-soja": {
+    "name": "lait de soja"
+  },
+  "lait-ecreme": {
+    "name": "lait écrémé"
+  },
+  "lait-entier": {
+    "name": "lait entier"
+  },
+  "lait-vegetal": {
+    "name": "lait végétal"
+  },
+  "laitue": {
+    "name": "laitue",
+    "aliases": ["batavia", "salade romaine", "laitue romaine", "feuille de chêne"]
+  },
+  "langoustines": {
+    "name": "langoustines"
+  },
+  "lapin": {
+    "name": "lapin",
+    "aliases": ["râble de lapin"]
+  },
+  "lard": {
+    "name": "lard",
+    "aliases": ["tranche de lard", "tranches de lard"]
+  },
+  "lardons": {
+    "name": "lardons"
+  },
+  "lasagnes": {
+    "name": "lasagnes"
+  },
+  "lasagnes-fraiches": {
+    "name": "lasagnes fraîches",
+    "aliases": ["lasagne fraîche"]
+  },
+  "laurier": {
+    "name": "laurier"
+  },
+  "laurier-seche": {
+    "name": "laurier séché"
+  },
+  "le-carrot-cake": {
+    "name": "le carrot cake",
+    "aliases": ["mélange d'épices \"le carrot cake\""]
+  },
+  "lentilles-blondes": {
+    "name": "lentilles blondes"
+  },
+  "lentilles-corail": {
+    "name": "lentilles corail"
+  },
+  "lentilles-noires": {
+    "name": "lentilles noires",
+    "aliases": ["lentilles beluga"]
+  },
+  "lentilles-vertes": {
+    "name": "lentilles vertes"
+  },
+  "les-attachantes": {
+    "name": "les attachantes",
+    "aliases": ["épices \"les attachantes\""]
+  },
+  "les-incandescentes": {
+    "name": "les incandescentes",
+    "aliases": ["mélange d'épices \"les incandescentes\""]
+  },
+  "les-intrepides": {
+    "name": "les intrépides",
+    "aliases": ["\"les intrépides\""]
+  },
+  "les-joyeuses": {
+    "name": "les joyeuses",
+    "aliases": ["mélange d'épices \"les joyeuses\"", "épices \"les joyeuses\""]
+  },
+  "les-polissonnes": {
+    "name": "les polissonnes",
+    "aliases": ["mélange d'épices \"les polissonnes\""]
+  },
+  "levure-boulangere": {
+    "name": "levure boulangère",
+    "aliases": ["levure de boulanger"]
+  },
+  "levure-de-boulanger-fraiche": {
+    "name": "levure de boulanger fraîche",
+    "aliases": ["levure boulangère fraîche"]
+  },
+  "levure-maltee": {
+    "name": "levure maltée"
+  },
+  "lieu-noir": {
+    "name": "lieu noir",
+    "aliases": ["filet de lieu", "lieu", "filet de lieu noir", "lieu jaune"]
+  },
+  "limonade": {
+    "name": "limonade"
+  },
+  "linguine": {
+    "name": "linguine"
+  },
+  "litchi": {
+    "name": "litchi"
+  },
+  "livarot": {
+    "name": "livarot"
+  },
+  "lomo": {
+    "name": "lomo"
+  },
+  "lotte": {
+    "name": "lotte",
+    "aliases": ["queue de lotte"]
+  },
+  "macaronis": {
+    "name": "macaronis"
+  },
+  "mache": {
+    "name": "mâche",
+    "aliases": ["mache", "mâche ou roquette"]
+  },
+  "magret-de-canard": {
+    "name": "magret de canard",
+    "aliases": ["tranches de magret de canard", "magret de canard fumé"]
+  },
+  "mais": {
+    "name": "maïs",
+    "aliases": ["maïs doux"]
+  },
+  "mais-a-pop-corn": {
+    "name": "maïs à pop-corn"
+  },
+  "manchego": {
+    "name": "manchego"
+  },
+  "mangue": {
+    "name": "mangue"
+  },
+  "manouri": {
+    "name": "manouri"
+  },
+  "maquereau": {
+    "name": "maquereau",
+    "aliases": ["filet de maquereau"]
+  },
+  "marjolaine": {
+    "name": "marjolaine"
+  },
+  "maroilles": {
+    "name": "maroilles"
+  },
+  "marsala": {
+    "name": "marsala"
+  },
+  "mascarpone": {
+    "name": "mascarpone"
+  },
+  "mayonnaise": {
+    "name": "mayonnaise"
+  },
+  "melon": {
+    "name": "melon"
+  },
+  "menthe": {
+    "name": "menthe",
+    "aliases": ["menthe/coriandre"]
+  },
+  "menthe-sechee": {
+    "name": "menthe séchée"
+  },
+  "merguez": {
+    "name": "merguez"
+  },
+  "merlan": {
+    "name": "merlan",
+    "aliases": ["filet de merlan"]
+  },
+  "merlu": {
+    "name": "merlu",
+    "aliases": ["filet de merlu"]
+  },
+  "mesclun": {
+    "name": "mesclun"
+  },
+  "meule-de-savoie": {
+    "name": "meule de Savoie"
+  },
+  "miel": {
+    "name": "miel"
+  },
+  "mini-concombre": {
+    "name": "mini-concombre"
+  },
+  "mini-pasteque": {
+    "name": "mini pastèque"
+  },
+  "mirin": {
+    "name": "mirin"
+  },
+  "mont-d-or": {
+    "name": "mont d'or"
+  },
+  "morbier": {
+    "name": "morbier"
+  },
+  "morilles": {
+    "name": "morilles"
+  },
+  "mortadelle": {
+    "name": "mortadelle"
+  },
+  "moules": {
+    "name": "moules"
+  },
+  "moutarde": {
+    "name": "moutarde",
+    "aliases": ["mignonnettes de moutarde"]
+  },
+  "moutarde-a-l-ancienne": {
+    "name": "moutarde à l'ancienne"
+  },
+  "moutarde-violette": {
+    "name": "moutarde violette"
+  },
+  "mozzarella": {
+    "name": "mozzarella"
+  },
+  "mozzarella-di-bufala": {
+    "name": "mozzarella di bufala"
+  },
+  "mozzarella-di-bufala-al-tartufo": {
+    "name": "mozzarella di bufala al tartufo"
+  },
+  "muesli": {
+    "name": "muesli"
+  },
+  "munster": {
+    "name": "munster"
+  },
+  "mures": {
+    "name": "mûres"
+  },
+  "muscade": {
+    "name": "muscade",
+    "aliases": ["muscade en poudre", "noix de muscade"]
+  },
+  "myrtille": {
+    "name": "myrtille",
+    "aliases": ["myrtilles"]
+  },
+  "naan": {
+    "name": "naan",
+    "aliases": ["pain naan"]
+  },
+  "navet": {
+    "name": "navet"
+  },
+  "nectar-fruit-de-la-passion": {
+    "name": "nectar fruit de la passion"
+  },
+  "nectarine": {
+    "name": "nectarine"
+  },
+  "neufchatel": {
+    "name": "neufchâtel"
+  },
+  "noisettes": {
+    "name": "noisettes"
+  },
+  "noix": {
+    "name": "noix"
+  },
+  "noix-de-cajou": {
+    "name": "noix de cajou"
+  },
+  "noix-de-coco": {
+    "name": "noix de coco"
+  },
+  "noix-de-macadamia": {
+    "name": "noix de macadamia"
+  },
+  "noix-de-pecan": {
+    "name": "noix de pécan"
+  },
+  "noix-de-saint-jacques": {
+    "name": "noix de Saint-Jacques",
+    "aliases": ["saint-jacques", "coquilles Saint-Jacques"]
+  },
+  "noix-du-bresil": {
+    "name": "noix du Brésil"
+  },
+  "nouilles-aux-oeufs": {
+    "name": "nouilles aux œufs",
+    "aliases": ["nouilles chinoises", "nouilles"]
+  },
+  "nouilles-de-ble": {
+    "name": "nouilles de blé"
+  },
+  "nouilles-de-riz": {
+    "name": "nouilles de riz",
+    "aliases": ["pâtes de riz", "vermicelles de riz"]
+  },
+  "nouilles-soba": {
+    "name": "nouilles soba"
+  },
+  "nouilles-somen": {
+    "name": "nouilles sōmen"
+  },
+  "oeuf": {
+    "name": "œuf",
+    "aliases": [
+      "oeufs",
+      "oeuf",
+      "œufs",
+      "blanc d'œuf",
+      "jaune d'œuf",
+      "gros œuf",
+      "un jaune d'oeuf ou du lait",
+      "oeuf pour la panure",
+      "oeufs entiers"
+    ]
+  },
+  "oeuf-de-caille": {
+    "name": "œuf de caille"
+  },
+  "oeufs-de-lompe": {
+    "name": "œufs de lompe"
+  },
+  "oeufs-de-saumon": {
+    "name": "œufs de saumon"
+  },
+  "oignon": {
+    "name": "oignon",
+    "aliases": ["oignons", "oignon jaune", "oignon blanc"]
+  },
+  "oignon-en-poudre": {
+    "name": "oignon en poudre",
+    "aliases": ["oignon séché"]
+  },
+  "oignon-nouveau": {
+    "name": "oignon nouveau",
+    "aliases": ["oignons nouveaux"]
+  },
+  "oignon-rouge": {
+    "name": "oignon rouge"
+  },
+  "oignon-rouge-nouveau": {
+    "name": "oignon rouge nouveau"
+  },
+  "olives": {
+    "name": "olives"
+  },
+  "olives-noires": {
+    "name": "olives noires"
+  },
+  "onglet-de-boeuf": {
+    "name": "onglet de bœuf",
+    "aliases": ["onglet de boeuf"]
+  },
+  "orange": {
+    "name": "orange",
+    "aliases": ["orange non traitée", "oranges"]
+  },
+  "orecchiette": {
+    "name": "orecchiette",
+    "aliases": ["pâtes orecchiette"]
+  },
+  "orecchiette-completes": {
+    "name": "orecchiette complètes",
+    "aliases": ["pâtes orecchiette complètes"]
+  },
+  "orge-monde-precuit": {
+    "name": "orge mondé précuit"
+  },
+  "origan-frais": {
+    "name": "origan frais"
+  },
+  "origan-seche": {
+    "name": "origan séché",
+    "aliases": ["origan"]
+  },
+  "oseille": {
+    "name": "oseille"
+  },
+  "ossau-iraty": {
+    "name": "ossau-iraty"
+  },
+  "pain": {
+    "name": "pain"
+  },
+  "pain-a-burger": {
+    "name": "pain à burger",
+    "aliases": [
+      "pains à burger \"bun\"",
+      "pains à burger",
+      "pains burger",
+      "pains à burger bun",
+      "buns",
+      "pains à burger complet ou céréales",
+      "pains à burger complet",
+      "buns briochés bio"
+    ]
+  },
+  "pain-a-hot-dog": {
+    "name": "pain à hot dog",
+    "aliases": ["pains à hot dog", "petits pains à hot dog ou 2 grands"]
+  },
+  "pain-au-levain": {
+    "name": "pain au levain"
+  },
+  "pain-aux-noix": {
+    "name": "pain aux noix"
+  },
+  "pain-bagel": {
+    "name": "pain bagel",
+    "aliases": ["pains bagel"]
+  },
+  "pain-complet": {
+    "name": "pain complet"
+  },
+  "pain-d-epices": {
+    "name": "pain d'épices"
+  },
+  "pain-de-mie": {
+    "name": "pain de mie",
+    "aliases": ["pain de mie aux graines"]
+  },
+  "pain-de-mie-complet": {
+    "name": "pain de mie complet",
+    "aliases": ["pain de mie complet ou céréales"]
+  },
+  "pain-de-seigle": {
+    "name": "pain de seigle"
+  },
+  "pain-libanais": {
+    "name": "pain libanais",
+    "aliases": ["pains libanais traditionnel"]
+  },
+  "pain-pita": {
+    "name": "pain pita",
+    "aliases": ["pains pita", "pains pitas"]
+  },
+  "paleron-de-boeuf": {
+    "name": "paleron de bœuf",
+    "aliases": ["paleron"]
+  },
+  "palourdes": {
+    "name": "palourdes"
+  },
+  "pamplemousse": {
+    "name": "pamplemousse",
+    "aliases": ["pomelo"]
+  },
+  "panais": {
+    "name": "panais"
+  },
+  "pancetta": {
+    "name": "pancetta",
+    "aliases": ["pancetta séchée"]
+  },
+  "panisse": {
+    "name": "panisse"
+  },
+  "papaye": {
+    "name": "papaye"
+  },
+  "paprika": {
+    "name": "paprika",
+    "aliases": ["paprika doux"]
+  },
+  "paprika-fume": {
+    "name": "paprika fumé"
+  },
+  "parfum-au-choix": {
+    "name": "parfum au choix",
+    "aliases": ["parfum à volonté"]
+  },
+  "parmesan": {
+    "name": "parmesan",
+    "aliases": ["parmesan râpé"]
+  },
+  "pasteque": {
+    "name": "pastèque"
+  },
+  "pastis": {
+    "name": "pastis"
+  },
+  "patate-douce": {
+    "name": "patate douce",
+    "aliases": ["patates douces"]
+  },
+  "pate-a-pizza": {
+    "name": "pâte à pizza"
+  },
+  "pate-a-tartiner": {
+    "name": "pâte à tartiner"
+  },
+  "pate-brisee": {
+    "name": "pâte brisée",
+    "aliases": ["pâte brisée pur beurre", "pâte brisée semi-complète"]
+  },
+  "pate-de-campagne": {
+    "name": "pâté de campagne"
+  },
+  "pate-de-curry": {
+    "name": "pâte de curry",
+    "aliases": ["pâte de curry vert", "pâte de curry jaune"]
+  },
+  "pate-de-tahin": {
+    "name": "pâte de tahin",
+    "aliases": ["tahin"]
+  },
+  "pate-feuilletee": {
+    "name": "pâte feuilletée",
+    "aliases": ["pâte feuilletée pur beurre", "pâtes feuilletées pur beurre", "pâtes feuilletée"]
+  },
+  "pate-filo": {
+    "name": "pâte filo",
+    "aliases": ["pâte phyllo", "feuilles de filo"]
+  },
+  "pate-miso": {
+    "name": "pâte miso",
+    "aliases": ["miso"]
+  },
+  "pate-sablee": {
+    "name": "pâte sablée"
+  },
+  "pates": {
+    "name": "pâtes",
+    "aliases": ["pâtes sèches", "pâtes courtes"]
+  },
+  "pates-completes": {
+    "name": "pâtes complètes",
+    "aliases": ["spaghettis complets"]
+  },
+  "pates-riso": {
+    "name": "pâtes riso",
+    "aliases": ["pâtes \"riso\""]
+  },
+  "pates-torsades": {
+    "name": "pâtes torsades",
+    "aliases": ["pâtes \"torsades\""]
+  },
+  "paupiette-de-porc": {
+    "name": "paupiette de porc",
+    "aliases": ["paupiettes de porc"]
+  },
+  "pave-de-saumon": {
+    "name": "pavé de saumon",
+    "aliases": ["pavé de saumon frais", "saumon", "filet de saumon"]
+  },
+  "pave-de-truite": {
+    "name": "pavé de truite",
+    "aliases": ["truite fraîche", "truite", "filet de truite"]
+  },
+  "peche": {
+    "name": "pêche",
+    "aliases": ["pêches"]
+  },
+  "pecorino-rape": {
+    "name": "pecorino râpé"
+  },
+  "penne-rigate": {
+    "name": "penne rigate",
+    "aliases": ["penne rigate complètes", "penne rigate semi-complètes", "penne"]
+  },
+  "pepites-de-chocolat": {
+    "name": "pépites de chocolat"
+  },
+  "persil-plat": {
+    "name": "persil plat",
+    "aliases": ["persil", "persil frisé"]
+  },
+  "persil-seche": {
+    "name": "persil séché"
+  },
+  "pesto-basilic": {
+    "name": "pesto basilic"
+  },
+  "pesto-rosso": {
+    "name": "pesto rosso",
+    "aliases": ["pesto rouge"]
+  },
+  "petit-suisse": {
+    "name": "petit-suisse",
+    "aliases": [
+      "petits-suisses",
+      "petit-suisse nature",
+      "petit-suisses",
+      "petit-suisses nature",
+      "petit suisses"
+    ]
+  },
+  "petit-suisse-0": {
+    "name": "petit-suisse 0%",
+    "aliases": ["petits-suisses 0%", "petit-suisse 0 %"]
+  },
+  "petit-suisse-3": {
+    "name": "petit-suisse 3%",
+    "aliases": ["petits-suisses 3%", "petit-suisse 3 %"]
+  },
+  "petits-beurre": {
+    "name": "petits-beurre",
+    "aliases": ["petits beurre"]
+  },
+  "petits-pois": {
+    "name": "petits pois",
+    "aliases": ["petits pois surgelés", "petits pois frais"]
+  },
+  "piece-de-boeuf": {
+    "name": "pièce de bœuf",
+    "aliases": ["pièce de boeuf à griller", "pièce de boeuf", "pièce de bœuf à griller"]
+  },
+  "pignons-de-pin": {
+    "name": "pignons de pin",
+    "aliases": ["pignons"]
+  },
+  "pilon-de-poulet": {
+    "name": "pilon de poulet"
+  },
+  "piment-d-espelette": {
+    "name": "piment d'Espelette"
+  },
+  "piment-de-cayenne": {
+    "name": "piment de Cayenne"
+  },
+  "piment-doux": {
+    "name": "piment doux",
+    "aliases": ["piment doux en flocons"]
+  },
+  "piment-frais": {
+    "name": "piment frais",
+    "aliases": ["piment", "piment rouge", "piment vert", "piment oiseau"]
+  },
+  "pintade": {
+    "name": "pintade"
+  },
+  "pissenlit": {
+    "name": "pissenlit"
+  },
+  "pistaches": {
+    "name": "pistaches",
+    "aliases": ["pistache", "pistaches concassées"]
+  },
+  "pleurotes": {
+    "name": "pleurotes"
+  },
+  "poire": {
+    "name": "poire",
+    "aliases": ["poires de saison", "poire de saison", "poires"]
+  },
+  "poireau": {
+    "name": "poireau",
+    "aliases": ["poireaux", "blancs de poireau", "blancs de poireaux", "poireau découpés"]
+  },
+  "pois-casses": {
+    "name": "pois cassés"
+  },
+  "pois-chiches": {
+    "name": "pois chiches"
+  },
+  "pois-gourmands": {
+    "name": "pois gourmands",
+    "aliases": ["pois mange-tout"]
+  },
+  "poitrine-de-porc": {
+    "name": "poitrine de porc"
+  },
+  "poivre": {
+    "name": "poivre",
+    "aliases": ["poivre de kampot", "poivre noir"]
+  },
+  "poivre-blanc": {
+    "name": "poivre blanc"
+  },
+  "poivron": {
+    "name": "poivron",
+    "aliases": ["poivron rouge", "poivron jaune", "poivron vert"]
+  },
+  "polenta": {
+    "name": "polenta"
+  },
+  "pomme": {
+    "name": "pomme",
+    "aliases": ["pommes de saison", "pomme de saison", "pommes"]
+  },
+  "pomme-de-terre": {
+    "name": "pomme de terre",
+    "aliases": ["pommes de terre", "pommes de terre à chair ferme"]
+  },
+  "pomme-de-terre-grenaille": {
+    "name": "pomme de terre grenaille"
+  },
+  "porc-hache": {
+    "name": "porc haché",
+    "aliases": ["viande de porc hachée"]
+  },
+  "porto": {
+    "name": "porto",
+    "aliases": ["vin doux"]
+  },
+  "potimarron": {
+    "name": "potimarron"
+  },
+  "potiron": {
+    "name": "potiron"
+  },
+  "poudre-a-lever": {
+    "name": "poudre à lever",
+    "aliases": ["levure chimique"]
+  },
+  "poudre-d-amandes": {
+    "name": "poudre d'amandes",
+    "aliases": ["amandes en poudre", "poudre d'amande"]
+  },
+  "poudre-de-noisettes": {
+    "name": "poudre de noisettes",
+    "aliases": ["poudre de noisette"]
+  },
+  "poulet": {
+    "name": "poulet"
+  },
+  "poulet-entier": {
+    "name": "poulet entier"
+  },
+  "poulpe": {
+    "name": "poulpe",
+    "aliases": ["pieuvre"]
+  },
+  "pousses-d-epinard": {
+    "name": "pousses d'épinard",
+    "aliases": ["pousses épinards", "pousse d'épinards", "pousse d'épinard"]
+  },
+  "pousses-de-bambou": {
+    "name": "pousses de bambou"
+  },
+  "pousses-de-salade": {
+    "name": "pousses de salade",
+    "aliases": ["jeunes pousses", "pousses salade"]
+  },
+  "presure": {
+    "name": "présure"
+  },
+  "prosecco": {
+    "name": "prosecco"
+  },
+  "provolone": {
+    "name": "provolone"
+  },
+  "prune": {
+    "name": "prune",
+    "aliases": ["prunes"]
+  },
+  "pruneaux": {
+    "name": "pruneaux"
+  },
+  "puree-d-amandes": {
+    "name": "purée d'amandes"
+  },
+  "puree-de-mangue": {
+    "name": "purée de mangue"
+  },
+  "quatre-epices": {
+    "name": "quatre-épices",
+    "aliases": ["mélange 4 épices"]
+  },
+  "quenelle-nature": {
+    "name": "quenelle nature",
+    "aliases": ["quenelles nature"]
+  },
+  "quinoa": {
+    "name": "quinoa"
+  },
+  "radis": {
+    "name": "radis",
+    "aliases": ["radis roses"]
+  },
+  "radis-noir": {
+    "name": "radis noir"
+  },
+  "raie": {
+    "name": "raie",
+    "aliases": ["aile de raie"]
+  },
+  "raifort": {
+    "name": "raifort"
+  },
+  "raisin": {
+    "name": "raisin"
+  },
+  "raisins-secs": {
+    "name": "raisins secs"
+  },
+  "ras-el-hanout": {
+    "name": "ras-el-hanout"
+  },
+  "ravioles-a-poeler": {
+    "name": "ravioles à poêler"
+  },
+  "ravioles-du-dauphine": {
+    "name": "ravioles du Dauphiné"
+  },
+  "raviolis-au-comte": {
+    "name": "raviolis au comté"
+  },
+  "raviolis-aux-tomates-confites-et-romarin": {
+    "name": "raviolis aux tomates confites et romarin"
+  },
+  "raviolis-fraiches": {
+    "name": "raviolis fraîches"
+  },
+  "reblochon": {
+    "name": "reblochon"
+  },
+  "rhubarbe": {
+    "name": "rhubarbe"
+  },
+  "rhum": {
+    "name": "rhum",
+    "aliases": ["rhum ambré", "rhum blanc"]
+  },
+  "ricotta": {
+    "name": "ricotta"
+  },
+  "rigatoni-frais": {
+    "name": "rigatoni frais",
+    "aliases": ["rigatonis frais"]
+  },
+  "rillettes": {
+    "name": "rillettes"
+  },
+  "riz": {
+    "name": "riz",
+    "aliases": ["riz blanc", "riz long", "riz long grain"]
+  },
+  "riz-a-risotto": {
+    "name": "riz à risotto",
+    "aliases": ["riz arborio", "riz carnaroli"]
+  },
+  "riz-a-sushi": {
+    "name": "riz à sushi"
+  },
+  "riz-basmati": {
+    "name": "riz basmati"
+  },
+  "riz-complet": {
+    "name": "riz complet"
+  },
+  "riz-de-camargue": {
+    "name": "riz de Camargue"
+  },
+  "riz-de-camargue-complet": {
+    "name": "riz de Camargue complet"
+  },
+  "riz-long-noir": {
+    "name": "riz long noir"
+  },
+  "riz-parfume": {
+    "name": "riz parfumé"
+  },
+  "riz-rond": {
+    "name": "riz rond",
+    "aliases": ["riz au lait", "riz dessert"]
+  },
+  "riz-rond-de-camargue": {
+    "name": "riz rond de Camargue"
+  },
+  "riz-rouge": {
+    "name": "riz rouge"
+  },
+  "riz-sauvage": {
+    "name": "riz sauvage"
+  },
+  "riz-souffle": {
+    "name": "riz soufflé"
+  },
+  "riz-thai": {
+    "name": "riz thaï",
+    "aliases": ["riz jasmin"]
+  },
+  "romarin": {
+    "name": "romarin"
+  },
+  "romarin-seche": {
+    "name": "romarin séché"
+  },
+  "roquefort": {
+    "name": "roquefort"
+  },
+  "roquette": {
+    "name": "roquette"
+  },
+  "roti-de-boeuf": {
+    "name": "rôti de bœuf",
+    "aliases": ["rosbif"]
+  },
+  "roti-de-porc": {
+    "name": "rôti de porc"
+  },
+  "rouget": {
+    "name": "rouget",
+    "aliases": ["filet de rouget"]
+  },
+  "rumsteck": {
+    "name": "rumsteck",
+    "aliases": ["steak", "steak de bœuf"]
+  },
+  "rutabaga": {
+    "name": "rutabaga"
+  },
+  "safran": {
+    "name": "safran"
+  },
+  "saint-felicien": {
+    "name": "saint-félicien"
+  },
+  "saint-marcellin": {
+    "name": "saint-marcellin"
+  },
+  "saint-nectaire": {
+    "name": "saint-nectaire"
+  },
+  "salade-iceberg": {
+    "name": "salade iceberg"
+  },
+  "salade-verte": {
+    "name": "salade verte",
+    "aliases": ["salade de saison", "salade"]
+  },
+  "salami": {
+    "name": "salami"
+  },
+  "salsifis": {
+    "name": "salsifis"
+  },
+  "sardines": {
+    "name": "sardines"
+  },
+  "sardines-a-l-huile": {
+    "name": "sardines à l'huile",
+    "aliases": ["sardines en boîte"]
+  },
+  "sarrasin": {
+    "name": "sarrasin"
+  },
+  "sarriette": {
+    "name": "sarriette"
+  },
+  "sauce-barbecue": {
+    "name": "sauce barbecue",
+    "aliases": ["sauce barbecue*"]
+  },
+  "sauce-hoisin": {
+    "name": "sauce hoisin"
+  },
+  "sauce-huitre": {
+    "name": "sauce huître"
+  },
+  "sauce-nuoc-mam": {
+    "name": "sauce nuoc-mâm",
+    "aliases": ["nuoc-mâm", "sauce poisson"]
+  },
+  "sauce-soja": {
+    "name": "sauce soja",
+    "aliases": ["sauce soja salée"]
+  },
+  "sauce-soja-sucree": {
+    "name": "sauce soja sucrée"
+  },
+  "sauce-sriracha": {
+    "name": "sauce sriracha",
+    "aliases": ["sriracha", "sauce piquante"]
+  },
+  "sauce-teriyaki": {
+    "name": "sauce teriyaki"
+  },
+  "sauce-tomate": {
+    "name": "sauce tomate"
+  },
+  "sauce-tonkatsu": {
+    "name": "sauce tonkatsu"
+  },
+  "sauce-worcestershire": {
+    "name": "sauce Worcestershire"
+  },
+  "saucisse-de-francfort": {
+    "name": "saucisse de Francfort"
+  },
+  "saucisse-de-montbeliard": {
+    "name": "saucisse de Montbéliard"
+  },
+  "saucisse-de-morteau": {
+    "name": "saucisse de Morteau"
+  },
+  "saucisse-de-toulouse": {
+    "name": "saucisse de Toulouse"
+  },
+  "saucisse-fraiche": {
+    "name": "saucisse fraîche"
+  },
+  "saucisse-fumee": {
+    "name": "saucisse fumée"
+  },
+  "saucisson-sec": {
+    "name": "saucisson sec",
+    "aliases": ["saucisson", "rosette"]
+  },
+  "sauge": {
+    "name": "sauge"
+  },
+  "saumon-fume": {
+    "name": "saumon fumé"
+  },
+  "scamorza-fumee": {
+    "name": "scamorza fumée"
+  },
+  "seiche": {
+    "name": "seiche",
+    "aliases": ["blanc de seiche"]
+  },
+  "seitan": {
+    "name": "seitan"
+  },
+  "sel": {
+    "name": "sel",
+    "aliases": ["fleur de sel", "sel ou fleur de sel", "sel fin", "gros sel"]
+  },
+  "sel-au-celeri": {
+    "name": "sel au céleri"
+  },
+  "sel-fume": {
+    "name": "sel fumé"
+  },
+  "semoule-fine": {
+    "name": "semoule fine",
+    "aliases": ["semoule", "semoule de blé", "semoule de blé dur"]
+  },
+  "shichimi-togarashi": {
+    "name": "shichimi togarashi",
+    "aliases": ["\"shichimi togarashi\""]
+  },
+  "shiitake": {
+    "name": "shiitaké",
+    "aliases": ["shiitakés"]
+  },
+  "sirop-d-agave": {
+    "name": "sirop d'agave"
+  },
+  "sirop-d-erable": {
+    "name": "sirop d'érable"
+  },
+  "sirop-de-vanille": {
+    "name": "sirop de vanille"
+  },
+  "skyr": {
+    "name": "skyr"
+  },
+  "sole": {
+    "name": "sole",
+    "aliases": ["filet de sole"]
+  },
+  "son-d-avoine": {
+    "name": "son d'avoine"
+  },
+  "spaghetti": {
+    "name": "spaghetti",
+    "aliases": ["spaghettis"]
+  },
+  "spatzle": {
+    "name": "spätzle"
+  },
+  "speculoos": {
+    "name": "spéculoos"
+  },
+  "steak-de-thon": {
+    "name": "steak de thon"
+  },
+  "sucre": {
+    "name": "sucre",
+    "aliases": ["sucre (ou miel)", "du sucre"]
+  },
+  "sucre-blond": {
+    "name": "sucre blond"
+  },
+  "sucre-de-canne": {
+    "name": "sucre de canne"
+  },
+  "sucre-glace": {
+    "name": "sucre glace"
+  },
+  "sucre-roux": {
+    "name": "sucre roux",
+    "aliases": ["cassonade"]
+  },
+  "sucre-vanille": {
+    "name": "sucre vanillé"
+  },
+  "sucre-vergeoise": {
+    "name": "sucre vergeoise"
+  },
+  "sumac": {
+    "name": "sumac",
+    "aliases": ["épices sumac"]
+  },
+  "surimi": {
+    "name": "surimi",
+    "aliases": ["bâtonnets de surimi"]
+  },
+  "tabasco": {
+    "name": "tabasco"
+  },
+  "tagliatelles": {
+    "name": "tagliatelles"
+  },
+  "tagliatelles-fraiches": {
+    "name": "tagliatelles fraîches"
+  },
+  "taleggio": {
+    "name": "taleggio"
+  },
+  "tapenade": {
+    "name": "tapenade"
+  },
+  "tapioca": {
+    "name": "tapioca",
+    "aliases": ["perles du Japon"]
+  },
+  "tarama": {
+    "name": "tarama"
+  },
+  "tempeh": {
+    "name": "tempeh"
+  },
+  "the": {
+    "name": "thé",
+    "aliases": ["thé noir", "thé vert"]
+  },
+  "thon-en-boite": {
+    "name": "thon en boîte",
+    "aliases": ["thon", "thon au naturel", "miettes de thon"]
+  },
+  "thym": {
+    "name": "thym"
+  },
+  "thym-seche": {
+    "name": "thym séché"
+  },
+  "tofu": {
+    "name": "tofu",
+    "aliases": ["tofu nature", "tofu ferme"]
+  },
+  "tofu-fume": {
+    "name": "tofu fumé",
+    "aliases": ["tofu fumé aux graines"]
+  },
+  "tofu-gingembre-sesame": {
+    "name": "tofu gingembre/sésame"
+  },
+  "tofu-soyeux": {
+    "name": "tofu soyeux"
+  },
+  "tomate": {
+    "name": "tomate",
+    "aliases": ["tomates fraîches", "tomate fraîche", "tomates", "mélange de tomates de couleur"]
+  },
+  "tomate-ancienne": {
+    "name": "tomate ancienne",
+    "aliases": ["tomates anciennes"]
+  },
+  "tomate-cerignola": {
+    "name": "tomate cerignola",
+    "aliases": ["tomates cerignola"]
+  },
+  "tomate-cerise": {
+    "name": "tomate cerise",
+    "aliases": ["tomates cerises"]
+  },
+  "tomates-concassees": {
+    "name": "tomates concassées"
+  },
+  "tomates-pelees": {
+    "name": "tomates pelées"
+  },
+  "tomates-sechees": {
+    "name": "tomates séchées"
+  },
+  "tomates-semi-sechees": {
+    "name": "tomates semi-séchées"
+  },
+  "tomme-a-l-ail-des-ours": {
+    "name": "tomme à l'ail des ours"
+  },
+  "tomme-de-brebis": {
+    "name": "tomme de brebis"
+  },
+  "tomme-de-franche-comte": {
+    "name": "tomme de Franche-Comté"
+  },
+  "tomme-de-montagne": {
+    "name": "tomme de montagne"
+  },
+  "tomme-de-savoie": {
+    "name": "tomme de Savoie"
+  },
+  "tomme-du-chatelard": {
+    "name": "tomme du Châtelard"
+  },
+  "tomme-du-jura": {
+    "name": "tomme du Jura"
+  },
+  "topinambour": {
+    "name": "topinambour"
+  },
+  "tortillas-de-ble": {
+    "name": "tortillas de blé",
+    "aliases": ["tortillas", "wraps", "galettes de blé"]
+  },
+  "tortillas-de-mais": {
+    "name": "tortillas de maïs",
+    "aliases": ["tacos"]
+  },
+  "travers-de-porc": {
+    "name": "travers de porc",
+    "aliases": ["ribs"]
+  },
+  "trevise": {
+    "name": "trévise",
+    "aliases": ["radicchio", "chicorée rouge"]
+  },
+  "trio-de-riz": {
+    "name": "trio de riz",
+    "aliases": ["trio de riz de camargue", "trio de riz complet"]
+  },
+  "truffe": {
+    "name": "truffe",
+    "aliases": ["truffe noire"]
+  },
+  "truite-fumee": {
+    "name": "truite fumée"
+  },
+  "vanille-en-poudre": {
+    "name": "vanille en poudre"
+  },
+  "vermicelles": {
+    "name": "vermicelles",
+    "aliases": ["cheveux d'ange"]
+  },
+  "vermicelles-de-soja": {
+    "name": "vermicelles de soja"
+  },
+  "verveine": {
+    "name": "verveine"
+  },
+  "viande-des-grisons": {
+    "name": "viande des Grisons"
+  },
+  "vin-blanc": {
+    "name": "vin blanc",
+    "aliases": ["vin blanc sec"]
+  },
+  "vin-rose": {
+    "name": "vin rosé"
+  },
+  "vin-rouge": {
+    "name": "vin rouge"
+  },
+  "vinaigre": {
+    "name": "vinaigre"
+  },
+  "vinaigre-balsamique": {
+    "name": "vinaigre balsamique"
+  },
+  "vinaigre-blanc": {
+    "name": "vinaigre blanc",
+    "aliases": ["vinaigre (blanc et balsamique)"]
+  },
+  "vinaigre-de-cidre": {
+    "name": "vinaigre de cidre",
+    "aliases": ["vinaigre de cidre ou de vin"]
+  },
+  "vinaigre-de-riz": {
+    "name": "vinaigre de riz"
+  },
+  "vinaigre-de-tomate": {
+    "name": "vinaigre de tomate"
+  },
+  "vinaigre-de-vin": {
+    "name": "vinaigre de vin",
+    "aliases": ["vinaigre de vin ou de cidre"]
+  },
+  "vinaigre-de-xeres": {
+    "name": "vinaigre de Xérès",
+    "aliases": ["vinaigre de cidre ou de xérès", "vinaigre (xérès de préférence)"]
+  },
+  "vodka": {
+    "name": "vodka"
+  },
+  "volaille-hachee": {
+    "name": "volaille hachée",
+    "aliases": ["poulet haché", "dinde hachée", "haché de volaille"]
+  },
+  "wasabi": {
+    "name": "wasabi",
+    "aliases": ["pâte de wasabi"]
+  },
+  "whisky": {
+    "name": "whisky"
+  },
+  "yaourt-de-brebis": {
+    "name": "yaourt de brebis",
+    "aliases": ["yaourt au lait de brebis"]
+  },
+  "yaourt-grec": {
+    "name": "yaourt grec",
+    "aliases": ["yaourt à la grecque"]
+  },
+  "yaourt-nature": {
+    "name": "yaourt nature",
+    "aliases": ["yaourt"]
+  },
+  "zaatar": {
+    "name": "zaatar",
+    "aliases": ["\"zaatar\"", "épices zaatar", "mélange d'épices \"zaatar\""]
+  }
+}

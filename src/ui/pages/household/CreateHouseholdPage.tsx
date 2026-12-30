@@ -1,6 +1,7 @@
 import { type FormEvent, useState } from 'react';
-import { userLabel } from '@/core/auth/model';
+import { firstNameOf } from '@/core/auth/model';
 import { useContainer } from '@/hooks/app/useContainer';
+import { useLanguage } from '@/hooks/app/useLanguage';
 import { useCurrentUser, useFormAction } from '@/hooks/auth/useAuth';
 import Button from '@/ui/components/atoms/action/Button';
 import { Input } from '@/ui/components/atoms/form/fields';
@@ -12,6 +13,7 @@ import { t } from '@/ui/locales/t';
 
 const CreateHouseholdPage = () => {
   const { household, auth } = useContainer();
+  const { words } = useLanguage();
   const user = useCurrentUser();
   const [name, setName] = useState('');
   const { pending, error, run } = useFormAction();
@@ -23,7 +25,7 @@ const CreateHouseholdPage = () => {
 
   return (
     <WelcomeLayout
-      title={t('household.create.title', { name: userLabel(user) })}
+      title={t('household.create.title', { name: firstNameOf(user, words.author) })}
       text={t('household.create.text')}
       footer={<TextLink onClick={() => void auth.signOut()}>{t('auth.otherAccount')}</TextLink>}
     >

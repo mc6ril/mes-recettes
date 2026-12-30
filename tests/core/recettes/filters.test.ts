@@ -7,6 +7,7 @@ import {
   sortRecipes,
 } from '@/core/recettes/filters';
 import { isInSeason, seasonPeriods } from '@/core/recettes/season';
+import { kitchenLanguage } from '@/ui/locales/kitchenLanguage';
 import { line, recipe } from '../../support/fixtures';
 
 const veloute = recipe({
@@ -81,25 +82,21 @@ describe('sortRecipes', () => {
     ['duration', false, ['gaspacho', 'veloute', 'cookies']],
     ['duration', true, ['cookies', 'veloute', 'gaspacho']],
   ] as const)('classe selon « %s », inversé : %s', (criterion, reversed, expected) => {
-    expect(ids(sortRecipes(all, { criterion, reversed }))).toEqual(expected);
+    expect(ids(sortRecipes(all, { criterion, reversed }, kitchenLanguage.compare))).toEqual(expected);
   });
 
   it('garde les recettes sans date à la fin, dans les deux sens', () => {
-    expect(ids(sortRecipes(all, { criterion: 'lastCooked', reversed: false }))).toEqual([
-      'veloute',
-      'cookies',
-      'gaspacho',
-    ]);
-    expect(ids(sortRecipes(all, { criterion: 'lastCooked', reversed: true }))).toEqual([
-      'cookies',
-      'veloute',
-      'gaspacho',
-    ]);
+    expect(
+      ids(sortRecipes(all, { criterion: 'lastCooked', reversed: false }, kitchenLanguage.compare)),
+    ).toEqual(['veloute', 'cookies', 'gaspacho']);
+    expect(
+      ids(sortRecipes(all, { criterion: 'lastCooked', reversed: true }, kitchenLanguage.compare)),
+    ).toEqual(['cookies', 'veloute', 'gaspacho']);
   });
 });
 
 it('compte les recettes par catégorie', () => {
-  expect(categoriesOf(all)).toEqual([
+  expect(categoriesOf(all, kitchenLanguage.compare)).toEqual([
     { name: 'Desserts', count: 1 },
     { name: 'Soupes', count: 2 },
   ]);

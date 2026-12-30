@@ -2,6 +2,7 @@ import type { AuthUser } from '@/core/auth/model';
 import { PublicSharing } from '@/core/partage/PublicSharing';
 import type { Recipe } from '@/core/recettes/model';
 import { KitchenStore } from '@/core/store/KitchenStore';
+import { kitchenLanguage } from '@/ui/locales/kitchenLanguage';
 import {
   fakeBase,
   fakeFriends,
@@ -39,6 +40,7 @@ const setup = ({ own = [cake], base = [], links = [], ready = true }: Options = 
   });
   const currentUser = (): AuthUser => user();
   const sharing = new PublicSharing({
+    language: kitchenLanguage,
     store,
     links: shared.gateway,
     recipes: recipes.repository,

@@ -1,7 +1,7 @@
 import type { IngredientSheet } from '@/core/nutrition/interface';
-import { capitalize } from '@/core/shared/text';
 import Text from '@/ui/components/atoms/text/Text';
 import { per100Label } from '@/ui/labels/nutrition';
+import { capitalize } from '@/ui/labels/text';
 import { t } from '@/ui/locales/t';
 
 const IngredientBookRow = ({ name, aisle, nutrition }: IngredientSheet) => (
@@ -11,7 +11,7 @@ const IngredientBookRow = ({ name, aisle, nutrition }: IngredientSheet) => (
         {capitalize(name)}
       </Text>
       <Text as="span" variant="caption">
-        {aisle}
+        {t(`aisles.${aisle}`)}
       </Text>
     </div>
     <Text>{nutrition ? per100Label(nutrition) : t('ingredients.unknownNutrition')}</Text>

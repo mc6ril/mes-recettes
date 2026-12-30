@@ -1,6 +1,7 @@
 import { BookOpen } from 'lucide-react';
 import { useNavigate } from 'react-router';
-import { useKitchen, useShoppingList } from '@/hooks/app/useKitchen';
+import { useKitchen } from '@/hooks/app/useKitchen';
+import { useShoppingList } from '@/hooks/shopping/useShoppingList';
 import Button from '@/ui/components/atoms/action/Button';
 import Title from '@/ui/components/atoms/text/Title';
 import EmptyState from '@/ui/components/molecules/feedback/EmptyState';

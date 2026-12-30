@@ -1,3 +1,4 @@
+import type { TextOrder } from '../langue/interface';
 import type { Recipe } from '../recettes/model';
 import { dayKey } from '../shared/time';
 import {
@@ -11,7 +12,7 @@ import {
 
 const DAYS_IN_WEEK = 7;
 
-type WeekPlanInput = { week: WeekRecipe[]; recipes: Recipe[] };
+type WeekPlanInput = { week: WeekRecipe[]; recipes: Recipe[]; compare: TextOrder };
 
 type WeekPlanPeriod = { today: string; shown: WeekShown };
 
@@ -21,14 +22,14 @@ export class WeekPlan implements WeekPlanInterface {
   readonly #shown: WeekShown;
   readonly #dayKeys: string[];
 
-  constructor({ week, recipes }: WeekPlanInput, { today, shown }: WeekPlanPeriod) {
+  constructor({ week, recipes, compare }: WeekPlanInput, { today, shown }: WeekPlanPeriod) {
     const byId = new Map(recipes.map((recipe) => [recipe.id, recipe]));
     this.#planned = week
       .flatMap(({ recipeId, servings, slot }) => {
         const recipe = byId.get(recipeId);
         return recipe ? [{ recipe, servings, slot }] : [];
       })
-      .sort((a, b) => a.recipe.title.localeCompare(b.recipe.title, 'fr'));
+      .sort((a, b) => compare(a.recipe.title, b.recipe.title));
     this.#today = today;
     this.#shown = shown;
     const [year = 0, month = 1, date = 1] = today.split('-').map(Number);

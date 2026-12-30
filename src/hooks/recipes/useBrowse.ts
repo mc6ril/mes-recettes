@@ -1,6 +1,7 @@
 import { useContext, useDeferredValue, useLayoutEffect, useMemo } from 'react';
 import { categoriesOf, filterRecipes, sortRecipes } from '@/core/recettes/filters';
 import { useKitchen } from '@/hooks/app/useKitchen';
+import { useLanguage } from '@/hooks/app/useLanguage';
 import { HIGH_PROTEIN } from '@/hooks/nutrition/useNutrition';
 import { useRecipeOrigins } from '@/hooks/recipe/useRecipeOrigins';
 import { type Browse, BrowseContext, type ListAnchor } from '@/ui/providers/BrowseProvider';
@@ -18,13 +19,19 @@ export const useVisibleRecipes = () => {
   const { recipes, friends } = useKitchen();
   const origins = useRecipeOrigins();
   const { filters, sort } = useBrowse();
+  const { compare } = useLanguage();
   const deferred = useDeferredValue(filters);
   const month = new Date().getMonth() + 1;
   const visible = useMemo(
-    () => sortRecipes(filterRecipes(origins.from(deferred.friendId), deferred, month, HIGH_PROTEIN), sort),
-    [origins, deferred, month, sort],
+    () =>
+      sortRecipes(
+        filterRecipes(origins.from(deferred.friendId), deferred, month, HIGH_PROTEIN),
+        sort,
+        compare,
+      ),
+    [origins, deferred, month, sort, compare],
   );
-  const categories = useMemo(() => categoriesOf(recipes), [recipes]);
+  const categories = useMemo(() => categoriesOf(recipes, compare), [recipes, compare]);
   const sharers = useMemo(
     () => friends.filter(({ id }) => origins.sharedBy(id).length > 0),
     [friends, origins],

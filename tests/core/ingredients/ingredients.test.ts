@@ -1,8 +1,9 @@
-import { findIngredient, searchIngredients } from '@/core/ingredients/catalogue';
-import { ingredientToText, parseIngredientLine } from '@/core/recettes/parseIngredient';
+import { kitchenLanguage } from '@/ui/locales/kitchenLanguage';
 import { ingredient } from '../../support/fixtures';
 
-describe('findIngredient', () => {
+const { catalogue, reader } = kitchenLanguage;
+
+describe('reconnaître un ingrédient', () => {
   it.each([
     ['Œufs', 'oeuf'],
     ['pommes de terre', 'pomme-de-terre'],
@@ -41,15 +42,15 @@ describe('findIngredient', () => {
     ['farine d’épeautre', 'farine-d-epeautre-integrale'],
     ['farine d’engrain', 'farine-de-petit-epeautre'],
   ])('reconnaît « %s »', (name, id) => {
-    expect(findIngredient(name)?.id).toBe(id);
+    expect(catalogue.find(name)?.id).toBe(id);
   });
 
   it('ne devine pas un ingrédient inconnu', () => {
-    expect(findIngredient('poudre de perlimpinpin')).toBeNull();
+    expect(catalogue.find('poudre de perlimpinpin')).toBeNull();
   });
 
   it('propose ce qui commence par la saisie avant le reste', () => {
-    expect(searchIngredients('courg', 3).map(({ name }) => name)).toEqual([
+    expect(catalogue.search('courg', 3).map(({ name }) => name)).toEqual([
       'courge',
       'courgette',
       'graines de courge',
@@ -57,7 +58,7 @@ describe('findIngredient', () => {
   });
 });
 
-describe('parseIngredientLine', () => {
+describe('lire une ligne d’ingrédient', () => {
   it.each([
     ['150 g farine', 150, 'g', 'farine'],
     ['150g de farine', 150, 'g', 'farine'],
@@ -84,11 +85,11 @@ describe('parseIngredientLine', () => {
     ['crème fraîche fluide 15% 25cl', 25, 'cl', 'creme-fraiche-fluide-15'],
     ['crème fraîche épaisse 5%', null, null, 'creme-fraiche-epaisse-5'],
   ])('lit « %s »', (text, quantity, unit, id) => {
-    expect(parseIngredientLine(text)).toMatchObject({ quantity, unit, ingredientId: id });
+    expect(reader.read(text)).toMatchObject({ quantity, unit, ingredientId: id });
   });
 
   it('lit une fourchette et une précision', () => {
-    expect(parseIngredientLine('2 à 3 poires (bien mûres)')).toMatchObject({
+    expect(reader.read('2 à 3 poires (bien mûres)')).toMatchObject({
       quantity: 2,
       quantityMax: 3,
       note: 'bien mûres',
@@ -97,7 +98,7 @@ describe('parseIngredientLine', () => {
   });
 
   it('lit une fourchette et une précision en fin de ligne', () => {
-    expect(parseIngredientLine('poires 2 à 3 (bien mûres)')).toMatchObject({
+    expect(reader.read('poires 2 à 3 (bien mûres)')).toMatchObject({
       quantity: 2,
       quantityMax: 3,
       note: 'bien mûres',
@@ -106,21 +107,21 @@ describe('parseIngredientLine', () => {
   });
 
   it('ne prend pas pour une quantité le numéro d’un nom inconnu', () => {
-    expect(parseIngredientLine('biscuits numéro 5')).toMatchObject({
+    expect(reader.read('biscuits numéro 5')).toMatchObject({
       name: 'biscuits numéro 5',
       quantity: null,
     });
   });
 
   it('garde un ingrédient inconnu avec un identifiant lisible', () => {
-    expect(parseIngredientLine('3 kumquats confits')).toMatchObject({
+    expect(reader.read('3 kumquats confits')).toMatchObject({
       name: 'kumquats confits',
       ingredientId: 'kumquats-confits',
     });
   });
 
   it('ignore une ligne vide', () => {
-    expect(parseIngredientLine('  ')).toBeNull();
+    expect(reader.read('  ')).toBeNull();
   });
 
   it('se relit sans perte', () => {
@@ -130,6 +131,6 @@ describe('parseIngredientLine', () => {
       quantity: 0.5,
       unit: 'cs',
     });
-    expect(parseIngredientLine(ingredientToText(original))).toEqual(original);
+    expect(reader.read(reader.write(original))).toEqual(original);
   });
 });

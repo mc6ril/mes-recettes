@@ -1,5 +1,5 @@
 import { stepDurations } from '@/core/recettes/cooking';
-import { clockLabel } from '@/core/shared/time';
+import { kitchenLanguage } from '@/ui/locales/kitchenLanguage';
 
 describe('stepDurations', () => {
   it.each([
@@ -9,12 +9,6 @@ describe('stepDurations', () => {
     ['Coupez en 2.', []],
     ['Laissez reposer 30 minutes, puis encore 30 min.', [30]],
   ])('%s', (step, minutes) => {
-    expect(stepDurations(step)).toEqual(minutes);
+    expect(stepDurations(step, kitchenLanguage.duration)).toEqual(minutes);
   });
-});
-
-it('affiche un décompte', () => {
-  expect(clockLabel(605)).toBe('10:05');
-  expect(clockLabel(3725)).toBe('1:02:05');
-  expect(clockLabel(-3)).toBe('0:00');
 });

@@ -1,8 +1,8 @@
 import { BookOpen, CalendarDays, House, type LucideIcon, ShoppingBasket } from 'lucide-react';
 import { motion } from 'motion/react';
 import { NavLink, useLocation } from 'react-router';
-import { useShoppingList } from '@/hooks/app/useKitchen';
 import { useFriendRequests } from '@/hooks/household/useFriendRequests';
+import { useShoppingList } from '@/hooks/shopping/useShoppingList';
 import { CountBadge } from '@/ui/components/atoms/display/Badge';
 import { cx } from '@/ui/design-system/cx';
 import { ACTION_TEXT, ACTION_TEXT_SMALL, TAB_TEXT } from '@/ui/design-system/typography';

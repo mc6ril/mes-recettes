@@ -4,15 +4,22 @@ import { BY_TITLE, filterRecipes, NO_FILTERS, sortRecipes } from '@/core/recette
 import type { Recipe } from '@/core/recettes/model';
 import { useContainer } from '@/hooks/app/useContainer';
 import { useKitchen } from '@/hooks/app/useKitchen';
+import { useLanguage } from '@/hooks/app/useLanguage';
 import { useReport } from '@/hooks/app/useReport';
 import { HIGH_PROTEIN } from '@/hooks/nutrition/useNutrition';
 import { t } from '@/ui/locales/t';
 
 const useSearch = (recipes: Recipe[], text: string): Recipe[] => {
   const searched = useDeferredValue(text);
+  const { compare } = useLanguage();
   return useMemo(
-    () => sortRecipes(filterRecipes(recipes, { ...NO_FILTERS, text: searched }, 1, HIGH_PROTEIN), BY_TITLE),
-    [recipes, searched],
+    () =>
+      sortRecipes(
+        filterRecipes(recipes, { ...NO_FILTERS, text: searched }, 1, HIGH_PROTEIN),
+        BY_TITLE,
+        compare,
+      ),
+    [recipes, searched, compare],
   );
 };
 

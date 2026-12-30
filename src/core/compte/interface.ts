@@ -2,7 +2,7 @@ import type { FriendGatewayInterface } from '../amis/interface';
 import type { AuthGatewayInterface } from '../auth/interface';
 import type { AuthUser, PasswordChangeForm } from '../auth/model';
 import type { HouseholdGatewayInterface } from '../foyer/interface';
-import type { Member } from '../foyer/model';
+import type { KnownMember } from '../foyer/model';
 import type { PublicRecipeGatewayInterface } from '../partage/interface';
 import type { Result } from '../shared/errors';
 
@@ -10,7 +10,7 @@ export type DepartureKind = 'erase' | 'hand-over' | 'leave';
 
 export interface AccountDepartureInterface {
   readonly kind: DepartureKind;
-  readonly successor: Member | null;
+  readonly successor: KnownMember | null;
 }
 
 export type AccountPorts = {

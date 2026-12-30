@@ -6,10 +6,11 @@ import {
   toForm,
   type VariantForm,
 } from '@/core/recettes/form';
+import { kitchenLanguage } from '@/ui/locales/kitchenLanguage';
 import { ingredient, line, recipe } from '../../support/fixtures';
 
 const filled = {
-  ...emptyForm(),
+  ...emptyForm(kitchenLanguage.words),
   title: '  Cake ',
   ingredients: [newRow('150 g farine'), newRow(' '), newRow('3 œufs')],
   steps: 'Mélangez.\n\nEnfournez.',
@@ -17,7 +18,7 @@ const filled = {
 
 describe('fromForm', () => {
   it('crée une recette avec un identifiant tiré du titre', () => {
-    const result = fromForm(filled, { existing: null, suffix: 'x1' });
+    const result = fromForm(filled, { existing: null, suffix: 'x1', language: kitchenLanguage });
     expect(result).toMatchObject({
       ok: true,
       value: { id: 'cake-x1', title: 'Cake', steps: ['Mélangez.', 'Enfournez.'] },
@@ -33,7 +34,9 @@ describe('fromForm', () => {
     ['ingrédient', { ingredients: [newRow(' ')] }, 'recipe-ingredients-empty'],
     ['étape', { steps: ' ' }, 'recipe-steps-empty'],
   ])('refuse sans %s', (_, change, code) => {
-    expect(fromForm({ ...filled, ...change }, { existing: null, suffix: 'x1' })).toEqual({
+    expect(
+      fromForm({ ...filled, ...change }, { existing: null, suffix: 'x1', language: kitchenLanguage }),
+    ).toEqual({
       ok: false,
       error: { code },
     });
@@ -41,22 +44,30 @@ describe('fromForm', () => {
 
   it('lit les étapes de la variante, ou aucune', () => {
     const read = (adaptedSteps: string) =>
-      fromForm({ ...filled, adaptedSteps }, { existing: null, suffix: 'x1' });
+      fromForm({ ...filled, adaptedSteps }, { existing: null, suffix: 'x1', language: kitchenLanguage });
     expect(read('Un.\n\nDeux.')).toMatchObject({ value: { adaptedSteps: ['Un.', 'Deux.'] } });
     expect(read(' ')).toMatchObject({ value: { adaptedSteps: [] } });
   });
 
   it('garde le choix batch cooking à l’aller et au retour', () => {
     const existing = recipe({ batchCooking: true });
-    expect(toForm(existing).batchCooking).toBe(true);
-    expect(fromForm({ ...filled, batchCooking: true }, { existing: null, suffix: 'x1' })).toMatchObject({
+    expect(toForm(existing, kitchenLanguage.reader).batchCooking).toBe(true);
+    expect(
+      fromForm(
+        { ...filled, batchCooking: true },
+        { existing: null, suffix: 'x1', language: kitchenLanguage },
+      ),
+    ).toMatchObject({
       value: { batchCooking: true },
     });
   });
 
   it('refuse un temps qui n’est pas un nombre', () => {
     expect(
-      fromForm({ ...filled, totalMinutes: 'une heure' }, { existing: null, suffix: 'x1' }),
+      fromForm(
+        { ...filled, totalMinutes: 'une heure' },
+        { existing: null, suffix: 'x1', language: kitchenLanguage },
+      ),
     ).toMatchObject({
       error: { code: 'recipe-number-invalid' },
     });
@@ -73,8 +84,8 @@ describe('fromForm', () => {
       adaptedSteps: ['Moins cuit.'],
       cookedOn: ['2023-08'],
     });
-    const form = { ...toForm(existing), title: 'Nouveau titre' };
-    const result = fromForm(form, { existing, suffix: 'x1' });
+    const form = { ...toForm(existing, kitchenLanguage.reader), title: 'Nouveau titre' };
+    const result = fromForm(form, { existing, suffix: 'x1', language: kitchenLanguage });
     expect(result).toEqual({ ok: true, value: { ...existing, title: 'Nouveau titre' } });
   });
 });
@@ -83,7 +94,7 @@ describe('variantes', () => {
   const saved = (variant: VariantForm, row: Partial<IngredientRow> = {}) =>
     fromForm(
       { ...filled, ingredients: [{ ...newRow('150 g farine'), variant, ...row }] },
-      { existing: null, suffix: 'x1' },
+      { existing: null, suffix: 'x1', language: kitchenLanguage },
     );
   const by = (...texts: string[]): VariantForm => ({
     kind: 'replace',

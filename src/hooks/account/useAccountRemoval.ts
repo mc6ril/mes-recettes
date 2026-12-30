@@ -5,6 +5,7 @@ import { useHousehold } from '@/hooks/app/useKitchen';
 import { useToast } from '@/hooks/app/useReport';
 import { useCurrentUser, useFormAction } from '@/hooks/auth/useAuth';
 import { errorMessage } from '@/ui/errorMessages';
+import { memberLabel } from '@/ui/labels/household';
 import { t } from '@/ui/locales/t';
 
 export const useAccountRemoval = () => {
@@ -39,7 +40,7 @@ export const useAccountRemoval = () => {
   return {
     kind,
     householdName: household.name,
-    successorName: successor?.name ?? '',
+    successorName: successor ? memberLabel(successor.name) : '',
     hasPassword: user.hasPassword,
     password,
     setPassword,

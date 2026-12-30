@@ -1,5 +1,6 @@
 import { parseRecipeFile } from '@/core/recettes/importRecipes';
 import { VariantProposal } from '@/core/variantes/VariantProposal';
+import { kitchenLanguage } from '@/ui/locales/kitchenLanguage';
 import { ingredient, line, recipe } from '../../support/fixtures';
 
 const less = ingredient({ quantity: 60 });
@@ -44,6 +45,7 @@ describe('fichier de variantes', () => {
   const file = (recipes: unknown[]) =>
     parseRecipeFile(
       JSON.stringify({ format: 'mes-recettes-variantes', version: 1, author: 'Claude AI', recipes }),
+      kitchenLanguage,
     );
 
   it('se lit avec son auteur', () => {

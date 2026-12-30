@@ -1,7 +1,6 @@
 import { type ReactNode, useId } from 'react';
 import type { RecipeForm } from '@/core/recettes/form';
 import type { Balance } from '@/core/recettes/model';
-import { capitalize } from '@/core/shared/text';
 import Chip from '@/ui/components/atoms/action/Chip';
 import Checkbox from '@/ui/components/atoms/form/Checkbox';
 import { Input, Select, Textarea } from '@/ui/components/atoms/form/fields';
@@ -10,6 +9,7 @@ import Field from '@/ui/components/molecules/form/Field';
 import FormSection from '@/ui/components/molecules/form/FormSection';
 import { MONTHS, monthLabel } from '@/ui/labels/dates';
 import { BALANCES, MEALS } from '@/ui/labels/recipe';
+import { capitalize } from '@/ui/labels/text';
 import { t } from '@/ui/locales/t';
 import IngredientEditor from './IngredientEditor';
 

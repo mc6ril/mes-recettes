@@ -1,8 +1,7 @@
 import type { Notebook } from '../carnet/interface';
-import { findIngredient } from '../ingredients/catalogue';
 import type { Ingredient, IngredientLine, Recipe, Variant } from '../recettes/model';
 import type { RecipeUpgradeInterface, StoredLine, StoredRecipe } from './interface';
-import { LegacyVariant } from './LegacyVariant';
+import { LegacyVariant, type UpgradeLanguage } from './LegacyVariant';
 
 const EMPTY_NOTEBOOK: Notebook = {
   notes: [],
@@ -15,9 +14,11 @@ const EMPTY_NOTEBOOK: Notebook = {
 
 export class RecipeUpgrade implements RecipeUpgradeInterface {
   readonly #stored: StoredRecipe;
+  readonly #language: UpgradeLanguage;
 
-  constructor(stored: StoredRecipe) {
+  constructor(stored: StoredRecipe, language: UpgradeLanguage) {
     this.#stored = stored;
+    this.#language = language;
   }
 
   get recipe(): Recipe {
@@ -41,13 +42,13 @@ export class RecipeUpgrade implements RecipeUpgradeInterface {
   }
 
   #line({ adaptation, variant, group, ...ingredient }: StoredLine): IngredientLine {
-    const upgraded = adaptation ? new LegacyVariant(ingredient, adaptation).variant : null;
+    const upgraded = adaptation ? new LegacyVariant(ingredient, adaptation, this.#language).variant : null;
     return { ...this.#linked(ingredient), group, variant: this.#linkedVariant(variant ?? upgraded) };
   }
 
   /** Le nom fait foi : un ingrédient ajouté depuis au catalogue remplace celui qui en tenait lieu. */
   #linked(ingredient: Ingredient): Ingredient {
-    const found = findIngredient(ingredient.name);
+    const found = this.#language.catalogue.find(ingredient.name);
     return found ? { ...ingredient, ingredientId: found.id } : ingredient;
   }
 

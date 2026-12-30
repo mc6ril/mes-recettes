@@ -53,7 +53,7 @@ export const createShoppingUseCases = ({ store, shopping, week, newId }: Shoppin
   },
 
   toggle: (
-    { key, label, checked }: Pick<ShoppingItem, 'key' | 'label' | 'checked'>,
+    { key, signature, checked }: Pick<ShoppingItem, 'key' | 'signature' | 'checked'>,
     userId: string,
   ): Result<void> => {
     const householdId = currentHouseholdId(store);
@@ -62,7 +62,7 @@ export const createShoppingUseCases = ({ store, shopping, week, newId }: Shoppin
     }
     return checked
       ? shopping.uncheck(householdId.value, key)
-      : shopping.check(householdId.value, { key, signature: label, by: userId });
+      : shopping.check(householdId.value, { key, signature, by: userId });
   },
 
   finish: (): Result<void> => {

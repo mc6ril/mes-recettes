@@ -16,6 +16,7 @@ import type { Friend, FriendInvitation, SentRequest, SharingHousehold } from '@/
 import { SharedRecipes } from '@/core/amis/SharedRecipes';
 import type { Recipe } from '@/core/recettes/model';
 import type { AppError } from '@/core/shared/errors';
+import { kitchenLanguage } from '@/ui/locales/kitchenLanguage';
 import { recipe } from '../support/fixtures';
 
 const TOKEN = 'k3Jd9xQ2mZ7vN4pL8sT1wY6bR0cF5hGa';
@@ -31,7 +32,7 @@ const device = (uid: string) => {
     .authenticatedContext(uid, { email: `${uid}@exemple.fr`, email_verified: true })
     .firestore(settings) as unknown as Firestore;
   const monitor = new SyncMonitor();
-  const friends = new FirestoreFriends(() => db, monitor);
+  const friends = new FirestoreFriends(() => db, monitor, kitchenLanguage);
   return { db, monitor, friends, households: new FirestoreHouseholds(() => db) };
 };
 

@@ -1,8 +1,8 @@
 import type { PlannedRecipe, WeekDay, WeekShown, WeekSlot } from '@/core/semaine/interface';
-import { capitalize } from '@/core/shared/text';
 import Button from '@/ui/components/atoms/action/Button';
 import Text from '@/ui/components/atoms/text/Text';
 import Modal from '@/ui/components/molecules/dialog/Modal';
+import { capitalize } from '@/ui/labels/text';
 import { weekdayLabel } from '@/ui/labels/week';
 import { t } from '@/ui/locales/t';
 import WeekPicker from './WeekPicker';

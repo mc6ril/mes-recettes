@@ -1,7 +1,8 @@
 import type { Balance, Ingredient, Meal, Recipe } from '@/core/recettes/model';
-import { formatRange, scale } from '@/core/shared/quantity';
+import { scale } from '@/core/shared/quantity';
 import { LANGUAGE, t } from '@/ui/locales/t';
 import { cookedLabel, hasDay } from './dates';
+import { rangeLabel } from './quantity';
 
 export const MEALS: Meal[] = ['dejeuner', 'diner', 'entree'];
 
@@ -17,7 +18,7 @@ export const servingsLabel = (servings: number, unit: string): string =>
   servings < 2 && unit.endsWith('s') ? unit.slice(0, -1) : unit;
 
 export const quantityLabel = (line: Ingredient, servings: number, base: number | null): string =>
-  formatRange(scale(line.quantity, servings, base), scale(line.quantityMax, servings, base), line.unit);
+  rangeLabel(scale(line.quantity, servings, base), scale(line.quantityMax, servings, base), line.unit);
 
 export const lastCookedLabel = ({ lastCooked, cookedOn }: Recipe): string => {
   if (!lastCooked) {

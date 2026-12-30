@@ -1,11 +1,12 @@
 import type { FriendUseCasesInterface } from '../amis/interface';
 import { RecipeOrigins } from '../amis/RecipeOrigins';
-import { type AuthUser, userLabel } from '../auth/model';
+import { type AuthUser, firstNameOf } from '../auth/model';
 import { BaseAdoption } from '../base/BaseAdoption';
 import { BaseMatch } from '../base/BaseMatch';
 import { RecipeParts } from '../carnet/RecipeParts';
 import type { ShoppingRepositoryInterface } from '../courses/interface';
 import { RecipeHistory } from '../historique/RecipeHistory';
+import type { KitchenLanguage } from '../langue/interface';
 import type { PublicSharingInterface } from '../partage/interface';
 import { exportRecipes } from '../recettes/exportRecipes';
 import { fromForm, type RecipeForm } from '../recettes/form';
@@ -20,6 +21,7 @@ import { VariantPlan } from '../variantes/VariantPlan';
 import { currentHouseholdId, type KitchenReader } from './context';
 
 type RecipePorts = {
+  language: KitchenLanguage;
   store: KitchenReader;
   recipes: RecipeRepositoryInterface;
   shopping: ShoppingRepositoryInterface;
@@ -39,6 +41,7 @@ export type ImportReport = { added: number; updated: number; skipped: number; un
 export type SavedRecipe = { id: string; unshared: boolean };
 
 export const createRecipeUseCases = ({
+  language,
   store,
   recipes,
   shopping,
@@ -59,7 +62,7 @@ export const createRecipeUseCases = ({
     const before = store.getSnapshot();
     const origins = new RecipeOrigins(before);
     const existing = before.recipes.find(({ id }) => id === recipeId) ?? null;
-    const recipe = fromForm(form, { existing, suffix: newId().slice(0, SUFFIX_LENGTH) });
+    const recipe = fromForm(form, { existing, suffix: newId().slice(0, SUFFIX_LENGTH), language });
     if (!recipe.ok) {
       return recipe;
     }
@@ -72,10 +75,9 @@ export const createRecipeUseCases = ({
       return restored.ok ? ok({ id, unshared: false }) : restored;
     }
     const copiedFrom = origins.friendOf(id)?.householdId ?? recipe.value.copiedFrom;
-    const user = currentUser();
     const signed = new RecipeHistory(existing, { ...recipe.value, copiedFrom }).signed({
       at: now().toISOString(),
-      by: user ? userLabel(user) : 'Moi',
+      by: firstNameOf(currentUser(), language.words.author),
     });
     const saved = recipes.save(householdId.value, signed);
     if (!saved.ok) {
@@ -162,7 +164,7 @@ export const createRecipeUseCases = ({
     if (!householdId.ok) {
       return householdId;
     }
-    const file = parseRecipeFile(text);
+    const file = parseRecipeFile(text, language);
     if (!file.ok) {
       return file;
     }
@@ -201,7 +203,10 @@ export const createRecipeUseCases = ({
     }
     const known = new RecipeOrigins(kitchen).household;
     const date = now();
-    download.save({ name: `mes-recettes-${dayKey(date)}.json`, content: exportRecipes(known, date) });
+    download.save({
+      name: `mes-recettes-${dayKey(date)}.json`,
+      content: exportRecipes(known, date, language.compare),
+    });
     return ok(known.length);
   },
 });

@@ -1,12 +1,14 @@
-import { allIngredients, findIngredient, searchIngredients } from '../ingredients/catalogue';
+import type { IngredientCatalogueInterface } from '../ingredients/interface';
 import type { CatalogueIngredient } from '../ingredients/model';
 import type { IngredientBookInterface, IngredientSheet, NutritionTableInterface } from './interface';
 
 export class IngredientBook implements IngredientBookInterface {
   readonly #table: NutritionTableInterface;
+  readonly #catalogue: IngredientCatalogueInterface;
 
-  constructor(table: NutritionTableInterface) {
+  constructor(table: NutritionTableInterface, catalogue: IngredientCatalogueInterface) {
     this.#table = table;
+    this.#catalogue = catalogue;
   }
 
   search(text: string): IngredientSheet[] {
@@ -18,10 +20,10 @@ export class IngredientBook implements IngredientBookInterface {
 
   #matches(text: string): CatalogueIngredient[] {
     if (text.trim() === '') {
-      return allIngredients();
+      return this.#catalogue.all;
     }
-    const byName = searchIngredients(text, Number.POSITIVE_INFINITY);
-    const byAlias = findIngredient(text);
+    const byName = this.#catalogue.search(text, Number.POSITIVE_INFINITY);
+    const byAlias = this.#catalogue.find(text);
     return byAlias && !byName.includes(byAlias) ? [byAlias, ...byName] : byName;
   }
 }

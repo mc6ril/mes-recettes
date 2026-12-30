@@ -27,6 +27,7 @@ import type {
   SharingHousehold,
 } from '@/core/amis/interface';
 import { ReceivedRecipes } from '@/core/amis/ReceivedRecipes';
+import type { KitchenLanguage } from '@/core/langue/interface';
 import { type AppError, fail, ok, type Result } from '@/core/shared/errors';
 import { confirmed } from './confirmed';
 import type { StoredDocument } from './documents';
@@ -39,10 +40,10 @@ const ENDED_CODES = ['permission-denied', 'not-found'];
 
 const text = (value: unknown): string => (typeof value === 'string' ? value : '');
 
-const toFriend = (document: StoredDocument): Friend => ({
+const toFriend = (document: StoredDocument, language: KitchenLanguage): Friend => ({
   id: document.id,
   name: text(document.get('name')),
-  recipes: new ReceivedRecipes(document.get('recipes')).recipes,
+  recipes: new ReceivedRecipes(document.get('recipes'), language).recipes,
   awaiting: document.get('awaiting') === true,
   invitation: text(document.get('invitation')),
 });
@@ -97,10 +98,12 @@ const inOrder = async (steps: (() => Promise<Result<void>>)[]): Promise<Result<v
 export class FirestoreFriends implements FriendGatewayInterface {
   readonly #open: () => Firestore;
   readonly #monitor: SyncMonitor;
+  readonly #language: KitchenLanguage;
 
-  constructor(open: () => Firestore, monitor: SyncMonitor) {
+  constructor(open: () => Firestore, monitor: SyncMonitor, language: KitchenLanguage) {
     this.#open = open;
     this.#monitor = monitor;
+    this.#language = language;
   }
 
   watch(householdId: string, onChange: (friends: Friend[]) => void, onError: (error: AppError) => void) {
@@ -112,7 +115,7 @@ export class FirestoreFriends implements FriendGatewayInterface {
           if (type === 'removed') {
             friends.delete(document.id);
           } else {
-            friends.set(document.id, toFriend(document));
+            friends.set(document.id, toFriend(document, this.#language));
           }
         }
         onChange([...friends.values()]);

@@ -1,5 +1,6 @@
 import type { WeekRecipe, WeekShown } from '@/core/semaine/interface';
 import { WeekPlan } from '@/core/semaine/WeekPlan';
+import { kitchenLanguage } from '@/ui/locales/kitchenLanguage';
 import { recipe } from '../../support/fixtures';
 
 const TODAY = '2026-12-29';
@@ -18,7 +19,7 @@ const planned = (overrides: Partial<WeekRecipe> = {}): WeekRecipe => ({
 });
 
 const plan = (week: WeekRecipe[], shown: WeekShown = 'current') =>
-  new WeekPlan({ week, recipes: RECIPES }, { today: TODAY, shown });
+  new WeekPlan({ week, recipes: RECIPES, compare: kitchenLanguage.compare }, { today: TODAY, shown });
 
 const titles = (list: { recipe: { title: string } }[]) => list.map(({ recipe: { title } }) => title);
 
@@ -39,7 +40,10 @@ describe('WeekPlan', () => {
     ['lundi', '2026-12-28'],
     ['dimanche', '2027-01-03'],
   ])('garde la même semaine le %s', (_, today) => {
-    const days = new WeekPlan({ week: [], recipes: RECIPES }, { today, shown: 'current' }).days;
+    const days = new WeekPlan(
+      { week: [], recipes: RECIPES, compare: kitchenLanguage.compare },
+      { today, shown: 'current' },
+    ).days;
     expect([days[0]?.day, days[6]?.day]).toEqual(['2026-12-28', '2027-01-03']);
   });
 

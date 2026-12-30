@@ -13,6 +13,7 @@ import {
   writeBatch,
 } from 'firebase/firestore';
 import { ReceivedRecipes } from '@/core/amis/ReceivedRecipes';
+import type { KitchenLanguage } from '@/core/langue/interface';
 import type { PublicLink, PublicRecipe, PublicRecipeGatewayInterface } from '@/core/partage/interface';
 import { type AppError, ok, type Result } from '@/core/shared/errors';
 import { confirmed } from './confirmed';
@@ -25,9 +26,9 @@ const toLink = (document: StoredDocument): PublicLink => ({
   token: String(document.get('token')),
 });
 
-const toPublicRecipe = (document: DocumentSnapshot): PublicRecipe[] => {
+const toPublicRecipe = (document: DocumentSnapshot, language: KitchenLanguage): PublicRecipe[] => {
   const recipeId = String(document.get('recipeId'));
-  return new ReceivedRecipes({ [recipeId]: document.get('content') }).recipes.map((recipe) => ({
+  return new ReceivedRecipes({ [recipeId]: document.get('content') }, language).recipes.map((recipe) => ({
     token: document.id,
     householdId: String(document.get('householdId')),
     recipe,
@@ -37,10 +38,12 @@ const toPublicRecipe = (document: DocumentSnapshot): PublicRecipe[] => {
 export class FirestorePublicRecipes implements PublicRecipeGatewayInterface {
   readonly #open: () => Firestore;
   readonly #monitor: SyncMonitor;
+  readonly #language: KitchenLanguage;
 
-  constructor(open: () => Firestore, monitor: SyncMonitor) {
+  constructor(open: () => Firestore, monitor: SyncMonitor, language: KitchenLanguage) {
     this.#open = open;
     this.#monitor = monitor;
+    this.#language = language;
   }
 
   watchLinks(
@@ -97,7 +100,7 @@ export class FirestorePublicRecipes implements PublicRecipeGatewayInterface {
   async read(token: string): Promise<Result<PublicRecipe | null>> {
     try {
       const document = await getDoc(this.#shared(token));
-      return ok(toPublicRecipe(document)[0] ?? null);
+      return ok(toPublicRecipe(document, this.#language)[0] ?? null);
     } catch (error) {
       return toSyncFailure(error);
     }
@@ -113,7 +116,7 @@ export class FirestorePublicRecipes implements PublicRecipeGatewayInterface {
     try {
       const { docs } = await getDocsFromServer(collection(this.#open(), 'reports'));
       const shared = await Promise.all(docs.map(({ id }) => getDoc(this.#shared(id))));
-      return ok(shared.flatMap(toPublicRecipe));
+      return ok(shared.flatMap((document) => toPublicRecipe(document, this.#language)));
     } catch (error) {
       return toSyncFailure(error);
     }

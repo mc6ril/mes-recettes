@@ -1,3 +1,4 @@
+import type { TextOrder } from '../langue/interface';
 import type { HighProteinInterface } from '../nutrition/interface';
 import { fold } from '../shared/text';
 import { RecipeVariant } from '../variantes/RecipeVariant';
@@ -92,13 +93,16 @@ export const filterRecipes = (
   );
 };
 
-const byTitle = (a: Recipe, b: Recipe): number =>
-  a.title.localeCompare(b.title, 'fr', { sensitivity: 'base' });
+type RecipeOrder = (a: Recipe, b: Recipe) => number;
 
 /** Les valeurs absentes vont à la fin, quel que soit le sens. */
 const nullsLast =
-  <T>(read: (recipe: Recipe) => T | null, compare: (a: T, b: T) => number) =>
-  (a: Recipe, b: Recipe): number => {
+  <T>(
+    read: (recipe: Recipe) => T | null,
+    compare: (a: T, b: T) => number,
+    byTitle: RecipeOrder,
+  ): RecipeOrder =>
+  (a, b) => {
     const [left, right] = [read(a), read(b)];
     if (left === null || right === null) {
       return left === right ? byTitle(a, b) : left === null ? 1 : -1;
@@ -109,21 +113,24 @@ const nullsLast =
 const lastCooked = (recipe: Recipe) => recipe.lastCooked;
 const duration = (recipe: Recipe) => recipe.totalMinutes;
 
-const COMPARATORS: Record<SortCriterion, (direction: 1 | -1) => (a: Recipe, b: Recipe) => number> = {
-  title: (direction) => (a, b) => direction * byTitle(a, b),
-  lastCooked: (direction) => nullsLast(lastCooked, (a, b) => direction * b.localeCompare(a)),
-  duration: (direction) => nullsLast(duration, (a, b) => direction * (a - b)),
+const COMPARATORS: Record<SortCriterion, (direction: 1 | -1, byTitle: RecipeOrder) => RecipeOrder> = {
+  title: (direction, byTitle) => (a, b) => direction * byTitle(a, b),
+  lastCooked: (direction, byTitle) =>
+    nullsLast(lastCooked, (a, b) => direction * (Number(b > a) - Number(b < a)), byTitle),
+  duration: (direction, byTitle) => nullsLast(duration, (a, b) => direction * (a - b), byTitle),
 };
 
-export const sortRecipes = (recipes: Recipe[], { criterion, reversed }: RecipeSort): Recipe[] =>
-  [...recipes].sort(COMPARATORS[criterion](reversed ? -1 : 1));
+export const sortRecipes = (
+  recipes: Recipe[],
+  { criterion, reversed }: RecipeSort,
+  compare: TextOrder,
+): Recipe[] =>
+  [...recipes].sort(COMPARATORS[criterion](reversed ? -1 : 1, (a, b) => compare(a.title, b.title)));
 
-export const categoriesOf = (recipes: Recipe[]): { name: string; count: number }[] => {
+export const categoriesOf = (recipes: Recipe[], compare: TextOrder): { name: string; count: number }[] => {
   const counts = new Map<string, number>();
   for (const { category } of recipes) {
     counts.set(category, (counts.get(category) ?? 0) + 1);
   }
-  return [...counts]
-    .map(([name, count]) => ({ name, count }))
-    .sort((a, b) => a.name.localeCompare(b.name, 'fr'));
+  return [...counts].map(([name, count]) => ({ name, count })).sort((a, b) => compare(a.name, b.name));
 };

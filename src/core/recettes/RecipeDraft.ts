@@ -1,4 +1,5 @@
 import { parseCount, parseEntry, parseVariant, type RecipeForm } from './form';
+import type { EntryLanguage } from './IngredientText';
 import type { RecipeDraftInterface } from './interface';
 import type { Dish, IngredientLine, Recipe } from './model';
 
@@ -6,10 +7,12 @@ import type { Dish, IngredientLine, Recipe } from './model';
 export class RecipeDraft implements RecipeDraftInterface {
   readonly #form: RecipeForm;
   readonly #existing: Recipe | null;
+  readonly #language: EntryLanguage;
 
-  constructor(form: RecipeForm, existing: Recipe | null) {
+  constructor(form: RecipeForm, existing: Recipe | null, language: EntryLanguage) {
     this.#form = form;
     this.#existing = existing;
+    this.#language = language;
   }
 
   get dish(): Dish {
@@ -25,11 +28,11 @@ export class RecipeDraft implements RecipeDraftInterface {
 
   get #ingredients(): IngredientLine[] {
     return this.#form.ingredients.flatMap(({ group, variant, ...entry }) => {
-      const ingredient = parseEntry(entry);
+      const ingredient = parseEntry(entry, this.#language.reader);
       if (!ingredient) {
         return [];
       }
-      const parsed = parseVariant(variant, ingredient);
+      const parsed = parseVariant(variant, ingredient, this.#language);
       return { ...ingredient, group, variant: parsed.ok ? parsed.value : null };
     });
   }

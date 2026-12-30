@@ -5,6 +5,13 @@ import type { Dish, Ingredient, Recipe } from './model';
 /** Quantité (« 110 g ») et ingrédient, tels qu'à l'écran. */
 export type EntryFields = { amount: string; name: string };
 
+/** Passage d'une ligne écrite à un ingrédient, et retour sans perte. */
+export interface IngredientReaderInterface {
+  /** null pour une ligne vide. */
+  read(text: string): Ingredient | null;
+  write(ingredient: Ingredient): string;
+}
+
 export interface IngredientFieldsInterface {
   readonly text: string;
   readonly tidied: EntryFields;

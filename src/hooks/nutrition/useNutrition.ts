@@ -7,12 +7,11 @@ import { RecipeNutrition } from '@/core/nutrition/RecipeNutrition';
 import type { RecipeForm } from '@/core/recettes/form';
 import type { Recipe } from '@/core/recettes/model';
 import { RecipeDraft } from '@/core/recettes/RecipeDraft';
+import { useLanguage } from '@/hooks/app/useLanguage';
 
 const TABLE = new NutritionTable();
 
 export const HIGH_PROTEIN = new HighProtein(TABLE);
-
-const BOOK = new IngredientBook(TABLE);
 
 export const useRecipeNutrition = (recipe: Recipe): NutritionSummary =>
   useMemo(() => new RecipeNutrition(recipe, TABLE).summary, [recipe]);
@@ -21,19 +20,22 @@ type DraftNutrition = { summary: NutritionSummary; before: Benchmark[] };
 
 /** Apports de la recette en cours de saisie, et repères de la version enregistrée. */
 export const useDraftNutrition = (form: RecipeForm, existing: Recipe | null): DraftNutrition => {
+  const language = useLanguage();
   const [before] = useState(() => {
     const saved = existing && new RecipeNutrition(existing, TABLE).summary;
     return saved?.status === 'ready' ? saved.benchmarks : [];
   });
   const typed = useDeferredValue(form);
   const summary = useMemo(
-    () => new RecipeNutrition(new RecipeDraft(typed, existing).dish, TABLE).summary,
-    [typed, existing],
+    () => new RecipeNutrition(new RecipeDraft(typed, existing, language).dish, TABLE).summary,
+    [typed, existing, language],
   );
   return { summary, before };
 };
 
 export const useIngredientBook = (text: string): IngredientSheet[] => {
+  const { catalogue } = useLanguage();
   const searched = useDeferredValue(text);
-  return useMemo(() => BOOK.search(searched), [searched]);
+  const book = useMemo(() => new IngredientBook(TABLE, catalogue), [catalogue]);
+  return useMemo(() => book.search(searched), [book, searched]);
 };

@@ -1,3 +1,4 @@
+import type { KitchenLanguage } from '../langue/interface';
 import { fail, ok, type Result } from '../shared/errors';
 import type { LegacyAdaptation, StoredRecipe, VariantFile } from '../variantes/interface';
 import { LegacyVariant } from '../variantes/LegacyVariant';
@@ -50,23 +51,26 @@ const BALANCES: Record<string, Balance> = {
   'equilibre/plaisir': 'mixte',
 };
 
-/** « 40g » devient « 40 g », « 1cs » devient « 1 c. à s. », comme partout ailleurs. */
-const spacedUnits = (text: string): string =>
-  text.replace(/(\d)\s*(g|cl|ml)\b/g, '$1 $2').replace(/(\d)\s*cs\b/g, '$1 c. à s.');
+/** « 40g » devient « 40 g », et « 1cs » s'écrit en toutes lettres, comme partout ailleurs. */
+const spacedUnits = (text: string, tablespoon: string): string =>
+  text.replace(/(\d)\s*(g|cl|ml)\b/g, '$1 $2').replace(/(\d)\s*cs\b/g, `$1 ${tablespoon}`);
 
-const toAdaptation = (text: string | null | undefined): LegacyAdaptation | null => {
+const toAdaptation = (
+  text: string | null | undefined,
+  { removed, added, tablespoon }: KitchenLanguage['sourceFile'],
+): LegacyAdaptation | null => {
   if (!text) {
     return null;
   }
-  if (text.startsWith('supprimé')) {
+  if (text.startsWith(removed)) {
     return { kind: 'remove', text: '' };
   }
-  return text.startsWith('ajout de la version')
+  return text.startsWith(added)
     ? { kind: 'add', text: '' }
-    : { kind: 'replace', text: spacedUnits(text) };
+    : { kind: 'replace', text: spacedUnits(text, tablespoon) };
 };
 
-const toLine = (source: SourceIngredient): IngredientLine => {
+const toLine = (source: SourceIngredient, language: KitchenLanguage): IngredientLine => {
   const ingredient: Ingredient = {
     ingredientId: source.ingredientId,
     name: source.nom,
@@ -75,15 +79,15 @@ const toLine = (source: SourceIngredient): IngredientLine => {
     unit: source.unite,
     note: source.note ?? null,
   };
-  const adaptation = toAdaptation(source.adaptation);
+  const adaptation = toAdaptation(source.adaptation, language.sourceFile);
   return {
     ...ingredient,
-    variant: adaptation && new LegacyVariant(ingredient, adaptation).variant,
+    variant: adaptation && new LegacyVariant(ingredient, adaptation, language).variant,
     group: source.groupe ?? null,
   };
 };
 
-const toRecipe = (source: SourceRecipe): StoredRecipe => ({
+const toRecipe = (source: SourceRecipe, language: KitchenLanguage): StoredRecipe => ({
   id: source.id,
   title: source.titre,
   category: source.categorie,
@@ -93,11 +97,11 @@ const toRecipe = (source: SourceRecipe): StoredRecipe => ({
   balance: BALANCES[source.equilibre ?? ''] ?? null,
   servings: source.portions ?? null,
   servingsMax: source.portionsMax ?? null,
-  servingsUnit: source.portionsUnite ?? 'portions',
+  servingsUnit: source.portionsUnite ?? language.sourceFile.servingsUnit,
   totalMinutes: source.tempsTotalMin ?? null,
   prepMinutes: source.tempsPreparationMin ?? null,
   drink: source.cave ?? null,
-  ingredients: source.ingredients.map(toLine),
+  ingredients: source.ingredients.map((line) => toLine(line, language)),
   utensils: source.ustensiles ?? [],
   steps: source.etapes,
   adaptedSteps: source.etapesAdaptation ?? [],
@@ -150,7 +154,10 @@ export const parseJson = (text: string): Result<unknown> => {
 export type RecipeFile = { complete: boolean; recipes: Recipe[] };
 
 /** Tout ou rien : une seule fiche illisible refuse le fichier. */
-export const parseRecipeFile = (text: string): Result<RecipeFile | VariantFile> => {
+export const parseRecipeFile = (
+  text: string,
+  language: KitchenLanguage,
+): Result<RecipeFile | VariantFile> => {
   const parsed = parseJson(text);
   if (!parsed.ok) {
     return parsed;
@@ -160,10 +167,13 @@ export const parseRecipeFile = (text: string): Result<RecipeFile | VariantFile> 
     return readVariants(value);
   }
   if (isExport(value)) {
-    const recipes = readExport(value);
+    const recipes = readExport(value, language);
     return recipes.ok ? ok({ complete: true, recipes: recipes.value }) : recipes;
   }
   return Array.isArray(value) && value.length > 0 && value.every(isSource)
-    ? ok({ complete: false, recipes: value.map((source) => new RecipeUpgrade(toRecipe(source)).recipe) })
+    ? ok({
+        complete: false,
+        recipes: value.map((source) => new RecipeUpgrade(toRecipe(source, language), language).recipe),
+      })
     : fail('import-not-recognized');
 };

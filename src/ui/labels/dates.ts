@@ -1,6 +1,6 @@
 import { seasonPeriods } from '@/core/recettes/season';
-import { capitalize } from '@/core/shared/text';
 import { LANGUAGE, t } from '@/ui/locales/t';
+import { capitalize } from './text';
 
 const MONTH = new Intl.DateTimeFormat(LANGUAGE, { month: 'long', timeZone: 'UTC' });
 const MONTH_AND_YEAR = new Intl.DateTimeFormat(LANGUAGE, { month: 'long', year: 'numeric', timeZone: 'UTC' });
