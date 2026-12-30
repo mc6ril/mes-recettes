@@ -17,11 +17,11 @@ import {
   where,
   writeBatch,
 } from 'firebase/firestore';
+import { confirmed } from '@/adapters/firestore/documents/confirmed';
+import { toSyncFailure } from '@/adapters/firestore/documents/firestoreErrors';
 import type { HouseholdGatewayInterface } from '@/core/foyer/interface';
 import type { Household, Invitation, Member, NewInvitation } from '@/core/foyer/model';
 import { type AppError, fail, ok, type Result } from '@/core/shared/errors';
-import { confirmed } from './confirmed';
-import { toSyncFailure } from './firestoreErrors';
 
 const PARTS = ['recipes', 'notebook', 'selection', 'week', 'extras', 'checks'];
 

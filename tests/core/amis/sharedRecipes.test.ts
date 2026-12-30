@@ -1,6 +1,7 @@
 import { ReceivedRecipes } from '@/core/amis/ReceivedRecipes';
 import { MAX_SHARED_BYTES, SharedRecipes } from '@/core/amis/SharedRecipes';
 import type { Recipe } from '@/core/recettes/model';
+import { kitchenLanguage } from '@/ui/locales/kitchenLanguage';
 import { line, recipe } from '../../support/fixtures';
 
 const shared = (own: Recipe[], base: Recipe[] = [], borrowed: Recipe[] = []) =>
@@ -39,7 +40,9 @@ describe('recettes partagées', () => {
     const { contents } = shared([personal]);
     const sent = contents.get('a') ?? '';
     expect(sent).not.toMatch(/Secret|2026-12-24|keepPrivate|copiedFrom|"remove"/);
-    expect(new ReceivedRecipes(Object.fromEntries(contents)).recipes).toEqual([recipe({ id: 'a' })]);
+    expect(new ReceivedRecipes(Object.fromEntries(contents), kitchenLanguage).recipes).toEqual([
+      recipe({ id: 'a' }),
+    ]);
   });
 
   it('ne voit un changement que si le contenu partagé change', () => {
@@ -73,19 +76,25 @@ describe('recettes reçues', () => {
   const stored = (overrides: object) => JSON.stringify({ ...recipe({ id: 'a' }), ...overrides });
 
   it('ignore une recette invalide et garde les autres', () => {
-    const { recipes } = new ReceivedRecipes({
-      a: stored({}),
-      illisible: '{',
-      nombre: 3,
-      usurpee: stored({}),
-      incomplete: stored({ id: 'incomplete', steps: 'x' }),
-    });
+    const { recipes } = new ReceivedRecipes(
+      {
+        a: stored({}),
+        illisible: '{',
+        nombre: 3,
+        usurpee: stored({}),
+        incomplete: stored({ id: 'incomplete', steps: 'x' }),
+      },
+      kitchenLanguage,
+    );
     expect(recipes).toEqual([recipe({ id: 'a' })]);
-    expect(new ReceivedRecipes('x').recipes).toEqual([]);
+    expect(new ReceivedRecipes('x', kitchenLanguage).recipes).toEqual([]);
   });
 
   it('écarte ce qu’un ami n’a pas à transmettre', () => {
-    const { recipes } = new ReceivedRecipes({ a: stored({ freeNote: 'x', keepPrivate: true }) });
+    const { recipes } = new ReceivedRecipes(
+      { a: stored({ freeNote: 'x', keepPrivate: true }) },
+      kitchenLanguage,
+    );
     expect(recipes).toEqual([recipe({ id: 'a' })]);
   });
 });

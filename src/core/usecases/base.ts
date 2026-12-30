@@ -3,6 +3,7 @@ import { BaseCandidates } from '../base/BaseCandidates';
 import { BaseMatch } from '../base/BaseMatch';
 import { BasePublication } from '../base/BasePublication';
 import type { BaseRepositoryInterface } from '../base/interface';
+import type { KitchenLanguage } from '../langue/interface';
 import { fromForm, type RecipeForm } from '../recettes/form';
 import { parseRecipeFile } from '../recettes/importRecipes';
 import { planImport } from '../recettes/planImport';
@@ -11,12 +12,13 @@ import type { KitchenReader } from './context';
 import type { ImportReport } from './recipes';
 
 type BasePorts = {
+  language: KitchenLanguage;
   store: KitchenReader;
   base: BaseRepositoryInterface;
   sharing: Pick<FriendUseCasesInterface, 'share'>;
 };
 
-export const createBaseUseCases = ({ store, base, sharing }: BasePorts) => ({
+export const createBaseUseCases = ({ language, store, base, sharing }: BasePorts) => ({
   add: async (recipeId: string): Promise<Result<void>> => {
     const before = store.getSnapshot();
     if (before.base.some(({ id }) => id === recipeId)) {
@@ -40,7 +42,7 @@ export const createBaseUseCases = ({ store, base, sharing }: BasePorts) => ({
     if (!existing) {
       return fail('recipe-not-found');
     }
-    const typed = fromForm(form, { existing, suffix: '' });
+    const typed = fromForm(form, { existing, suffix: '', language });
     if (!typed.ok) {
       return typed;
     }
@@ -61,7 +63,7 @@ export const createBaseUseCases = ({ store, base, sharing }: BasePorts) => ({
     text: string,
     onProgress: (done: number, total: number) => void,
   ): Promise<Result<ImportReport>> => {
-    const file = parseRecipeFile(text);
+    const file = parseRecipeFile(text, language);
     if (!file.ok) {
       return file;
     }

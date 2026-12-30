@@ -8,5 +8,3 @@ export const slug = (text: string): string =>
     .replace(/^-+|-+$/g, '');
 
 export const squeeze = (text: string): string => text.replace(/\s+/g, ' ').trim();
-
-export const capitalize = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);

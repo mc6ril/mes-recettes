@@ -11,12 +11,6 @@ import {
   type WriteBatch,
   writeBatch,
 } from 'firebase/firestore';
-import type { RecipeSources } from '@/core/base/interface';
-import { RecipeParts } from '@/core/carnet/RecipeParts';
-import type { RecipeRepositoryInterface } from '@/core/recettes/interface';
-import type { Recipe } from '@/core/recettes/model';
-import type { AppError, Result } from '@/core/shared/errors';
-import { ChangeFeed } from './ChangeFeed';
 import {
   fieldsOf,
   isKept,
@@ -27,9 +21,16 @@ import {
   type StoredDocument,
   toRecipe,
   writeInBatches,
-} from './documents';
-import type { SyncMonitor } from './SyncMonitor';
-import type { SyncMarksInterface } from './type';
+} from '@/adapters/firestore/documents/documents';
+import { ChangeFeed } from '@/adapters/firestore/sync/ChangeFeed';
+import type { SyncMonitor } from '@/adapters/firestore/sync/SyncMonitor';
+import type { SyncMarksInterface } from '@/adapters/firestore/sync/type';
+import type { RecipeSources } from '@/core/base/interface';
+import { RecipeParts } from '@/core/carnet/RecipeParts';
+import type { KitchenLanguage } from '@/core/langue/interface';
+import type { RecipeRepositoryInterface } from '@/core/recettes/interface';
+import type { Recipe } from '@/core/recettes/model';
+import type { AppError, Result } from '@/core/shared/errors';
 
 type Shelf = 'recipes' | 'notebook';
 
@@ -42,12 +43,20 @@ export class FirestoreRecipes implements RecipeRepositoryInterface {
   readonly #monitor: SyncMonitor;
   readonly #marks: SyncMarksInterface;
   readonly #now: () => Date;
+  readonly #language: KitchenLanguage;
 
-  constructor(open: () => Firestore, monitor: SyncMonitor, marks: SyncMarksInterface, now: () => Date) {
+  constructor(
+    open: () => Firestore,
+    monitor: SyncMonitor,
+    marks: SyncMarksInterface,
+    now: () => Date,
+    language: KitchenLanguage,
+  ) {
     this.#open = open;
     this.#monitor = monitor;
     this.#marks = marks;
     this.#now = now;
+    this.#language = language;
   }
 
   #shelf(householdId: string, shelf: Shelf) {
@@ -69,10 +78,12 @@ export class FirestoreRecipes implements RecipeRepositoryInterface {
     ) => new ChangeFeed(shelf, this.#marks, this.#now, (documents) => receive(read(documents)), onError);
     const feeds = [
       follow(collection(this.#open(), 'baseRecipes'), (documents) => ({
-        base: documents.filter(isKept).map(toRecipe),
+        base: documents.filter(isKept).map((document) => toRecipe(document, this.#language)),
       })),
       follow(this.#shelf(householdId, 'recipes'), (documents) => ({
-        own: documents.filter((document) => isKept(document) && !isReturned(document)).map(toRecipe),
+        own: documents
+          .filter((document) => isKept(document) && !isReturned(document))
+          .map((document) => toRecipe(document, this.#language)),
         removedIds: documents.filter((document) => !isKept(document)).map(({ id }) => id),
       })),
       follow(this.#shelf(householdId, 'notebook'), (documents) => ({

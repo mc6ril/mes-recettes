@@ -6,16 +6,16 @@ import { browserFileDownload } from '@/adapters/browser/fileDownload';
 import { browserLinkSharer } from '@/adapters/browser/linkSharer';
 import { browserTextFileReader } from '@/adapters/browser/textFileReader';
 import { firebaseApp } from '@/adapters/firebase/firebaseApp';
-import { BrowserDatabase } from '@/adapters/firestore/BrowserDatabase';
-import { watchBrowserNetwork } from '@/adapters/firestore/browserNetwork';
-import { FirestoreBase } from '@/adapters/firestore/FirestoreBase';
-import { FirestoreFriends } from '@/adapters/firestore/FirestoreFriends';
-import { FirestoreHouseholds } from '@/adapters/firestore/FirestoreHouseholds';
-import { FirestorePublicRecipes } from '@/adapters/firestore/FirestorePublicRecipes';
-import { FirestoreRecipes } from '@/adapters/firestore/FirestoreRecipes';
-import { FirestoreShopping } from '@/adapters/firestore/FirestoreShopping';
-import { FirestoreWeek } from '@/adapters/firestore/FirestoreWeek';
-import { SyncMonitor } from '@/adapters/firestore/SyncMonitor';
+import { BrowserDatabase } from '@/adapters/firestore/database/BrowserDatabase';
+import { FirestoreBase } from '@/adapters/firestore/repositories/FirestoreBase';
+import { FirestoreFriends } from '@/adapters/firestore/repositories/FirestoreFriends';
+import { FirestoreHouseholds } from '@/adapters/firestore/repositories/FirestoreHouseholds';
+import { FirestorePublicRecipes } from '@/adapters/firestore/repositories/FirestorePublicRecipes';
+import { FirestoreRecipes } from '@/adapters/firestore/repositories/FirestoreRecipes';
+import { FirestoreShopping } from '@/adapters/firestore/repositories/FirestoreShopping';
+import { FirestoreWeek } from '@/adapters/firestore/repositories/FirestoreWeek';
+import { watchBrowserNetwork } from '@/adapters/firestore/sync/browserNetwork';
+import { SyncMonitor } from '@/adapters/firestore/sync/SyncMonitor';
 import { randomId } from '@/adapters/ids/randomIdGenerator';
 import { randomToken } from '@/adapters/ids/randomToken';
 import { BrowserSyncMarks } from '@/adapters/storage/BrowserSyncMarks';
@@ -35,6 +35,7 @@ import { createHouseholdUseCases } from '@/core/usecases/household';
 import { createRecipeUseCases } from '@/core/usecases/recipes';
 import { createShoppingUseCases } from '@/core/usecases/shopping';
 import { bindUserData } from '@/core/usecases/userData';
+import { kitchenLanguage as language } from '@/ui/locales/kitchenLanguage';
 
 const SIGN_OUT_FLUSH_MS = 5000;
 
@@ -50,13 +51,13 @@ export const createContainer = () => {
 
   const base = new FirestoreBase(database.open);
   const households = new FirestoreHouseholds(database.open);
-  const recipeRepository = new FirestoreRecipes(database.open, sync, marks, now);
+  const recipeRepository = new FirestoreRecipes(database.open, sync, marks, now, language);
   const shoppingRepository = new FirestoreShopping(database.open, sync);
   const weekRepository = new FirestoreWeek(database.open, sync);
 
-  const friendGateway = new FirestoreFriends(database.open, sync);
+  const friendGateway = new FirestoreFriends(database.open, sync, language);
 
-  const publicRecipes = new FirestorePublicRecipes(database.open, sync);
+  const publicRecipes = new FirestorePublicRecipes(database.open, sync, language);
 
   const googleMode = googleSignInMode({
     userAgent: navigator.userAgent,
@@ -84,6 +85,7 @@ export const createContainer = () => {
   });
 
   const publicSharing = new PublicSharing({
+    language,
     store: kitchen,
     links: publicRecipes,
     recipes: recipeRepository,
@@ -93,6 +95,7 @@ export const createContainer = () => {
   });
 
   const week = new WeekUseCases({
+    compare: language.compare,
     store: kitchen,
     week: weekRepository,
     shopping: shoppingRepository,
@@ -114,6 +117,7 @@ export const createContainer = () => {
 
   return {
     start,
+    language,
     session,
     googleMode,
     kitchen,
@@ -129,6 +133,7 @@ export const createContainer = () => {
       flush,
     }),
     recipes: createRecipeUseCases({
+      language,
       store: kitchen,
       recipes: recipeRepository,
       shopping: shoppingRepository,
@@ -140,7 +145,7 @@ export const createContainer = () => {
       links: publicSharing,
       week,
     }),
-    base: createBaseUseCases({ store: kitchen, base, sharing: friends }),
+    base: createBaseUseCases({ language, store: kitchen, base, sharing: friends }),
     friends,
     publicSharing,
     shopping: createShoppingUseCases({
@@ -151,6 +156,7 @@ export const createContainer = () => {
     }),
     week,
     household: createHouseholdUseCases({
+      words: language.words,
       store: kitchen,
       households,
       currentUser,

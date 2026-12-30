@@ -3,6 +3,7 @@ import type { PlannedRecipe, WeekShown, WeekSlot } from '@/core/semaine/interfac
 import { WeekPlan } from '@/core/semaine/WeekPlan';
 import { useContainer } from '@/hooks/app/useContainer';
 import { useKitchen } from '@/hooks/app/useKitchen';
+import { useLanguage } from '@/hooks/app/useLanguage';
 import { useReport } from '@/hooks/app/useReport';
 import { useToday } from '@/hooks/app/useToday';
 import { placedLabel, withdrawnLabel } from '@/ui/labels/week';
@@ -11,13 +12,14 @@ import { t } from '@/ui/locales/t';
 export const useWeek = () => {
   const { week: weekUseCases, recipes: recipeUseCases } = useContainer();
   const { week, weekError, recipes, shopping } = useKitchen();
+  const { compare } = useLanguage();
   const today = useToday();
   const [shown, setShown] = useState<WeekShown>('current');
   const report = useReport();
   const plan = useMemo(() => {
-    const { days, unplaced, empty } = new WeekPlan({ week: week ?? [], recipes }, { today, shown });
+    const { days, unplaced, empty } = new WeekPlan({ week: week ?? [], recipes, compare }, { today, shown });
     return { days, unplaced, empty };
-  }, [week, recipes, today, shown]);
+  }, [week, recipes, compare, today, shown]);
 
   const move = useCallback(
     ({ recipe, slot: current }: PlannedRecipe, slot: WeekSlot | null) => {

@@ -1,5 +1,6 @@
 import { IngredientFields } from '@/core/recettes/IngredientFields';
 import { IngredientText } from '@/core/recettes/IngredientText';
+import { kitchenLanguage } from '@/ui/locales/kitchenLanguage';
 
 describe('Quantité et ingrédient séparés', () => {
   it.each([
@@ -10,12 +11,14 @@ describe('Quantité et ingrédient séparés', () => {
     ['110 g', { amount: '110 g', name: '' }],
     ['', { amount: '', name: '' }],
   ])('sépare « %s »', (text, fields) => {
-    expect(new IngredientText(text).fields).toEqual(fields);
+    expect(new IngredientText(text, kitchenLanguage).fields).toEqual(fields);
   });
 
   it('réunit les deux champs', () => {
-    expect(new IngredientFields({ amount: '110 g', name: 'polenta' }).text).toBe('110 g polenta');
-    expect(new IngredientFields({ amount: '', name: 'sel' }).text).toBe('sel');
+    expect(new IngredientFields({ amount: '110 g', name: 'polenta' }, kitchenLanguage).text).toBe(
+      '110 g polenta',
+    );
+    expect(new IngredientFields({ amount: '', name: 'sel' }, kitchenLanguage).text).toBe('sel');
   });
 
   it.each([
@@ -26,6 +29,9 @@ describe('Quantité et ingrédient séparés', () => {
     ['garde un nom du catalogue tel quel', '', 'crème fraîche épaisse 5%', '', 'crème fraîche épaisse 5%'],
     ['ne touche pas à une saisie déjà rangée', '110 g', 'polenta', '110 g', 'polenta'],
   ])('%s', (_, amount, name, tidyAmount, tidyName) => {
-    expect(new IngredientFields({ amount, name }).tidied).toEqual({ amount: tidyAmount, name: tidyName });
+    expect(new IngredientFields({ amount, name }, kitchenLanguage).tidied).toEqual({
+      amount: tidyAmount,
+      name: tidyName,
+    });
   });
 });

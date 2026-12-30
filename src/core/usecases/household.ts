@@ -1,12 +1,14 @@
-import { type AuthUser, userLabel } from '../auth/model';
+import { type AuthUser, firstNameOf } from '../auth/model';
 import { InvitationPeriod } from '../foyer/InvitationPeriod';
 import type { HouseholdGatewayInterface } from '../foyer/interface';
 import type { Invitation } from '../foyer/model';
+import type { DefaultWords } from '../langue/interface';
 import { fail, ok, type Result } from '../shared/errors';
 import { squeeze } from '../shared/text';
 import type { KitchenReader } from './context';
 
 type HouseholdPorts = {
+  words: DefaultWords;
   store: KitchenReader;
   households: HouseholdGatewayInterface;
   currentUser: () => AuthUser | null;
@@ -16,7 +18,7 @@ type HouseholdPorts = {
 };
 
 export const createHouseholdUseCases = (ports: HouseholdPorts) => {
-  const { store, households, currentUser, newId, newToken, now } = ports;
+  const { words, store, households, currentUser, newId, newToken, now } = ports;
 
   const openInvitation = async (token: string): Promise<Result<Invitation>> => {
     const read = await households.readInvitation(token);
@@ -50,7 +52,7 @@ export const createHouseholdUseCases = (ports: HouseholdPorts) => {
         name,
         ownerId: user.id,
         memberIds: [user.id],
-        memberNames: { [user.id]: userLabel(user) },
+        memberNames: { [user.id]: firstNameOf(user, words.author) },
       });
     },
 
@@ -79,7 +81,10 @@ export const createHouseholdUseCases = (ports: HouseholdPorts) => {
       }
       const invitation = await openInvitation(token);
       return invitation.ok
-        ? households.acceptInvitation(invitation.value, { id: user.id, name: userLabel(user) })
+        ? households.acceptInvitation(invitation.value, {
+            id: user.id,
+            name: firstNameOf(user, words.author),
+          })
         : invitation;
     },
 

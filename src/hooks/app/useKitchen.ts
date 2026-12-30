@@ -1,6 +1,4 @@
-import { useMemo, useSyncExternalStore } from 'react';
-import type { ShoppingList } from '@/core/courses/model';
-import { buildShoppingList } from '@/core/courses/shoppingList';
+import { useSyncExternalStore } from 'react';
 import type { Household } from '@/core/foyer/model';
 import type { Recipe } from '@/core/recettes/model';
 import type { KitchenState } from '@/core/store/KitchenStore';
@@ -21,8 +19,3 @@ export const useHousehold = (): Household => {
 
 export const useRecipe = (id: string | undefined): Recipe | null =>
   useKitchen().recipes.find((recipe) => recipe.id === id) ?? null;
-
-export const useShoppingList = (): ShoppingList => {
-  const { recipes, shopping } = useKitchen();
-  return useMemo(() => buildShoppingList({ recipes, ...shopping }), [recipes, shopping]);
-};

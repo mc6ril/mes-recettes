@@ -10,6 +10,7 @@ import Phrase from '@/ui/components/atoms/text/Phrase';
 import Text from '@/ui/components/atoms/text/Text';
 import ConfirmDialog from '@/ui/components/molecules/dialog/ConfirmDialog';
 import Notice from '@/ui/components/molecules/feedback/Notice';
+import { memberLabel } from '@/ui/labels/household';
 import { t } from '@/ui/locales/t';
 import { linkTo, paths } from '@/ui/routing/paths';
 import InvitationLink from './InvitationLink';
@@ -45,7 +46,7 @@ const MembersPanel = () => {
             <Text as="span" variant="label">
               {id === user.id ? (
                 <Phrase
-                  text={t('household.members.you', { name })}
+                  text={t('household.members.you', { name: memberLabel(name) })}
                   tags={{
                     muted: (content) => (
                       <Text as="span" variant="muted">
@@ -55,7 +56,7 @@ const MembersPanel = () => {
                   }}
                 />
               ) : (
-                name
+                memberLabel(name)
               )}
             </Text>
             {id !== household.ownerId && (owner || id === user.id) && (

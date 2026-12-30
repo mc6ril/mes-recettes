@@ -1,6 +1,6 @@
+import { toSyncFailure } from '@/adapters/firestore/documents/firestoreErrors';
 import { fail, ok, type Result } from '@/core/shared/errors';
 import type { SyncGatewayInterface, SyncState } from '@/core/sync/interface';
-import { toSyncFailure } from './firestoreErrors';
 
 /** Suit les écritures envoyées en arrière-plan : nombre en attente, dernière erreur, état du réseau. */
 export class SyncMonitor implements SyncGatewayInterface {

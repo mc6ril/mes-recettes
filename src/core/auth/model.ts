@@ -17,6 +17,6 @@ export type SignUpCredentials = { displayName: string; email: string; password: 
 /** Un compte par e-mail n'accède à l'application qu'une fois son adresse confirmée. */
 export const needsEmailVerification = (user: AuthUser): boolean => !user.emailVerified;
 
-/** Prénom affiché : nom du profil, sinon partie locale de l'e-mail. */
-export const userLabel = (user: AuthUser): string =>
-  user.displayName?.trim().split(' ')[0] || user.email?.split('@')[0] || 'Moi';
+/** Prénom : nom du profil, sinon partie locale de l'e-mail, sinon `fallback`. */
+export const firstNameOf = (user: AuthUser | null, fallback: string): string =>
+  user?.displayName?.trim().split(' ')[0] || user?.email?.split('@')[0] || fallback;

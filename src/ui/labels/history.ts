@@ -1,11 +1,11 @@
 import type { Ingredient, RecipeChange, RecipeEdit } from '@/core/recettes/model';
-import { formatRange } from '@/core/shared/quantity';
 import { dayKey } from '@/core/shared/time';
 import { t } from '@/ui/locales/t';
 import { cookedLabel } from './dates';
+import { rangeLabel } from './quantity';
 
 const amountLabel = ({ quantity, quantityMax, unit }: Ingredient): string =>
-  formatRange(quantity, quantityMax, unit) || t('history.noAmount');
+  rangeLabel(quantity, quantityMax, unit) || t('history.noAmount');
 
 const ingredientLabel = (ingredient: Ingredient): string =>
   ingredient.quantity === null

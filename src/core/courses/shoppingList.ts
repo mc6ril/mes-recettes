@@ -1,8 +1,8 @@
-import { aisleOf, findIngredient, ingredientById } from '../ingredients/catalogue';
-import { AISLES, OTHER_AISLE, PANTRY } from '../ingredients/model';
+import type { IngredientCatalogueInterface } from '../ingredients/interface';
+import { AISLES, type AisleId, OTHER_AISLE, PANTRY } from '../ingredients/model';
+import type { KitchenLanguage } from '../langue/interface';
 import type { IngredientLine, Recipe } from '../recettes/model';
-import { formatAmount, scale } from '../shared/quantity';
-import { capitalize } from '../shared/text';
+import { type Amount, scale } from '../shared/quantity';
 import { RecipeVariant } from '../variantes/RecipeVariant';
 import type {
   ShoppingAisle,
@@ -30,7 +30,7 @@ const NO_UNIT = '';
 type Draft = {
   key: string;
   name: string;
-  aisle: string;
+  aisle: AisleId;
   amounts: Map<string, number>;
   sources: ShoppingSource[];
 };
@@ -40,18 +40,47 @@ const toBase = (quantity: number, unit: string | null): [string, number] => {
   return [base, quantity * factor];
 };
 
-const purchaseLabel = (unit: string, quantity: number): string => {
-  if (unit === 'cc' && quantity >= SPOONS_PER_TABLESPOON) {
-    return formatAmount(Math.ceil(quantity / SPOONS_PER_TABLESPOON - 0.01), 'cs');
+/** Parts gardées par unité : 10 garde une décimale, 0.1 arrondit à la dizaine. */
+const partsOf = (quantity: number, unit: string): number => {
+  if (unit === 'cc') {
+    return 100;
   }
-  return formatAmount(DIVISIBLE.has(unit) ? quantity : Math.ceil(quantity - 0.01), unit || null);
+  if (unit === 'g' && quantity >= 1000) {
+    return 0.1;
+  }
+  return quantity >= 20 ? 1 : 10;
 };
 
-const addLine = (drafts: Map<string, Draft>, recipe: Recipe, servings: number, line: IngredientLine) => {
+/** Précision utile au magasin ; plus fine, un article se décocherait sans raison visible. */
+const rounded = (quantity: number, unit: string): number => {
+  const parts = partsOf(quantity, unit);
+  return Math.round(quantity * parts) / parts;
+};
+
+const purchased = (unit: string, quantity: number): Amount => {
+  if (unit === 'cc' && quantity >= SPOONS_PER_TABLESPOON) {
+    return { quantity: Math.ceil(quantity / SPOONS_PER_TABLESPOON - 0.01), unit: 'cs' };
+  }
+  return {
+    quantity: DIVISIBLE.has(unit) ? rounded(quantity, unit) : Math.ceil(quantity - 0.01),
+    unit: unit || null,
+  };
+};
+
+const signatureOf = (amounts: Amount[]): string =>
+  amounts.map(({ quantity, unit }) => (unit ? `${quantity} ${unit}` : String(quantity))).join(' + ');
+
+const addLine = (
+  drafts: Map<string, Draft>,
+  recipe: Recipe,
+  servings: number,
+  line: IngredientLine,
+  catalogue: IngredientCatalogueInterface,
+) => {
   const draft = drafts.get(line.ingredientId) ?? {
     key: line.ingredientId,
-    name: ingredientById(line.ingredientId)?.name ?? line.name,
-    aisle: aisleOf(line.ingredientId),
+    name: catalogue.named(line.ingredientId)?.name ?? line.name,
+    aisle: catalogue.aisleOf(line.ingredientId),
     amounts: new Map<string, number>(),
     sources: [],
   };
@@ -63,25 +92,34 @@ const addLine = (drafts: Map<string, Draft>, recipe: Recipe, servings: number, l
   draft.sources.push({
     recipeId: recipe.id,
     title: recipe.title,
-    label: quantity === null ? '' : formatAmount(quantity, line.unit),
+    amount: quantity === null ? null : { quantity, unit: line.unit },
   });
   drafts.set(line.ingredientId, draft);
 };
 
-const checkedState = (checks: Map<string, ShoppingCheck>, key: string, label: string) => {
+const checkedState = (checks: Map<string, ShoppingCheck>, key: string, signature: string) => {
   const check = checks.get(key);
   // Une quantité qui change après coup décoche l'article : il en manque peut-être.
-  return check && check.signature === label
+  return check && check.signature === signature
     ? { checked: true, checkedBy: check.by }
     : { checked: false, checkedBy: null };
 };
 
 export const extraKey = (extraId: string): string => `extra-${extraId}`;
 
-type ShoppingInput = ShoppingData & { recipes: Recipe[] };
+type ShoppingInput = ShoppingData & {
+  recipes: Recipe[];
+  language: Pick<KitchenLanguage, 'catalogue' | 'compare'>;
+};
 
 /** Liste de courses calculée : ingrédients des recettes choisies additionnés, plus les ajouts à la main. */
-export const buildShoppingList = ({ recipes, selection, extras, checks }: ShoppingInput): ShoppingList => {
+export const buildShoppingList = ({
+  recipes,
+  selection,
+  extras,
+  checks,
+  language: { catalogue, compare },
+}: ShoppingInput): ShoppingList => {
   const byId = new Map(recipes.map((recipe) => [recipe.id, recipe]));
   const checksByKey = new Map(checks.map((check) => [check.key, check]));
   const drafts = new Map<string, Draft>();
@@ -91,46 +129,49 @@ export const buildShoppingList = ({ recipes, selection, extras, checks }: Shoppi
       continue;
     }
     for (const line of new RecipeVariant(recipe).used) {
-      addLine(drafts, recipe, servings, line);
+      addLine(drafts, recipe, servings, line, catalogue);
     }
   }
 
-  const aisles = new Map<string, ShoppingItem[]>();
-  const place = (aisle: string, item: ShoppingItem) =>
+  const aisles = new Map<AisleId, ShoppingItem[]>();
+  const place = (aisle: AisleId, item: ShoppingItem) =>
     aisles.set(aisle, [...(aisles.get(aisle) ?? []), item]);
   for (const { key, name, aisle, amounts, sources } of drafts.values()) {
-    const label = [...amounts].map(([unit, quantity]) => purchaseLabel(unit, quantity)).join(' + ');
+    const toBuy = [...amounts].map(([unit, quantity]) => purchased(unit, quantity));
+    const signature = signatureOf(toBuy);
     place(aisle, {
       key,
-      name: capitalize(name),
-      label,
+      name,
+      amounts: toBuy,
+      signature,
       sources,
-      ...checkedState(checksByKey, key, label),
+      ...checkedState(checksByKey, key, signature),
       extraId: null,
     });
   }
   for (const { id, name } of extras) {
     const key = extraKey(id);
-    const known = findIngredient(name)?.aisle;
+    const known = catalogue.find(name)?.aisle;
     place(known && known !== PANTRY ? known : OTHER_AISLE, {
       key,
-      name: capitalize(name),
-      label: '',
+      name,
+      amounts: [],
+      signature: '',
       sources: [],
       ...checkedState(checksByKey, key, ''),
       extraId: id,
     });
   }
 
-  const sorted: ShoppingAisle[] = AISLES.flatMap((name) => {
-    const items = aisles.get(name);
-    return items ? [{ name, items: items.sort((a, b) => a.name.localeCompare(b.name, 'fr')) }] : [];
+  const sorted: ShoppingAisle[] = AISLES.flatMap((id) => {
+    const items = aisles.get(id);
+    return items ? [{ id, items: items.sort((a, b) => compare(a.name, b.name)) }] : [];
   });
-  const toBuy = sorted.filter(({ name }) => name !== PANTRY);
+  const toBuy = sorted.filter(({ id }) => id !== PANTRY);
   const items = toBuy.flatMap((aisle) => aisle.items);
   return {
     aisles: toBuy,
-    pantry: sorted.find(({ name }) => name === PANTRY)?.items ?? [],
+    pantry: sorted.find(({ id }) => id === PANTRY)?.items ?? [],
     total: items.length,
     done: items.filter(({ checked }) => checked).length,
   };

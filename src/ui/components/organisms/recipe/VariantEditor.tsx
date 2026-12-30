@@ -1,7 +1,7 @@
 import { Plus, X } from 'lucide-react';
 import type { IngredientEntry, IngredientRow, VariantForm } from '@/core/recettes/form';
-import { IngredientText } from '@/core/recettes/IngredientText';
 import { spliced } from '@/core/shared/list';
+import { useLanguage } from '@/hooks/app/useLanguage';
 import Button from '@/ui/components/atoms/action/Button';
 import IconButton from '@/ui/components/atoms/action/IconButton';
 import Segmented from '@/ui/components/atoms/action/Segmented';
@@ -20,7 +20,7 @@ type VariantEditorProps = { row: IngredientRow; position: number; onChange: (var
 
 const VariantEditor = ({ row, position, onChange }: VariantEditorProps) => {
   const { text, known, variant } = row;
-  const original = new IngredientText(text).ingredient;
+  const original = useLanguage().reader.read(text);
   const by = variant.kind === 'replace' ? variant.by : [];
   const setBy = (entries: IngredientEntry[]) => onChange({ kind: 'replace', by: entries });
 

@@ -1,10 +1,10 @@
 import { collection, doc, type Firestore, getDoc, writeBatch } from 'firebase/firestore';
+import { confirmed } from '@/adapters/firestore/documents/confirmed';
+import { put, putRemoved, writeInBatches } from '@/adapters/firestore/documents/documents';
 import type { BaseRepositoryInterface } from '@/core/base/interface';
 import { RecipeParts } from '@/core/carnet/RecipeParts';
 import type { Recipe } from '@/core/recettes/model';
 import type { Result } from '@/core/shared/errors';
-import { confirmed } from './confirmed';
-import { put, putRemoved, writeInBatches } from './documents';
 
 export class FirestoreBase implements BaseRepositoryInterface {
   readonly #open: () => Firestore;

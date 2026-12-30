@@ -1,6 +1,7 @@
 import { Timer } from 'lucide-react';
 import { AnimatePresence, motion, type PanInfo } from 'motion/react';
 import { stepDurations } from '@/core/recettes/cooking';
+import { useLanguage } from '@/hooks/app/useLanguage';
 import Button from '@/ui/components/atoms/action/Button';
 import RichText from '@/ui/components/atoms/text/RichText';
 import { durationLabel } from '@/ui/labels/dates';
@@ -29,6 +30,7 @@ const StepSlide = ({ step, index, direction, onMove, onStartTimer }: StepSlidePr
       onMove(offset.x < 0 ? 1 : -1);
     }
   };
+  const { duration } = useLanguage();
   return (
     <AnimatePresence mode="wait" custom={direction} initial={false}>
       <motion.div
@@ -48,7 +50,7 @@ const StepSlide = ({ step, index, direction, onMove, onStartTimer }: StepSlidePr
       >
         <RichText text={step} variant="cooking" className="whitespace-pre-line select-none" />
         <div className="flex flex-wrap gap-2">
-          {stepDurations(step).map((minutes) => (
+          {stepDurations(step, duration).map((minutes) => (
             <Button key={minutes} icon={Timer} onClick={() => onStartTimer(minutes)}>
               {t('cooking.startTimer', { duration: durationLabel(minutes) })}
             </Button>

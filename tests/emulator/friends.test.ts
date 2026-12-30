@@ -9,13 +9,14 @@ import {
   setDoc,
   updateDoc,
 } from 'firebase/firestore';
-import { FirestoreFriends } from '@/adapters/firestore/FirestoreFriends';
-import { FirestoreHouseholds } from '@/adapters/firestore/FirestoreHouseholds';
-import { SyncMonitor } from '@/adapters/firestore/SyncMonitor';
+import { FirestoreFriends } from '@/adapters/firestore/repositories/FirestoreFriends';
+import { FirestoreHouseholds } from '@/adapters/firestore/repositories/FirestoreHouseholds';
+import { SyncMonitor } from '@/adapters/firestore/sync/SyncMonitor';
 import type { Friend, FriendInvitation, SentRequest, SharingHousehold } from '@/core/amis/interface';
 import { SharedRecipes } from '@/core/amis/SharedRecipes';
 import type { Recipe } from '@/core/recettes/model';
 import type { AppError } from '@/core/shared/errors';
+import { kitchenLanguage } from '@/ui/locales/kitchenLanguage';
 import { recipe } from '../support/fixtures';
 
 const TOKEN = 'k3Jd9xQ2mZ7vN4pL8sT1wY6bR0cF5hGa';
@@ -31,7 +32,7 @@ const device = (uid: string) => {
     .authenticatedContext(uid, { email: `${uid}@exemple.fr`, email_verified: true })
     .firestore(settings) as unknown as Firestore;
   const monitor = new SyncMonitor();
-  const friends = new FirestoreFriends(() => db, monitor);
+  const friends = new FirestoreFriends(() => db, monitor, kitchenLanguage);
   return { db, monitor, friends, households: new FirestoreHouseholds(() => db) };
 };
 

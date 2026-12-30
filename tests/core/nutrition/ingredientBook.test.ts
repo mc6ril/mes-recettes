@@ -1,10 +1,12 @@
 import { IngredientBook } from '@/core/nutrition/IngredientBook';
 import type { NutritionTableInterface } from '@/core/nutrition/interface';
+import { kitchenLanguage } from '@/ui/locales/kitchenLanguage';
 
 const table: NutritionTableInterface = {
   find: (id) => ({ id, ciqual: null, kcal: 1, protein: 0, carbs: 0, fat: 0, saturated: 0, fiber: 0 }),
 };
-const names = (text: string) => new IngredientBook(table).search(text).map(({ name }) => name);
+const names = (text: string) =>
+  new IngredientBook(table, kitchenLanguage.catalogue).search(text).map(({ name }) => name);
 
 describe('IngredientBook', () => {
   it('donne tout le catalogue dans l’ordre alphabétique sans recherche', () => {
@@ -20,6 +22,8 @@ describe('IngredientBook', () => {
   });
 
   it('joint les apports de chaque ingrédient', () => {
-    expect(new IngredientBook(table).search('courgette')[0]?.nutrition?.id).toBe('courgette');
+    expect(new IngredientBook(table, kitchenLanguage.catalogue).search('courgette')[0]?.nutrition?.id).toBe(
+      'courgette',
+    );
   });
 });

@@ -1,3 +1,4 @@
+import type { KitchenLanguage } from '../langue/interface';
 import {
   anyOf,
   type Check,
@@ -75,17 +76,14 @@ export const isExport = (value: unknown): value is { version: unknown; recipes: 
   shape({ format: oneOf(EXPORT_FORMAT) })(value);
 
 /** Tout ou rien, comme les fiches Word. */
-export const readExport = ({
-  version,
-  recipes,
-}: {
-  version: unknown;
-  recipes: unknown;
-}): Result<Recipe[]> => {
+export const readExport = (
+  { version, recipes }: { version: unknown; recipes: unknown },
+  language: KitchenLanguage,
+): Result<Recipe[]> => {
   if (typeof version === 'number' && version > EXPORT_VERSION) {
     return fail('import-too-recent');
   }
   return Array.isArray(recipes) && recipes.length > 0 && recipes.every(isRecipe)
-    ? ok(recipes.map((stored) => new RecipeUpgrade(stored).recipe))
+    ? ok(recipes.map((stored) => new RecipeUpgrade(stored, language).recipe))
     : fail('import-not-recognized');
 };

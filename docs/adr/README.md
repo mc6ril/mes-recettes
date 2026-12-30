@@ -15,6 +15,7 @@ Les règles du quotidien restent dans [decisions.md](../decisions.md), une ligne
 | [0008](0008-conventions-de-code.md)               | Conventions de code                             | Proposée |
 | [0009](0009-regles-ia-dans-le-depot.md)           | Règles d'IA dans le dépôt                       | Proposée |
 | [0010](0010-suivi-des-tickets.md)                 | Suivi des tickets dans le Kanban                | Proposée |
+| [0011](0011-langue-fournie-au-core.md)            | Langue fournie au core                          | Proposée |
 
 ## En ajouter un
 

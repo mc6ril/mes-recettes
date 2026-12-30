@@ -1,9 +1,9 @@
 import type { PlannedRecipe, WeekDay, WeekShown, WeekSlot } from '@/core/semaine/interface';
-import { capitalize } from '@/core/shared/text';
 import { slotId, UNPLACED, useWeekBoard } from '@/hooks/week/useWeekBoard';
 import Text from '@/ui/components/atoms/text/Text';
 import Title from '@/ui/components/atoms/text/Title';
 import { cx } from '@/ui/design-system/cx';
+import { capitalize } from '@/ui/labels/text';
 import { weekdayLabel } from '@/ui/labels/week';
 import { t } from '@/ui/locales/t';
 import MoveDialog from './MoveDialog';

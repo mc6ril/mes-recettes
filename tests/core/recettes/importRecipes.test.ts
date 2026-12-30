@@ -1,6 +1,9 @@
 import { exportRecipes } from '@/core/recettes/exportRecipes';
 import { parseRecipeFile } from '@/core/recettes/importRecipes';
+import { kitchenLanguage } from '@/ui/locales/kitchenLanguage';
 import { ingredient, line, recipe } from '../../support/fixtures';
+
+const read = (text: string) => parseRecipeFile(text, kitchenLanguage);
 
 const source = {
   id: 'cake',
@@ -59,7 +62,7 @@ const source = {
 
 describe('parseRecipeFile', () => {
   it('convertit une recette et ses trois sortes de variantes', () => {
-    const result = parseRecipeFile(JSON.stringify([source]));
+    const result = read(JSON.stringify([source]));
     expect(result).toMatchObject({
       ok: true,
       value: {
@@ -94,7 +97,7 @@ describe('parseRecipeFile', () => {
     ['{"format":"mes-recettes","version":1,"recipes":[{"id":"x"}]}', 'import-not-recognized'],
     ['{"format":"mes-recettes","version":3,"recipes":[]}', 'import-too-recent'],
   ])('refuse « %s »', (text, code) => {
-    expect(parseRecipeFile(text)).toMatchObject({ ok: false, error: { code } });
+    expect(read(text)).toMatchObject({ ok: false, error: { code } });
   });
 });
 
@@ -121,7 +124,7 @@ describe('exportRecipes', () => {
       ingredients: [line({ variant: { kind: 'replace', by: [ingredient({ quantity: 40 })] } })],
     });
     const cake = recipe({ id: 'cake', title: 'Cake' });
-    expect(parseRecipeFile(exportRecipes([quiche, cake], new Date(2026, 11, 23)))).toEqual({
+    expect(read(exportRecipes([quiche, cake], new Date(2026, 11, 23), kitchenLanguage.compare))).toEqual({
       ok: true,
       value: { complete: true, recipes: [cake, quiche] },
     });
@@ -137,7 +140,7 @@ describe('exportRecipes', () => {
       ...withoutHistory
     } = recipe();
     const old = { ...withoutHistory, ingredients: [{ ...stored, adaptation: { kind: 'remove', text: '' } }] };
-    expect(parseRecipeFile(JSON.stringify({ format: 'mes-recettes', version: 1, recipes: [old] }))).toEqual({
+    expect(read(JSON.stringify({ format: 'mes-recettes', version: 1, recipes: [old] }))).toEqual({
       ok: true,
       value: { complete: true, recipes: [recipe({ ingredients: [line({ variant: { kind: 'remove' } })] })] },
     });

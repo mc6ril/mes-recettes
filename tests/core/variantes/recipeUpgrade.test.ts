@@ -1,12 +1,13 @@
 import type { LegacyAdaptation } from '@/core/variantes/interface';
 import { LegacyVariant } from '@/core/variantes/LegacyVariant';
 import { RecipeUpgrade } from '@/core/variantes/RecipeUpgrade';
+import { kitchenLanguage } from '@/ui/locales/kitchenLanguage';
 import { ingredient, line, recipe } from '../../support/fixtures';
 
 const replace = (text: string): LegacyAdaptation => ({ kind: 'replace', text });
 
 const convert = (original: ReturnType<typeof ingredient>, adaptation: LegacyAdaptation) =>
-  new LegacyVariant(original, adaptation).variant;
+  new LegacyVariant(original, adaptation, kitchenLanguage).variant;
 
 describe('LegacyVariant', () => {
   it.each([
@@ -45,7 +46,7 @@ describe('RecipeUpgrade', () => {
   it('convertit les lignes d’une recette enregistrée avant les variantes structurées', () => {
     const { variant: _variant, ...stored } = line();
     const old = { ...recipe(), ingredients: [{ ...stored, adaptation: replace('40 g') }, { ...stored }] };
-    expect(new RecipeUpgrade(old).recipe).toEqual(
+    expect(new RecipeUpgrade(old, kitchenLanguage).recipe).toEqual(
       recipe({
         ingredients: [
           line({ variant: { kind: 'replace', by: [ingredient({ quantity: 40 })] } }),
@@ -61,7 +62,7 @@ describe('RecipeUpgrade', () => {
     const stored = recipe({
       ingredients: [line(light), line({ variant: { kind: 'replace', by: [ingredient(light)] } })],
     });
-    expect(new RecipeUpgrade(stored).recipe.ingredients).toEqual([
+    expect(new RecipeUpgrade(stored, kitchenLanguage).recipe.ingredients).toEqual([
       line(linked),
       line({ variant: { kind: 'replace', by: [ingredient(linked)] } }),
     ]);
@@ -69,11 +70,11 @@ describe('RecipeUpgrade', () => {
 
   it('garde un ingrédient absent du catalogue', () => {
     const stored = recipe({ ingredients: [line({ ingredientId: 'kumquat', name: 'kumquats' })] });
-    expect(new RecipeUpgrade(stored).recipe).toEqual(stored);
+    expect(new RecipeUpgrade(stored, kitchenLanguage).recipe).toEqual(stored);
   });
 
   it('ne touche pas une recette à jour', () => {
     const current = recipe({ ingredients: [line({ variant: { kind: 'remove' } })] });
-    expect(new RecipeUpgrade(current).recipe).toEqual(current);
+    expect(new RecipeUpgrade(current, kitchenLanguage).recipe).toEqual(current);
   });
 });

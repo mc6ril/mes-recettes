@@ -1,17 +1,20 @@
-import { findIngredient, searchIngredients } from '../ingredients/catalogue';
+import type { KitchenLanguage } from '../langue/interface';
 import type { EntryFields, IngredientTextInterface } from './interface';
 import type { Ingredient } from './model';
-import { ingredientToText, parseIngredientLine } from './parseIngredient';
+
+export type EntryLanguage = Pick<KitchenLanguage, 'catalogue' | 'reader'>;
 
 export class IngredientText implements IngredientTextInterface {
   readonly #text: string;
+  readonly #language: EntryLanguage;
 
-  constructor(text: string) {
+  constructor(text: string, language: EntryLanguage) {
     this.#text = text.trim();
+    this.#language = language;
   }
 
   get ingredient(): Ingredient | null {
-    return parseIngredientLine(this.#text);
+    return this.#language.reader.read(this.#text);
   }
 
   get fields(): EntryFields {
@@ -19,17 +22,17 @@ export class IngredientText implements IngredientTextInterface {
     if (!ingredient) {
       return { amount: '', name: '' };
     }
-    const amount = ingredientToText({ ...ingredient, name: '', note: null });
+    const amount = this.#language.reader.write({ ...ingredient, name: '', note: null });
     const onlyAmount = amount !== '' && ingredient.name === this.#text;
     return {
       amount,
-      name: onlyAmount ? '' : ingredientToText({ ...ingredient, quantity: null, unit: null }),
+      name: onlyAmount ? '' : this.#language.reader.write({ ...ingredient, quantity: null, unit: null }),
     };
   }
 
   get known(): boolean {
     const { ingredient } = this;
-    return ingredient !== null && findIngredient(ingredient.name) !== null;
+    return ingredient !== null && this.#language.catalogue.find(ingredient.name) !== null;
   }
 
   get suggestions(): string[] {
@@ -38,6 +41,6 @@ export class IngredientText implements IngredientTextInterface {
       return [];
     }
     const amount = this.#text.slice(0, this.#text.length - name.length);
-    return searchIngredients(name, 6).map((found) => `${amount}${found.name}`);
+    return this.#language.catalogue.search(name, 6).map((found) => `${amount}${found.name}`);
   }
 }

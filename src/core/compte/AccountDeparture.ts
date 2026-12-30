@@ -1,4 +1,4 @@
-import { type Household, type Member, membersOf } from '../foyer/model';
+import { type Household, type KnownMember, membersOf } from '../foyer/model';
 import type { AccountDepartureInterface, DepartureKind } from './interface';
 
 export class AccountDeparture implements AccountDepartureInterface {
@@ -17,11 +17,11 @@ export class AccountDeparture implements AccountDepartureInterface {
     return this.#household.ownerId === this.#userId ? 'hand-over' : 'leave';
   }
 
-  get successor(): Member | null {
+  get successor(): KnownMember | null {
     return this.kind === 'hand-over' ? this.#next : null;
   }
 
-  get #next(): Member | null {
+  get #next(): KnownMember | null {
     return membersOf(this.#household).find(({ id }) => id !== this.#userId) ?? null;
   }
 }

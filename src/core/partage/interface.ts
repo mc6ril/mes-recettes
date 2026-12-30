@@ -1,4 +1,5 @@
 import type { AuthUser } from '../auth/model';
+import type { KitchenLanguage } from '../langue/interface';
 import type { RecipeRepositoryInterface } from '../recettes/interface';
 import type { Recipe } from '../recettes/model';
 import type { AppError, Result } from '../shared/errors';
@@ -26,6 +27,7 @@ export interface PublicRecipeGatewayInterface {
 }
 
 export type PublicSharingPorts = {
+  language: Pick<KitchenLanguage, 'words'>;
   store: { getSnapshot: () => KitchenState };
   links: PublicRecipeGatewayInterface;
   recipes: Pick<RecipeRepositoryInterface, 'save'>;
