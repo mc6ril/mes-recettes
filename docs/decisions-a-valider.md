@@ -24,4 +24,5 @@ Dernière relecture le 27/12/2026, version 0.14.0.
 - Le core ne contient aucun texte à afficher, un test le vérifie : ADR [0011](adr/0011-langue-fournie-au-core.md).
 - Une coche enregistre la quantité en codes (« 2 cs »), pas la phrase affichée : elle doit valoir dans toutes les langues. Une partie des coches en cours saute une fois à la mise à jour ; garder l'ancien format aurait laissé du français dans le core.
 - Identifiants de rayons en anglais, ceux des ingrédients inchangés : les seconds sont enregistrés dans les recettes.
-- Mêmes clés dans tous les fichiers de langue, vérifié avant chaque commit (Husky) et en CI : un texte oublié se voit tout de suite, pas chez la personne qui lit l'app. Les synonymes d'un ingrédient restent libres.
+- Mêmes clés dans tous les fichiers de langue, vérifié avant chaque commit et en CI : un texte oublié se voit tout de suite, pas chez la personne qui lit l'app. Les synonymes d'un ingrédient restent libres.
+- Langues, lint, types, tests et build avant chaque commit (Husky) : quelques secondes, et une erreur se voit avant la CI. Les tests sur émulateur et les parcours restent en CI, trop longs et liés à Java.

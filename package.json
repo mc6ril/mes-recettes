@@ -19,7 +19,8 @@
     "format": "biome check --write .",
     "lint": "biome check .",
     "check:locales": "node scripts/check-locales.mjs",
-    "prepare": "husky"
+    "prepare": "husky",
+    "check": "npm run --silent check:locales && npm run --silent lint && npm run --silent typecheck && npm test --silent && npm run --silent build"
   },
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "6.0.0",
