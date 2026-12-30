@@ -11,6 +11,7 @@ import {
 } from 'firebase/auth';
 import { FirebaseAuthGateway } from '@/adapters/auth/FirebaseAuthGateway';
 import type { AuthUser } from '@/core/auth/model';
+import type { AppErrorCode } from '@/core/shared/errors';
 
 const EMAIL = 'jean.d@exemple.fr';
 
@@ -25,7 +26,7 @@ const openAuth = (name: string): Auth => {
 };
 
 /** Joue la fenêtre Google : une autre instance connecte la personne. */
-const setup = () => {
+const setup = ({ back = null }: { back?: 'connected' | 'failed' | null } = {}) => {
   let opened = 0;
   let chosen = 'jean';
   const windowAuth = openAuth('fenetre');
@@ -35,8 +36,15 @@ const setup = () => {
       GoogleAuthProvider.credential(
         JSON.stringify({ sub: chosen, email: `${chosen}.d@exemple.fr`, email_verified: true }),
       );
+    const signIn = async () => (await signInWithCredential(windowAuth, token())).user;
     return {
-      signIn: async () => (await signInWithCredential(windowAuth, token())).user,
+      signIn,
+      resume: async () => {
+        if (back === 'failed') {
+          throw Object.assign(new Error('réseau'), { code: 'auth/network-request-failed' });
+        }
+        return back ? signIn() : null;
+      },
       prepareConfirmation: (user) => updateCurrentUser(windowAuth, user),
       confirm: async () => {
         if (!windowAuth.currentUser) {
@@ -47,11 +55,15 @@ const setup = () => {
     };
   });
   const announced: (AuthUser | null)[] = [];
-  gateway.onChange((user) => announced.push(user));
+  const errors: (AppErrorCode | undefined)[] = [];
+  gateway.onChange((user, error) => {
+    announced.push(user);
+    errors.push(error?.code);
+  });
   const choose = (id: string) => {
     chosen = id;
   };
-  return { gateway, announced, choose, opened: () => opened };
+  return { gateway, announced, errors, choose, opened: () => opened };
 };
 
 beforeEach(async () => {
@@ -78,6 +90,18 @@ it('reprend dans l’app la personne connectée par la fenêtre Google', async (
   await gateway.signOut();
   await expect.poll(() => announced.at(-1)).toBeNull();
   expect(await gateway.signInWithGoogle()).toMatchObject({ ok: true, value: { email: EMAIL } });
+});
+
+it('au retour de Google, annonce la personne sans repasser par l’écran de connexion', async () => {
+  const { announced } = setup({ back: 'connected' });
+  await expect.poll(() => announced.length).toBeGreaterThan(0);
+  expect(announced[0]).toMatchObject({ email: EMAIL, emailVerified: true });
+});
+
+it('au retour de Google, dit pourquoi la connexion n’a pas abouti', async () => {
+  const { announced, errors } = setup({ back: 'failed' });
+  await expect.poll(() => announced).toEqual([null]);
+  expect(errors).toEqual(['auth-network']);
 });
 
 const signedUp = async () => {

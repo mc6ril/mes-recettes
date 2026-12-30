@@ -22,6 +22,7 @@ import { BrowserSyncMarks } from '@/adapters/storage/BrowserSyncMarks';
 import { browserDevicePreferences } from '@/adapters/storage/devicePreferences';
 import { browserPendingInvitation } from '@/adapters/storage/pendingInvitation';
 import { FriendUseCases } from '@/core/amis/FriendUseCases';
+import { googleSignInMode } from '@/core/auth/googleSignInMode';
 import { AccountUseCases } from '@/core/compte/AccountUseCases';
 import { AppInstall } from '@/core/install/AppInstall';
 import { PublicSharing } from '@/core/partage/PublicSharing';
@@ -57,7 +58,13 @@ export const createContainer = () => {
 
   const publicRecipes = new FirestorePublicRecipes(database.open, sync);
 
-  const session = new AuthSession(app ? createFirebaseAuthGateway(app, emulated) : null);
+  const googleMode = googleSignInMode({
+    userAgent: navigator.userAgent,
+    touchPoints: navigator.maxTouchPoints,
+    host: window.location.host,
+    authDomain: app?.options.authDomain ?? '',
+  });
+  const session = new AuthSession(app ? createFirebaseAuthGateway(app, emulated, googleMode) : null);
   const kitchen = new KitchenStore({
     households,
     recipes: recipeRepository,
@@ -108,6 +115,7 @@ export const createContainer = () => {
   return {
     start,
     session,
+    googleMode,
     kitchen,
     sync,
     auth: createAuthUseCases({ gateway: session, flush }),

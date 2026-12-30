@@ -21,6 +21,8 @@ export default defineConfig({
   ],
   webServer: {
     command: 'npx vite --mode emulator --port 5175 --strictPort',
+    // Comme en ligne : la connexion passe par le domaine de l'app, donc par la redirection sur téléphone.
+    env: { VITE_FIREBASE_AUTH_DOMAIN: '127.0.0.1:5175' },
     url: 'http://127.0.0.1:5175',
     reuseExistingServer: !process.env.CI,
   },

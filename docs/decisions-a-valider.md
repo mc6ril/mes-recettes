@@ -19,3 +19,5 @@ Dernière relecture le 27/12/2026, version 0.14.0.
 - Seules les recettes créées ou importées par le foyer se partagent par lien, jamais une copie : elle ne nous appartient pas.
 - Garder une recette pour son foyer, la supprimer ou supprimer le compte coupe son lien.
 - Aucun outil payant tant que l'app n'a pas d'utilisateurs prêts à payer.
+- Connexion Google par le domaine de l'app, et par redirection dans le même onglet sur téléphone : recommandation de Firebase. La fenêtre y perdait parfois l'état de la connexion. Pas de parcours maison ni de contournement : on suit ceux de Google et de Firebase.
+- Dans le navigateur intégré d'une app (Messenger, Instagram…), pas de bouton Google, mais une invitation à ouvrir Safari ou Chrome : Google y refuse la connexion.
