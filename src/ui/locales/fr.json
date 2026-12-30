@@ -269,11 +269,13 @@
   },
   "ingredientForm": {
     "amount": "Quantité",
+    "unit": "Unité",
     "name": "Ingrédient",
-    "amountPlaceholder": "150 g",
+    "amountPlaceholder": "150",
     "namePlaceholder": "farine",
     "nameAt": "Ingrédient {{position}}",
     "amountAt": "Quantité de l’ingrédient {{position}}",
+    "unitAt": "Unité de l’ingrédient {{position}}",
     "actionsAt": "Actions de l’ingrédient {{position}}",
     "add": "Ajouter un ingrédient",
     "remove": "Supprimer l’ingrédient",
@@ -291,6 +293,7 @@
     "addReplacement": "Ajouter un remplaçant",
     "replacementAt": "Remplaçant {{index}} de l’ingrédient {{position}}",
     "replacementAmountAt": "Quantité du remplaçant {{index}} de l’ingrédient {{position}}",
+    "replacementUnitAt": "Unité du remplaçant {{index}} de l’ingrédient {{position}}",
     "removeReplacementAt": "Enlever le remplaçant {{index}} de l’ingrédient {{position}}"
   },
   "history": {
@@ -774,6 +777,28 @@
     "pot_other": "{{number}} pots",
     "boîte_one": "{{number}} boîte",
     "boîte_other": "{{number}} boîtes"
+  },
+  "unitNames": {
+    "none": "sans unité",
+    "g": "g",
+    "kg": "kg",
+    "ml": "ml",
+    "cl": "cl",
+    "l": "l",
+    "cs": "c. à s.",
+    "cc": "c. à c.",
+    "pincée": "pincée",
+    "gousse": "gousse",
+    "tranche": "tranche",
+    "botte": "botte",
+    "bouquet": "bouquet",
+    "branche": "branche",
+    "brin": "brin",
+    "feuille": "feuille",
+    "sachet": "sachet",
+    "paquet": "paquet",
+    "pot": "pot",
+    "boîte": "boîte"
   },
   "aisles": {
     "produce": "Fruits et légumes",

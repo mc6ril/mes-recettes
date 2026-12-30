@@ -2,14 +2,12 @@ export type Meal = 'dejeuner' | 'diner' | 'entree';
 
 export type Balance = 'equilibre' | 'plaisir' | 'mixte';
 
-export type Ingredient = {
-  ingredientId: string;
-  name: string;
-  quantity: number | null;
-  quantityMax: number | null;
-  unit: string | null;
-  note: string | null;
-};
+export type NamedIngredient = { ingredientId: string; name: string; note: string | null };
+
+/** `quantityMax` : haut d'une fourchette, « 2 à 3 ». */
+export type Quantity = { quantity: number | null; quantityMax: number | null };
+
+export type Ingredient = NamedIngredient & Quantity & { unit: string | null };
 
 /**
  * Écart du foyer avec la recette d'origine. `unclear` : texte d'une ancienne fiche que l'app n'a pas su

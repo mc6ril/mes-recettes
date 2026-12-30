@@ -1,5 +1,11 @@
 import { Plus, X } from 'lucide-react';
-import type { IngredientEntry, IngredientRow, VariantForm } from '@/core/recettes/form';
+import {
+  type IngredientEntry,
+  type IngredientRow,
+  newEntry,
+  parseEntry,
+  type VariantForm,
+} from '@/core/recettes/form';
 import { spliced } from '@/core/shared/list';
 import { useLanguage } from '@/hooks/app/useLanguage';
 import Button from '@/ui/components/atoms/action/Button';
@@ -19,14 +25,14 @@ const choices = (): { value: VariantForm['kind']; label: string }[] => [
 type VariantEditorProps = { row: IngredientRow; position: number; onChange: (variant: VariantForm) => void };
 
 const VariantEditor = ({ row, position, onChange }: VariantEditorProps) => {
-  const { text, known, variant } = row;
-  const original = useLanguage().reader.read(text);
+  const { quantity, unit, name, known, variant } = row;
+  const original = parseEntry({ quantity, unit, name, known }, useLanguage());
   const by = variant.kind === 'replace' ? variant.by : [];
   const setBy = (entries: IngredientEntry[]) => onChange({ kind: 'replace', by: entries });
 
   const choose = (kind: VariantForm['kind']) => {
     if (kind === 'replace') {
-      setBy([{ text, known }]);
+      setBy([{ quantity, unit, name, known }]);
     } else if (kind === 'remove' || kind === 'add') {
       onChange({ kind });
     }
@@ -60,9 +66,10 @@ const VariantEditor = ({ row, position, onChange }: VariantEditorProps) => {
           <IngredientEntryInput
             label={t('ingredientForm.replacementAt', { index: index + 1, position })}
             amountLabel={t('ingredientForm.replacementAmountAt', { index: index + 1, position })}
-            value={entry.text}
-            onChange={(value) => setBy(spliced(by, index, 1, { ...entry, text: value }))}
-            onEnter={() => setBy(spliced(by, index + 1, 0, { text: '', known: null }))}
+            unitLabel={t('ingredientForm.replacementUnitAt', { index: index + 1, position })}
+            value={entry}
+            onChange={(fields) => setBy(spliced(by, index, 1, { ...entry, ...fields }))}
+            onEnter={() => setBy(spliced(by, index + 1, 0, newEntry()))}
             catalogueExcept={original?.ingredientId ?? ''}
           />
           {by.length > 1 && (
@@ -75,12 +82,7 @@ const VariantEditor = ({ row, position, onChange }: VariantEditorProps) => {
         </div>
       ))}
       {variant.kind === 'replace' && (
-        <Button
-          variant="ghost"
-          icon={Plus}
-          className="self-start"
-          onClick={() => setBy([...by, { text: '', known: null }])}
-        >
+        <Button variant="ghost" icon={Plus} className="self-start" onClick={() => setBy([...by, newEntry()])}>
           {t('ingredientForm.addReplacement')}
         </Button>
       )}

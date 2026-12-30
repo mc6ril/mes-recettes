@@ -1,4 +1,5 @@
-import { amountLabel, amountsLabel, numberLabel, rangeLabel } from '@/ui/labels/quantity';
+import { UNITS } from '@/core/ingredients/units';
+import { amountLabel, amountsLabel, numberLabel, rangeLabel, unitOptions } from '@/ui/labels/quantity';
 
 describe('numberLabel', () => {
   it.each([
@@ -57,4 +58,19 @@ it('garde la fourchette d’une fiche, et rien pour une quantité libre', () => 
   expect(rangeLabel(2, 3, 'tranche')).toBe('2 à 3 tranches');
   expect(rangeLabel(2, null, 'tranche')).toBe('2 tranches');
   expect(rangeLabel(null, null, 'g')).toBe('');
+});
+
+describe('unitOptions', () => {
+  it('propose « sans unité », puis toutes les unités par leur nom', () => {
+    const options = unitOptions([null]);
+    expect(options[0]).toEqual({ value: '', label: 'sans unité' });
+    expect(options.slice(1).map(({ value }) => value)).toEqual([...UNITS]);
+    expect(options).toContainEqual({ value: 'cs', label: 'c. à s.' });
+  });
+
+  it('ajoute une seule fois l’unité importée que l’app ne connaît pas', () => {
+    expect(unitOptions(['épi', 'épi', 'g']).slice(UNITS.length + 1)).toEqual([
+      { value: 'épi', label: 'épi' },
+    ]);
+  });
 });

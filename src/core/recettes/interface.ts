@@ -1,19 +1,26 @@
 import type { RecipeSources } from '../base/interface';
 import type { AppError, Result } from '../shared/errors';
-import type { Dish, Ingredient, Recipe } from './model';
+import type { Dish, Ingredient, NamedIngredient, Quantity, Recipe } from './model';
 
-/** Quantité (« 110 g ») et ingrédient, tels qu'à l'écran. */
-export type EntryFields = { amount: string; name: string };
+/** Saisie d'un ingrédient : la quantité telle qu'écrite (« 1/2 », « 2 à 3 »), le code de l'unité, le nom et sa note. */
+export type EntryFields = { quantity: string; unit: string | null; name: string };
 
 /** Passage d'une ligne écrite à un ingrédient, et retour sans perte. */
 export interface IngredientReaderInterface {
   /** null pour une ligne vide. */
   read(text: string): Ingredient | null;
   write(ingredient: Ingredient): string;
+  /** null si le texte n'est pas seulement un nombre ou une fourchette. */
+  readQuantity(text: string): Quantity | null;
+  writeQuantity(quantity: Quantity): string;
+  /** Nom et note, sans y chercher de quantité ; null pour un texte vide. */
+  readName(text: string): NamedIngredient | null;
 }
 
 export interface IngredientFieldsInterface {
-  readonly text: string;
+  /** null pour une ligne vide. */
+  readonly ingredient: Ingredient | null;
+  /** Une quantité ou une unité écrite dans un autre champ rejoint le sien. */
   readonly tidied: EntryFields;
 }
 

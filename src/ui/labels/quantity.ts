@@ -1,4 +1,4 @@
-import { isUnit, type Unit } from '@/core/ingredients/units';
+import { isUnit, UNITS, type Unit } from '@/core/ingredients/units';
 import type { Amount } from '@/core/shared/quantity';
 import { LANGUAGE, t } from '@/ui/locales/t';
 
@@ -72,3 +72,10 @@ export const rangeLabel = (from: number | null, to: number | null, unit: string 
     ? amountLabel({ quantity: from, unit })
     : t('units.range', { from: numberLabel(from), to: amountLabel({ quantity: to, unit }) });
 };
+
+/** Unités à proposer, dont celles de la ligne que l'app ne connaît pas. */
+export const unitOptions = (current: (string | null)[]): { value: string; label: string }[] => [
+  { value: '', label: t('unitNames.none') },
+  ...UNITS.map((unit) => ({ value: unit, label: t(`unitNames.${unit}`) })),
+  ...[...new Set(current)].flatMap((unit) => (unit && !isUnit(unit) ? [{ value: unit, label: unit }] : [])),
+];

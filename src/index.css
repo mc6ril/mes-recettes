@@ -114,11 +114,23 @@
   }
 }
 
-/* Quantité puis ingrédient, alignés d'une ligne à l'autre. */
+/* Quantité, unité puis ingrédient, alignés d'une ligne à l'autre ; l'ingrédient passe dessous sans la place. */
 @utility entry-columns {
   display: grid;
-  grid-template-columns: clamp(5.5rem, 22%, 8rem) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
   gap: 0.5rem;
+
+  @container (width >= 28rem) {
+    grid-template-columns: 5.5rem 8.5rem minmax(0, 1fr);
+  }
+}
+
+@utility entry-name {
+  grid-column: 1 / -1;
+
+  @container (width >= 28rem) {
+    grid-column: auto;
+  }
 }
 
 /* Menu sous son bouton ; centré à l'écran si le navigateur ne sait pas l'y accrocher. */

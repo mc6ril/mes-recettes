@@ -1,10 +1,14 @@
 import { useId, useLayoutEffect, useRef } from 'react';
 import { type IngredientRow, newRow } from '@/core/recettes/form';
+import { isBlank } from '@/core/recettes/IngredientFields';
+import { IngredientText } from '@/core/recettes/IngredientText';
 import { spliced } from '@/core/shared/list';
+import { useLanguage } from '@/hooks/app/useLanguage';
 
 type IngredientEditorProps = { rows: IngredientRow[]; onChange: (rows: IngredientRow[]) => void };
 
 export const useIngredientEditor = ({ rows, onChange }: IngredientEditorProps) => {
+  const language = useLanguage();
   const id = useId();
   const focusNext = useRef<number | null>(null);
   const inputId = (index: number) => `${id}-${index}`;
@@ -30,9 +34,11 @@ export const useIngredientEditor = ({ rows, onChange }: IngredientEditorProps) =
   };
 
   const pasteLines = (index: number, lines: string[]) => {
-    const kept = rows[index]?.text.trim() ? 1 : 0;
+    const row = rows[index];
+    const kept = row && !isBlank(row) ? 1 : 0;
+    const pasted = lines.map((line) => newRow(new IngredientText(line, language).fields));
     focusNext.current = index + kept + lines.length - 1;
-    onChange(spliced(rows, index + kept, 1 - kept, ...lines.map((line) => newRow(line))));
+    onChange(spliced(rows, index + kept, 1 - kept, ...pasted));
   };
 
   return { inputId, update, addAfter, remove, pasteLines };

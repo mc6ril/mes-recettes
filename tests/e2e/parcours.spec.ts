@@ -184,7 +184,9 @@ test('écrire une recette puis la cuisiner', async ({ page }) => {
   await page.getByLabel('Catégorie').fill('Desserts');
   await page.getByLabel('Ingrédient 1', { exact: true }).fill('100 g riz rond de Camargue');
   await page.keyboard.press('Enter');
-  await page.getByLabel('Ingrédient 2', { exact: true }).fill('1/2 l lait');
+  await page.getByLabel('Quantité de l’ingrédient 2').fill('1/2');
+  await page.getByLabel('Unité de l’ingrédient 2').selectOption('l');
+  await page.getByLabel('Ingrédient 2', { exact: true }).fill('lait');
   await page
     .getByLabel('Étapes', { exact: true })
     .fill('Portez le lait à ébullition.\n\nLaissez cuire 25 min.');
@@ -216,13 +218,16 @@ test('remplacer un ingrédient par deux autres, jusque dans les courses', async 
   const first = page.getByLabel('Remplaçant 1 de l’ingrédient 2', { exact: true });
   await expect(first).toHaveValue('farine');
   const firstAmount = page.getByLabel('Quantité du remplaçant 1 de l’ingrédient 2');
-  await expect(firstAmount).toHaveValue('50 g');
+  const firstUnit = page.getByLabel('Unité du remplaçant 1 de l’ingrédient 2');
+  await expect(firstAmount).toHaveValue('50');
+  await expect(firstUnit).toHaveValue('g');
   await first.fill('3 kumquats confits');
   await page.getByRole('button', { name: 'Enregistrer la recette' }).click();
   await expect(page.getByText('Choisis l’ingrédient de la variante dans la liste proposée.')).toBeVisible();
   await first.fill('farine complète 30g');
   await first.blur();
-  await expect(firstAmount).toHaveValue('30 g');
+  await expect(firstAmount).toHaveValue('30');
+  await expect(firstUnit).toHaveValue('g');
   await expect(first).toHaveValue('farine complète');
   await page.getByRole('button', { name: 'Ajouter un remplaçant' }).click();
   await page.getByLabel('Remplaçant 2 de l’ingrédient 2', { exact: true }).fill('20 g poudre d’amandes');
