@@ -10,6 +10,7 @@ paths:
 
 - Règle métier : `src/core/<domaine>/`. Accès extérieur (Firebase, navigateur, stockage) : `src/adapters/`. Lien avec React : `src/hooks/<fonctionnalité>/`. Affichage : `src/ui/`.
 - `core` n'importe ni `adapters`, ni `hooks`, ni `ui`, ni React, ni Firebase. `adapters` n'importe que le `core`.
+- `core` ne contient aucun texte à afficher : ni phrase, ni libellé, ni mot par défaut, ni mise en forme, ni ordre alphabétique d'une langue. Il renvoie des codes, des identifiants et des nombres ; `ui/labels/` écrit les mots, `ui/locales/` les contient. Ce qui dépend de la langue lui est fourni par `KitchenLanguage` (`core/langue/interface.ts`). `tests/core/architecture/coreContract.test.ts` le vérifie : ne pas y ajouter d'exception pour faire passer un texte.
 - Seul `src/app/container.ts` importe des adapters. Un hook les atteint par `useContainer()`.
 - Contrats et types d'un domaine : `core/<domaine>/interface.ts` ou `model.ts`.
 
@@ -23,6 +24,7 @@ paths:
 - Export nommé, sauf un composant : `export default`.
 - Imports `@/…` entre dossiers, relatifs à l'intérieur du core ou d'un même dossier.
 - Ni `!`, ni `any`. `as` seulement là où une donnée extérieure entre dans l'app ; vérifier la valeur est préférable.
+- Une donnée enregistrée ou comparée est un code (`2 cs`), jamais le texte affiché (« 2 c. à s. ») : il change avec la langue.
 - Constante nommée pour un seuil métier.
 - Commentaire `/** … */` court, seulement pour ce que le nom ne dit pas : une unité, une règle, un pourquoi.
 
