@@ -9,9 +9,9 @@ import {
   setDoc,
   updateDoc,
 } from 'firebase/firestore';
-import { FirestoreFriends } from '@/adapters/firestore/FirestoreFriends';
-import { FirestoreHouseholds } from '@/adapters/firestore/FirestoreHouseholds';
-import { SyncMonitor } from '@/adapters/firestore/SyncMonitor';
+import { FirestoreFriends } from '@/adapters/firestore/repositories/FirestoreFriends';
+import { FirestoreHouseholds } from '@/adapters/firestore/repositories/FirestoreHouseholds';
+import { SyncMonitor } from '@/adapters/firestore/sync/SyncMonitor';
 import type { Friend, FriendInvitation, SentRequest, SharingHousehold } from '@/core/amis/interface';
 import { SharedRecipes } from '@/core/amis/SharedRecipes';
 import type { Recipe } from '@/core/recettes/model';

@@ -17,6 +17,10 @@ import {
   where,
   writeBatch,
 } from 'firebase/firestore';
+import { confirmed } from '@/adapters/firestore/documents/confirmed';
+import type { StoredDocument } from '@/adapters/firestore/documents/documents';
+import { codeOf, toSyncFailure } from '@/adapters/firestore/documents/firestoreErrors';
+import type { SyncMonitor } from '@/adapters/firestore/sync/SyncMonitor';
 import type {
   Friend,
   FriendGatewayInterface,
@@ -29,10 +33,6 @@ import type {
 import { ReceivedRecipes } from '@/core/amis/ReceivedRecipes';
 import type { KitchenLanguage } from '@/core/langue/interface';
 import { type AppError, fail, ok, type Result } from '@/core/shared/errors';
-import { confirmed } from './confirmed';
-import type { StoredDocument } from './documents';
-import { codeOf, toSyncFailure } from './firestoreErrors';
-import type { SyncMonitor } from './SyncMonitor';
 
 const MAX_RECEIVED = 20;
 

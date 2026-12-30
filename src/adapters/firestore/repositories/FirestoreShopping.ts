@@ -10,11 +10,11 @@ import {
   setDoc,
   writeBatch,
 } from 'firebase/firestore';
+import { toSyncFailure } from '@/adapters/firestore/documents/firestoreErrors';
+import type { SyncMonitor } from '@/adapters/firestore/sync/SyncMonitor';
 import type { ShoppingRepositoryInterface } from '@/core/courses/interface';
 import type { ExtraItem, SelectedRecipe, ShoppingCheck, ShoppingData } from '@/core/courses/model';
 import type { AppError, Result } from '@/core/shared/errors';
-import { toSyncFailure } from './firestoreErrors';
-import type { SyncMonitor } from './SyncMonitor';
 
 type Part = 'selection' | 'extras' | 'checks';
 

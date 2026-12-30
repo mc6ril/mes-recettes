@@ -8,8 +8,8 @@ import {
   Timestamp,
   where,
 } from 'firebase/firestore';
+import { toSyncFailure } from '@/adapters/firestore/documents/firestoreErrors';
 import type { AppError } from '@/core/shared/errors';
-import { toSyncFailure } from './firestoreErrors';
 import type { ChangeFeedInterface, SyncMark, SyncMarksInterface } from './type';
 
 const FULL_READ_EVERY_MS = 30 * 24 * 3600 * 1000;

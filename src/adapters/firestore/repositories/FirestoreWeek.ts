@@ -7,6 +7,8 @@ import {
   onSnapshot,
   setDoc,
 } from 'firebase/firestore';
+import { toSyncFailure } from '@/adapters/firestore/documents/firestoreErrors';
+import type { SyncMonitor } from '@/adapters/firestore/sync/SyncMonitor';
 import {
   WEEK_MEALS,
   type WeekRecipe,
@@ -14,8 +16,6 @@ import {
   type WeekSlot,
 } from '@/core/semaine/interface';
 import type { AppError, Result } from '@/core/shared/errors';
-import { toSyncFailure } from './firestoreErrors';
-import type { SyncMonitor } from './SyncMonitor';
 
 const toSlot = ({ day, meal: stored }: DocumentData): WeekSlot | null => {
   const meal = WEEK_MEALS.find((known) => known === stored);

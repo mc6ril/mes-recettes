@@ -11,13 +11,6 @@ import {
   type WriteBatch,
   writeBatch,
 } from 'firebase/firestore';
-import type { RecipeSources } from '@/core/base/interface';
-import { RecipeParts } from '@/core/carnet/RecipeParts';
-import type { KitchenLanguage } from '@/core/langue/interface';
-import type { RecipeRepositoryInterface } from '@/core/recettes/interface';
-import type { Recipe } from '@/core/recettes/model';
-import type { AppError, Result } from '@/core/shared/errors';
-import { ChangeFeed } from './ChangeFeed';
 import {
   fieldsOf,
   isKept,
@@ -28,9 +21,16 @@ import {
   type StoredDocument,
   toRecipe,
   writeInBatches,
-} from './documents';
-import type { SyncMonitor } from './SyncMonitor';
-import type { SyncMarksInterface } from './type';
+} from '@/adapters/firestore/documents/documents';
+import { ChangeFeed } from '@/adapters/firestore/sync/ChangeFeed';
+import type { SyncMonitor } from '@/adapters/firestore/sync/SyncMonitor';
+import type { SyncMarksInterface } from '@/adapters/firestore/sync/type';
+import type { RecipeSources } from '@/core/base/interface';
+import { RecipeParts } from '@/core/carnet/RecipeParts';
+import type { KitchenLanguage } from '@/core/langue/interface';
+import type { RecipeRepositoryInterface } from '@/core/recettes/interface';
+import type { Recipe } from '@/core/recettes/model';
+import type { AppError, Result } from '@/core/shared/errors';
 
 type Shelf = 'recipes' | 'notebook';
 

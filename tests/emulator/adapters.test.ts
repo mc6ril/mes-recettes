@@ -9,12 +9,12 @@ import {
   setDoc,
   updateDoc,
 } from 'firebase/firestore';
-import { FirestoreBase } from '@/adapters/firestore/FirestoreBase';
-import { FirestoreHouseholds } from '@/adapters/firestore/FirestoreHouseholds';
-import { FirestoreRecipes } from '@/adapters/firestore/FirestoreRecipes';
-import { FirestoreShopping } from '@/adapters/firestore/FirestoreShopping';
-import { FirestoreWeek } from '@/adapters/firestore/FirestoreWeek';
-import { SyncMonitor } from '@/adapters/firestore/SyncMonitor';
+import { FirestoreBase } from '@/adapters/firestore/repositories/FirestoreBase';
+import { FirestoreHouseholds } from '@/adapters/firestore/repositories/FirestoreHouseholds';
+import { FirestoreRecipes } from '@/adapters/firestore/repositories/FirestoreRecipes';
+import { FirestoreShopping } from '@/adapters/firestore/repositories/FirestoreShopping';
+import { FirestoreWeek } from '@/adapters/firestore/repositories/FirestoreWeek';
+import { SyncMonitor } from '@/adapters/firestore/sync/SyncMonitor';
 import { BrowserSyncMarks } from '@/adapters/storage/BrowserSyncMarks';
 import type { RecipeCollection } from '@/core/base/interface';
 import { RecipeBook } from '@/core/base/RecipeBook';
