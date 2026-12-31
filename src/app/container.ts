@@ -6,6 +6,7 @@ import { BrowserInstallDevice } from '@/adapters/browser/BrowserInstallDevice';
 import { BrowserLinkSharer } from '@/adapters/browser/BrowserLinkSharer';
 import { BrowserNetwork } from '@/adapters/browser/BrowserNetwork';
 import { BrowserTextFileReader } from '@/adapters/browser/BrowserTextFileReader';
+import { JsonRecipeFiles } from '@/adapters/files/JsonRecipeFiles';
 import { firebaseApp } from '@/adapters/firebase/firebaseApp';
 import { BrowserDatabase } from '@/adapters/firestore/database/BrowserDatabase';
 import { FirestoreBase } from '@/adapters/firestore/repositories/FirestoreBase';
@@ -18,12 +19,13 @@ import { FirestoreWeek } from '@/adapters/firestore/repositories/FirestoreWeek';
 import { FirestoreWriter } from '@/adapters/firestore/sync/FirestoreWriter';
 import { randomId } from '@/adapters/ids/randomIdGenerator';
 import { randomToken } from '@/adapters/ids/randomToken';
+import { RecipeCodec } from '@/adapters/recipes/RecipeCodec';
 import { BrowserDevicePreferences } from '@/adapters/storage/BrowserDevicePreferences';
 import { BrowserPendingInvitation } from '@/adapters/storage/BrowserPendingInvitation';
 import { BrowserSyncMarks } from '@/adapters/storage/BrowserSyncMarks';
 import { googleSignInMode } from '@/core/domain/auth/googleSignInMode';
 import { AppInstall } from '@/core/domain/install/AppInstall';
-import { RecipeCodec } from '@/core/domain/recipe-storage/RecipeCodec';
+import { StorageRules } from '@/core/domain/recipe-storage/StorageRules';
 import { AuthSession } from '@/core/store/AuthSession';
 import { KitchenStore } from '@/core/store/KitchenStore';
 import { SyncMonitor } from '@/core/store/SyncMonitor';
@@ -53,7 +55,9 @@ export const createContainer = () => {
   const writer = new FirestoreWriter(sync);
   new BrowserNetwork().follow((online) => sync.setOnline(online));
 
-  const codec = new RecipeCodec(language);
+  const reading = { ...language, rules: new StorageRules(language.catalogue) };
+  const codec = new RecipeCodec(reading);
+  const recipeFiles = new JsonRecipeFiles(reading);
   const base = new FirestoreBase(database.open, codec);
   const households = new FirestoreHouseholds(database.open);
   const recipeRepository = new FirestoreRecipes(database.open, writer, marks, now, codec);
@@ -155,7 +159,8 @@ export const createContainer = () => {
       week,
     }),
     recipeTransfer: new RecipeTransferUseCases({
-      language,
+      compare: language.compare,
+      files: recipeFiles,
       store: kitchen,
       recipes: recipeRepository,
       download: new BrowserFileDownload(),
@@ -163,7 +168,7 @@ export const createContainer = () => {
       friends,
       sharing,
     }),
-    base: new BaseUseCases({ language, store: kitchen, base, friends }),
+    base: new BaseUseCases({ language, files: recipeFiles, store: kitchen, base, friends }),
     friends,
     sharing,
     shopping: new ShoppingUseCases({

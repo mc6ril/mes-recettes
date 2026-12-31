@@ -1,14 +1,12 @@
 import { BaseMatch } from '@/core/domain/base/BaseMatch';
 import type { FileDownloadInterface } from '@/core/domain/device/interface';
-import type { KitchenLanguage } from '@/core/domain/language/interface';
 import type { RecipeRepositoryInterface } from '@/core/domain/recipe-book/interface';
 import { RecipeOrigins } from '@/core/domain/recipe-book/RecipeOrigins';
-import { exportRecipes } from '@/core/domain/recipe-transfer/exportRecipes';
-import type { ImportReport } from '@/core/domain/recipe-transfer/interface';
-import { parseRecipeFile } from '@/core/domain/recipe-transfer/parseRecipeFile';
+import type { ImportReport, RecipeFilesInterface } from '@/core/domain/recipe-transfer/interface';
 import { planImport } from '@/core/domain/recipe-transfer/planImport';
 import { VariantPlan } from '@/core/domain/recipe-transfer/VariantPlan';
 import { fail, ok, type Result } from '@/core/shared/errors';
+import type { TextOrder } from '@/core/shared/text';
 import { dayKey } from '@/core/shared/time';
 import { currentHouseholdId } from '@/core/store/currentHouseholdId';
 import type { KitchenReaderInterface } from '@/core/store/interface';
@@ -17,7 +15,8 @@ import type { SharingUseCasesInterface } from '@/core/use-cases/sharing/interfac
 import type { RecipeTransferUseCasesInterface } from './interface';
 
 type RecipeTransferPorts = {
-  language: KitchenLanguage;
+  compare: TextOrder;
+  files: RecipeFilesInterface;
   store: KitchenReaderInterface;
   recipes: Pick<RecipeRepositoryInterface, 'saveAll' | 'restoreAll'>;
   download: FileDownloadInterface;
@@ -43,7 +42,7 @@ export class RecipeTransferUseCases implements RecipeTransferUseCasesInterface {
     if (!householdId.ok) {
       return householdId;
     }
-    const file = parseRecipeFile(text, this.#ports.language);
+    const file = this.#ports.files.read(text);
     if (!file.ok) {
       return file;
     }
@@ -80,11 +79,13 @@ export class RecipeTransferUseCases implements RecipeTransferUseCasesInterface {
     if (kitchen.status !== 'ready') {
       return fail('household-not-ready');
     }
-    const known = new RecipeOrigins(kitchen).household;
+    const known = [...new RecipeOrigins(kitchen).household].sort((a, b) =>
+      this.#ports.compare(a.title, b.title),
+    );
     const date = this.#ports.now();
     this.#ports.download.save({
       name: `mes-recettes-${dayKey(date)}.json`,
-      content: exportRecipes(known, date, this.#ports.language.compare),
+      content: this.#ports.files.write(known, date),
     });
     return ok(known.length);
   }

@@ -16,11 +16,12 @@ Les dossiers du core mélangeaient français et anglais. `recettes/` réunissait
 - Dossiers en anglais, comme le reste du code. Commentaires et tests restent en français.
 - Un sujet par dossier. Celui des recettes est découpé :
   - `recipe` : la recette elle-même ;
-  - `recipe-form` : sa saisie ;
   - `recipe-search` : filtres et tris ;
-  - `recipe-storage` : lecture d'une recette enregistrée, même ancienne ;
-  - `recipe-transfer` : import et export de fichiers ;
+  - `recipe-storage` : ce qui s'enregistre à part et ce qui se partage ;
+  - `recipe-transfer` : ce qu'un import ajoute, met à jour ou laisse ;
   - `recipe-book` : réunion de la base commune, des recettes du foyer et de celles des amis.
+- La saisie d'une recette est une action : `use-cases/recipe/form`.
+- Les formats (forme enregistrée, anciennes versions, fichiers) sont dans les adapters : le core ne connaît que la recette à jour.
 - Une action touche souvent plusieurs sujets : rangées dans `domain`, elles créaient la moitié des boucles.
 - Aucune boucle entre dossiers. Un type va chez celui qui le définit, pas chez celui qui s'en sert. `coreContract.test.ts` vérifie les étages, les noms et les boucles.
 - Tout contrat du core et des adapters est tenu par une classe.

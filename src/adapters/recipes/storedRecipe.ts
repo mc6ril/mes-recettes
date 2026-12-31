@@ -1,4 +1,3 @@
-import { INGREDIENT, isIngredient, isVariant } from '@/core/domain/recipe/checks';
 import type { Recipe, RecipeEdit } from '@/core/domain/recipe/model';
 import {
   anyOf,
@@ -12,7 +11,8 @@ import {
   orNull,
   shape,
   text,
-} from '@/core/shared/checks';
+} from './checks';
+import { INGREDIENT, isIngredient, isVariant } from './ingredientChecks';
 import type { StoredLine, StoredRecipe } from './interface';
 
 const EDIT = {

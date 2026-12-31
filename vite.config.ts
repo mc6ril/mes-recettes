@@ -33,6 +33,6 @@ export default defineConfig({
     globals: true,
     environment: 'node',
     alias: { '@tests': fileURLToPath(new URL('./tests', import.meta.url)) },
-    include: ['tests/{architecture,core,ui}/**/*.test.ts'],
+    include: ['tests/{adapters,architecture,core,ui}/**/*.test.ts'],
   },
 });

@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { initializeTestEnvironment, type RulesTestEnvironment } from '@firebase/rules-unit-testing';
 import { household, recipe } from '@tests/support/fixturesFirestore';
+import { recipeReading } from '@tests/support/recipeReading';
 import {
   doc,
   type Firestore,
@@ -16,17 +17,16 @@ import { FirestoreRecipes } from '@/adapters/firestore/repositories/FirestoreRec
 import { FirestoreShopping } from '@/adapters/firestore/repositories/FirestoreShopping';
 import { FirestoreWeek } from '@/adapters/firestore/repositories/FirestoreWeek';
 import { FirestoreWriter } from '@/adapters/firestore/sync/FirestoreWriter';
+import { RecipeCodec } from '@/adapters/recipes/RecipeCodec';
 import { BrowserSyncMarks } from '@/adapters/storage/BrowserSyncMarks';
 import type { Household } from '@/core/domain/household/model';
 import type { Recipe } from '@/core/domain/recipe/model';
 import type { RecipeCollection } from '@/core/domain/recipe-book/interface';
 import { RecipeBook } from '@/core/domain/recipe-book/RecipeBook';
-import { RecipeCodec } from '@/core/domain/recipe-storage/RecipeCodec';
 import type { ShoppingData } from '@/core/domain/shopping/model';
 import type { WeekRecipe } from '@/core/domain/week/interface';
 import type { AppError } from '@/core/shared/errors';
 import { SyncMonitor } from '@/core/store/SyncMonitor';
-import { kitchenLanguage } from '@/ui/locales/kitchenLanguage';
 
 const TOKEN = 'k3Jd9xQ2mZ7vN4pL8sT1wY6bR0cF5hGa';
 
@@ -43,7 +43,7 @@ const memoryStorage = () => {
   };
 };
 
-const codec = new RecipeCodec(kitchenLanguage);
+const codec = new RecipeCodec(recipeReading);
 
 /** Un appareil connecté : mêmes adapters que l'application. */
 const device = (uid: string, now = () => new Date()) => {

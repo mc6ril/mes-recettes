@@ -11,12 +11,13 @@ import type { HouseholdGatewayInterface } from '@/core/domain/household/interfac
 import type { Household, Invitation } from '@/core/domain/household/model';
 import type { Recipe } from '@/core/domain/recipe/model';
 import type { RecipeRepositoryInterface, RecipeSources } from '@/core/domain/recipe-book/interface';
+import type { RecipeFile, RecipeFilesInterface, VariantFile } from '@/core/domain/recipe-transfer/interface';
 import type { PublicLink, PublicRecipe, PublicRecipeGatewayInterface } from '@/core/domain/sharing/interface';
 import type { ShoppingRepositoryInterface } from '@/core/domain/shopping/interface';
 import type { ShoppingData } from '@/core/domain/shopping/model';
 import type { WeekRecipe, WeekRepositoryInterface } from '@/core/domain/week/interface';
 import type { AppError, Result } from '@/core/shared/errors';
-import { ok } from '@/core/shared/errors';
+import { fail, ok } from '@/core/shared/errors';
 
 export const user = (overrides: Partial<AuthUser> = {}): AuthUser => ({
   id: 'jean',
@@ -326,4 +327,22 @@ export const fakePublicRecipes = (calls: unknown[][] = []) => {
     moderate: record('moderate'),
   };
   return { watches, calls, published, gateway };
+};
+
+/** Fichiers déjà lus : `holding` garde un contenu et renvoie le texte qui le désigne. */
+export const stubRecipeFiles = () => {
+  const contents = new Map<string, RecipeFile | VariantFile>();
+  const files: RecipeFilesInterface = {
+    read: (text) => {
+      const content = contents.get(text);
+      return content ? ok(content) : fail('import-not-recognized');
+    },
+    write: (recipes) => recipes.map(({ title }) => title).join(', '),
+  };
+  const holding = (content: RecipeFile | VariantFile): string => {
+    const text = `fichier ${contents.size}`;
+    contents.set(text, content);
+    return text;
+  };
+  return { files, holding };
 };

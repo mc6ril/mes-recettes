@@ -1,7 +1,9 @@
 import type { FirebaseApp } from 'firebase/app';
 import { connectFirestoreEmulator, type Firestore } from 'firebase/firestore';
+import { toSyncFailure } from '@/adapters/firestore/documents/firestoreErrors';
 import type { SyncMarksInterface } from '@/adapters/firestore/sync/interface';
 import type { LocalDataInterface } from '@/core/domain/sync/interface';
+import { ok, type Result } from '@/core/shared/errors';
 import { closeBrowserFirestore, openBrowserFirestore } from './browserFirestore';
 
 const EMULATOR = { host: '127.0.0.1', port: 8080 };
@@ -32,12 +34,17 @@ export class BrowserDatabase implements LocalDataInterface {
     return this.#db;
   };
 
-  async clear(): Promise<void> {
+  async clear(): Promise<Result<void>> {
     const db = this.#db;
     this.#db = null;
     this.#marks.clear();
-    if (db) {
-      await closeBrowserFirestore(db);
+    try {
+      if (db) {
+        await closeBrowserFirestore(db);
+      }
+      return ok(undefined);
+    } catch (error) {
+      return toSyncFailure(error);
     }
   }
 }

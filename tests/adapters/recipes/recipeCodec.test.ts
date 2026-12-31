@@ -1,9 +1,9 @@
 import { ingredient, line, recipe } from '@tests/support/fixtures';
-import type { StoredRecipe } from '@/core/domain/recipe-storage/interface';
-import { RecipeCodec } from '@/core/domain/recipe-storage/RecipeCodec';
-import { kitchenLanguage } from '@/ui/locales/kitchenLanguage';
+import { recipeReading } from '@tests/support/recipeReading';
+import type { StoredRecipe } from '@/adapters/recipes/interface';
+import { RecipeCodec } from '@/adapters/recipes/RecipeCodec';
 
-const codec = new RecipeCodec(kitchenLanguage);
+const codec = new RecipeCodec(recipeReading);
 
 describe('RecipeCodec', () => {
   it('relit ce qu’il a séparé', () => {

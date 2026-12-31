@@ -1,6 +1,6 @@
 import { useId, useState } from 'react';
-import type { EntryFields } from '@/core/domain/recipe-form/interface';
-import type { IngredientEntry } from '@/core/domain/recipe-form/model';
+import type { EntryFields } from '@/core/use-cases/recipe/form/interface';
+import type { IngredientEntry } from '@/core/use-cases/recipe/form/model';
 import { useIngredientEntry } from '@/hooks/ingredients/useIngredientEntry';
 import { Input, Select } from '@/ui/components/atoms/form/fields';
 import Text from '@/ui/components/atoms/text/Text';

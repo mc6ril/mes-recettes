@@ -1,4 +1,5 @@
 import { FakeAuthGateway, user } from '@tests/support/fakes';
+import { ok } from '@/core/shared/errors';
 import { AuthSession } from '@/core/store/AuthSession';
 import { UserDataUseCases } from '@/core/use-cases/auth/UserDataUseCases';
 
@@ -15,6 +16,7 @@ it('ouvre à la connexion, puis ferme et efface avant de rouvrir pour quelqu’u
       clear: async () => {
         await settle();
         log.push('efface');
+        return ok(undefined);
       },
     },
     onClearError: () => {},

@@ -1,8 +1,6 @@
 import { sources } from '@tests/support/fakes';
 import { recipe } from '@tests/support/fixtures';
-import { formOf, NOW, setup, withFriend } from '@tests/support/kitchen';
-import { exportRecipes } from '@/core/domain/recipe-transfer/exportRecipes';
-import { kitchenLanguage } from '@/ui/locales/kitchenLanguage';
+import { formOf, setup, withFriend } from '@tests/support/kitchen';
 
 describe('base commune', () => {
   const personal = recipe({ id: 'cake', title: 'Cake', servings: 6 });
@@ -43,16 +41,15 @@ describe('base commune', () => {
 
   it('n’envoie d’un fichier que les recettes nouvelles ou corrigées', async () => {
     const same = recipe({ id: 'pareille' });
-    const { base, shared } = setup(true, [same, recipe({ id: 'corrigee', title: 'Avant' })]);
-    const file = exportRecipes(
-      [
+    const { base, shared, holding } = setup(true, [same, recipe({ id: 'corrigee', title: 'Avant' })]);
+    const file = holding({
+      complete: true,
+      recipes: [
         recipe({ id: 'pareille', freeNote: 'À nous', cookedOn: ['2026-12-24'] }),
         recipe({ id: 'corrigee', title: 'Après' }),
         recipe({ id: 'neuve' }),
       ],
-      NOW,
-      kitchenLanguage.compare,
-    );
+    });
     expect(await base.importFile(file, () => {})).toEqual({
       ok: true,
       value: { added: 1, updated: 1, skipped: 1, unshared: 0 },

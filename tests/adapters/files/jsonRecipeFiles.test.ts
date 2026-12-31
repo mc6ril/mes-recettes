@@ -1,9 +1,10 @@
 import { ingredient, line, recipe } from '@tests/support/fixtures';
-import { exportRecipes } from '@/core/domain/recipe-transfer/exportRecipes';
-import { parseRecipeFile } from '@/core/domain/recipe-transfer/parseRecipeFile';
-import { kitchenLanguage } from '@/ui/locales/kitchenLanguage';
+import { recipeReading } from '@tests/support/recipeReading';
+import { JsonRecipeFiles } from '@/adapters/files/JsonRecipeFiles';
 
-const read = (text: string) => parseRecipeFile(text, kitchenLanguage);
+const files = new JsonRecipeFiles(recipeReading);
+
+const read = (text: string) => files.read(text);
 
 const source = {
   id: 'cake',
@@ -60,7 +61,7 @@ const source = {
   source: { fichier: 'x.docx' },
 };
 
-describe('parseRecipeFile', () => {
+describe('lire un fichier', () => {
   it('convertit une recette et ses trois sortes de variantes', () => {
     const result = read(JSON.stringify([source]));
     expect(result).toMatchObject({
@@ -101,8 +102,8 @@ describe('parseRecipeFile', () => {
   });
 });
 
-describe('exportRecipes', () => {
-  it('se relit à l’identique, notes et réalisations comprises, dans l’ordre des titres', () => {
+describe('écrire une sauvegarde', () => {
+  it('se relit à l’identique, notes et réalisations comprises', () => {
     const quiche = recipe({
       id: 'quiche',
       title: 'Quiche',
@@ -124,9 +125,9 @@ describe('exportRecipes', () => {
       ingredients: [line({ variant: { kind: 'replace', by: [ingredient({ quantity: 40 })] } })],
     });
     const cake = recipe({ id: 'cake', title: 'Cake' });
-    expect(read(exportRecipes([quiche, cake], new Date(2026, 11, 23), kitchenLanguage.compare))).toEqual({
+    expect(read(files.write([quiche, cake], new Date(2026, 11, 23)))).toEqual({
       ok: true,
-      value: { complete: true, recipes: [cake, quiche] },
+      value: { complete: true, recipes: [quiche, cake] },
     });
   });
 
@@ -144,5 +145,33 @@ describe('exportRecipes', () => {
       ok: true,
       value: { complete: true, recipes: [recipe({ ingredients: [line({ variant: { kind: 'remove' } })] })] },
     });
+  });
+});
+
+describe('fichier de variantes', () => {
+  const content = {
+    id: 'recette',
+    ingredients: [ingredient()],
+    changes: [{ index: 0, variant: { kind: 'replace', by: [ingredient({ quantity: 60 })] } }],
+    added: [],
+    steps: ['Ajoutez les épinards.'],
+  };
+
+  const file = (recipes: unknown[]) =>
+    read(JSON.stringify({ format: 'mes-recettes-variantes', version: 1, author: 'Claude AI', recipes }));
+
+  it('se lit avec son auteur', () => {
+    expect(file([content])).toEqual({ ok: true, value: { author: 'Claude AI', proposals: [content] } });
+  });
+
+  it.each([
+    ['vide', []],
+    ['sans ingrédients', [{ id: 'x' }]],
+    [
+      'avec un écart hors de la liste',
+      [{ ...content, changes: [{ index: 4, variant: { kind: 'remove' } }] }],
+    ],
+  ])('est refusé %s', (_, recipes) => {
+    expect(file(recipes)).toMatchObject({ ok: false, error: { code: 'import-not-recognized' } });
   });
 });

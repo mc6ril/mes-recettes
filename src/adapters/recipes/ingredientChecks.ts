@@ -1,5 +1,5 @@
 import type { Ingredient } from '@/core/domain/ingredients/model';
-import { anyOf, type Check, filled, listOf, number, oneOf, orNull, shape, text } from '@/core/shared/checks';
+import { anyOf, type Check, filled, listOf, number, oneOf, orNull, shape, text } from './checks';
 
 export const INGREDIENT = {
   ingredientId: filled,

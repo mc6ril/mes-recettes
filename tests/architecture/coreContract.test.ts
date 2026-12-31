@@ -103,7 +103,6 @@ describe('contrat du core', () => {
       'nutrition',
       'recipe',
       'recipe-book',
-      'recipe-form',
       'recipe-search',
       'recipe-storage',
       'recipe-transfer',
@@ -121,6 +120,10 @@ describe('contrat du core', () => {
     expect(
       useCases.filter((path) => !dependencies.has(folderOf(path).replace('use-cases/', 'domain/'))),
     ).toEqual([]);
+  });
+
+  it('n’attrape aucune erreur technique et ne lit aucun format : c’est le rôle des adapters', () => {
+    expect(found(/\btry \{|\bcatch\b|\bJSON\.parse\b/g)).toEqual([]);
   });
 
   it('ne connaît ni le navigateur ni la langue de l’appareil', () => {

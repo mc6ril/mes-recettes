@@ -1,8 +1,7 @@
+import type { LegacyAdaptation, LegacyReading, StoredRecipe } from '@/adapters/recipes/interface';
+import { LegacyVariant } from '@/adapters/recipes/LegacyVariant';
 import type { Ingredient } from '@/core/domain/ingredients/model';
-import type { KitchenLanguage } from '@/core/domain/language/interface';
 import type { Balance, IngredientLine, Meal } from '@/core/domain/recipe/model';
-import type { LegacyAdaptation, StoredRecipe } from '@/core/domain/recipe-storage/interface';
-import { LegacyVariant } from '@/core/domain/recipe-storage/LegacyVariant';
 
 /** Fiche telle que produite par la conversion des fichiers Word (recettes.json). */
 type SourceIngredient = {
@@ -42,6 +41,12 @@ type SourceRecipe = {
   realisations?: { date: string }[];
 };
 
+/** Mentions écrites en français dans ces fiches : elles font partie du format. */
+const REMOVED = 'supprimé';
+const ADDED = 'ajout de la version';
+const TABLESPOON = 'c. à s.';
+const DEFAULT_SERVINGS_UNIT = 'portions';
+
 const BALANCES: Record<string, Balance> = {
   equilibre: 'equilibre',
   plaisir: 'plaisir',
@@ -49,25 +54,20 @@ const BALANCES: Record<string, Balance> = {
 };
 
 /** « 40g » devient « 40 g », et « 1cs » s'écrit en toutes lettres, comme partout ailleurs. */
-const spacedUnits = (text: string, tablespoon: string): string =>
-  text.replace(/(\d)\s*(g|cl|ml)\b/g, '$1 $2').replace(/(\d)\s*cs\b/g, `$1 ${tablespoon}`);
+const spacedUnits = (text: string): string =>
+  text.replace(/(\d)\s*(g|cl|ml)\b/g, '$1 $2').replace(/(\d)\s*cs\b/g, `$1 ${TABLESPOON}`);
 
-const toAdaptation = (
-  text: string | null | undefined,
-  { removed, added, tablespoon }: KitchenLanguage['sourceFile'],
-): LegacyAdaptation | null => {
+const toAdaptation = (text: string | null | undefined): LegacyAdaptation | null => {
   if (!text) {
     return null;
   }
-  if (text.startsWith(removed)) {
+  if (text.startsWith(REMOVED)) {
     return { kind: 'remove', text: '' };
   }
-  return text.startsWith(added)
-    ? { kind: 'add', text: '' }
-    : { kind: 'replace', text: spacedUnits(text, tablespoon) };
+  return text.startsWith(ADDED) ? { kind: 'add', text: '' } : { kind: 'replace', text: spacedUnits(text) };
 };
 
-const toLine = (source: SourceIngredient, language: KitchenLanguage): IngredientLine => {
+const toLine = (source: SourceIngredient, reading: LegacyReading): IngredientLine => {
   const ingredient: Ingredient = {
     ingredientId: source.ingredientId,
     name: source.nom,
@@ -76,15 +76,15 @@ const toLine = (source: SourceIngredient, language: KitchenLanguage): Ingredient
     unit: source.unite,
     note: source.note ?? null,
   };
-  const adaptation = toAdaptation(source.adaptation, language.sourceFile);
+  const adaptation = toAdaptation(source.adaptation);
   return {
     ...ingredient,
-    variant: adaptation && new LegacyVariant(ingredient, adaptation, language).variant,
+    variant: adaptation && new LegacyVariant(ingredient, adaptation, reading).variant,
     group: source.groupe ?? null,
   };
 };
 
-export const toStoredRecipe = (source: SourceRecipe, language: KitchenLanguage): StoredRecipe => ({
+export const toStoredRecipe = (source: SourceRecipe, reading: LegacyReading): StoredRecipe => ({
   id: source.id,
   title: source.titre,
   category: source.categorie,
@@ -94,11 +94,11 @@ export const toStoredRecipe = (source: SourceRecipe, language: KitchenLanguage):
   balance: BALANCES[source.equilibre ?? ''] ?? null,
   servings: source.portions ?? null,
   servingsMax: source.portionsMax ?? null,
-  servingsUnit: source.portionsUnite ?? language.sourceFile.servingsUnit,
+  servingsUnit: source.portionsUnite ?? DEFAULT_SERVINGS_UNIT,
   totalMinutes: source.tempsTotalMin ?? null,
   prepMinutes: source.tempsPreparationMin ?? null,
   drink: source.cave ?? null,
-  ingredients: source.ingredients.map((line) => toLine(line, language)),
+  ingredients: source.ingredients.map((line) => toLine(line, reading)),
   utensils: source.ustensiles ?? [],
   steps: source.etapes,
   adaptedSteps: source.etapesAdaptation ?? [],

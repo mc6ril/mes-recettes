@@ -11,7 +11,7 @@ Une décision prise en conversation va d'abord dans [decisions-a-valider.md](dec
 - Un dossier par sujet, en anglais, sans boucle entre dossiers. Une action porte le nom de son sujet : `domain/week` → `use-cases/week`. Un fourre-tout ne se comprend ni ne se teste par morceaux.
 - Contrat = `interface` suffixée `Interface`, dans le `interface.ts` de son sujet ; dans le core et les adapters, il est toujours tenu par une classe, jamais par un objet ou une fonction qui en fabrique un. Une seule forme à reconnaître. Un calcul sans état reste une fonction.
 - Seul `app/container.ts` crée et relie les objets : changer d'adapter ne touche qu'un fichier.
-- Les adapters ne prennent au core que ses contrats, ses types et ses erreurs.
+- Les adapters ne prennent au core que ses contrats, ses types et ses erreurs. Eux seuls connaissent les formats : forme enregistrée, anciennes versions, fichiers.
 - L'adapter attrape l'erreur technique et la traduit en code, le core la fait remonter telle quelle, `ui/errorMessages.ts` choisit les mots. Le core renvoie aussi ses propres refus (« titre vide »), sans rien attraper.
 - Imports : `./` dans le même dossier, `@/…` ailleurs, jamais `../`. Le chemin dit l'étage et le sujet.
 - Le core ne contient aucun texte à afficher ; ce qui dépend de la langue lui est fourni. ADR [0011](adr/0011-langue-fournie-au-core.md).

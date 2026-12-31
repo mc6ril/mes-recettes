@@ -42,7 +42,7 @@ describe('contrats du core et des adapters', () => {
 
   it('font de chaque cas d’usage une classe de même nom que son fichier', () => {
     const useCases = files.filter(
-      ({ path }) => path.startsWith('src/core/use-cases/') && !path.endsWith('/interface.ts'),
+      ({ path }) => /^src\/core\/use-cases\/[^/]+\/[^/]+$/.test(path) && !path.endsWith('/interface.ts'),
     );
     expect(useCases.length).toBeGreaterThan(0);
     expect(

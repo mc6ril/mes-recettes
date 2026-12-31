@@ -1,8 +1,8 @@
 import { useId, useLayoutEffect, useRef } from 'react';
-import { isBlank } from '@/core/domain/recipe-form/entryFields';
-import { IngredientText } from '@/core/domain/recipe-form/IngredientText';
-import { type IngredientRow, newRow } from '@/core/domain/recipe-form/model';
 import { spliced } from '@/core/shared/list';
+import { isBlank } from '@/core/use-cases/recipe/form/entryFields';
+import { IngredientText } from '@/core/use-cases/recipe/form/IngredientText';
+import { type IngredientRow, newRow } from '@/core/use-cases/recipe/form/model';
 import { useLanguage } from '@/hooks/app/useLanguage';
 
 type IngredientEditorProps = { rows: IngredientRow[]; onChange: (rows: IngredientRow[]) => void };
