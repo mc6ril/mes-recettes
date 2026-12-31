@@ -1,14 +1,24 @@
-import type { BaseRepositoryInterface } from '../base/interface';
-import type { Friend, FriendGatewayInterface, FriendInvitation, SentRequest } from '../friends/interface';
-import type { HouseholdGatewayInterface } from '../household/interface';
-import type { Household } from '../household/model';
-import type { RecipeCollection, RecipeRepositoryInterface, RecipeSources } from '../recipe-book/interface';
-import { RecipeBook } from '../recipe-book/RecipeBook';
-import type { AppError } from '../shared/errors';
-import type { PublicLink, PublicRecipeGatewayInterface } from '../sharing/interface';
-import type { ShoppingRepositoryInterface } from '../shopping/interface';
-import type { ShoppingData } from '../shopping/model';
-import type { WeekRecipe, WeekRepositoryInterface } from '../week/interface';
+import type { BaseRepositoryInterface } from '@/core/domain/base/interface';
+import type {
+  Friend,
+  FriendGatewayInterface,
+  FriendInvitation,
+  SentRequest,
+} from '@/core/domain/friends/interface';
+import type { HouseholdGatewayInterface } from '@/core/domain/household/interface';
+import type { Household } from '@/core/domain/household/model';
+import type {
+  RecipeCollection,
+  RecipeRepositoryInterface,
+  RecipeSources,
+} from '@/core/domain/recipe-book/interface';
+import { RecipeBook } from '@/core/domain/recipe-book/RecipeBook';
+import type { PublicLink, PublicRecipeGatewayInterface } from '@/core/domain/sharing/interface';
+import type { ShoppingRepositoryInterface } from '@/core/domain/shopping/interface';
+import type { ShoppingData } from '@/core/domain/shopping/model';
+import type { WeekRecipe, WeekRepositoryInterface } from '@/core/domain/week/interface';
+import type { AppError } from '@/core/shared/errors';
+import type { KitchenStoreInterface } from './interface';
 
 export type KitchenStatus = 'loading' | 'no-household' | 'ready' | 'error';
 
@@ -60,7 +70,7 @@ const INITIAL: KitchenState = {
 };
 
 /** Foyer, recettes et courses de l'utilisateur, tenus à jour en temps réel et observables par l'UI. */
-export class KitchenStore {
+export class KitchenStore implements KitchenStoreInterface {
   readonly #ports: KitchenPorts;
   readonly #listeners = new Set<() => void>();
   #state = INITIAL;

@@ -8,14 +8,14 @@ import {
   setDoc,
 } from 'firebase/firestore';
 import { toSyncFailure } from '@/adapters/firestore/documents/firestoreErrors';
-import type { SyncMonitor } from '@/adapters/firestore/sync/SyncMonitor';
-import type { AppError, Result } from '@/core/shared/errors';
+import type { FirestoreWriterInterface } from '@/adapters/firestore/sync/interface';
 import {
   WEEK_MEALS,
   type WeekRecipe,
   type WeekRepositoryInterface,
   type WeekSlot,
-} from '@/core/week/interface';
+} from '@/core/domain/week/interface';
+import type { AppError, Result } from '@/core/shared/errors';
 
 const toSlot = ({ day, meal: stored }: DocumentData): WeekSlot | null => {
   const meal = WEEK_MEALS.find((known) => known === stored);
@@ -24,11 +24,11 @@ const toSlot = ({ day, meal: stored }: DocumentData): WeekSlot | null => {
 
 export class FirestoreWeek implements WeekRepositoryInterface {
   readonly #open: () => Firestore;
-  readonly #monitor: SyncMonitor;
+  readonly #writer: FirestoreWriterInterface;
 
-  constructor(open: () => Firestore, monitor: SyncMonitor) {
+  constructor(open: () => Firestore, writer: FirestoreWriterInterface) {
     this.#open = open;
-    this.#monitor = monitor;
+    this.#writer = writer;
   }
 
   #item(householdId: string, recipeId: string) {
@@ -54,13 +54,11 @@ export class FirestoreWeek implements WeekRepositoryInterface {
   }
 
   keep(householdId: string, recipeId: string, servings: number): Result<void> {
-    return this.#monitor.track(() =>
-      setDoc(this.#item(householdId, recipeId), { servings }, { merge: true }),
-    );
+    return this.#writer.send(() => setDoc(this.#item(householdId, recipeId), { servings }, { merge: true }));
   }
 
   place(householdId: string, { recipeId, servings, slot }: WeekRecipe): Result<void> {
-    return this.#monitor.track(() =>
+    return this.#writer.send(() =>
       setDoc(this.#item(householdId, recipeId), {
         servings,
         day: slot?.day ?? null,
@@ -70,6 +68,6 @@ export class FirestoreWeek implements WeekRepositoryInterface {
   }
 
   remove(householdId: string, recipeId: string): Result<void> {
-    return this.#monitor.track(() => deleteDoc(this.#item(householdId, recipeId)));
+    return this.#writer.send(() => deleteDoc(this.#item(householdId, recipeId)));
   }
 }

@@ -1,5 +1,5 @@
 import { type FormEvent, useState } from 'react';
-import { MIN_PASSWORD_LENGTH } from '@/core/auth/validation';
+import { MIN_PASSWORD_LENGTH } from '@/core/domain/auth/validation';
 import { useContainer } from '@/hooks/app/useContainer';
 import { useFormAction } from '@/hooks/auth/useAuth';
 import Button from '@/ui/components/atoms/action/Button';

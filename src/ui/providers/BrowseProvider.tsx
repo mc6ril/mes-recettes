@@ -1,6 +1,6 @@
 import { createContext, type ReactNode, useMemo, useRef, useState } from 'react';
-import { NO_FILTERS, type RecipeFilters } from '@/core/recipe-search/filters';
-import { BY_TITLE, type RecipeSort } from '@/core/recipe-search/sort';
+import { NO_FILTERS, type RecipeFilters } from '@/core/domain/recipe-search/filters';
+import { BY_TITLE, type RecipeSort } from '@/core/domain/recipe-search/sort';
 
 export type ListAnchor = { recipeId: string; top: number };
 

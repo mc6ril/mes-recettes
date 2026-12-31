@@ -1,4 +1,3 @@
-import { KitchenStore } from '@/core/store/KitchenStore';
 import {
   fakeBase,
   fakeFriends,
@@ -9,8 +8,9 @@ import {
   fakeWeek,
   household,
   sources,
-} from '../../support/fakes';
-import { friend, recipe } from '../../support/fixtures';
+} from '@tests/support/fakes';
+import { friend, recipe } from '@tests/support/fixtures';
+import { KitchenStore } from '@/core/store/KitchenStore';
 
 const EMPTY = { selection: [], extras: [], checks: [] };
 

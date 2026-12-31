@@ -1,5 +1,5 @@
-import type { Recipe } from '@/core/recipe/model';
-import { ShareableRecipes } from '@/core/sharing/ShareableRecipes';
+import type { Recipe } from '@/core/domain/recipe/model';
+import { ShareableRecipes } from '@/core/domain/sharing/ShareableRecipes';
 import { useContainer } from '@/hooks/app/useContainer';
 import { useKitchen } from '@/hooks/app/useKitchen';
 import { useToast } from '@/hooks/app/useReport';
@@ -9,7 +9,7 @@ import { t } from '@/ui/locales/t';
 import { linkTo, paths } from '@/ui/routing/paths';
 
 export const usePublicLink = ({ id, title }: Recipe, onDone: () => void) => {
-  const { publicSharing } = useContainer();
+  const { sharing } = useContainer();
   const kitchen = useKitchen();
   const show = useToast();
   const shareLink = useShareLink();
@@ -20,7 +20,7 @@ export const usePublicLink = ({ id, title }: Recipe, onDone: () => void) => {
 
   const send = () =>
     sending.run(async () => {
-      const token = await publicSharing.share(id);
+      const token = await sharing.share(id);
       if (token.ok && (await shareLink(title, linkTo(paths.shared(token.value))))) {
         onDone();
       }
@@ -28,7 +28,7 @@ export const usePublicLink = ({ id, title }: Recipe, onDone: () => void) => {
     });
 
   const stop = async () => {
-    if (await stopping.run(() => publicSharing.stop(id))) {
+    if (await stopping.run(() => sharing.stop(id))) {
       show(t('publicLink.stopped'));
       onDone();
     }

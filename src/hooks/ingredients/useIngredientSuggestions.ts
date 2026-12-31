@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import type { CatalogueIngredient } from '@/core/ingredients/model';
+import type { CatalogueIngredient } from '@/core/domain/ingredients/model';
 import { useLanguage } from '@/hooks/app/useLanguage';
 
 const SUGGESTIONS = 6;

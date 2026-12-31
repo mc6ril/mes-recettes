@@ -4,8 +4,8 @@ import {
   type IngredientRow,
   newEntry,
   type VariantForm,
-} from '@/core/recipe-form/model';
-import { parseEntry } from '@/core/recipe-form/parseIngredients';
+} from '@/core/domain/recipe-form/model';
+import { parseEntry } from '@/core/domain/recipe-form/parseIngredients';
 import { spliced } from '@/core/shared/list';
 import { useLanguage } from '@/hooks/app/useLanguage';
 import Button from '@/ui/components/atoms/action/Button';

@@ -15,10 +15,10 @@ import {
 import { confirmed } from '@/adapters/firestore/documents/confirmed';
 import type { StoredDocument } from '@/adapters/firestore/documents/documents';
 import { toSyncFailure } from '@/adapters/firestore/documents/firestoreErrors';
-import type { SyncMonitor } from '@/adapters/firestore/sync/SyncMonitor';
-import type { RecipeCodecInterface } from '@/core/recipe-storage/interface';
+import type { FirestoreWriterInterface } from '@/adapters/firestore/sync/interface';
+import type { RecipeCodecInterface } from '@/core/domain/recipe-storage/interface';
+import type { PublicLink, PublicRecipe, PublicRecipeGatewayInterface } from '@/core/domain/sharing/interface';
 import { type AppError, ok, type Result } from '@/core/shared/errors';
-import type { PublicLink, PublicRecipe, PublicRecipeGatewayInterface } from '@/core/sharing/interface';
 
 const toLink = (document: StoredDocument): PublicLink => ({
   recipeId: document.id,
@@ -36,12 +36,12 @@ const toPublicRecipe = (document: DocumentSnapshot, codec: RecipeCodecInterface)
 
 export class FirestorePublicRecipes implements PublicRecipeGatewayInterface {
   readonly #open: () => Firestore;
-  readonly #monitor: SyncMonitor;
+  readonly #writer: FirestoreWriterInterface;
   readonly #codec: RecipeCodecInterface;
 
-  constructor(open: () => Firestore, monitor: SyncMonitor, codec: RecipeCodecInterface) {
+  constructor(open: () => Firestore, writer: FirestoreWriterInterface, codec: RecipeCodecInterface) {
     this.#open = open;
-    this.#monitor = monitor;
+    this.#writer = writer;
     this.#codec = codec;
   }
 
@@ -78,7 +78,7 @@ export class FirestorePublicRecipes implements PublicRecipeGatewayInterface {
   }
 
   drop(householdId: string, link: PublicLink): Result<void> {
-    return this.#monitor.track(() => this.#removal(householdId, link).commit());
+    return this.#writer.send(() => this.#removal(householdId, link).commit());
   }
 
   async withdrawAll(householdId: string): Promise<Result<void>> {

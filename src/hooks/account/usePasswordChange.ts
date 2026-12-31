@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { PasswordChangeForm } from '@/core/auth/model';
+import type { PasswordChangeForm } from '@/core/domain/auth/model';
 import { useContainer } from '@/hooks/app/useContainer';
 import { useFormAction } from '@/hooks/auth/useAuth';
 

@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
-import type { Recipe } from '@/core/recipe/model';
-import type { VariantRow } from '@/core/variants/interface';
-import { RecipeVariant } from '@/core/variants/RecipeVariant';
+import type { Recipe } from '@/core/domain/recipe/model';
+import type { VariantRow } from '@/core/domain/variants/interface';
+import { RecipeVariant } from '@/core/domain/variants/RecipeVariant';
 
 type IngredientGroup = { name: string | null; rows: VariantRow[] };
 

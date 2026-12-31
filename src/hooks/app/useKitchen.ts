@@ -1,8 +1,8 @@
 import { useSyncExternalStore } from 'react';
-import type { Household } from '@/core/household/model';
-import type { Recipe } from '@/core/recipe/model';
+import type { Household } from '@/core/domain/household/model';
+import type { Recipe } from '@/core/domain/recipe/model';
 import type { KitchenState } from '@/core/store/KitchenStore';
-import { useContainer } from '@/hooks/app/useContainer';
+import { useContainer } from './useContainer';
 
 export const useKitchen = (): KitchenState => {
   const { kitchen } = useContainer();

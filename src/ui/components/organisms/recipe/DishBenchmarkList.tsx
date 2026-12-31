@@ -1,6 +1,6 @@
 import { ArrowDown, ArrowUp, Check, type LucideIcon } from 'lucide-react';
 import { useId } from 'react';
-import type { Benchmark } from '@/core/nutrition/interface';
+import type { Benchmark } from '@/core/domain/nutrition/interface';
 import TextLink from '@/ui/components/atoms/link/TextLink';
 import Phrase from '@/ui/components/atoms/text/Phrase';
 import Text from '@/ui/components/atoms/text/Text';

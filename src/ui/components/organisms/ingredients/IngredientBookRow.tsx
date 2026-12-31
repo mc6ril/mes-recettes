@@ -1,4 +1,4 @@
-import type { IngredientSheet } from '@/core/nutrition/interface';
+import type { IngredientSheet } from '@/core/domain/nutrition/interface';
 import Text from '@/ui/components/atoms/text/Text';
 import { per100Label } from '@/ui/labels/nutrition';
 import { capitalize } from '@/ui/labels/text';

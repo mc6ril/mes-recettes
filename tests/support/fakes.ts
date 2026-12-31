@@ -1,17 +1,22 @@
-import type { AuthGatewayInterface, AuthListener } from '@/core/auth/interface';
-import type { AuthUser } from '@/core/auth/model';
-import type { BaseRepositoryInterface } from '@/core/base/interface';
-import type { Friend, FriendGatewayInterface, FriendInvitation, SentRequest } from '@/core/friends/interface';
-import type { HouseholdGatewayInterface } from '@/core/household/interface';
-import type { Household, Invitation } from '@/core/household/model';
-import type { Recipe } from '@/core/recipe/model';
-import type { RecipeRepositoryInterface, RecipeSources } from '@/core/recipe-book/interface';
+import type { AuthGatewayInterface, AuthListener } from '@/core/domain/auth/interface';
+import type { AuthUser } from '@/core/domain/auth/model';
+import type { BaseRepositoryInterface } from '@/core/domain/base/interface';
+import type {
+  Friend,
+  FriendGatewayInterface,
+  FriendInvitation,
+  SentRequest,
+} from '@/core/domain/friends/interface';
+import type { HouseholdGatewayInterface } from '@/core/domain/household/interface';
+import type { Household, Invitation } from '@/core/domain/household/model';
+import type { Recipe } from '@/core/domain/recipe/model';
+import type { RecipeRepositoryInterface, RecipeSources } from '@/core/domain/recipe-book/interface';
+import type { PublicLink, PublicRecipe, PublicRecipeGatewayInterface } from '@/core/domain/sharing/interface';
+import type { ShoppingRepositoryInterface } from '@/core/domain/shopping/interface';
+import type { ShoppingData } from '@/core/domain/shopping/model';
+import type { WeekRecipe, WeekRepositoryInterface } from '@/core/domain/week/interface';
 import type { AppError, Result } from '@/core/shared/errors';
 import { ok } from '@/core/shared/errors';
-import type { PublicLink, PublicRecipe, PublicRecipeGatewayInterface } from '@/core/sharing/interface';
-import type { ShoppingRepositoryInterface } from '@/core/shopping/interface';
-import type { ShoppingData } from '@/core/shopping/model';
-import type { WeekRecipe, WeekRepositoryInterface } from '@/core/week/interface';
 
 export const user = (overrides: Partial<AuthUser> = {}): AuthUser => ({
   id: 'jean',

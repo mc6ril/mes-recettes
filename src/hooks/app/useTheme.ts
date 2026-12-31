@@ -1,6 +1,6 @@
 import { useCallback, useLayoutEffect, useState } from 'react';
-import type { ThemePreference } from '@/core/shared/ports';
-import { useContainer } from '@/hooks/app/useContainer';
+import type { ThemePreference } from '@/core/domain/device/interface';
+import { useContainer } from './useContainer';
 
 const SCHEMES: Record<ThemePreference, string> = { auto: 'light dark', light: 'light', dark: 'dark' };
 

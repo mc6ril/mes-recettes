@@ -1,10 +1,10 @@
-import { BaseCandidates } from '@/core/base/BaseCandidates';
-import type { Recipe } from '@/core/recipe/model';
+import { BaseCandidates } from '@/core/domain/base/BaseCandidates';
+import type { Recipe } from '@/core/domain/recipe/model';
 import { useContainer } from '@/hooks/app/useContainer';
 import { useKitchen } from '@/hooks/app/useKitchen';
 import { useReport } from '@/hooks/app/useReport';
-import { useRecipeOrigins } from '@/hooks/recipe/useRecipeOrigins';
 import { t } from '@/ui/locales/t';
+import { useRecipeOrigins } from './useRecipeOrigins';
 
 export const useSharing = ({ id }: Recipe) => {
   const { recipes } = useContainer();

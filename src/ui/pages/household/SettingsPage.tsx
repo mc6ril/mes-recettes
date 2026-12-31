@@ -1,5 +1,5 @@
 import { LogOut } from 'lucide-react';
-import type { ThemePreference } from '@/core/shared/ports';
+import type { ThemePreference } from '@/core/domain/device/interface';
 import { useContainer } from '@/hooks/app/useContainer';
 import { useTheme } from '@/hooks/app/useTheme';
 import { useCurrentUser, useFormAction } from '@/hooks/auth/useAuth';
@@ -24,7 +24,7 @@ const SettingsPage = () => {
     <>
       <Panel title={t('household.account.title')}>
         <Text>{user.email}</Text>
-        <Button icon={LogOut} onClick={() => void run(auth.signOut)} loading={pending}>
+        <Button icon={LogOut} onClick={() => void run(() => auth.signOut())} loading={pending}>
           {t('household.account.signOut')}
         </Button>
         {error && <Notice tone="error">{error}</Notice>}

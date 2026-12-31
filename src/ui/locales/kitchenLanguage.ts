@@ -1,7 +1,7 @@
-import { IngredientCatalogue } from '@/core/ingredients/IngredientCatalogue';
-import { IngredientReader } from '@/core/ingredients/IngredientReader';
-import type { IngredientWriting } from '@/core/ingredients/interface';
-import type { KitchenLanguage } from '@/core/language/interface';
+import { IngredientCatalogue } from '@/core/domain/ingredients/IngredientCatalogue';
+import { IngredientReader } from '@/core/domain/ingredients/IngredientReader';
+import type { IngredientWriting } from '@/core/domain/ingredients/interface';
+import type { KitchenLanguage } from '@/core/domain/language/interface';
 import ingredients from './ingredients.fr.json';
 import { LANGUAGE, t } from './t';
 

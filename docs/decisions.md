@@ -7,11 +7,18 @@ Une décision prise en conversation va d'abord dans [decisions-a-valider.md](dec
 ## Architecture
 
 - Hexagonale, comme « Mes finances » : `ui` → `core` ← `adapters`. Le core ne connaît ni React, ni le navigateur, ni Firebase.
-- Ports dans `core/<domaine>/interface.ts` ; `app/container.ts` est le seul endroit qui les associe à leurs adapters.
-- Le core ne capture aucune erreur technique ; les adapters les traduisent en codes, `ui/errorMessages.ts` choisit les mots.
+- Core en quatre étages, chacun n'important que lui-même et ceux du dessous : `shared` (briques sans métier), `domain` (règles, types et contrats), `store` (état courant de l'app), `use-cases` (actions de l'utilisateur). On sait où ranger, et jusqu'où porte un changement. ADR [0012](adr/0012-un-dossier-du-core-par-sujet.md).
+- Un dossier par sujet, en anglais, sans boucle entre dossiers. Une action porte le nom de son sujet : `domain/week` → `use-cases/week`. Un fourre-tout ne se comprend ni ne se teste par morceaux.
+- Contrat = `interface` suffixée `Interface`, dans le `interface.ts` de son sujet ; dans le core et les adapters, il est toujours tenu par une classe, jamais par un objet ou une fonction qui en fabrique un. Une seule forme à reconnaître. Un calcul sans état reste une fonction.
+- Seul `app/container.ts` crée et relie les objets : changer d'adapter ne touche qu'un fichier.
+- Les adapters ne prennent au core que ses contrats, ses types et ses erreurs.
+- L'adapter attrape l'erreur technique et la traduit en code, le core la fait remonter telle quelle, `ui/errorMessages.ts` choisit les mots. Le core renvoie aussi ses propres refus (« titre vide »), sans rien attraper.
+- Imports : `./` dans le même dossier, `@/…` ailleurs, jamais `../`. Le chemin dit l'étage et le sujet.
+- Le core ne contient aucun texte à afficher ; ce qui dépend de la langue lui est fourni. ADR [0011](adr/0011-langue-fournie-au-core.md).
+- Ces règles sont vérifiées par `tests/architecture/`. On corrige le code, on n'ajoute pas d'exception au test.
 - La règle métier relève du `core`, le choix de la phrase et sa mise en forme de `ui/labels/`. Fonctions de texte nommées d'après ce qu'elles renvoient (`…Label`), pas « mapper ».
 - Tous les hooks dans `src/hooks`. `ui/pages` assemble ; les blocs reliés aux données sont des organismes.
-- `hooks`, `pages`, `atoms`, `molecules` et `tests/core` rangés en sous-dossiers par fonctionnalité, ou par rôle pour les composants génériques. À plat, on ne retrouvait plus rien.
+- `hooks`, `pages`, `atoms` et `molecules` rangés en sous-dossiers par fonctionnalité, ou par rôle pour les composants génériques ; `tests/core` reprend les dossiers du core. À plat, on ne retrouvait plus rien.
 
 ## Données et synchronisation
 
@@ -38,7 +45,7 @@ Une décision prise en conversation va d'abord dans [decisions-a-valider.md](dec
 
 ## Apports et repères
 
-- Apports calculés, jamais enregistrés : corriger `core/nutrition/nutrition.json` corrige toutes les recettes. Ceux notés sur une fiche passent avant.
+- Apports calculés, jamais enregistrés : corriger `core/domain/nutrition/nutrition.json` corrige toutes les recettes. Ceux notés sur une fiche passent avant.
 - Valeurs de la table Ciqual 2025 (Anses), citée dans l'app : la licence CC BY 4.0 l'exige. Chaque ingrédient garde le nom de l'aliment choisi, pour vérifier la correspondance.
 - Répartition en part des calories, pas du poids : l'eau fausserait la comparaison.
 - Matière grasse ou sucre sans quantité : dose supposée par portion, annoncée. L'ignorer sous-estimerait la plupart des recettes. Pas de total si plus d'un ingrédient sur quatre manque.

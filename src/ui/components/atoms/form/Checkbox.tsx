@@ -1,5 +1,5 @@
-import CheckMark from '@/ui/components/atoms/form/CheckMark';
 import Text from '@/ui/components/atoms/text/Text';
+import CheckMark from './CheckMark';
 
 type CheckboxProps = { label: string; checked: boolean; onChange: (checked: boolean) => void };
 

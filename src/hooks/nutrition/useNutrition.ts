@@ -1,12 +1,12 @@
 import { useDeferredValue, useMemo, useState } from 'react';
-import { HighProtein } from '@/core/nutrition/HighProtein';
-import { IngredientBook } from '@/core/nutrition/IngredientBook';
-import type { Benchmark, IngredientSheet, NutritionSummary } from '@/core/nutrition/interface';
-import { NutritionTable } from '@/core/nutrition/NutritionTable';
-import { RecipeNutrition } from '@/core/nutrition/RecipeNutrition';
-import type { Recipe } from '@/core/recipe/model';
-import type { RecipeForm } from '@/core/recipe-form/model';
-import { RecipeDraft } from '@/core/recipe-form/RecipeDraft';
+import { HighProtein } from '@/core/domain/nutrition/HighProtein';
+import { IngredientBook } from '@/core/domain/nutrition/IngredientBook';
+import type { Benchmark, IngredientSheet, NutritionSummary } from '@/core/domain/nutrition/interface';
+import { NutritionTable } from '@/core/domain/nutrition/NutritionTable';
+import { RecipeNutrition } from '@/core/domain/nutrition/RecipeNutrition';
+import type { Recipe } from '@/core/domain/recipe/model';
+import type { RecipeForm } from '@/core/domain/recipe-form/model';
+import { RecipeDraft } from '@/core/domain/recipe-form/RecipeDraft';
 import { useLanguage } from '@/hooks/app/useLanguage';
 
 const TABLE = new NutritionTable();

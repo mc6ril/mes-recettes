@@ -1,4 +1,4 @@
-import type { ShoppingItem, ShoppingList } from '@/core/shopping/model';
+import type { ShoppingItem, ShoppingList } from '@/core/domain/shopping/model';
 import { useContainer } from '@/hooks/app/useContainer';
 import { useHousehold } from '@/hooks/app/useKitchen';
 import { useReport } from '@/hooks/app/useReport';

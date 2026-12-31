@@ -1,4 +1,9 @@
-import type { Benchmark, IngredientNutrition, Macros, NutritionSummary } from '@/core/nutrition/interface';
+import type {
+  Benchmark,
+  IngredientNutrition,
+  Macros,
+  NutritionSummary,
+} from '@/core/domain/nutrition/interface';
 import { LANGUAGE, t } from '@/ui/locales/t';
 import { servingsLabel } from './recipe';
 

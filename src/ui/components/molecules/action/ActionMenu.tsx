@@ -2,7 +2,7 @@ import { Ellipsis, type LucideIcon } from 'lucide-react';
 import { Fragment, type KeyboardEvent, useId, useRef, useState } from 'react';
 import Button from '@/ui/components/atoms/action/Button';
 import MenuItem from '@/ui/components/atoms/action/MenuItem';
-import IconAction from '@/ui/components/molecules/action/IconAction';
+import IconAction from './IconAction';
 
 type MenuAction = { label: string; icon: LucideIcon; onSelect: () => void; danger?: boolean };
 

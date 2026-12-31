@@ -1,5 +1,5 @@
-import type { Ingredient } from '@/core/ingredients/model';
-import type { Balance, Meal, Recipe } from '@/core/recipe/model';
+import type { Ingredient } from '@/core/domain/ingredients/model';
+import type { Balance, Meal, Recipe } from '@/core/domain/recipe/model';
 import { scale } from '@/core/shared/quantity';
 import { LANGUAGE, t } from '@/ui/locales/t';
 import { cookedLabel, hasDay } from './dates';

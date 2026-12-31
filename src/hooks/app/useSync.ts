@@ -1,8 +1,8 @@
 import { useEffect, useSyncExternalStore } from 'react';
-import type { SyncState } from '@/core/sync/interface';
-import { useContainer } from '@/hooks/app/useContainer';
-import { useToast } from '@/hooks/app/useReport';
+import type { SyncState } from '@/core/domain/sync/interface';
 import { errorMessage } from '@/ui/errorMessages';
+import { useContainer } from './useContainer';
+import { useToast } from './useReport';
 
 export const useSyncState = (): SyncState => {
   const { sync } = useContainer();
@@ -24,6 +24,6 @@ export const useSyncErrors = () => {
 
 export const useAppUpdate = () => {
   const { appUpdate } = useContainer();
-  const ready = useSyncExternalStore(appUpdate.onChange, appUpdate.isReady);
-  return { ready, apply: appUpdate.apply };
+  const ready = useSyncExternalStore(appUpdate.subscribe, appUpdate.getSnapshot);
+  return { ready, apply: () => appUpdate.apply() };
 };

@@ -1,5 +1,5 @@
 import { useCallback, useState, useSyncExternalStore } from 'react';
-import type { AuthUser } from '@/core/auth/model';
+import type { AuthUser } from '@/core/domain/auth/model';
 import type { AppError, Result } from '@/core/shared/errors';
 import type { AuthState } from '@/core/store/AuthSession';
 import { useContainer } from '@/hooks/app/useContainer';

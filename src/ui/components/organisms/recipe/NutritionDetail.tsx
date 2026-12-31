@@ -1,4 +1,4 @@
-import type { NutritionSummary } from '@/core/nutrition/interface';
+import type { NutritionSummary } from '@/core/domain/nutrition/interface';
 import Text from '@/ui/components/atoms/text/Text';
 import CiqualSource from '@/ui/components/molecules/nutrition/CiqualSource';
 import { energyLabel, gramsLabel, incompleteLabel, MACROS, namesLabel } from '@/ui/labels/nutrition';

@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
-import type { ShoppingList } from '@/core/shopping/model';
-import { buildShoppingList } from '@/core/shopping/shoppingList';
+import type { ShoppingList } from '@/core/domain/shopping/model';
+import { buildShoppingList } from '@/core/domain/shopping/shoppingList';
 import { useKitchen } from '@/hooks/app/useKitchen';
 import { useLanguage } from '@/hooks/app/useLanguage';
 

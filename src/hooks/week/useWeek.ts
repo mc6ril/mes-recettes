@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
-import type { PlannedRecipe, WeekShown, WeekSlot } from '@/core/week/interface';
-import { WeekPlan } from '@/core/week/WeekPlan';
+import type { PlannedRecipe, WeekShown, WeekSlot } from '@/core/domain/week/interface';
+import { WeekPlan } from '@/core/domain/week/WeekPlan';
 import { useContainer } from '@/hooks/app/useContainer';
 import { useKitchen } from '@/hooks/app/useKitchen';
 import { useLanguage } from '@/hooks/app/useLanguage';

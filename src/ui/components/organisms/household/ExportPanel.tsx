@@ -7,13 +7,13 @@ import Notice from '@/ui/components/molecules/feedback/Notice';
 import { t } from '@/ui/locales/t';
 
 const ExportPanel = () => {
-  const { recipes } = useContainer();
+  const { recipeTransfer } = useContainer();
   const { error, run } = useFormAction();
   const [count, setCount] = useState<number | null>(null);
 
   const download = () =>
     void run(async () => {
-      const exported = recipes.exportFile();
+      const exported = recipeTransfer.exportFile();
       setCount(exported.ok ? exported.value : null);
       return exported;
     });

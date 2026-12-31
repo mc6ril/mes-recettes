@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { AccountDeparture } from '@/core/account/AccountDeparture';
+import { AccountDeparture } from '@/core/domain/account/AccountDeparture';
 import { useContainer } from '@/hooks/app/useContainer';
 import { useHousehold } from '@/hooks/app/useKitchen';
 import { useToast } from '@/hooks/app/useReport';

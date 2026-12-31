@@ -1,4 +1,4 @@
-import { isUnit, UNITS, type Unit } from '@/core/ingredients/units';
+import { isUnit, UNITS, type Unit } from '@/core/domain/ingredients/units';
 import type { Amount } from '@/core/shared/quantity';
 import { LANGUAGE, t } from '@/ui/locales/t';
 

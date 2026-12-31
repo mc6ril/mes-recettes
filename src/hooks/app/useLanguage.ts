@@ -1,4 +1,4 @@
-import type { KitchenLanguage } from '@/core/language/interface';
+import type { KitchenLanguage } from '@/core/domain/language/interface';
 import { useContainer } from './useContainer';
 
 /** Langue du core : catalogue d'ingrédients, lecture d'une ligne, ordre alphabétique. */

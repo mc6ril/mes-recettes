@@ -1,4 +1,4 @@
-import type { Household } from '@/core/household/model';
+import type { Household } from '@/core/domain/household/model';
 
 export { recipe } from './fixtures';
 

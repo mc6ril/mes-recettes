@@ -1,10 +1,11 @@
 import { createFirebaseAuthGateway } from '@/adapters/auth/firebaseAuth';
-import { registerAppUpdate } from '@/adapters/browser/appUpdate';
+import { BrowserAppUpdate } from '@/adapters/browser/BrowserAppUpdate';
+import { BrowserCookingDevice } from '@/adapters/browser/BrowserCookingDevice';
+import { BrowserFileDownload } from '@/adapters/browser/BrowserFileDownload';
 import { BrowserInstallDevice } from '@/adapters/browser/BrowserInstallDevice';
-import { browserCookingDevice } from '@/adapters/browser/cookingDevice';
-import { browserFileDownload } from '@/adapters/browser/fileDownload';
-import { browserLinkSharer } from '@/adapters/browser/linkSharer';
-import { browserTextFileReader } from '@/adapters/browser/textFileReader';
+import { BrowserLinkSharer } from '@/adapters/browser/BrowserLinkSharer';
+import { BrowserNetwork } from '@/adapters/browser/BrowserNetwork';
+import { BrowserTextFileReader } from '@/adapters/browser/BrowserTextFileReader';
 import { firebaseApp } from '@/adapters/firebase/firebaseApp';
 import { BrowserDatabase } from '@/adapters/firestore/database/BrowserDatabase';
 import { FirestoreBase } from '@/adapters/firestore/repositories/FirestoreBase';
@@ -14,28 +15,29 @@ import { FirestorePublicRecipes } from '@/adapters/firestore/repositories/Firest
 import { FirestoreRecipes } from '@/adapters/firestore/repositories/FirestoreRecipes';
 import { FirestoreShopping } from '@/adapters/firestore/repositories/FirestoreShopping';
 import { FirestoreWeek } from '@/adapters/firestore/repositories/FirestoreWeek';
-import { watchBrowserNetwork } from '@/adapters/firestore/sync/browserNetwork';
-import { SyncMonitor } from '@/adapters/firestore/sync/SyncMonitor';
+import { FirestoreWriter } from '@/adapters/firestore/sync/FirestoreWriter';
 import { randomId } from '@/adapters/ids/randomIdGenerator';
 import { randomToken } from '@/adapters/ids/randomToken';
+import { BrowserDevicePreferences } from '@/adapters/storage/BrowserDevicePreferences';
+import { BrowserPendingInvitation } from '@/adapters/storage/BrowserPendingInvitation';
 import { BrowserSyncMarks } from '@/adapters/storage/BrowserSyncMarks';
-import { browserDevicePreferences } from '@/adapters/storage/devicePreferences';
-import { browserPendingInvitation } from '@/adapters/storage/pendingInvitation';
-import { googleSignInMode } from '@/core/auth/googleSignInMode';
-import { AppInstall } from '@/core/install/AppInstall';
-import { RecipeCodec } from '@/core/recipe-storage/RecipeCodec';
+import { googleSignInMode } from '@/core/domain/auth/googleSignInMode';
+import { AppInstall } from '@/core/domain/install/AppInstall';
+import { RecipeCodec } from '@/core/domain/recipe-storage/RecipeCodec';
 import { AuthSession } from '@/core/store/AuthSession';
 import { KitchenStore } from '@/core/store/KitchenStore';
-import { AccountUseCases } from '@/core/use-cases/AccountUseCases';
-import { createAuthUseCases } from '@/core/use-cases/authUseCases';
-import { createBaseUseCases } from '@/core/use-cases/baseUseCases';
-import { FriendUseCases } from '@/core/use-cases/FriendUseCases';
-import { createHouseholdUseCases } from '@/core/use-cases/householdUseCases';
-import { PublicSharing } from '@/core/use-cases/PublicSharing';
-import { createRecipeUseCases } from '@/core/use-cases/recipeUseCases';
-import { createShoppingUseCases } from '@/core/use-cases/shoppingUseCases';
-import { bindUserData } from '@/core/use-cases/userData';
-import { WeekUseCases } from '@/core/use-cases/WeekUseCases';
+import { SyncMonitor } from '@/core/store/SyncMonitor';
+import { AccountUseCases } from '@/core/use-cases/account/AccountUseCases';
+import { AuthUseCases } from '@/core/use-cases/auth/AuthUseCases';
+import { UserDataUseCases } from '@/core/use-cases/auth/UserDataUseCases';
+import { BaseUseCases } from '@/core/use-cases/base/BaseUseCases';
+import { FriendUseCases } from '@/core/use-cases/friends/FriendUseCases';
+import { HouseholdUseCases } from '@/core/use-cases/household/HouseholdUseCases';
+import { RecipeUseCases } from '@/core/use-cases/recipe/RecipeUseCases';
+import { RecipeTransferUseCases } from '@/core/use-cases/recipe-transfer/RecipeTransferUseCases';
+import { SharingUseCases } from '@/core/use-cases/sharing/SharingUseCases';
+import { ShoppingUseCases } from '@/core/use-cases/shopping/ShoppingUseCases';
+import { WeekUseCases } from '@/core/use-cases/week/WeekUseCases';
 import { kitchenLanguage as language } from '@/ui/locales/kitchenLanguage';
 
 const SIGN_OUT_FLUSH_MS = 5000;
@@ -48,18 +50,19 @@ export const createContainer = () => {
   const marks = new BrowserSyncMarks(window.localStorage);
   const database = new BrowserDatabase(app, emulated, marks);
   const sync = new SyncMonitor();
-  watchBrowserNetwork(sync);
+  const writer = new FirestoreWriter(sync);
+  new BrowserNetwork().follow((online) => sync.setOnline(online));
 
   const codec = new RecipeCodec(language);
   const base = new FirestoreBase(database.open, codec);
   const households = new FirestoreHouseholds(database.open);
-  const recipeRepository = new FirestoreRecipes(database.open, sync, marks, now, codec);
-  const shoppingRepository = new FirestoreShopping(database.open, sync);
-  const weekRepository = new FirestoreWeek(database.open, sync);
+  const recipeRepository = new FirestoreRecipes(database.open, writer, marks, now, codec);
+  const shoppingRepository = new FirestoreShopping(database.open, writer);
+  const weekRepository = new FirestoreWeek(database.open, writer);
 
-  const friendGateway = new FirestoreFriends(database.open, sync, codec);
+  const friendGateway = new FirestoreFriends(database.open, writer, codec);
 
-  const publicRecipes = new FirestorePublicRecipes(database.open, sync, codec);
+  const publicRecipes = new FirestorePublicRecipes(database.open, writer, codec);
 
   const googleMode = googleSignInMode({
     userAgent: navigator.userAgent,
@@ -86,7 +89,7 @@ export const createContainer = () => {
     currentUser,
   });
 
-  const publicSharing = new PublicSharing({
+  const sharing = new SharingUseCases({
     language,
     store: kitchen,
     links: publicRecipes,
@@ -106,14 +109,19 @@ export const createContainer = () => {
 
   const flush = () => sync.flush(SIGN_OUT_FLUSH_MS);
 
+  const userData = new UserDataUseCases({
+    session,
+    store: kitchen,
+    localData: database,
+    onClearError: (error) => console.warn('Données locales non effacées', error),
+  });
+
+  const appUpdate = new BrowserAppUpdate();
+
   const start = () => {
     friends.follow();
-    bindUserData({
-      session,
-      store: kitchen,
-      localData: database,
-      onClearError: (error) => console.warn('Données locales non effacées', error),
-    });
+    userData.follow();
+    appUpdate.start(import.meta.env.PROD);
     session.start();
   };
 
@@ -124,7 +132,7 @@ export const createContainer = () => {
     googleMode,
     kitchen,
     sync,
-    auth: createAuthUseCases({ gateway: session, flush }),
+    auth: new AuthUseCases({ gateway: session, flush }),
     account: new AccountUseCases({
       auth: session,
       households,
@@ -134,30 +142,38 @@ export const createContainer = () => {
       currentUser,
       flush,
     }),
-    recipes: createRecipeUseCases({
+    recipes: new RecipeUseCases({
       language,
       store: kitchen,
       recipes: recipeRepository,
       shopping: shoppingRepository,
-      download: browserFileDownload,
       newId: randomId,
       currentUser,
       now,
-      sharing: friends,
-      links: publicSharing,
+      friends,
+      sharing,
       week,
     }),
-    base: createBaseUseCases({ language, store: kitchen, base, sharing: friends }),
+    recipeTransfer: new RecipeTransferUseCases({
+      language,
+      store: kitchen,
+      recipes: recipeRepository,
+      download: new BrowserFileDownload(),
+      now,
+      friends,
+      sharing,
+    }),
+    base: new BaseUseCases({ language, store: kitchen, base, friends }),
     friends,
-    publicSharing,
-    shopping: createShoppingUseCases({
+    sharing,
+    shopping: new ShoppingUseCases({
       store: kitchen,
       shopping: shoppingRepository,
       week,
       newId: randomId,
     }),
     week,
-    household: createHouseholdUseCases({
+    household: new HouseholdUseCases({
       words: language.words,
       store: kitchen,
       households,
@@ -166,14 +182,14 @@ export const createContainer = () => {
       newToken: randomToken,
       now,
     }),
-    pendingInvitation: browserPendingInvitation(window.localStorage, 'mes-recettes:invitation'),
-    pendingFriendInvitation: browserPendingInvitation(window.localStorage, 'mes-recettes:invitation-ami'),
-    pendingSharedRecipe: browserPendingInvitation(window.localStorage, 'mes-recettes:recette-partagee'),
-    preferences: browserDevicePreferences(window.localStorage),
-    cookingDevice: browserCookingDevice,
-    files: browserTextFileReader,
-    links: browserLinkSharer,
-    appUpdate: registerAppUpdate(import.meta.env.PROD),
+    pendingInvitation: new BrowserPendingInvitation(window.localStorage, 'mes-recettes:invitation'),
+    pendingFriendInvitation: new BrowserPendingInvitation(window.localStorage, 'mes-recettes:invitation-ami'),
+    pendingSharedRecipe: new BrowserPendingInvitation(window.localStorage, 'mes-recettes:recette-partagee'),
+    preferences: new BrowserDevicePreferences(window.localStorage),
+    cookingDevice: new BrowserCookingDevice(),
+    files: new BrowserTextFileReader(),
+    links: new BrowserLinkSharer(),
+    appUpdate,
     appInstall: new AppInstall(new BrowserInstallDevice()),
   };
 };

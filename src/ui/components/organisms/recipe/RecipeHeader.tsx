@@ -1,5 +1,5 @@
 import { lazy, type ReactNode, Suspense } from 'react';
-import type { Recipe } from '@/core/recipe/model';
+import type { Recipe } from '@/core/domain/recipe/model';
 import Torchon from '@/ui/components/atoms/display/Torchon';
 import BackLink from '@/ui/components/atoms/link/BackLink';
 import Text from '@/ui/components/atoms/text/Text';
