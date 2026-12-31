@@ -40,6 +40,10 @@
     "aisle": "spices"
   },
   {
+    "id": "ail-noir",
+    "aisle": "spices"
+  },
+  {
     "id": "aile-de-poulet",
     "aisle": "meat"
   },
@@ -90,6 +94,14 @@
   {
     "id": "aperol",
     "aisle": "drinks"
+  },
+  {
+    "id": "appenzeller",
+    "aisle": "dairy"
+  },
+  {
+    "id": "arome-d-amande-amere",
+    "aisle": "sweet"
   },
   {
     "id": "artichaut",
@@ -154,6 +166,10 @@
   {
     "id": "basilic-seche",
     "aisle": "spices"
+  },
+  {
+    "id": "basilic-thai",
+    "aisle": "herbs"
   },
   {
     "id": "bavette-de-boeuf",
@@ -260,6 +276,10 @@
     "aisle": "herbs"
   },
   {
+    "id": "boursin",
+    "aisle": "dairy"
+  },
+  {
     "id": "bresaola",
     "aisle": "meat"
   },
@@ -268,7 +288,15 @@
     "aisle": "savoury"
   },
   {
+    "id": "brie",
+    "aisle": "dairy"
+  },
+  {
     "id": "brie-de-meaux",
+    "aisle": "dairy"
+  },
+  {
+    "id": "brillat-savarin",
     "aisle": "dairy"
   },
   {
@@ -336,8 +364,20 @@
     "aisle": "fish"
   },
   {
+    "id": "calvados",
+    "aisle": "drinks"
+  },
+  {
     "id": "camembert",
     "aisle": "dairy"
+  },
+  {
+    "id": "campari",
+    "aisle": "drinks"
+  },
+  {
+    "id": "canard-entier",
+    "aisle": "meat"
   },
   {
     "id": "cancoillotte",
@@ -374,6 +414,14 @@
   {
     "id": "carpaccio-de-boeuf",
     "aisle": "meat"
+  },
+  {
+    "id": "carre-frais",
+    "aisle": "dairy"
+  },
+  {
+    "id": "carvi",
+    "aisle": "spices"
   },
   {
     "id": "casareccia",
@@ -460,6 +508,10 @@
     "aisle": "meat"
   },
   {
+    "id": "chips-de-mais",
+    "aisle": "savoury"
+  },
+  {
     "id": "chocolat-au-lait",
     "aisle": "sweet"
   },
@@ -504,6 +556,10 @@
     "aisle": "produce"
   },
   {
+    "id": "chou-rave",
+    "aisle": "produce"
+  },
+  {
     "id": "chou-romanesco",
     "aisle": "produce"
   },
@@ -524,12 +580,24 @@
     "aisle": "herbs"
   },
   {
+    "id": "ciboulette-sechee",
+    "aisle": "spices"
+  },
+  {
     "id": "cidre",
     "aisle": "drinks"
   },
   {
+    "id": "cinq-epices",
+    "aisle": "spices"
+  },
+  {
     "id": "citron",
     "aisle": "produce"
+  },
+  {
+    "id": "citron-confit",
+    "aisle": "savoury"
   },
   {
     "id": "citron-vert",
@@ -760,6 +828,10 @@
     "aisle": "fish"
   },
   {
+    "id": "crevettes-grises",
+    "aisle": "fish"
+  },
+  {
     "id": "croissant",
     "aisle": "bakery"
   },
@@ -796,6 +868,10 @@
     "aisle": "spices"
   },
   {
+    "id": "curcuma-frais",
+    "aisle": "produce"
+  },
+  {
     "id": "curry-en-poudre",
     "aisle": "spices"
   },
@@ -808,12 +884,24 @@
     "aisle": "spices"
   },
   {
+    "id": "daikon",
+    "aisle": "produce"
+  },
+  {
+    "id": "dashi",
+    "aisle": "savoury"
+  },
+  {
     "id": "dattes",
     "aisle": "sweet"
   },
   {
     "id": "daurade",
     "aisle": "fish"
+  },
+  {
+    "id": "dinde-entiere",
+    "aisle": "meat"
   },
   {
     "id": "dukkah",
@@ -884,6 +972,14 @@
     "aisle": "spices"
   },
   {
+    "id": "epices-italiennes",
+    "aisle": "spices"
+  },
+  {
+    "id": "epices-mexicaines",
+    "aisle": "spices"
+  },
+  {
     "id": "epices-souvlaki",
     "aisle": "spices"
   },
@@ -918,6 +1014,10 @@
   {
     "id": "estragon",
     "aisle": "herbs"
+  },
+  {
+    "id": "estragon-seche",
+    "aisle": "spices"
   },
   {
     "id": "extrait-de-vanille",
@@ -1088,8 +1188,24 @@
     "aisle": "produce"
   },
   {
+    "id": "fenugrec",
+    "aisle": "spices"
+  },
+  {
     "id": "feta",
     "aisle": "dairy"
+  },
+  {
+    "id": "feuilles-a-gyoza",
+    "aisle": "bakery"
+  },
+  {
+    "id": "feuilles-de-combava",
+    "aisle": "herbs"
+  },
+  {
+    "id": "feuilles-de-curry",
+    "aisle": "herbs"
   },
   {
     "id": "feuilles-de-riz",
@@ -1180,6 +1296,10 @@
     "aisle": "savoury"
   },
   {
+    "id": "fontina",
+    "aisle": "dairy"
+  },
+  {
     "id": "fourme-d-ambert",
     "aisle": "dairy"
   },
@@ -1212,6 +1332,10 @@
     "aisle": "dairy"
   },
   {
+    "id": "fromage-frais",
+    "aisle": "dairy"
+  },
+  {
     "id": "fruit-de-la-passion",
     "aisle": "produce"
   },
@@ -1228,8 +1352,16 @@
     "aisle": "produce"
   },
   {
+    "id": "fumet-de-poisson",
+    "aisle": "savoury"
+  },
+  {
     "id": "fusilli",
     "aisle": "savoury"
+  },
+  {
+    "id": "galanga",
+    "aisle": "produce"
   },
   {
     "id": "gambas",
@@ -1241,6 +1373,10 @@
   },
   {
     "id": "gelatine",
+    "aisle": "sweet"
+  },
+  {
+    "id": "gelee-de-groseille",
     "aisle": "sweet"
   },
   {
@@ -1284,6 +1420,18 @@
     "aisle": "dairy"
   },
   {
+    "id": "gochugaru",
+    "aisle": "spices"
+  },
+  {
+    "id": "gochujang",
+    "aisle": "spices"
+  },
+  {
+    "id": "gombo",
+    "aisle": "produce"
+  },
+  {
     "id": "gorgonzola",
     "aisle": "dairy"
   },
@@ -1304,6 +1452,10 @@
     "aisle": "savoury"
   },
   {
+    "id": "graines-de-coriandre",
+    "aisle": "spices"
+  },
+  {
     "id": "graines-de-courge",
     "aisle": "savoury"
   },
@@ -1318,6 +1470,10 @@
   {
     "id": "graines-de-lin",
     "aisle": "savoury"
+  },
+  {
+    "id": "graines-de-moutarde",
+    "aisle": "spices"
   },
   {
     "id": "graines-de-pavot",
@@ -1340,12 +1496,20 @@
     "aisle": "dairy"
   },
   {
+    "id": "grand-marnier",
+    "aisle": "drinks"
+  },
+  {
     "id": "granola",
     "aisle": "sweet"
   },
   {
     "id": "grenade",
     "aisle": "produce"
+  },
+  {
+    "id": "gressins",
+    "aisle": "bakery"
   },
   {
     "id": "grillade-de-porc",
@@ -1362,6 +1526,10 @@
   {
     "id": "guacamole",
     "aisle": "savoury"
+  },
+  {
+    "id": "guanciale",
+    "aisle": "meat"
   },
   {
     "id": "haddock",
@@ -1381,6 +1549,14 @@
   },
   {
     "id": "haricots-blancs",
+    "aisle": "savoury"
+  },
+  {
+    "id": "haricots-mungo",
+    "aisle": "savoury"
+  },
+  {
+    "id": "haricots-noirs",
     "aisle": "savoury"
   },
   {
@@ -1464,6 +1640,10 @@
     "aisle": "fish"
   },
   {
+    "id": "jalapeno",
+    "aisle": "produce"
+  },
+  {
     "id": "jambon-blanc",
     "aisle": "meat"
   },
@@ -1520,6 +1700,10 @@
     "aisle": "spices"
   },
   {
+    "id": "kiri",
+    "aisle": "dairy"
+  },
+  {
     "id": "kirsch",
     "aisle": "drinks"
   },
@@ -1564,6 +1748,10 @@
     "aisle": "savoury"
   },
   {
+    "id": "lait-de-riz",
+    "aisle": "drinks"
+  },
+  {
     "id": "lait-de-soja",
     "aisle": "dairy"
   },
@@ -1586,6 +1774,10 @@
   {
     "id": "langoustines",
     "aisle": "fish"
+  },
+  {
+    "id": "langres",
+    "aisle": "dairy"
   },
   {
     "id": "lapin",
@@ -1696,6 +1888,10 @@
     "aisle": "fish"
   },
   {
+    "id": "maasdam",
+    "aisle": "dairy"
+  },
+  {
     "id": "macaronis",
     "aisle": "savoury"
   },
@@ -1732,8 +1928,16 @@
     "aisle": "fish"
   },
   {
+    "id": "maquereau-en-boite",
+    "aisle": "fish"
+  },
+  {
     "id": "marjolaine",
     "aisle": "herbs"
+  },
+  {
+    "id": "marjolaine-sechee",
+    "aisle": "spices"
   },
   {
     "id": "maroilles",
@@ -1750,6 +1954,14 @@
   {
     "id": "mayonnaise",
     "aisle": "spices"
+  },
+  {
+    "id": "melasse",
+    "aisle": "sweet"
+  },
+  {
+    "id": "melisse",
+    "aisle": "herbs"
   },
   {
     "id": "melon",
@@ -1788,11 +2000,19 @@
     "aisle": "sweet"
   },
   {
+    "id": "mimolette",
+    "aisle": "dairy"
+  },
+  {
     "id": "mini-concombre",
     "aisle": "produce"
   },
   {
     "id": "mini-pasteque",
+    "aisle": "produce"
+  },
+  {
+    "id": "mirabelle",
     "aisle": "produce"
   },
   {
@@ -1814,6 +2034,10 @@
   {
     "id": "mortadelle",
     "aisle": "meat"
+  },
+  {
+    "id": "morue-salee",
+    "aisle": "fish"
   },
   {
     "id": "moules",
@@ -1872,6 +2096,10 @@
     "aisle": "produce"
   },
   {
+    "id": "nduja",
+    "aisle": "meat"
+  },
+  {
     "id": "nectar-fruit-de-la-passion",
     "aisle": "drinks"
   },
@@ -1882,6 +2110,10 @@
   {
     "id": "neufchatel",
     "aisle": "dairy"
+  },
+  {
+    "id": "nigelle",
+    "aisle": "spices"
   },
   {
     "id": "noisettes",
@@ -1928,11 +2160,19 @@
     "aisle": "savoury"
   },
   {
+    "id": "nouilles-ramen",
+    "aisle": "savoury"
+  },
+  {
     "id": "nouilles-soba",
     "aisle": "savoury"
   },
   {
     "id": "nouilles-somen",
+    "aisle": "savoury"
+  },
+  {
+    "id": "nouilles-udon",
     "aisle": "savoury"
   },
   {
@@ -1960,6 +2200,10 @@
     "aisle": "spices"
   },
   {
+    "id": "oignon-grelot",
+    "aisle": "produce"
+  },
+  {
     "id": "oignon-nouveau",
     "aisle": "produce"
   },
@@ -1977,6 +2221,10 @@
   },
   {
     "id": "olives-noires",
+    "aisle": "savoury"
+  },
+  {
+    "id": "olives-vertes",
     "aisle": "savoury"
   },
   {
@@ -2088,6 +2336,10 @@
     "aisle": "meat"
   },
   {
+    "id": "paneer",
+    "aisle": "dairy"
+  },
+  {
     "id": "panisse",
     "aisle": "dairy"
   },
@@ -2120,6 +2372,10 @@
     "aisle": "drinks"
   },
   {
+    "id": "pastrami",
+    "aisle": "meat"
+  },
+  {
     "id": "patate-douce",
     "aisle": "produce"
   },
@@ -2146,6 +2402,10 @@
   {
     "id": "pate-de-tahin",
     "aisle": "savoury"
+  },
+  {
+    "id": "pate-de-tamarin",
+    "aisle": "spices"
   },
   {
     "id": "pate-feuilletee",
@@ -2196,6 +2456,10 @@
     "aisle": "produce"
   },
   {
+    "id": "pecorino",
+    "aisle": "dairy"
+  },
+  {
     "id": "pecorino-rape",
     "aisle": "dairy"
   },
@@ -2244,6 +2508,10 @@
     "aisle": "produce"
   },
   {
+    "id": "philadelphia",
+    "aisle": "dairy"
+  },
+  {
     "id": "piece-de-boeuf",
     "aisle": "meat"
   },
@@ -2254,6 +2522,10 @@
   {
     "id": "pilon-de-poulet",
     "aisle": "meat"
+  },
+  {
+    "id": "piment-chipotle",
+    "aisle": "spices"
   },
   {
     "id": "piment-d-espelette",
@@ -2320,6 +2592,14 @@
     "aisle": "spices"
   },
   {
+    "id": "poivre-de-sichuan",
+    "aisle": "spices"
+  },
+  {
+    "id": "poivre-vert",
+    "aisle": "spices"
+  },
+  {
     "id": "poivron",
     "aisle": "produce"
   },
@@ -2338,6 +2618,10 @@
   {
     "id": "pomme-de-terre-grenaille",
     "aisle": "produce"
+  },
+  {
+    "id": "pont-l-eveque",
+    "aisle": "dairy"
   },
   {
     "id": "porc-hache",
@@ -2392,12 +2676,20 @@
     "aisle": "produce"
   },
   {
+    "id": "pralin",
+    "aisle": "sweet"
+  },
+  {
     "id": "presure",
     "aisle": "other"
   },
   {
     "id": "prosecco",
     "aisle": "drinks"
+  },
+  {
+    "id": "proteines-de-soja-texturees",
+    "aisle": "savoury"
   },
   {
     "id": "provolone",
@@ -2564,6 +2856,10 @@
     "aisle": "savoury"
   },
   {
+    "id": "rocamadour",
+    "aisle": "dairy"
+  },
+  {
     "id": "romarin",
     "aisle": "herbs"
   },
@@ -2612,8 +2908,20 @@
     "aisle": "dairy"
   },
   {
+    "id": "saint-moret",
+    "aisle": "dairy"
+  },
+  {
     "id": "saint-nectaire",
     "aisle": "dairy"
+  },
+  {
+    "id": "sainte-maure",
+    "aisle": "dairy"
+  },
+  {
+    "id": "sake",
+    "aisle": "drinks"
   },
   {
     "id": "salade-iceberg",
@@ -2648,8 +2956,16 @@
     "aisle": "herbs"
   },
   {
+    "id": "sarriette-sechee",
+    "aisle": "spices"
+  },
+  {
     "id": "sauce-barbecue",
     "aisle": "spices"
+  },
+  {
+    "id": "sauce-bechamel",
+    "aisle": "savoury"
   },
   {
     "id": "sauce-hoisin",
@@ -2724,6 +3040,10 @@
     "aisle": "herbs"
   },
   {
+    "id": "sauge-sechee",
+    "aisle": "spices"
+  },
+  {
     "id": "saumon-fume",
     "aisle": "fish"
   },
@@ -2764,11 +3084,19 @@
     "aisle": "produce"
   },
   {
+    "id": "shiso",
+    "aisle": "herbs"
+  },
+  {
     "id": "sirop-d-agave",
     "aisle": "sweet"
   },
   {
     "id": "sirop-d-erable",
+    "aisle": "sweet"
+  },
+  {
+    "id": "sirop-de-glucose",
     "aisle": "sweet"
   },
   {
@@ -2796,12 +3124,24 @@
     "aisle": "savoury"
   },
   {
+    "id": "speck",
+    "aisle": "meat"
+  },
+  {
     "id": "speculoos",
     "aisle": "sweet"
   },
   {
     "id": "steak-de-thon",
     "aisle": "fish"
+  },
+  {
+    "id": "stilton",
+    "aisle": "dairy"
+  },
+  {
+    "id": "stracciatella",
+    "aisle": "dairy"
   },
   {
     "id": "sucre",
@@ -2817,6 +3157,10 @@
   },
   {
     "id": "sucre-glace",
+    "aisle": "sweet"
+  },
+  {
+    "id": "sucre-muscovado",
     "aisle": "sweet"
   },
   {
@@ -2869,6 +3213,10 @@
   },
   {
     "id": "tempeh",
+    "aisle": "dairy"
+  },
+  {
+    "id": "tete-de-moine",
     "aisle": "dairy"
   },
   {
@@ -2996,6 +3344,10 @@
     "aisle": "fish"
   },
   {
+    "id": "vacherin-fribourgeois",
+    "aisle": "dairy"
+  },
+  {
     "id": "vanille-en-poudre",
     "aisle": "sweet"
   },
@@ -3006,6 +3358,10 @@
   {
     "id": "vermicelles-de-soja",
     "aisle": "savoury"
+  },
+  {
+    "id": "vermouth",
+    "aisle": "drinks"
   },
   {
     "id": "verveine",

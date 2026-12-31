@@ -8,4 +8,10 @@ describe('NutritionTable', () => {
     expect(flours.length).toBeGreaterThan(0);
     expect(flours.filter(({ id }) => !table.find(id)?.density)).toEqual([]);
   });
+
+  it('connaît les apports de chaque ingrédient du catalogue, sauf le parfum au choix', () => {
+    const table = new NutritionTable();
+    const unknown = kitchenLanguage.catalogue.all.filter(({ id }) => !table.find(id));
+    expect(unknown.map(({ id }) => id)).toEqual(['parfum-au-choix']);
+  });
 });

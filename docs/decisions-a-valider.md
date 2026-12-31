@@ -28,3 +28,4 @@ Dernière relecture le 27/12/2026, version 0.14.0.
 - Saisie d'un ingrédient en trois champs, quantité, unité et nom : l'unité se choisit dans une liste et s'enregistre en code, pour valoir dans toutes les langues. Remplace « en deux champs » ; une ligne entière tapée ou collée se range toujours seule.
 - Une unité importée hors de la liste reste proposée sur sa ligne : ouvrir ou modifier une recette ne doit rien perdre.
 - Quantité illisible (« un peu ») : elle rejoint le nom au lieu d'être refusée ou transformée en nombre.
+- « Fromage frais » a sa propre fiche, il n'est plus un autre nom du fromage à la crème. Les marques courantes (Saint Môret, Philadelphia, Boursin…) aussi : c'est le nom qu'on tape et qu'on cherche en rayon.
