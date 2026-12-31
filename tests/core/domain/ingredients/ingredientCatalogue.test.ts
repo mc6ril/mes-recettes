@@ -23,4 +23,22 @@ describe('IngredientCatalogue', () => {
     expect(translated.find('abricots')?.id).toBe('abricot');
     expect(translated.find('raisin')?.id).toBe('raisins-secs');
   });
+
+  it('ne donne jamais le même nom à deux ingrédients', () => {
+    const french = new IngredientCatalogue([names], compare);
+    const misread = french.all.filter(({ id, name }) => french.find(name)?.id !== id);
+    expect(misread).toEqual([]);
+  });
+
+  it.each([
+    ['brie', 'brie'],
+    ['Saint-Môret', 'saint-moret'],
+    ['fromage frais', 'fromage-frais'],
+    ['fromage à la crème', 'fromage-a-la-creme'],
+    ['leerdammer', 'maasdam'],
+    ['cinq épices', 'cinq-epices'],
+    ['graines de coriandre', 'graines-de-coriandre'],
+  ])('range « %s » sous son propre ingrédient', (typed, id) => {
+    expect(new IngredientCatalogue([names], compare).find(typed)?.id).toBe(id);
+  });
 });
