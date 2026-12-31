@@ -1,4 +1,4 @@
-import type { ImportReport } from '@/core/use-cases/recipeUseCases';
+import type { ImportReport } from '@/core/domain/recipe-transfer/interface';
 import { t } from '@/ui/locales/t';
 
 /** Bilan d'un import : seulement ce qui s'est produit. */

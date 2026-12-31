@@ -7,7 +7,7 @@ Une décision prise en conversation va d'abord dans [decisions-a-valider.md](dec
 ## Architecture
 
 - Hexagonale, comme « Mes finances » : `ui` → `core` ← `adapters`. Le core ne connaît ni React, ni le navigateur, ni Firebase.
-- Ports dans `core/<domaine>/interface.ts` ; `app/container.ts` est le seul endroit qui les associe à leurs adapters.
+- Ports dans `core/domain/<sujet>/interface.ts` ; `app/container.ts` est le seul endroit qui les associe à leurs adapters.
 - Le core ne capture aucune erreur technique ; les adapters les traduisent en codes, `ui/errorMessages.ts` choisit les mots.
 - La règle métier relève du `core`, le choix de la phrase et sa mise en forme de `ui/labels/`. Fonctions de texte nommées d'après ce qu'elles renvoient (`…Label`), pas « mapper ».
 - Tous les hooks dans `src/hooks`. `ui/pages` assemble ; les blocs reliés aux données sont des organismes.
@@ -38,7 +38,7 @@ Une décision prise en conversation va d'abord dans [decisions-a-valider.md](dec
 
 ## Apports et repères
 
-- Apports calculés, jamais enregistrés : corriger `core/nutrition/nutrition.json` corrige toutes les recettes. Ceux notés sur une fiche passent avant.
+- Apports calculés, jamais enregistrés : corriger `core/domain/nutrition/nutrition.json` corrige toutes les recettes. Ceux notés sur une fiche passent avant.
 - Valeurs de la table Ciqual 2025 (Anses), citée dans l'app : la licence CC BY 4.0 l'exige. Chaque ingrédient garde le nom de l'aliment choisi, pour vérifier la correspondance.
 - Répartition en part des calories, pas du poids : l'eau fausserait la comparaison.
 - Matière grasse ou sucre sans quantité : dose supposée par portion, annoncée. L'ignorer sous-estimerait la plupart des recettes. Pas de total si plus d'un ingrédient sur quatre manque.

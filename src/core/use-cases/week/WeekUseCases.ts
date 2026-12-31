@@ -4,11 +4,12 @@ import { WeekPlan } from '@/core/domain/week/WeekPlan';
 import { ok, type Result } from '@/core/shared/errors';
 import type { TextOrder } from '@/core/shared/text';
 import { dayKey } from '@/core/shared/time';
-import { currentHouseholdId, type KitchenReader } from './context';
+import { currentHouseholdId } from '@/core/store/currentHouseholdId';
+import type { KitchenReaderInterface } from '@/core/store/interface';
 import type { WeekUseCasesInterface } from './interface';
 
 type WeekPorts = {
-  store: KitchenReader;
+  store: KitchenReaderInterface;
   week: WeekRepositoryInterface;
   shopping: Pick<ShoppingRepositoryInterface, 'unselect'>;
   now: () => Date;

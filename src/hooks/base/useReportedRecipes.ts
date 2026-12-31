@@ -6,13 +6,13 @@ import { useReport } from '@/hooks/app/useReport';
 import { t } from '@/ui/locales/t';
 
 export const useReportedRecipes = () => {
-  const { publicSharing } = useContainer();
+  const { sharing } = useContainer();
   const report = useReport();
   const [reported, setReported] = useState<PublicRecipe[]>([]);
 
   useEffect(() => {
     let current = true;
-    void publicSharing.reported().then((result) => {
+    void sharing.reported().then((result) => {
       if (current && report(result) && result.ok) {
         setReported(result.value);
       }
@@ -20,7 +20,7 @@ export const useReportedRecipes = () => {
     return () => {
       current = false;
     };
-  }, [publicSharing, report]);
+  }, [sharing, report]);
 
   const settle = useCallback(
     async ({ token }: PublicRecipe, action: Promise<Result<void>>, success: string) => {
@@ -33,9 +33,8 @@ export const useReportedRecipes = () => {
 
   return {
     reported,
-    keep: (shared: PublicRecipe) =>
-      settle(shared, publicSharing.dismiss(shared.token), t('reportedRecipes.kept')),
+    keep: (shared: PublicRecipe) => settle(shared, sharing.dismiss(shared.token), t('reportedRecipes.kept')),
     withdraw: (shared: PublicRecipe) =>
-      settle(shared, publicSharing.moderate(shared), t('reportedRecipes.withdrawn')),
+      settle(shared, sharing.moderate(shared), t('reportedRecipes.withdrawn')),
   };
 };

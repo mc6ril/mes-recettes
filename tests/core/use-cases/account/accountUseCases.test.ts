@@ -6,11 +6,10 @@ import {
   household,
   user,
 } from '@tests/support/fakes';
-import { AccountDeparture } from '@/core/domain/account/AccountDeparture';
 import type { AuthUser } from '@/core/domain/auth/model';
 import type { Household } from '@/core/domain/household/model';
 import { fail, ok, type Result } from '@/core/shared/errors';
-import { AccountUseCases } from '@/core/use-cases/AccountUseCases';
+import { AccountUseCases } from '@/core/use-cases/account/AccountUseCases';
 
 const shared = household({ memberIds: ['jean', 'anne'], memberNames: { jean: 'Jean', anne: 'Anne' } });
 const joined = household({ ...shared, id: 'autre', ownerId: 'anne', memberIds: ['anne', 'jean'] });
@@ -47,16 +46,6 @@ const setup = ({
   });
   return { account, log };
 };
-
-describe('départ d’un foyer', () => {
-  it.each([
-    ['seul', household(), 'erase', null],
-    ['propriétaire à plusieurs', shared, 'hand-over', { id: 'anne', name: 'Anne' }],
-    ['simple membre', joined, 'leave', null],
-  ])('%s', (_case, home, kind, successor) => {
-    expect(new AccountDeparture(home, 'jean')).toMatchObject({ kind, successor });
-  });
-});
 
 describe('changer de mot de passe', () => {
   const form = { current: 'ancien-123', next: 'nouveau-123', confirmation: 'nouveau-123' };

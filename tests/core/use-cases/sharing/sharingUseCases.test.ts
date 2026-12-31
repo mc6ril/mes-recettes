@@ -14,7 +14,7 @@ import { friend, line, recipe } from '@tests/support/fixtures';
 import type { AuthUser } from '@/core/domain/auth/model';
 import type { Recipe } from '@/core/domain/recipe/model';
 import { KitchenStore } from '@/core/store/KitchenStore';
-import { PublicSharing } from '@/core/use-cases/PublicSharing';
+import { SharingUseCases } from '@/core/use-cases/sharing/SharingUseCases';
 import { kitchenLanguage } from '@/ui/locales/kitchenLanguage';
 
 const NOW = new Date(2026, 11, 27, 12);
@@ -39,7 +39,7 @@ const setup = ({ own = [cake], base = [], links = [], ready = true }: Options = 
     links: shared.gateway,
   });
   const currentUser = (): AuthUser => user();
-  const sharing = new PublicSharing({
+  const sharing = new SharingUseCases({
     language: kitchenLanguage,
     store,
     links: shared.gateway,

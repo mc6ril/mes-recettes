@@ -4,12 +4,12 @@ import { RecipeHistory } from '@/core/domain/history/RecipeHistory';
 import type { PublicLink, PublicRecipe } from '@/core/domain/sharing/interface';
 import { ShareableRecipes } from '@/core/domain/sharing/ShareableRecipes';
 import { fail, ok, type Result } from '@/core/shared/errors';
-import type { PublicSharingInterface, PublicSharingPorts } from './interface';
+import type { SharingPorts, SharingUseCasesInterface } from './interface';
 
-export class PublicSharing implements PublicSharingInterface {
-  readonly #ports: PublicSharingPorts;
+export class SharingUseCases implements SharingUseCasesInterface {
+  readonly #ports: SharingPorts;
 
-  constructor(ports: PublicSharingPorts) {
+  constructor(ports: SharingPorts) {
     this.#ports = ports;
   }
 

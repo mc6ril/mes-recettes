@@ -9,7 +9,7 @@ import { t } from '@/ui/locales/t';
 import { paths } from '@/ui/routing/paths';
 
 export const useSharedRecipe = (token: string) => {
-  const { publicSharing, pendingSharedRecipe } = useContainer();
+  const { sharing, pendingSharedRecipe } = useContainer();
   const signedIn = useAuthState().status === 'signed-in';
   const navigate = useNavigate();
   const report = useReport();
@@ -19,11 +19,11 @@ export const useSharedRecipe = (token: string) => {
   useEffect(() => {
     let current = true;
     pendingSharedRecipe.forget();
-    void publicSharing.open(token).then((result) => current && setOpened(result));
+    void sharing.open(token).then((result) => current && setOpened(result));
     return () => {
       current = false;
     };
-  }, [publicSharing, pendingSharedRecipe, token]);
+  }, [sharing, pendingSharedRecipe, token]);
 
   const add = async () => {
     if (!signedIn) {
@@ -32,7 +32,7 @@ export const useSharedRecipe = (token: string) => {
       return;
     }
     setAdding(true);
-    const added = await publicSharing.add(token);
+    const added = await sharing.add(token);
     setAdding(false);
     if (report(added, t('sharedRecipe.added')) && added.ok) {
       navigate(paths.recipe(added.value), { replace: true });
@@ -40,7 +40,7 @@ export const useSharedRecipe = (token: string) => {
   };
 
   const signal = async () => {
-    report(await publicSharing.report(token), t('sharedRecipe.reported'));
+    report(await sharing.report(token), t('sharedRecipe.reported'));
   };
 
   return { opened, adding, add, signal };

@@ -5,11 +5,11 @@ import type { Invitation } from '@/core/domain/household/model';
 import type { DefaultWords } from '@/core/domain/language/interface';
 import { fail, ok, type Result } from '@/core/shared/errors';
 import { squeeze } from '@/core/shared/text';
-import type { KitchenReader } from './context';
+import type { KitchenReaderInterface } from '@/core/store/interface';
 
 type HouseholdPorts = {
   words: DefaultWords;
-  store: KitchenReader;
+  store: KitchenReaderInterface;
   households: HouseholdGatewayInterface;
   currentUser: () => AuthUser | null;
   newId: () => string;

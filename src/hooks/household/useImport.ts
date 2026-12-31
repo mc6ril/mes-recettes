@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { ImportReport } from '@/core/use-cases/recipeUseCases';
+import type { ImportReport } from '@/core/domain/recipe-transfer/interface';
 import { useContainer } from '@/hooks/app/useContainer';
 import { useFormAction } from '@/hooks/auth/useAuth';
 
@@ -9,7 +9,7 @@ type Progress = { done: number; total: number };
 export type ImportTarget = 'household' | 'base';
 
 export const useImport = (target: ImportTarget) => {
-  const { files, recipes, base } = useContainer();
+  const { files, recipeTransfer, base } = useContainer();
   const { pending, error, run } = useFormAction();
   const [progress, setProgress] = useState<Progress | null>(null);
   const [report, setReport] = useState<ImportReport | null>(null);
@@ -26,7 +26,7 @@ export const useImport = (target: ImportTarget) => {
       const imported =
         target === 'base'
           ? await base.importFile(text.value, advance)
-          : await recipes.importFile(text.value, { replace }, advance);
+          : await recipeTransfer.importFile(text.value, { replace }, advance);
       if (imported.ok) {
         setReport(imported.value);
       }

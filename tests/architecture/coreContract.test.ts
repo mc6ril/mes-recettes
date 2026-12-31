@@ -20,9 +20,11 @@ const STAGES = ['shared', 'domain', 'store', 'use-cases'];
 
 const stageOf = (path: string): string => path.split('/')[0] ?? '';
 
-/** Un sujet du domaine, ou un étage entier. */
+/** Étages rangés par sujet ; les autres forment un seul dossier. */
+const BY_SUBJECT = ['domain', 'use-cases'];
+
 const folderOf = (path: string): string =>
-  stageOf(path) === 'domain' ? path.split('/').slice(0, 2).join('/') : stageOf(path);
+  BY_SUBJECT.includes(stageOf(path)) ? path.split('/').slice(0, 2).join('/') : stageOf(path);
 
 const links = files.flatMap(({ path, code }) =>
   [...code.matchAll(/from '@\/core\/([^']+)'/g)].map(([, target = '']) => ({ path, target })),
@@ -111,6 +113,14 @@ describe('contrat du core', () => {
       'variants',
       'week',
     ]);
+  });
+
+  it('range chaque cas d’usage sous le nom de son sujet', () => {
+    const useCases = files.map(({ path }) => path).filter((path) => stageOf(path) === 'use-cases');
+    expect(useCases.length).toBeGreaterThan(0);
+    expect(
+      useCases.filter((path) => !dependencies.has(folderOf(path).replace('use-cases/', 'domain/'))),
+    ).toEqual([]);
   });
 
   it('ne connaît ni le navigateur ni la langue de l’appareil', () => {

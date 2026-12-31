@@ -1,7 +1,6 @@
 import { type AuthUser, firstNameOf } from '@/core/domain/auth/model';
 import { BaseAdoption } from '@/core/domain/base/BaseAdoption';
 import { BaseMatch } from '@/core/domain/base/BaseMatch';
-import type { FileDownloadInterface } from '@/core/domain/device/interface';
 import { RecipeHistory } from '@/core/domain/history/RecipeHistory';
 import type { KitchenLanguage } from '@/core/domain/language/interface';
 import { RecipeParts } from '@/core/domain/notebook/RecipeParts';
@@ -9,33 +8,29 @@ import type { RecipeRepositoryInterface } from '@/core/domain/recipe-book/interf
 import { RecipeOrigins } from '@/core/domain/recipe-book/RecipeOrigins';
 import { fromForm } from '@/core/domain/recipe-form/fromForm';
 import type { RecipeForm } from '@/core/domain/recipe-form/model';
-import { exportRecipes } from '@/core/domain/recipe-transfer/exportRecipes';
-import { parseRecipeFile } from '@/core/domain/recipe-transfer/parseRecipeFile';
-import { planImport } from '@/core/domain/recipe-transfer/planImport';
-import { VariantPlan } from '@/core/domain/recipe-transfer/VariantPlan';
 import type { ShoppingRepositoryInterface } from '@/core/domain/shopping/interface';
 import { fail, ok, type Result } from '@/core/shared/errors';
 import { dayKey } from '@/core/shared/time';
-import { currentHouseholdId, type KitchenReader } from './context';
-import type { FriendUseCasesInterface, PublicSharingInterface, WeekUseCasesInterface } from './interface';
+import { currentHouseholdId } from '@/core/store/currentHouseholdId';
+import type { KitchenReaderInterface } from '@/core/store/interface';
+import type { FriendUseCasesInterface } from '@/core/use-cases/friends/interface';
+import type { SharingUseCasesInterface } from '@/core/use-cases/sharing/interface';
+import type { WeekUseCasesInterface } from '@/core/use-cases/week/interface';
 
 type RecipePorts = {
   language: KitchenLanguage;
-  store: KitchenReader;
+  store: KitchenReaderInterface;
   recipes: RecipeRepositoryInterface;
   shopping: ShoppingRepositoryInterface;
-  download: FileDownloadInterface;
   newId: () => string;
   currentUser: () => AuthUser | null;
   now: () => Date;
-  sharing: Pick<FriendUseCasesInterface, 'share'>;
-  links: Pick<PublicSharingInterface, 'forget'>;
+  friends: Pick<FriendUseCasesInterface, 'share'>;
+  sharing: Pick<SharingUseCasesInterface, 'forget'>;
   week: Pick<WeekUseCasesInterface, 'remove'>;
 };
 
 const SUFFIX_LENGTH = 8;
-
-export type ImportReport = { added: number; updated: number; skipped: number; unshared: number };
 
 export type SavedRecipe = { id: string; unshared: boolean };
 
@@ -44,12 +39,11 @@ export const createRecipeUseCases = ({
   store,
   recipes,
   shopping,
-  download,
   newId,
   currentUser,
   now,
+  friends,
   sharing,
-  links,
   week,
 }: RecipePorts) => ({
   /** Crée la recette, ou modifie celle d'identifiant `recipeId`. */
@@ -82,8 +76,8 @@ export const createRecipeUseCases = ({
     if (!saved.ok) {
       return saved;
     }
-    const unshared = sharing.share(before, { saved: [signed] }) > 0;
-    const cut = signed.keepPrivate ? links.forget([id]) : ok(undefined);
+    const unshared = friends.share(before, { saved: [signed] }) > 0;
+    const cut = signed.keepPrivate ? sharing.forget([id]) : ok(undefined);
     return cut.ok ? ok({ id, unshared }) : cut;
   },
 
@@ -99,8 +93,8 @@ export const createRecipeUseCases = ({
     if (!removed.ok) {
       return removed;
     }
-    sharing.share(before, { removedIds: [recipeId] });
-    const cut = links.forget([recipeId]);
+    friends.share(before, { removedIds: [recipeId] });
+    const cut = sharing.forget([recipeId]);
     if (!cut.ok) {
       return cut;
     }
@@ -151,62 +145,6 @@ export const createRecipeUseCases = ({
     }
     const cooked = recipes.addCooked(householdId.value, recipeId, dayKey(now()));
     return cooked.ok ? week.remove(recipeId) : cooked;
-  },
-
-  /** Sans `replace`, une recette déjà présente reste telle quelle : elle a pu être modifiée depuis. */
-  importFile: async (
-    text: string,
-    { replace }: { replace: boolean },
-    onProgress: (done: number, total: number) => void,
-  ): Promise<Result<ImportReport>> => {
-    const householdId = currentHouseholdId(store);
-    if (!householdId.ok) {
-      return householdId;
-    }
-    const file = parseRecipeFile(text, language);
-    if (!file.ok) {
-      return file;
-    }
-    const before = store.getSnapshot();
-    const known = new RecipeOrigins(before).household;
-    const { added, updated, skipped } =
-      'proposals' in file.value
-        ? new VariantPlan(file.value, known, now().toISOString()).plan
-        : planImport(file.value, known, replace);
-    const changed = [...added, ...updated];
-    const match = new BaseMatch(before.base);
-    const own = changed.filter((recipe) => !match.matches(recipe));
-    const shared = changed.filter((recipe) => match.matches(recipe));
-    let savedCount = 0;
-    const kept = await recipes.saveAll(householdId.value, own, (done) => {
-      savedCount = done;
-      onProgress(done, changed.length);
-    });
-    const written = own.slice(0, savedCount);
-    const unshared = sharing.share(before, { saved: written });
-    links.forget(written.filter(({ keepPrivate }) => keepPrivate).map(({ id }) => id));
-    const saved =
-      kept.ok && shared.length > 0
-        ? await recipes.restoreAll(householdId.value, shared, (done) =>
-            onProgress(own.length + done, changed.length),
-          )
-        : kept;
-    return saved.ok ? ok({ added: added.length, updated: updated.length, skipped, unshared }) : saved;
-  },
-
-  /** Télécharge toutes les recettes du foyer ; renvoie leur nombre. */
-  exportFile: (): Result<number> => {
-    const kitchen = store.getSnapshot();
-    if (kitchen.status !== 'ready') {
-      return fail('household-not-ready');
-    }
-    const known = new RecipeOrigins(kitchen).household;
-    const date = now();
-    download.save({
-      name: `mes-recettes-${dayKey(date)}.json`,
-      content: exportRecipes(known, date, language.compare),
-    });
-    return ok(known.length);
   },
 });
 

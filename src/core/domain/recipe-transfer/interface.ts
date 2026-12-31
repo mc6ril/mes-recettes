@@ -6,6 +6,9 @@ export type RecipeFile = { complete: boolean; recipes: Recipe[] };
 
 export type ImportPlan = { added: Recipe[]; updated: Recipe[]; skipped: number };
 
+/** `unshared` : recettes que les amis ne voient plus. */
+export type ImportReport = { added: number; updated: number; skipped: number; unshared: number };
+
 export type ProposalContent = {
   id: string;
   ingredients: Ingredient[];

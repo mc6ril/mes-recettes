@@ -8,6 +8,11 @@ Les dossiers du core mélangeaient français et anglais. `recettes/` réunissait
 
 ## Décision
 
+- Quatre étages. Chacun n'importe que lui-même et ceux du dessous :
+  - `shared` : briques sans métier ;
+  - `domain` : règles, types et contrats, un dossier par sujet ;
+  - `store` : état courant de l'app ;
+  - `use-cases` : actions de l'utilisateur, un dossier par sujet, sous le même nom que dans `domain`.
 - Dossiers en anglais, comme le reste du code. Commentaires et tests restent en français.
 - Un sujet par dossier. Celui des recettes est découpé :
   - `recipe` : la recette elle-même ;
@@ -16,8 +21,9 @@ Les dossiers du core mélangeaient français et anglais. `recettes/` réunissait
   - `recipe-storage` : lecture d'une recette enregistrée, même ancienne ;
   - `recipe-transfer` : import et export de fichiers ;
   - `recipe-book` : réunion de la base commune, des recettes du foyer et de celles des amis.
-- Tous les cas d'usage dans `use-cases`, au-dessus du `store` et des sujets. Rangés dans les sujets, ils créaient la moitié des boucles.
-- Aucune boucle entre dossiers. Un type va chez celui qui le définit, pas chez celui qui s'en sert. `coreContract.test.ts` vérifie les noms et les boucles.
+- Une action touche souvent plusieurs sujets : rangées dans `domain`, elles créaient la moitié des boucles.
+- Aucune boucle entre dossiers. Un type va chez celui qui le définit, pas chez celui qui s'en sert. `coreContract.test.ts` vérifie les étages, les noms et les boucles.
+- Imports `@/…` dès qu'on sort du dossier : le chemin dit l'étage et le sujet.
 
 ## Conséquences
 

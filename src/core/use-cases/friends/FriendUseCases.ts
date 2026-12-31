@@ -11,8 +11,9 @@ import { SharedRecipes } from '@/core/domain/friends/SharedRecipes';
 import { InvitationPeriod } from '@/core/domain/household/InvitationPeriod';
 import type { RecipeCollection } from '@/core/domain/recipe-book/interface';
 import { fail, ok, type Result } from '@/core/shared/errors';
+import type { ObservableKitchenInterface } from '@/core/store/interface';
 import type { KitchenState } from '@/core/store/KitchenStore';
-import type { FriendUseCasesInterface, KitchenChange, ObservableKitchenInterface } from './interface';
+import type { FriendUseCasesInterface, KitchenChange } from './interface';
 
 const MAX_FRIENDS = 20;
 

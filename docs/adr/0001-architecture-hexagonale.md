@@ -11,7 +11,7 @@ Les règles métier (courses, semaine, apports) doivent se tester sans navigateu
 `ui` et `hooks` → `core` ← `adapters`.
 
 - `core` : les règles métier. Il ne connaît ni React, ni le navigateur, ni Firebase.
-- `adapters` : Firebase, stockage, navigateur. Ils implémentent les contrats (« ports ») déclarés dans `core/<domaine>/interface.ts`.
+- `adapters` : Firebase, stockage, navigateur. Ils implémentent les contrats (« ports ») déclarés dans `core/domain/<sujet>/interface.ts`.
 - `app/container.ts` : le seul endroit qui associe un port à son adapter.
 - `hooks` : relient le core à React. `ui` : affiche.
 

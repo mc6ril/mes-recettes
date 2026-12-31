@@ -1,6 +1,6 @@
 import { FakeAuthGateway, user } from '@tests/support/fakes';
 import { AuthSession } from '@/core/store/AuthSession';
-import { bindUserData } from '@/core/use-cases/userData';
+import { bindUserData } from '@/core/use-cases/auth/userData';
 
 const settle = () => new Promise((resolve) => setTimeout(resolve));
 

@@ -26,16 +26,17 @@ import { AppInstall } from '@/core/domain/install/AppInstall';
 import { RecipeCodec } from '@/core/domain/recipe-storage/RecipeCodec';
 import { AuthSession } from '@/core/store/AuthSession';
 import { KitchenStore } from '@/core/store/KitchenStore';
-import { AccountUseCases } from '@/core/use-cases/AccountUseCases';
-import { createAuthUseCases } from '@/core/use-cases/authUseCases';
-import { createBaseUseCases } from '@/core/use-cases/baseUseCases';
-import { FriendUseCases } from '@/core/use-cases/FriendUseCases';
-import { createHouseholdUseCases } from '@/core/use-cases/householdUseCases';
-import { PublicSharing } from '@/core/use-cases/PublicSharing';
-import { createRecipeUseCases } from '@/core/use-cases/recipeUseCases';
-import { createShoppingUseCases } from '@/core/use-cases/shoppingUseCases';
-import { bindUserData } from '@/core/use-cases/userData';
-import { WeekUseCases } from '@/core/use-cases/WeekUseCases';
+import { AccountUseCases } from '@/core/use-cases/account/AccountUseCases';
+import { createAuthUseCases } from '@/core/use-cases/auth/authUseCases';
+import { bindUserData } from '@/core/use-cases/auth/userData';
+import { createBaseUseCases } from '@/core/use-cases/base/baseUseCases';
+import { FriendUseCases } from '@/core/use-cases/friends/FriendUseCases';
+import { createHouseholdUseCases } from '@/core/use-cases/household/householdUseCases';
+import { createRecipeUseCases } from '@/core/use-cases/recipe/recipeUseCases';
+import { createRecipeTransferUseCases } from '@/core/use-cases/recipe-transfer/recipeTransferUseCases';
+import { SharingUseCases } from '@/core/use-cases/sharing/SharingUseCases';
+import { createShoppingUseCases } from '@/core/use-cases/shopping/shoppingUseCases';
+import { WeekUseCases } from '@/core/use-cases/week/WeekUseCases';
 import { kitchenLanguage as language } from '@/ui/locales/kitchenLanguage';
 
 const SIGN_OUT_FLUSH_MS = 5000;
@@ -86,7 +87,7 @@ export const createContainer = () => {
     currentUser,
   });
 
-  const publicSharing = new PublicSharing({
+  const sharing = new SharingUseCases({
     language,
     store: kitchen,
     links: publicRecipes,
@@ -139,17 +140,25 @@ export const createContainer = () => {
       store: kitchen,
       recipes: recipeRepository,
       shopping: shoppingRepository,
-      download: browserFileDownload,
       newId: randomId,
       currentUser,
       now,
-      sharing: friends,
-      links: publicSharing,
+      friends,
+      sharing,
       week,
     }),
-    base: createBaseUseCases({ language, store: kitchen, base, sharing: friends }),
+    recipeTransfer: createRecipeTransferUseCases({
+      language,
+      store: kitchen,
+      recipes: recipeRepository,
+      download: browserFileDownload,
+      now,
+      friends,
+      sharing,
+    }),
+    base: createBaseUseCases({ language, store: kitchen, base, friends }),
     friends,
-    publicSharing,
+    sharing,
     shopping: createShoppingUseCases({
       store: kitchen,
       shopping: shoppingRepository,

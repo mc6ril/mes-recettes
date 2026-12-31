@@ -2,11 +2,12 @@ import type { ShoppingRepositoryInterface } from '@/core/domain/shopping/interfa
 import type { ShoppingItem } from '@/core/domain/shopping/model';
 import { fail, type Result } from '@/core/shared/errors';
 import { squeeze } from '@/core/shared/text';
-import { currentHouseholdId, type KitchenReader } from './context';
-import type { WeekUseCasesInterface } from './interface';
+import { currentHouseholdId } from '@/core/store/currentHouseholdId';
+import type { KitchenReaderInterface } from '@/core/store/interface';
+import type { WeekUseCasesInterface } from '@/core/use-cases/week/interface';
 
 type ShoppingPorts = {
-  store: KitchenReader;
+  store: KitchenReaderInterface;
   shopping: ShoppingRepositoryInterface;
   week: Pick<WeekUseCasesInterface, 'keep' | 'releaseUnplaced'>;
   newId: () => string;

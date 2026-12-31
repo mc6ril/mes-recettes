@@ -5,21 +5,21 @@ import type { BaseRepositoryInterface } from '@/core/domain/base/interface';
 import type { KitchenLanguage } from '@/core/domain/language/interface';
 import { fromForm } from '@/core/domain/recipe-form/fromForm';
 import type { RecipeForm } from '@/core/domain/recipe-form/model';
+import type { ImportReport } from '@/core/domain/recipe-transfer/interface';
 import { parseRecipeFile } from '@/core/domain/recipe-transfer/parseRecipeFile';
 import { planImport } from '@/core/domain/recipe-transfer/planImport';
 import { fail, ok, type Result } from '@/core/shared/errors';
-import type { KitchenReader } from './context';
-import type { FriendUseCasesInterface } from './interface';
-import type { ImportReport } from './recipeUseCases';
+import type { KitchenReaderInterface } from '@/core/store/interface';
+import type { FriendUseCasesInterface } from '@/core/use-cases/friends/interface';
 
 type BasePorts = {
   language: KitchenLanguage;
-  store: KitchenReader;
+  store: KitchenReaderInterface;
   base: BaseRepositoryInterface;
-  sharing: Pick<FriendUseCasesInterface, 'share'>;
+  friends: Pick<FriendUseCasesInterface, 'share'>;
 };
 
-export const createBaseUseCases = ({ language, store, base, sharing }: BasePorts) => ({
+export const createBaseUseCases = ({ language, store, base, friends }: BasePorts) => ({
   add: async (recipeId: string): Promise<Result<void>> => {
     const before = store.getSnapshot();
     if (before.base.some(({ id }) => id === recipeId)) {
@@ -32,7 +32,7 @@ export const createBaseUseCases = ({ language, store, base, sharing }: BasePorts
     const { recipe } = new BasePublication(found);
     const published = await base.publish([recipe], () => {});
     if (published.ok) {
-      sharing.share(before, { base: [...before.base, recipe] });
+      friends.share(before, { base: [...before.base, recipe] });
     }
     return published;
   },
@@ -55,7 +55,7 @@ export const createBaseUseCases = ({ language, store, base, sharing }: BasePorts
     const before = store.getSnapshot();
     const withdrawn = await base.withdraw(recipeId);
     if (withdrawn.ok) {
-      sharing.share(before, { base: before.base.filter(({ id }) => id !== recipeId) });
+      friends.share(before, { base: before.base.filter(({ id }) => id !== recipeId) });
     }
     return withdrawn;
   },
@@ -79,7 +79,7 @@ export const createBaseUseCases = ({ language, store, base, sharing }: BasePorts
     if (!published.ok) {
       return published;
     }
-    sharing.share(before, { base: [...before.base, ...plan.added] });
+    friends.share(before, { base: [...before.base, ...plan.added] });
     return ok({
       added: plan.added.length,
       updated: plan.updated.length,

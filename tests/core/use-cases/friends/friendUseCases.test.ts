@@ -15,7 +15,7 @@ import { FriendRequests } from '@/core/domain/friends/FriendRequests';
 import type { Friend, FriendInvitation, SentRequest } from '@/core/domain/friends/interface';
 import type { Recipe } from '@/core/domain/recipe/model';
 import { KitchenStore } from '@/core/store/KitchenStore';
-import { FriendUseCases } from '@/core/use-cases/FriendUseCases';
+import { FriendUseCases } from '@/core/use-cases/friends/FriendUseCases';
 
 const NOW = new Date(2026, 11, 23, 12);
 const cake = recipe({ id: 'cake', title: 'Cake' });
