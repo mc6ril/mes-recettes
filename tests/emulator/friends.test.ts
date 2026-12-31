@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { initializeTestEnvironment, type RulesTestEnvironment } from '@firebase/rules-unit-testing';
+import { recipe } from '@tests/support/fixtures';
 import {
   doc,
   type Firestore,
@@ -12,13 +13,17 @@ import {
 import { FirestoreFriends } from '@/adapters/firestore/repositories/FirestoreFriends';
 import { FirestoreHouseholds } from '@/adapters/firestore/repositories/FirestoreHouseholds';
 import { SyncMonitor } from '@/adapters/firestore/sync/SyncMonitor';
-import type { Friend, FriendInvitation, SentRequest, SharingHousehold } from '@/core/friends/interface';
-import { SharedRecipes } from '@/core/friends/SharedRecipes';
-import type { Recipe } from '@/core/recipe/model';
-import { RecipeCodec } from '@/core/recipe-storage/RecipeCodec';
+import type {
+  Friend,
+  FriendInvitation,
+  SentRequest,
+  SharingHousehold,
+} from '@/core/domain/friends/interface';
+import { SharedRecipes } from '@/core/domain/friends/SharedRecipes';
+import type { Recipe } from '@/core/domain/recipe/model';
+import { RecipeCodec } from '@/core/domain/recipe-storage/RecipeCodec';
 import type { AppError } from '@/core/shared/errors';
 import { kitchenLanguage } from '@/ui/locales/kitchenLanguage';
-import { recipe } from '../support/fixtures';
 
 const TOKEN = 'k3Jd9xQ2mZ7vN4pL8sT1wY6bR0cF5hGa';
 

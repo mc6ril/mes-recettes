@@ -1,5 +1,5 @@
-import type { Ingredient } from '@/core/ingredients/model';
-import type { RecipeChange, RecipeEdit } from '@/core/recipe/model';
+import type { Ingredient } from '@/core/domain/ingredients/model';
+import type { RecipeChange, RecipeEdit } from '@/core/domain/recipe/model';
 import { dayKey } from '@/core/shared/time';
 import { t } from '@/ui/locales/t';
 import { cookedLabel } from './dates';

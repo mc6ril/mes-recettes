@@ -1,4 +1,4 @@
-import type { PendingInvitationInterface } from '@/core/household/interface';
+import type { PendingInvitationInterface } from '@/core/domain/household/interface';
 
 /**
  * Lien ouvert avant la connexion, gardé dans le navigateur (survit à l'onglet ouvert par le lien de

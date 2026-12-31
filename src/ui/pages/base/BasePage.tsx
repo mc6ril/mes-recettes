@@ -1,7 +1,7 @@
 import { Pencil, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
-import type { Recipe } from '@/core/recipe/model';
+import type { Recipe } from '@/core/domain/recipe/model';
 import { useBaseShelf } from '@/hooks/base/useBaseShelf';
 import { useBrowse } from '@/hooks/recipes/useBrowse';
 import Button from '@/ui/components/atoms/action/Button';

@@ -1,6 +1,6 @@
-import type { Ingredient } from '@/core/ingredients/model';
-import type { Recipe } from '@/core/recipe/model';
-import type { VariantRow } from '@/core/variants/interface';
+import type { Ingredient } from '@/core/domain/ingredients/model';
+import type { Recipe } from '@/core/domain/recipe/model';
+import type { VariantRow } from '@/core/domain/variants/interface';
 import { useIngredientRows } from '@/hooks/ingredients/useIngredientRows';
 import Badge from '@/ui/components/atoms/display/Badge';
 import Phrase from '@/ui/components/atoms/text/Phrase';

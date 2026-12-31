@@ -15,8 +15,8 @@ import {
   updatePassword,
   updateProfile,
 } from 'firebase/auth';
-import type { AuthGatewayInterface, AuthListener } from '@/core/auth/interface';
-import type { AuthUser, SignUpCredentials } from '@/core/auth/model';
+import type { AuthGatewayInterface, AuthListener } from '@/core/domain/auth/interface';
+import type { AuthUser, SignUpCredentials } from '@/core/domain/auth/model';
 import { type AppErrorCode, fail, ok, type Result } from '@/core/shared/errors';
 import type { GoogleWindow } from './googleWindow';
 

@@ -1,4 +1,4 @@
-import type { CookingDeviceInterface } from '@/core/shared/ports';
+import type { CookingDeviceInterface } from '@/core/domain/device/interface';
 
 const BEEPS = [0, 0.35, 0.7];
 

@@ -1,6 +1,6 @@
 import { useLayoutEffect } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router';
-import type { RecipeForm } from '@/core/recipe-form/model';
+import type { RecipeForm } from '@/core/domain/recipe-form/model';
 import { useContainer } from '@/hooks/app/useContainer';
 import { useKitchen } from '@/hooks/app/useKitchen';
 import { useReport } from '@/hooks/app/useReport';

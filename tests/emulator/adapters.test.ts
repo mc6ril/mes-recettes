@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { initializeTestEnvironment, type RulesTestEnvironment } from '@firebase/rules-unit-testing';
+import { household, recipe } from '@tests/support/fixturesFirestore';
 import {
   doc,
   type Firestore,
@@ -16,16 +17,15 @@ import { FirestoreShopping } from '@/adapters/firestore/repositories/FirestoreSh
 import { FirestoreWeek } from '@/adapters/firestore/repositories/FirestoreWeek';
 import { SyncMonitor } from '@/adapters/firestore/sync/SyncMonitor';
 import { BrowserSyncMarks } from '@/adapters/storage/BrowserSyncMarks';
-import type { Household } from '@/core/household/model';
-import type { Recipe } from '@/core/recipe/model';
-import type { RecipeCollection } from '@/core/recipe-book/interface';
-import { RecipeBook } from '@/core/recipe-book/RecipeBook';
-import { RecipeCodec } from '@/core/recipe-storage/RecipeCodec';
+import type { Household } from '@/core/domain/household/model';
+import type { Recipe } from '@/core/domain/recipe/model';
+import type { RecipeCollection } from '@/core/domain/recipe-book/interface';
+import { RecipeBook } from '@/core/domain/recipe-book/RecipeBook';
+import { RecipeCodec } from '@/core/domain/recipe-storage/RecipeCodec';
+import type { ShoppingData } from '@/core/domain/shopping/model';
+import type { WeekRecipe } from '@/core/domain/week/interface';
 import type { AppError } from '@/core/shared/errors';
-import type { ShoppingData } from '@/core/shopping/model';
-import type { WeekRecipe } from '@/core/week/interface';
 import { kitchenLanguage } from '@/ui/locales/kitchenLanguage';
-import { household, recipe } from '../support/fixturesFirestore';
 
 const TOKEN = 'k3Jd9xQ2mZ7vN4pL8sT1wY6bR0cF5hGa';
 

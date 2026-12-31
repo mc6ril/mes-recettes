@@ -1,8 +1,3 @@
-import { FriendRequests } from '@/core/friends/FriendRequests';
-import type { Friend, FriendInvitation, SentRequest } from '@/core/friends/interface';
-import type { Recipe } from '@/core/recipe/model';
-import { KitchenStore } from '@/core/store/KitchenStore';
-import { FriendUseCases } from '@/core/use-cases/FriendUseCases';
 import {
   fakeBase,
   fakeFriends,
@@ -14,8 +9,13 @@ import {
   household,
   sources,
   user,
-} from '../../support/fakes';
-import { friend, recipe } from '../../support/fixtures';
+} from '@tests/support/fakes';
+import { friend, recipe } from '@tests/support/fixtures';
+import { FriendRequests } from '@/core/domain/friends/FriendRequests';
+import type { Friend, FriendInvitation, SentRequest } from '@/core/domain/friends/interface';
+import type { Recipe } from '@/core/domain/recipe/model';
+import { KitchenStore } from '@/core/store/KitchenStore';
+import { FriendUseCases } from '@/core/use-cases/FriendUseCases';
 
 const NOW = new Date(2026, 11, 23, 12);
 const cake = recipe({ id: 'cake', title: 'Cake' });

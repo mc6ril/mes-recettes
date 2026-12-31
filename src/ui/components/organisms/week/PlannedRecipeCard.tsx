@@ -1,7 +1,7 @@
 import { CalendarDays, ChefHat, CookingPot, X } from 'lucide-react';
 import type { MouseEvent, PointerEvent } from 'react';
 import { useNavigate } from 'react-router';
-import type { PlannedRecipe } from '@/core/week/interface';
+import type { PlannedRecipe } from '@/core/domain/week/interface';
 import Button from '@/ui/components/atoms/action/Button';
 import DragHandle from '@/ui/components/atoms/action/DragHandle';
 import TextLink from '@/ui/components/atoms/link/TextLink';

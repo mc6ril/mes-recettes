@@ -1,4 +1,4 @@
-import Text from '@/ui/components/atoms/text/Text';
+import Text from './Text';
 
 type RichTextProps = { text: string; variant?: 'reading' | 'cooking'; className?: string };
 

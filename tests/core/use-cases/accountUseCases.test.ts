@@ -1,8 +1,3 @@
-import { AccountDeparture } from '@/core/account/AccountDeparture';
-import type { AuthUser } from '@/core/auth/model';
-import type { Household } from '@/core/household/model';
-import { fail, ok, type Result } from '@/core/shared/errors';
-import { AccountUseCases } from '@/core/use-cases/AccountUseCases';
 import {
   FakeAuthGateway,
   fakeFriends,
@@ -10,7 +5,12 @@ import {
   fakePublicRecipes,
   household,
   user,
-} from '../../support/fakes';
+} from '@tests/support/fakes';
+import { AccountDeparture } from '@/core/domain/account/AccountDeparture';
+import type { AuthUser } from '@/core/domain/auth/model';
+import type { Household } from '@/core/domain/household/model';
+import { fail, ok, type Result } from '@/core/shared/errors';
+import { AccountUseCases } from '@/core/use-cases/AccountUseCases';
 
 const shared = household({ memberIds: ['jean', 'anne'], memberNames: { jean: 'Jean', anne: 'Anne' } });
 const joined = household({ ...shared, id: 'autre', ownerId: 'anne', memberIds: ['anne', 'jean'] });

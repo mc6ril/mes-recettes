@@ -1,4 +1,4 @@
-import type { SyncMark, SyncMarksInterface } from '../firestore/sync/type';
+import type { SyncMark, SyncMarksInterface } from '@/adapters/firestore/sync/type';
 
 const KEY = 'mes-recettes:synchro';
 

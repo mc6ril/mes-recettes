@@ -10,7 +10,7 @@ import {
   updateCurrentUser,
 } from 'firebase/auth';
 import { FirebaseAuthGateway } from '@/adapters/auth/FirebaseAuthGateway';
-import type { AuthUser } from '@/core/auth/model';
+import type { AuthUser } from '@/core/domain/auth/model';
 import type { AppErrorCode } from '@/core/shared/errors';
 
 const EMAIL = 'jean.d@exemple.fr';

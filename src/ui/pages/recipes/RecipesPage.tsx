@@ -1,6 +1,6 @@
 import { Plus } from 'lucide-react';
 import { useNavigate } from 'react-router';
-import { NO_FILTERS } from '@/core/recipe-search/filters';
+import { NO_FILTERS } from '@/core/domain/recipe-search/filters';
 import { useBrowse, useListScroll, useVisibleRecipes } from '@/hooks/recipes/useBrowse';
 import Button from '@/ui/components/atoms/action/Button';
 import Text from '@/ui/components/atoms/text/Text';

@@ -7,8 +7,8 @@ import {
   indexedDBLocalPersistence,
   initializeAuth,
 } from 'firebase/auth';
-import type { GoogleSignInMode } from '@/core/auth/googleSignInMode';
-import type { AuthGatewayInterface } from '@/core/auth/interface';
+import type { GoogleSignInMode } from '@/core/domain/auth/googleSignInMode';
+import type { AuthGatewayInterface } from '@/core/domain/auth/interface';
 import { FirebaseAuthGateway } from './FirebaseAuthGateway';
 import { prepareGoogleWindow } from './googleWindow';
 

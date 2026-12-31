@@ -1,5 +1,5 @@
+import type { TextFileReaderInterface } from '@/core/domain/device/interface';
 import { fail, ok } from '@/core/shared/errors';
-import type { TextFileReaderInterface } from '@/core/shared/ports';
 
 export const browserTextFileReader: TextFileReaderInterface = {
   read: async (file) => {

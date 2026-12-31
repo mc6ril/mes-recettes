@@ -1,9 +1,9 @@
 import { collection, doc, type Firestore, getDoc, writeBatch } from 'firebase/firestore';
 import { confirmed } from '@/adapters/firestore/documents/confirmed';
 import { put, putRemoved, writeInBatches } from '@/adapters/firestore/documents/documents';
-import type { BaseRepositoryInterface } from '@/core/base/interface';
-import type { Recipe } from '@/core/recipe/model';
-import type { RecipeCodecInterface } from '@/core/recipe-storage/interface';
+import type { BaseRepositoryInterface } from '@/core/domain/base/interface';
+import type { Recipe } from '@/core/domain/recipe/model';
+import type { RecipeCodecInterface } from '@/core/domain/recipe-storage/interface';
 import type { Result } from '@/core/shared/errors';
 
 export class FirestoreBase implements BaseRepositoryInterface {

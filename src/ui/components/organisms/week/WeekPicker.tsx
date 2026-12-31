@@ -1,4 +1,4 @@
-import type { WeekShown } from '@/core/week/interface';
+import type { WeekShown } from '@/core/domain/week/interface';
 import Segmented from '@/ui/components/atoms/action/Segmented';
 import { t } from '@/ui/locales/t';
 

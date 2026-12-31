@@ -1,8 +1,3 @@
-import type { AuthUser } from '@/core/auth/model';
-import type { Recipe } from '@/core/recipe/model';
-import { KitchenStore } from '@/core/store/KitchenStore';
-import { PublicSharing } from '@/core/use-cases/PublicSharing';
-import { kitchenLanguage } from '@/ui/locales/kitchenLanguage';
 import {
   fakeBase,
   fakeFriends,
@@ -14,8 +9,13 @@ import {
   household,
   sources,
   user,
-} from '../../support/fakes';
-import { friend, line, recipe } from '../../support/fixtures';
+} from '@tests/support/fakes';
+import { friend, line, recipe } from '@tests/support/fixtures';
+import type { AuthUser } from '@/core/domain/auth/model';
+import type { Recipe } from '@/core/domain/recipe/model';
+import { KitchenStore } from '@/core/store/KitchenStore';
+import { PublicSharing } from '@/core/use-cases/PublicSharing';
+import { kitchenLanguage } from '@/ui/locales/kitchenLanguage';
 
 const NOW = new Date(2026, 11, 27, 12);
 const LINK = { recipeId: 'cake', token: 'ancien' };

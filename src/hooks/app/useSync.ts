@@ -1,8 +1,8 @@
 import { useEffect, useSyncExternalStore } from 'react';
-import type { SyncState } from '@/core/sync/interface';
-import { useContainer } from '@/hooks/app/useContainer';
-import { useToast } from '@/hooks/app/useReport';
+import type { SyncState } from '@/core/domain/sync/interface';
 import { errorMessage } from '@/ui/errorMessages';
+import { useContainer } from './useContainer';
+import { useToast } from './useReport';
 
 export const useSyncState = (): SyncState => {
   const { sync } = useContainer();

@@ -1,5 +1,5 @@
 import { type FormEvent, useState } from 'react';
-import { firstNameOf } from '@/core/auth/model';
+import { firstNameOf } from '@/core/domain/auth/model';
 import { useContainer } from '@/hooks/app/useContainer';
 import { useLanguage } from '@/hooks/app/useLanguage';
 import { useCurrentUser, useFormAction } from '@/hooks/auth/useAuth';

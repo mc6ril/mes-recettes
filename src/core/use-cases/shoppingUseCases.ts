@@ -1,7 +1,7 @@
-import { fail, type Result } from '../shared/errors';
-import { squeeze } from '../shared/text';
-import type { ShoppingRepositoryInterface } from '../shopping/interface';
-import type { ShoppingItem } from '../shopping/model';
+import type { ShoppingRepositoryInterface } from '@/core/domain/shopping/interface';
+import type { ShoppingItem } from '@/core/domain/shopping/model';
+import { fail, type Result } from '@/core/shared/errors';
+import { squeeze } from '@/core/shared/text';
 import { currentHouseholdId, type KitchenReader } from './context';
 import type { WeekUseCasesInterface } from './interface';
 

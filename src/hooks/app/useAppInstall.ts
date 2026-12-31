@@ -1,5 +1,5 @@
 import { useCallback, useSyncExternalStore } from 'react';
-import { useContainer } from '@/hooks/app/useContainer';
+import { useContainer } from './useContainer';
 
 export const useAppInstall = () => {
   const { appInstall } = useContainer();

@@ -1,9 +1,9 @@
-import { ok, type Result } from '../shared/errors';
-import type { TextOrder } from '../shared/text';
-import { dayKey } from '../shared/time';
-import type { ShoppingRepositoryInterface } from '../shopping/interface';
-import type { WeekRepositoryInterface, WeekSlot } from '../week/interface';
-import { WeekPlan } from '../week/WeekPlan';
+import type { ShoppingRepositoryInterface } from '@/core/domain/shopping/interface';
+import type { WeekRepositoryInterface, WeekSlot } from '@/core/domain/week/interface';
+import { WeekPlan } from '@/core/domain/week/WeekPlan';
+import { ok, type Result } from '@/core/shared/errors';
+import type { TextOrder } from '@/core/shared/text';
+import { dayKey } from '@/core/shared/time';
 import { currentHouseholdId, type KitchenReader } from './context';
 import type { WeekUseCasesInterface } from './interface';
 

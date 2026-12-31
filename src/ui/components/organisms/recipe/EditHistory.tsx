@@ -1,4 +1,4 @@
-import type { RecipeEdit } from '@/core/recipe/model';
+import type { RecipeEdit } from '@/core/domain/recipe/model';
 import Text from '@/ui/components/atoms/text/Text';
 import { changeLabel, editLabel } from '@/ui/labels/history';
 

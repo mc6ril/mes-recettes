@@ -1,8 +1,8 @@
-import { AccountDeparture } from '../account/AccountDeparture';
-import type { AuthUser, PasswordChangeForm } from '../auth/model';
-import { validatePasswordChange } from '../auth/validation';
-import type { Household } from '../household/model';
-import { fail, ok, type Result } from '../shared/errors';
+import { AccountDeparture } from '@/core/domain/account/AccountDeparture';
+import type { AuthUser, PasswordChangeForm } from '@/core/domain/auth/model';
+import { validatePasswordChange } from '@/core/domain/auth/validation';
+import type { Household } from '@/core/domain/household/model';
+import { fail, ok, type Result } from '@/core/shared/errors';
 import type { AccountPorts, AccountUseCasesInterface } from './interface';
 
 export class AccountUseCases implements AccountUseCasesInterface {

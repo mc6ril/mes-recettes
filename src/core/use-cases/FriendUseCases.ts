@@ -1,17 +1,17 @@
-import type { AuthUser } from '../auth/model';
-import { validateEmail } from '../auth/validation';
-import { FriendRequests } from '../friends/FriendRequests';
+import type { AuthUser } from '@/core/domain/auth/model';
+import { validateEmail } from '@/core/domain/auth/validation';
+import { FriendRequests } from '@/core/domain/friends/FriendRequests';
 import type {
   Friend,
   FriendGatewayInterface,
   FriendInvitation,
   SharedRecipesInterface,
-} from '../friends/interface';
-import { SharedRecipes } from '../friends/SharedRecipes';
-import { InvitationPeriod } from '../household/InvitationPeriod';
-import type { RecipeCollection } from '../recipe-book/interface';
-import { fail, ok, type Result } from '../shared/errors';
-import type { KitchenState } from '../store/KitchenStore';
+} from '@/core/domain/friends/interface';
+import { SharedRecipes } from '@/core/domain/friends/SharedRecipes';
+import { InvitationPeriod } from '@/core/domain/household/InvitationPeriod';
+import type { RecipeCollection } from '@/core/domain/recipe-book/interface';
+import { fail, ok, type Result } from '@/core/shared/errors';
+import type { KitchenState } from '@/core/store/KitchenStore';
 import type { FriendUseCasesInterface, KitchenChange, ObservableKitchenInterface } from './interface';
 
 const MAX_FRIENDS = 20;

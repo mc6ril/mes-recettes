@@ -4,7 +4,10 @@ import { defineConfig } from 'vitest/config';
 /** Tests qui exigent l'émulateur Firestore (règles, adapter) : npm run test:emulator. */
 export default defineConfig({
   resolve: {
-    alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
+    alias: {
+      '@': fileURLToPath(new URL('./src', import.meta.url)),
+      '@tests': fileURLToPath(new URL('./tests', import.meta.url)),
+    },
   },
   test: {
     globals: true,

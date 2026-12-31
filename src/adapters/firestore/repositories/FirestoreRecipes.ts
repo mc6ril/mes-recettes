@@ -25,9 +25,9 @@ import {
 import { ChangeFeed } from '@/adapters/firestore/sync/ChangeFeed';
 import type { SyncMonitor } from '@/adapters/firestore/sync/SyncMonitor';
 import type { SyncMarksInterface } from '@/adapters/firestore/sync/type';
-import type { Recipe } from '@/core/recipe/model';
-import type { RecipeRepositoryInterface, RecipeSources } from '@/core/recipe-book/interface';
-import type { RecipeCodecInterface } from '@/core/recipe-storage/interface';
+import type { Recipe } from '@/core/domain/recipe/model';
+import type { RecipeRepositoryInterface, RecipeSources } from '@/core/domain/recipe-book/interface';
+import type { RecipeCodecInterface } from '@/core/domain/recipe-storage/interface';
 import type { AppError, Result } from '@/core/shared/errors';
 
 type Shelf = 'recipes' | 'notebook';

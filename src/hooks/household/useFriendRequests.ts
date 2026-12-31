@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { FriendRequests } from '@/core/friends/FriendRequests';
+import { FriendRequests } from '@/core/domain/friends/FriendRequests';
 import { useKitchen } from '@/hooks/app/useKitchen';
 
 export const useFriendRequests = () => {

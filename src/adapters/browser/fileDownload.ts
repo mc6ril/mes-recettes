@@ -1,4 +1,4 @@
-import type { FileDownloadInterface } from '@/core/shared/ports';
+import type { FileDownloadInterface } from '@/core/domain/device/interface';
 
 export const browserFileDownload: FileDownloadInterface = {
   save: ({ name, content }) => {

@@ -1,14 +1,14 @@
-import type { AuthGatewayInterface } from '../auth/interface';
-import type { AuthUser, PasswordChangeForm } from '../auth/model';
-import type { FriendGatewayInterface, FriendInvitation } from '../friends/interface';
-import type { HouseholdGatewayInterface } from '../household/interface';
-import type { KitchenLanguage } from '../language/interface';
-import type { Recipe } from '../recipe/model';
-import type { RecipeCollection, RecipeRepositoryInterface } from '../recipe-book/interface';
-import type { Result } from '../shared/errors';
-import type { PublicRecipe, PublicRecipeGatewayInterface } from '../sharing/interface';
-import type { KitchenState } from '../store/KitchenStore';
-import type { WeekSlot } from '../week/interface';
+import type { AuthGatewayInterface } from '@/core/domain/auth/interface';
+import type { AuthUser, PasswordChangeForm } from '@/core/domain/auth/model';
+import type { FriendGatewayInterface, FriendInvitation } from '@/core/domain/friends/interface';
+import type { HouseholdGatewayInterface } from '@/core/domain/household/interface';
+import type { KitchenLanguage } from '@/core/domain/language/interface';
+import type { Recipe } from '@/core/domain/recipe/model';
+import type { RecipeCollection, RecipeRepositoryInterface } from '@/core/domain/recipe-book/interface';
+import type { PublicRecipe, PublicRecipeGatewayInterface } from '@/core/domain/sharing/interface';
+import type { WeekSlot } from '@/core/domain/week/interface';
+import type { Result } from '@/core/shared/errors';
+import type { KitchenState } from '@/core/store/KitchenStore';
 
 export type KitchenChange = {
   saved?: Recipe[];

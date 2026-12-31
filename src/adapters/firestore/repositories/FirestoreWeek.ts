@@ -9,13 +9,13 @@ import {
 } from 'firebase/firestore';
 import { toSyncFailure } from '@/adapters/firestore/documents/firestoreErrors';
 import type { SyncMonitor } from '@/adapters/firestore/sync/SyncMonitor';
-import type { AppError, Result } from '@/core/shared/errors';
 import {
   WEEK_MEALS,
   type WeekRecipe,
   type WeekRepositoryInterface,
   type WeekSlot,
-} from '@/core/week/interface';
+} from '@/core/domain/week/interface';
+import type { AppError, Result } from '@/core/shared/errors';
 
 const toSlot = ({ day, meal: stored }: DocumentData): WeekSlot | null => {
   const meal = WEEK_MEALS.find((known) => known === stored);

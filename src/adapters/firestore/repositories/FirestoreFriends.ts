@@ -29,8 +29,8 @@ import type {
   SentRequest,
   SharedChanges,
   SharingHousehold,
-} from '@/core/friends/interface';
-import type { RecipeCodecInterface } from '@/core/recipe-storage/interface';
+} from '@/core/domain/friends/interface';
+import type { RecipeCodecInterface } from '@/core/domain/recipe-storage/interface';
 import { type AppError, fail, ok, type Result } from '@/core/shared/errors';
 
 const MAX_RECEIVED = 20;

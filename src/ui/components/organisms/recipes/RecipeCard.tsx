@@ -1,6 +1,6 @@
 import { Check, ShoppingBasket } from 'lucide-react';
 import { memo, useRef } from 'react';
-import type { Recipe } from '@/core/recipe/model';
+import type { Recipe } from '@/core/domain/recipe/model';
 import { useOpenRecipe } from '@/hooks/recipe/useOpenRecipe';
 import IconButton from '@/ui/components/atoms/action/IconButton';
 import Badge from '@/ui/components/atoms/display/Badge';

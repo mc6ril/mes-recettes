@@ -1,17 +1,3 @@
-import type { Recipe } from '@/core/recipe/model';
-import { emptyForm } from '@/core/recipe-form/model';
-import { toForm } from '@/core/recipe-form/toForm';
-import { exportRecipes } from '@/core/recipe-transfer/exportRecipes';
-import { KitchenStore } from '@/core/store/KitchenStore';
-import { createBaseUseCases } from '@/core/use-cases/baseUseCases';
-import { FriendUseCases } from '@/core/use-cases/FriendUseCases';
-import { createHouseholdUseCases } from '@/core/use-cases/householdUseCases';
-import { PublicSharing } from '@/core/use-cases/PublicSharing';
-import { createRecipeUseCases } from '@/core/use-cases/recipeUseCases';
-import { createShoppingUseCases } from '@/core/use-cases/shoppingUseCases';
-import { WeekUseCases } from '@/core/use-cases/WeekUseCases';
-import type { WeekRecipe } from '@/core/week/interface';
-import { kitchenLanguage } from '@/ui/locales/kitchenLanguage';
 import {
   fakeBase,
   fakeFriends,
@@ -23,8 +9,22 @@ import {
   household,
   sources,
   user,
-} from '../../support/fakes';
-import { friend, ingredient, recipe, row } from '../../support/fixtures';
+} from '@tests/support/fakes';
+import { friend, ingredient, recipe, row } from '@tests/support/fixtures';
+import type { Recipe } from '@/core/domain/recipe/model';
+import { emptyForm } from '@/core/domain/recipe-form/model';
+import { toForm } from '@/core/domain/recipe-form/toForm';
+import { exportRecipes } from '@/core/domain/recipe-transfer/exportRecipes';
+import type { WeekRecipe } from '@/core/domain/week/interface';
+import { KitchenStore } from '@/core/store/KitchenStore';
+import { createBaseUseCases } from '@/core/use-cases/baseUseCases';
+import { FriendUseCases } from '@/core/use-cases/FriendUseCases';
+import { createHouseholdUseCases } from '@/core/use-cases/householdUseCases';
+import { PublicSharing } from '@/core/use-cases/PublicSharing';
+import { createRecipeUseCases } from '@/core/use-cases/recipeUseCases';
+import { createShoppingUseCases } from '@/core/use-cases/shoppingUseCases';
+import { WeekUseCases } from '@/core/use-cases/WeekUseCases';
+import { kitchenLanguage } from '@/ui/locales/kitchenLanguage';
 
 const NOW = new Date(2026, 11, 23, 12);
 

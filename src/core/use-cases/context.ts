@@ -1,5 +1,5 @@
-import { fail, ok, type Result } from '../shared/errors';
-import type { KitchenState } from '../store/KitchenStore';
+import { fail, ok, type Result } from '@/core/shared/errors';
+import type { KitchenState } from '@/core/store/KitchenStore';
 
 /** Lecture seule du magasin, pour les cas d'usage. */
 export type KitchenReader = { getSnapshot: () => KitchenState };

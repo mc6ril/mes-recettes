@@ -1,8 +1,8 @@
-import type { Friend } from '@/core/friends/interface';
-import type { Ingredient } from '@/core/ingredients/model';
-import type { IngredientLine, Recipe } from '@/core/recipe/model';
-import { IngredientText } from '@/core/recipe-form/IngredientText';
-import { type IngredientRow, newRow } from '@/core/recipe-form/model';
+import type { Friend } from '@/core/domain/friends/interface';
+import type { Ingredient } from '@/core/domain/ingredients/model';
+import type { IngredientLine, Recipe } from '@/core/domain/recipe/model';
+import { IngredientText } from '@/core/domain/recipe-form/IngredientText';
+import { type IngredientRow, newRow } from '@/core/domain/recipe-form/model';
 import { kitchenLanguage } from '@/ui/locales/kitchenLanguage';
 
 export const ingredient = (overrides: Partial<Ingredient> = {}): Ingredient => ({

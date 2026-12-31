@@ -2,9 +2,9 @@ import { useState } from 'react';
 import { useContainer } from '@/hooks/app/useContainer';
 import { useHousehold } from '@/hooks/app/useKitchen';
 import { useFormAction } from '@/hooks/auth/useAuth';
-import { useShareLink } from '@/hooks/household/useShareLink';
 import { t } from '@/ui/locales/t';
 import { linkTo, paths } from '@/ui/routing/paths';
+import { useShareLink } from './useShareLink';
 
 export const useFriendLink = () => {
   const { friends } = useContainer();

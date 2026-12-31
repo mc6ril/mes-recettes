@@ -1,7 +1,12 @@
-import type { AuthGatewayInterface } from '../auth/interface';
-import { type AuthUser, needsEmailVerification, type SignInForm, type SignUpForm } from '../auth/model';
-import { validateEmail, validateSignIn, validateSignUp } from '../auth/validation';
-import { fail, ok, type Result } from '../shared/errors';
+import type { AuthGatewayInterface } from '@/core/domain/auth/interface';
+import {
+  type AuthUser,
+  needsEmailVerification,
+  type SignInForm,
+  type SignUpForm,
+} from '@/core/domain/auth/model';
+import { validateEmail, validateSignIn, validateSignUp } from '@/core/domain/auth/validation';
+import { fail, ok, type Result } from '@/core/shared/errors';
 
 /** `flush` attend que les écritures en attente soient confirmées par le serveur. */
 export type AuthPorts = { gateway: AuthGatewayInterface; flush: () => Promise<Result<void>> };

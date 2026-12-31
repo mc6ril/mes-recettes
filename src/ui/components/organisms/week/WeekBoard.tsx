@@ -1,4 +1,4 @@
-import type { PlannedRecipe, WeekDay, WeekShown, WeekSlot } from '@/core/week/interface';
+import type { PlannedRecipe, WeekDay, WeekShown, WeekSlot } from '@/core/domain/week/interface';
 import { slotId, UNPLACED, useWeekBoard } from '@/hooks/week/useWeekBoard';
 import Text from '@/ui/components/atoms/text/Text';
 import Title from '@/ui/components/atoms/text/Title';

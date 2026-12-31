@@ -10,7 +10,7 @@ import {
   type User,
   updateCurrentUser,
 } from 'firebase/auth';
-import type { GoogleSignInMode } from '@/core/auth/googleSignInMode';
+import type { GoogleSignInMode } from '@/core/domain/auth/googleSignInMode';
 import { resumeRedirect, startRedirect } from './googleRedirect';
 
 export type GoogleWindow = {

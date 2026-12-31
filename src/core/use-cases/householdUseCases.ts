@@ -1,10 +1,10 @@
-import { type AuthUser, firstNameOf } from '../auth/model';
-import { InvitationPeriod } from '../household/InvitationPeriod';
-import type { HouseholdGatewayInterface } from '../household/interface';
-import type { Invitation } from '../household/model';
-import type { DefaultWords } from '../language/interface';
-import { fail, ok, type Result } from '../shared/errors';
-import { squeeze } from '../shared/text';
+import { type AuthUser, firstNameOf } from '@/core/domain/auth/model';
+import { InvitationPeriod } from '@/core/domain/household/InvitationPeriod';
+import type { HouseholdGatewayInterface } from '@/core/domain/household/interface';
+import type { Invitation } from '@/core/domain/household/model';
+import type { DefaultWords } from '@/core/domain/language/interface';
+import { fail, ok, type Result } from '@/core/shared/errors';
+import { squeeze } from '@/core/shared/text';
 import type { KitchenReader } from './context';
 
 type HouseholdPorts = {

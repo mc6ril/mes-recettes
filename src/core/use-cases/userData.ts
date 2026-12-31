@@ -1,6 +1,6 @@
-import type { AuthSession } from '../store/AuthSession';
-import type { KitchenStore } from '../store/KitchenStore';
-import type { LocalDataInterface } from '../sync/interface';
+import type { LocalDataInterface } from '@/core/domain/sync/interface';
+import type { AuthSession } from '@/core/store/AuthSession';
+import type { KitchenStore } from '@/core/store/KitchenStore';
 
 type UserDataPorts = {
   session: Pick<AuthSession, 'subscribe' | 'getSnapshot'>;

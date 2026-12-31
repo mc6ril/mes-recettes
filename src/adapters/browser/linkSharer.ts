@@ -1,4 +1,4 @@
-import type { LinkSharerInterface } from '@/core/shared/ports';
+import type { LinkSharerInterface } from '@/core/domain/device/interface';
 
 export const browserLinkSharer: LinkSharerInterface = {
   share: async (link) => {

@@ -16,7 +16,7 @@
     "resolveJsonModule": true,
     "noEmit": true,
     "types": ["vitest/globals", "node", "vite/client"],
-    "paths": { "@/*": ["./src/*"] }
+    "paths": { "@/*": ["./src/*"], "@tests/*": ["./tests/*"] }
   },
   "include": ["src", "tests", "vite.config.ts", "playwright.config.ts"]
 }

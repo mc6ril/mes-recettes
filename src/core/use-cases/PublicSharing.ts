@@ -1,9 +1,9 @@
-import { firstNameOf } from '../auth/model';
-import { BasePublication } from '../base/BasePublication';
-import { RecipeHistory } from '../history/RecipeHistory';
-import { fail, ok, type Result } from '../shared/errors';
-import type { PublicLink, PublicRecipe } from '../sharing/interface';
-import { ShareableRecipes } from '../sharing/ShareableRecipes';
+import { firstNameOf } from '@/core/domain/auth/model';
+import { BasePublication } from '@/core/domain/base/BasePublication';
+import { RecipeHistory } from '@/core/domain/history/RecipeHistory';
+import type { PublicLink, PublicRecipe } from '@/core/domain/sharing/interface';
+import { ShareableRecipes } from '@/core/domain/sharing/ShareableRecipes';
+import { fail, ok, type Result } from '@/core/shared/errors';
 import type { PublicSharingInterface, PublicSharingPorts } from './interface';
 
 export class PublicSharing implements PublicSharingInterface {

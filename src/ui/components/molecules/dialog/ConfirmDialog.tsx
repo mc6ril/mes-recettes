@@ -1,7 +1,7 @@
 import Button from '@/ui/components/atoms/action/Button';
 import Text from '@/ui/components/atoms/text/Text';
-import Modal from '@/ui/components/molecules/dialog/Modal';
 import { t } from '@/ui/locales/t';
+import Modal from './Modal';
 
 type ConfirmDialogProps = {
   open: boolean;

@@ -5,6 +5,7 @@ import {
   initializeTestEnvironment,
   type RulesTestEnvironment,
 } from '@firebase/rules-unit-testing';
+import { recipe } from '@tests/support/fixtures';
 import {
   collection,
   deleteDoc,
@@ -19,10 +20,9 @@ import {
 import { FirestoreHouseholds } from '@/adapters/firestore/repositories/FirestoreHouseholds';
 import { FirestorePublicRecipes } from '@/adapters/firestore/repositories/FirestorePublicRecipes';
 import { SyncMonitor } from '@/adapters/firestore/sync/SyncMonitor';
-import { RecipeCodec } from '@/core/recipe-storage/RecipeCodec';
-import type { PublicLink } from '@/core/sharing/interface';
+import { RecipeCodec } from '@/core/domain/recipe-storage/RecipeCodec';
+import type { PublicLink } from '@/core/domain/sharing/interface';
 import { kitchenLanguage } from '@/ui/locales/kitchenLanguage';
-import { recipe } from '../support/fixtures';
 
 const TOKEN = 'k3Jd9xQ2mZ7vN4pL8sT1wY6bR0cF5hGa';
 const LINK = { recipeId: 'cake', token: TOKEN };

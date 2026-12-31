@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import type { PendingInvitationInterface } from '@/core/household/interface';
+import type { PendingInvitationInterface } from '@/core/domain/household/interface';
 import type { Result } from '@/core/shared/errors';
 import { useFormAction } from '@/hooks/auth/useAuth';
 

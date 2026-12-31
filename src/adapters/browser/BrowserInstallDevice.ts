@@ -1,4 +1,4 @@
-import type { InstallDeviceInterface, InstallPlatform, InstallPrompt } from '@/core/install/interface';
+import type { InstallDeviceInterface, InstallPlatform, InstallPrompt } from '@/core/domain/install/interface';
 
 declare global {
   interface BeforeInstallPromptEvent extends Event {

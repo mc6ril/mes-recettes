@@ -1,5 +1,5 @@
-import type { Recipe } from '@/core/recipe/model';
-import { ShareableRecipes } from '@/core/sharing/ShareableRecipes';
+import type { Recipe } from '@/core/domain/recipe/model';
+import { ShareableRecipes } from '@/core/domain/sharing/ShareableRecipes';
 import { useContainer } from '@/hooks/app/useContainer';
 import { useKitchen } from '@/hooks/app/useKitchen';
 import { useToast } from '@/hooks/app/useReport';

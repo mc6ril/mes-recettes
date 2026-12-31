@@ -1,4 +1,4 @@
-import type { DevicePreferencesInterface, ThemePreference } from '@/core/shared/ports';
+import type { DevicePreferencesInterface, ThemePreference } from '@/core/domain/device/interface';
 
 const KEY = 'mes-recettes:theme';
 
