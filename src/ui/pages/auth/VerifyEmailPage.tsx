@@ -32,14 +32,14 @@ const VerifyEmailPage = () => {
         <Button
           variant="primary"
           loading={confirm.pending}
-          onClick={() => void confirm.run(auth.confirmEmailVerified)}
+          onClick={() => void confirm.run(() => auth.confirmEmailVerified())}
         >
           {t('auth.verifyEmail.confirmed')}
         </Button>
         <Button
           variant="ghost"
           loading={resend.pending}
-          onClick={async () => setResent(await resend.run(auth.resendEmailVerification))}
+          onClick={async () => setResent(await resend.run(() => auth.resendEmailVerification()))}
         >
           {t('auth.verifyEmail.resend')}
         </Button>

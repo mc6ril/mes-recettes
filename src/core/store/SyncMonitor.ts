@@ -1,9 +1,8 @@
-import { toSyncFailure } from '@/adapters/firestore/documents/firestoreErrors';
-import type { SyncGatewayInterface, SyncState } from '@/core/domain/sync/interface';
+import type { SyncMonitorInterface, SyncState } from '@/core/domain/sync/interface';
 import { fail, ok, type Result } from '@/core/shared/errors';
 
-/** Suit les écritures envoyées en arrière-plan : nombre en attente, dernière erreur, état du réseau. */
-export class SyncMonitor implements SyncGatewayInterface {
+/** Écritures envoyées en arrière-plan : nombre en attente, dernière erreur, état du réseau. */
+export class SyncMonitor implements SyncMonitorInterface {
   readonly #listeners = new Set<() => void>();
   #state: SyncState = { online: true, pending: 0, error: null };
 
@@ -19,24 +18,14 @@ export class SyncMonitor implements SyncGatewayInterface {
     this.#listeners.forEach((listener) => listener());
   }
 
-  /** Lance une écriture sans l'attendre : l'écran affiche déjà le résultat, l'échec sera signalé. */
-  track(write: () => Promise<unknown>): Result<void> {
-    let sending: Promise<unknown>;
-    try {
-      sending = write();
-    } catch (error) {
-      return toSyncFailure(error);
-    }
+  track(sending: Promise<Result<void>>): void {
     this.#patch({ pending: this.#state.pending + 1 });
-    sending.then(
-      () => this.#patch({ pending: this.#state.pending - 1 }),
-      (error: unknown) =>
-        this.#patch({ pending: this.#state.pending - 1, error: toSyncFailure(error).error }),
+    void sending.then((sent) =>
+      this.#patch({ pending: this.#state.pending - 1, ...(sent.ok ? {} : { error: sent.error }) }),
     );
-    return ok(undefined);
   }
 
-  setOnline(online: boolean) {
+  setOnline(online: boolean): void {
     if (online !== this.#state.online) {
       this.#patch({ online });
     }

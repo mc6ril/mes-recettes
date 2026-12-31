@@ -1,13 +1,13 @@
 import { FakeAuthGateway, user } from '@tests/support/fakes';
 import { AuthSession } from '@/core/store/AuthSession';
-import { createAuthUseCases } from '@/core/use-cases/auth/authUseCases';
+import { AuthUseCases } from '@/core/use-cases/auth/AuthUseCases';
 
 describe('cas d’usage', () => {
   const setup = (flush = { ok: true, value: undefined } as const) => {
     const gateway = new FakeAuthGateway();
     const session = new AuthSession(gateway);
     session.start();
-    return { gateway, session, auth: createAuthUseCases({ gateway: session, flush: async () => flush }) };
+    return { gateway, session, auth: new AuthUseCases({ gateway: session, flush: async () => flush }) };
   };
 
   it('signale une adresse toujours pas confirmée', async () => {
@@ -21,7 +21,7 @@ describe('cas d’usage', () => {
     const session = new AuthSession(gateway);
     session.start();
     gateway.listener(user());
-    const auth = createAuthUseCases({
+    const auth = new AuthUseCases({
       gateway: session,
       flush: async () => ({ ok: false, error: { code: 'sync-pending-writes' } }),
     });

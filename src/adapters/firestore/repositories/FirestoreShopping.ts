@@ -11,7 +11,7 @@ import {
   writeBatch,
 } from 'firebase/firestore';
 import { toSyncFailure } from '@/adapters/firestore/documents/firestoreErrors';
-import type { SyncMonitor } from '@/adapters/firestore/sync/SyncMonitor';
+import type { FirestoreWriterInterface } from '@/adapters/firestore/sync/interface';
 import type { ShoppingRepositoryInterface } from '@/core/domain/shopping/interface';
 import type { ExtraItem, SelectedRecipe, ShoppingCheck, ShoppingData } from '@/core/domain/shopping/model';
 import type { AppError, Result } from '@/core/shared/errors';
@@ -21,11 +21,11 @@ type Part = 'selection' | 'extras' | 'checks';
 /** Courses : un document par recette choisie, par ajout et par coche, dans households/{id}. */
 export class FirestoreShopping implements ShoppingRepositoryInterface {
   readonly #open: () => Firestore;
-  readonly #monitor: SyncMonitor;
+  readonly #writer: FirestoreWriterInterface;
 
-  constructor(open: () => Firestore, monitor: SyncMonitor) {
+  constructor(open: () => Firestore, writer: FirestoreWriterInterface) {
     this.#open = open;
-    this.#monitor = monitor;
+    this.#writer = writer;
   }
 
   #item(householdId: string, part: Part, id: string) {
@@ -74,37 +74,37 @@ export class FirestoreShopping implements ShoppingRepositoryInterface {
   }
 
   select(householdId: string, { recipeId, servings }: SelectedRecipe): Result<void> {
-    return this.#monitor.track(() =>
+    return this.#writer.send(() =>
       setDoc(this.#item(householdId, 'selection', recipeId), { servings, at: serverTimestamp() }),
     );
   }
 
   unselect(householdId: string, recipeId: string): Result<void> {
-    return this.#monitor.track(() => deleteDoc(this.#item(householdId, 'selection', recipeId)));
+    return this.#writer.send(() => deleteDoc(this.#item(householdId, 'selection', recipeId)));
   }
 
   addExtra(householdId: string, { id, name }: ExtraItem): Result<void> {
-    return this.#monitor.track(() =>
+    return this.#writer.send(() =>
       setDoc(this.#item(householdId, 'extras', id), { name, at: serverTimestamp() }),
     );
   }
 
   removeExtra(householdId: string, extraId: string): Result<void> {
-    return this.#monitor.track(() => deleteDoc(this.#item(householdId, 'extras', extraId)));
+    return this.#writer.send(() => deleteDoc(this.#item(householdId, 'extras', extraId)));
   }
 
   check(householdId: string, { key, signature, by }: ShoppingCheck): Result<void> {
-    return this.#monitor.track(() =>
+    return this.#writer.send(() =>
       setDoc(this.#item(householdId, 'checks', key), { signature, by, at: serverTimestamp() }),
     );
   }
 
   uncheck(householdId: string, key: string): Result<void> {
-    return this.#monitor.track(() => deleteDoc(this.#item(householdId, 'checks', key)));
+    return this.#writer.send(() => deleteDoc(this.#item(householdId, 'checks', key)));
   }
 
   clear(householdId: string, { selection, extras, checks }: ShoppingData): Result<void> {
-    return this.#monitor.track(() => {
+    return this.#writer.send(() => {
       const batch = writeBatch(this.#open());
       selection.forEach(({ recipeId }) => batch.delete(this.#item(householdId, 'selection', recipeId)));
       extras.forEach(({ id }) => batch.delete(this.#item(householdId, 'extras', id)));

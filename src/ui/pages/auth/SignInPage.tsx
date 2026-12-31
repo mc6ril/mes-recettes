@@ -42,7 +42,7 @@ const SignInPage = () => {
         <Text>{t('auth.signIn.googleElsewhere')}</Text>
       ) : (
         <GoogleButton
-          onClick={() => void google.run(auth.signInWithGoogle)}
+          onClick={() => void google.run(() => auth.signInWithGoogle())}
           loading={google.pending}
           disabled={busy}
         />

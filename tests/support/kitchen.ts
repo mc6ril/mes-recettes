@@ -14,13 +14,13 @@ import { friend, recipe } from '@tests/support/fixtures';
 import type { Recipe } from '@/core/domain/recipe/model';
 import { toForm } from '@/core/domain/recipe-form/toForm';
 import { KitchenStore } from '@/core/store/KitchenStore';
-import { createBaseUseCases } from '@/core/use-cases/base/baseUseCases';
+import { BaseUseCases } from '@/core/use-cases/base/BaseUseCases';
 import { FriendUseCases } from '@/core/use-cases/friends/FriendUseCases';
-import { createHouseholdUseCases } from '@/core/use-cases/household/householdUseCases';
-import { createRecipeUseCases } from '@/core/use-cases/recipe/recipeUseCases';
-import { createRecipeTransferUseCases } from '@/core/use-cases/recipe-transfer/recipeTransferUseCases';
+import { HouseholdUseCases } from '@/core/use-cases/household/HouseholdUseCases';
+import { RecipeUseCases } from '@/core/use-cases/recipe/RecipeUseCases';
+import { RecipeTransferUseCases } from '@/core/use-cases/recipe-transfer/RecipeTransferUseCases';
 import { SharingUseCases } from '@/core/use-cases/sharing/SharingUseCases';
-import { createShoppingUseCases } from '@/core/use-cases/shopping/shoppingUseCases';
+import { ShoppingUseCases } from '@/core/use-cases/shopping/ShoppingUseCases';
 import { WeekUseCases } from '@/core/use-cases/week/WeekUseCases';
 import { kitchenLanguage } from '@/ui/locales/kitchenLanguage';
 
@@ -99,13 +99,13 @@ export const setup = (ready = true, base: Recipe[] = [], ownIds = ['cake', 'libr
     shared,
     friends,
     publicRecipes,
-    base: createBaseUseCases({
+    base: new BaseUseCases({
       language: kitchenLanguage,
       store,
       base: shared.repository,
       friends: friendUseCases,
     }),
-    recipe: createRecipeUseCases({
+    recipe: new RecipeUseCases({
       language: kitchenLanguage,
       store,
       recipes: recipes.repository,
@@ -117,7 +117,7 @@ export const setup = (ready = true, base: Recipe[] = [], ownIds = ['cake', 'libr
       sharing,
       week: weekUseCases,
     }),
-    recipeTransfer: createRecipeTransferUseCases({
+    recipeTransfer: new RecipeTransferUseCases({
       language: kitchenLanguage,
       store,
       recipes: recipes.repository,
@@ -126,13 +126,13 @@ export const setup = (ready = true, base: Recipe[] = [], ownIds = ['cake', 'libr
       friends: friendUseCases,
       sharing,
     }),
-    shoppingUseCases: createShoppingUseCases({
+    shoppingUseCases: new ShoppingUseCases({
       store,
       shopping: shopping.repository,
       week: weekUseCases,
       newId: () => 'n1',
     }),
-    householdUseCases: createHouseholdUseCases({
+    householdUseCases: new HouseholdUseCases({
       words: kitchenLanguage.words,
       store,
       households: households.gateway,

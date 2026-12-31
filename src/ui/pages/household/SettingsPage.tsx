@@ -24,7 +24,7 @@ const SettingsPage = () => {
     <>
       <Panel title={t('household.account.title')}>
         <Text>{user.email}</Text>
-        <Button icon={LogOut} onClick={() => void run(auth.signOut)} loading={pending}>
+        <Button icon={LogOut} onClick={() => void run(() => auth.signOut())} loading={pending}>
           {t('household.account.signOut')}
         </Button>
         {error && <Notice tone="error">{error}</Notice>}

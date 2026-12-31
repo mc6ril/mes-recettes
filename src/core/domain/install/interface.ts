@@ -11,6 +11,13 @@ export interface InstallDeviceInterface {
   onInstalled(listener: () => void): void;
 }
 
+/** Nouvelle version de l'app installée en arrière-plan, appliquée quand l'utilisateur recharge. */
+export interface AppUpdateInterface {
+  subscribe(listener: () => void): () => void;
+  getSnapshot(): boolean;
+  apply(): void;
+}
+
 export interface AppInstallInterface {
   subscribe(listener: () => void): () => void;
   getSnapshot(): InstallState;

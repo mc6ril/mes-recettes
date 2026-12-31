@@ -1,6 +1,6 @@
 # 0012. Un dossier du core par sujet, sans boucle
 
-Statut : Proposée · Date : 2026-12-31
+Statut : Acceptée · Date : 2026-12-31
 
 ## Contexte
 
@@ -23,6 +23,7 @@ Les dossiers du core mélangeaient français et anglais. `recettes/` réunissait
   - `recipe-book` : réunion de la base commune, des recettes du foyer et de celles des amis.
 - Une action touche souvent plusieurs sujets : rangées dans `domain`, elles créaient la moitié des boucles.
 - Aucune boucle entre dossiers. Un type va chez celui qui le définit, pas chez celui qui s'en sert. `coreContract.test.ts` vérifie les étages, les noms et les boucles.
+- Tout contrat du core et des adapters est tenu par une classe.
 - Imports `@/…` dès qu'on sort du dossier : le chemin dit l'étage et le sujet.
 
 ## Conséquences

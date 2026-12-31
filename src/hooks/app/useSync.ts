@@ -24,6 +24,6 @@ export const useSyncErrors = () => {
 
 export const useAppUpdate = () => {
   const { appUpdate } = useContainer();
-  const ready = useSyncExternalStore(appUpdate.onChange, appUpdate.isReady);
-  return { ready, apply: appUpdate.apply };
+  const ready = useSyncExternalStore(appUpdate.subscribe, appUpdate.getSnapshot);
+  return { ready, apply: () => appUpdate.apply() };
 };

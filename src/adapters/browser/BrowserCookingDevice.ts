@@ -17,8 +17,8 @@ const beep = () => {
   setTimeout(() => void audio.close(), 1500);
 };
 
-export const browserCookingDevice: CookingDeviceInterface = {
-  keepAwake: () => {
+export class BrowserCookingDevice implements CookingDeviceInterface {
+  keepAwake(): () => void {
     let active = true;
     let lock: WakeLockSentinel | null = null;
     // Le navigateur rend la main quand l'onglet passe à l'arrière-plan : on redemande au retour.
@@ -43,13 +43,14 @@ export const browserCookingDevice: CookingDeviceInterface = {
       document.removeEventListener('visibilitychange', onVisible);
       void lock?.release().catch(() => {});
     };
-  },
-  ring: () => {
+  }
+
+  ring(): void {
     try {
       navigator.vibrate?.([200, 100, 200]);
       beep();
     } catch {
       // Son bloqué par le navigateur : le minuteur terminé reste visible à l'écran.
     }
-  },
-};
+  }
+}

@@ -18,7 +18,7 @@ import {
 import type { AuthGatewayInterface, AuthListener } from '@/core/domain/auth/interface';
 import type { AuthUser, SignUpCredentials } from '@/core/domain/auth/model';
 import { type AppErrorCode, fail, ok, type Result } from '@/core/shared/errors';
-import type { GoogleWindow } from './googleWindow';
+import type { GoogleWindowInterface } from './interface';
 
 const ERROR_CODES: Record<string, AppErrorCode> = {
   'auth/invalid-credential': 'auth-invalid-credentials',
@@ -81,15 +81,15 @@ const attempt = async <T>(operation: () => Promise<T>): Promise<Result<T>> => {
 
 export class FirebaseAuthGateway implements AuthGatewayInterface {
   readonly #auth: Auth;
-  readonly #prepareGoogle: () => GoogleWindow;
-  #google: GoogleWindow | null = null;
+  readonly #prepareGoogle: () => GoogleWindowInterface;
+  #google: GoogleWindowInterface | null = null;
 
-  constructor(auth: Auth, prepareGoogle: () => GoogleWindow) {
+  constructor(auth: Auth, prepareGoogle: () => GoogleWindowInterface) {
     this.#auth = auth;
     this.#prepareGoogle = prepareGoogle;
   }
 
-  #googleWindow(): GoogleWindow {
+  #googleWindow(): GoogleWindowInterface {
     this.#google ??= this.#prepareGoogle();
     return this.#google;
   }
@@ -139,13 +139,13 @@ export class FirebaseAuthGateway implements AuthGatewayInterface {
   }
 
   async signInWithGoogle(): Promise<Result<AuthUser>> {
-    const signedIn = await attempt(this.#googleWindow().signIn);
+    const signedIn = await attempt(() => this.#googleWindow().signIn());
     return signedIn.ok ? this.#open(signedIn.value) : signedIn;
   }
 
   /** Ouvre la session, que `onChange` annonce ensuite ; null si on ne revient pas de Google. */
   async #resumeGoogle(): Promise<Result<AuthUser | null>> {
-    const resumed = await attempt(this.#googleWindow().resume);
+    const resumed = await attempt(() => this.#googleWindow().resume());
     if (!resumed.ok) {
       return resumed;
     }
@@ -178,7 +178,7 @@ export class FirebaseAuthGateway implements AuthGatewayInterface {
       const confirmed = await attempt(() => reauthenticateWithCredential(user, credential));
       return confirmed.ok ? ok(undefined) : confirmed;
     }
-    const confirmed = await attempt(this.#googleWindow().confirm);
+    const confirmed = await attempt(() => this.#googleWindow().confirm());
     return confirmed.ok ? attempt(() => updateCurrentUser(this.#auth, confirmed.value)) : confirmed;
   }
 

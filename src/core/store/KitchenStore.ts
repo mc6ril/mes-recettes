@@ -18,6 +18,7 @@ import type { ShoppingRepositoryInterface } from '@/core/domain/shopping/interfa
 import type { ShoppingData } from '@/core/domain/shopping/model';
 import type { WeekRecipe, WeekRepositoryInterface } from '@/core/domain/week/interface';
 import type { AppError } from '@/core/shared/errors';
+import type { KitchenStoreInterface } from './interface';
 
 export type KitchenStatus = 'loading' | 'no-household' | 'ready' | 'error';
 
@@ -69,7 +70,7 @@ const INITIAL: KitchenState = {
 };
 
 /** Foyer, recettes et courses de l'utilisateur, tenus à jour en temps réel et observables par l'UI. */
-export class KitchenStore {
+export class KitchenStore implements KitchenStoreInterface {
   readonly #ports: KitchenPorts;
   readonly #listeners = new Set<() => void>();
   #state = INITIAL;

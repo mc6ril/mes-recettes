@@ -11,6 +11,7 @@ import { planImport } from '@/core/domain/recipe-transfer/planImport';
 import { fail, ok, type Result } from '@/core/shared/errors';
 import type { KitchenReaderInterface } from '@/core/store/interface';
 import type { FriendUseCasesInterface } from '@/core/use-cases/friends/interface';
+import type { BaseUseCasesInterface } from './interface';
 
 type BasePorts = {
   language: KitchenLanguage;
@@ -19,9 +20,15 @@ type BasePorts = {
   friends: Pick<FriendUseCasesInterface, 'share'>;
 };
 
-export const createBaseUseCases = ({ language, store, base, friends }: BasePorts) => ({
-  add: async (recipeId: string): Promise<Result<void>> => {
-    const before = store.getSnapshot();
+export class BaseUseCases implements BaseUseCasesInterface {
+  readonly #ports: BasePorts;
+
+  constructor(ports: BasePorts) {
+    this.#ports = ports;
+  }
+
+  async add(recipeId: string): Promise<Result<void>> {
+    const before = this.#ports.store.getSnapshot();
     if (before.base.some(({ id }) => id === recipeId)) {
       return fail('recipe-already-shared');
     }
@@ -30,41 +37,43 @@ export const createBaseUseCases = ({ language, store, base, friends }: BasePorts
       return fail('recipe-not-found');
     }
     const { recipe } = new BasePublication(found);
-    const published = await base.publish([recipe], () => {});
+    const published = await this.#ports.base.publish([recipe], () => {});
     if (published.ok) {
-      friends.share(before, { base: [...before.base, recipe] });
+      this.#ports.friends.share(before, { base: [...before.base, recipe] });
     }
     return published;
-  },
+  }
 
-  save: async (form: RecipeForm, recipeId: string): Promise<Result<void>> => {
-    const { base: shared } = store.getSnapshot();
+  async save(form: RecipeForm, recipeId: string): Promise<Result<void>> {
+    const { base: shared } = this.#ports.store.getSnapshot();
     const existing = shared.find(({ id }) => id === recipeId);
     if (!existing) {
       return fail('recipe-not-found');
     }
-    const typed = fromForm(form, { existing, suffix: '', language });
+    const typed = fromForm(form, { existing, suffix: '', language: this.#ports.language });
     if (!typed.ok) {
       return typed;
     }
     const { recipe } = new BasePublication(typed.value);
-    return new BaseMatch(shared).matches(recipe) ? ok(undefined) : base.publish([recipe], () => {});
-  },
+    return new BaseMatch(shared).matches(recipe)
+      ? ok(undefined)
+      : this.#ports.base.publish([recipe], () => {});
+  }
 
-  withdraw: async (recipeId: string): Promise<Result<void>> => {
-    const before = store.getSnapshot();
-    const withdrawn = await base.withdraw(recipeId);
+  async withdraw(recipeId: string): Promise<Result<void>> {
+    const before = this.#ports.store.getSnapshot();
+    const withdrawn = await this.#ports.base.withdraw(recipeId);
     if (withdrawn.ok) {
-      friends.share(before, { base: before.base.filter(({ id }) => id !== recipeId) });
+      this.#ports.friends.share(before, { base: before.base.filter(({ id }) => id !== recipeId) });
     }
     return withdrawn;
-  },
+  }
 
-  importFile: async (
+  async importFile(
     text: string,
     onProgress: (done: number, total: number) => void,
-  ): Promise<Result<ImportReport>> => {
-    const file = parseRecipeFile(text, language);
+  ): Promise<Result<ImportReport>> {
+    const file = parseRecipeFile(text, this.#ports.language);
     if (!file.ok) {
       return file;
     }
@@ -72,21 +81,19 @@ export const createBaseUseCases = ({ language, store, base, friends }: BasePorts
       return fail('import-not-recognized');
     }
     const recipes = file.value.recipes.map((recipe) => new BasePublication(recipe).recipe);
-    const before = store.getSnapshot();
+    const before = this.#ports.store.getSnapshot();
     const plan = planImport({ complete: true, recipes }, before.base, true);
     const changed = [...plan.added, ...plan.updated];
-    const published = await base.publish(changed, (done) => onProgress(done, changed.length));
+    const published = await this.#ports.base.publish(changed, (done) => onProgress(done, changed.length));
     if (!published.ok) {
       return published;
     }
-    friends.share(before, { base: [...before.base, ...plan.added] });
+    this.#ports.friends.share(before, { base: [...before.base, ...plan.added] });
     return ok({
       added: plan.added.length,
       updated: plan.updated.length,
       skipped: plan.skipped,
       unshared: 0,
     });
-  },
-});
-
-export type BaseUseCases = ReturnType<typeof createBaseUseCases>;
+  }
+}

@@ -21,7 +21,6 @@ Dernière relecture le 27/12/2026, version 0.14.0.
 - Aucun outil payant tant que l'app n'a pas d'utilisateurs prêts à payer.
 - Connexion Google par le domaine de l'app, et par redirection dans le même onglet sur téléphone : recommandation de Firebase. La fenêtre y perdait parfois l'état de la connexion. Pas de parcours maison ni de contournement : on suit ceux de Google et de Firebase.
 - Dans le navigateur intégré d'une app (Messenger, Instagram…), pas de bouton Google, mais une invitation à ouvrir Safari ou Chrome : Google y refuse la connexion.
-- Le core ne contient aucun texte à afficher, un test le vérifie : ADR [0011](adr/0011-langue-fournie-au-core.md).
 - Une coche enregistre la quantité en codes (« 2 cs »), pas la phrase affichée : elle doit valoir dans toutes les langues. Une partie des coches en cours saute une fois à la mise à jour ; garder l'ancien format aurait laissé du français dans le core.
 - Identifiants de rayons en anglais, ceux des ingrédients inchangés : les seconds sont enregistrés dans les recettes.
 - Mêmes clés dans tous les fichiers de langue, vérifié avant chaque commit et en CI : un texte oublié se voit tout de suite, pas chez la personne qui lit l'app. Les synonymes d'un ingrédient restent libres.
@@ -29,6 +28,3 @@ Dernière relecture le 27/12/2026, version 0.14.0.
 - Saisie d'un ingrédient en trois champs, quantité, unité et nom : l'unité se choisit dans une liste et s'enregistre en code, pour valoir dans toutes les langues. Remplace « en deux champs » ; une ligne entière tapée ou collée se range toujours seule.
 - Une unité importée hors de la liste reste proposée sur sa ligne : ouvrir ou modifier une recette ne doit rien perdre.
 - Quantité illisible (« un peu ») : elle rejoint le nom au lieu d'être refusée ou transformée en nombre.
-- Core en quatre étages (`shared`, `domain`, `store`, `use-cases`), un dossier par sujet, en anglais, sans boucle : ADR [0012](adr/0012-un-dossier-du-core-par-sujet.md).
-- La conversion d'une recette enregistrée est un seul objet du core, `RecipeCodec`, créé dans le container et fourni aux adapters : lire une ancienne recette autrement ne doit pas toucher à Firestore. Pas de second endroit que `app/container.ts` pour créer et relier les objets.
-- Imports par alias dès qu'ils sortent du dossier : le chemin dit l'étage et le sujet, et déplacer un fichier ne casse pas les siens.

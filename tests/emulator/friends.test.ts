@@ -12,7 +12,7 @@ import {
 } from 'firebase/firestore';
 import { FirestoreFriends } from '@/adapters/firestore/repositories/FirestoreFriends';
 import { FirestoreHouseholds } from '@/adapters/firestore/repositories/FirestoreHouseholds';
-import { SyncMonitor } from '@/adapters/firestore/sync/SyncMonitor';
+import { FirestoreWriter } from '@/adapters/firestore/sync/FirestoreWriter';
 import type {
   Friend,
   FriendInvitation,
@@ -23,6 +23,7 @@ import { SharedRecipes } from '@/core/domain/friends/SharedRecipes';
 import type { Recipe } from '@/core/domain/recipe/model';
 import { RecipeCodec } from '@/core/domain/recipe-storage/RecipeCodec';
 import type { AppError } from '@/core/shared/errors';
+import { SyncMonitor } from '@/core/store/SyncMonitor';
 import { kitchenLanguage } from '@/ui/locales/kitchenLanguage';
 
 const TOKEN = 'k3Jd9xQ2mZ7vN4pL8sT1wY6bR0cF5hGa';
@@ -38,7 +39,8 @@ const device = (uid: string) => {
     .authenticatedContext(uid, { email: `${uid}@exemple.fr`, email_verified: true })
     .firestore(settings) as unknown as Firestore;
   const monitor = new SyncMonitor();
-  const friends = new FirestoreFriends(() => db, monitor, new RecipeCodec(kitchenLanguage));
+  const writer = new FirestoreWriter(monitor);
+  const friends = new FirestoreFriends(() => db, writer, new RecipeCodec(kitchenLanguage));
   return { db, monitor, friends, households: new FirestoreHouseholds(() => db) };
 };
 

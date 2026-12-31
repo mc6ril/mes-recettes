@@ -5,22 +5,27 @@ const KEY = 'mes-recettes:theme';
 const isTheme = (value: string | null): value is ThemePreference =>
   value === 'light' || value === 'dark' || value === 'auto';
 
-export const browserDevicePreferences = (
-  storage: Pick<Storage, 'getItem' | 'setItem'>,
-): DevicePreferencesInterface => ({
-  theme: () => {
+export class BrowserDevicePreferences implements DevicePreferencesInterface {
+  readonly #storage: Pick<Storage, 'getItem' | 'setItem'>;
+
+  constructor(storage: Pick<Storage, 'getItem' | 'setItem'>) {
+    this.#storage = storage;
+  }
+
+  theme(): ThemePreference {
     try {
-      const value = storage.getItem(KEY);
+      const value = this.#storage.getItem(KEY);
       return isTheme(value) ? value : 'auto';
     } catch {
       return 'auto';
     }
-  },
-  setTheme: (theme) => {
+  }
+
+  setTheme(theme: ThemePreference): void {
     try {
-      storage.setItem(KEY, theme);
+      this.#storage.setItem(KEY, theme);
     } catch {
       // Sans stockage, le choix vaut pour cette visite.
     }
-  },
-});
+  }
+}

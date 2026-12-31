@@ -20,7 +20,7 @@ import {
 import { confirmed } from '@/adapters/firestore/documents/confirmed';
 import type { StoredDocument } from '@/adapters/firestore/documents/documents';
 import { codeOf, toSyncFailure } from '@/adapters/firestore/documents/firestoreErrors';
-import type { SyncMonitor } from '@/adapters/firestore/sync/SyncMonitor';
+import type { FirestoreWriterInterface } from '@/adapters/firestore/sync/interface';
 import type {
   Friend,
   FriendGatewayInterface,
@@ -96,12 +96,12 @@ const inOrder = async (steps: (() => Promise<Result<void>>)[]): Promise<Result<v
 
 export class FirestoreFriends implements FriendGatewayInterface {
   readonly #open: () => Firestore;
-  readonly #monitor: SyncMonitor;
+  readonly #writer: FirestoreWriterInterface;
   readonly #codec: RecipeCodecInterface;
 
-  constructor(open: () => Firestore, monitor: SyncMonitor, codec: RecipeCodecInterface) {
+  constructor(open: () => Firestore, writer: FirestoreWriterInterface, codec: RecipeCodecInterface) {
     this.#open = open;
-    this.#monitor = monitor;
+    this.#writer = writer;
     this.#codec = codec;
   }
 
@@ -220,7 +220,7 @@ export class FirestoreFriends implements FriendGatewayInterface {
   }
 
   answer(friendId: string, { id, name, contents }: SharingHousehold): Result<void> {
-    return this.#monitor.track(() => {
+    return this.#writer.send(() => {
       const batch = writeBatch(this.#open());
       batch.update(this.#friend(friendId, id), 'name', name, ...recipeFields(contents).flat());
       batch.update(this.#friend(id, friendId), { awaiting: false });
@@ -231,7 +231,7 @@ export class FirestoreFriends implements FriendGatewayInterface {
   send(friendId: string, householdId: string, changes: SharedChanges): Result<void> {
     const [first, ...others] = recipeFields(changes);
     return first
-      ? this.#monitor.track(() =>
+      ? this.#writer.send(() =>
           unlessEnded(updateDoc(this.#friend(friendId, householdId), ...first, ...others.flat())),
         )
       : ok(undefined);

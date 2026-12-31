@@ -1,7 +1,7 @@
 import type { LinkSharerInterface } from '@/core/domain/device/interface';
 
-export const browserLinkSharer: LinkSharerInterface = {
-  share: async (link) => {
+export class BrowserLinkSharer implements LinkSharerInterface {
+  async share(link: { title: string; url: string }): Promise<'shared' | 'copied' | 'cancelled'> {
     if (navigator.canShare?.(link)) {
       try {
         await navigator.share(link);
@@ -18,5 +18,5 @@ export const browserLinkSharer: LinkSharerInterface = {
     } catch {
       return 'cancelled';
     }
-  },
-};
+  }
+}

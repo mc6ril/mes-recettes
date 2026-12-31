@@ -23,8 +23,7 @@ import {
   writeInBatches,
 } from '@/adapters/firestore/documents/documents';
 import { ChangeFeed } from '@/adapters/firestore/sync/ChangeFeed';
-import type { SyncMonitor } from '@/adapters/firestore/sync/SyncMonitor';
-import type { SyncMarksInterface } from '@/adapters/firestore/sync/type';
+import type { FirestoreWriterInterface, SyncMarksInterface } from '@/adapters/firestore/sync/interface';
 import type { Recipe } from '@/core/domain/recipe/model';
 import type { RecipeRepositoryInterface, RecipeSources } from '@/core/domain/recipe-book/interface';
 import type { RecipeCodecInterface } from '@/core/domain/recipe-storage/interface';
@@ -38,20 +37,20 @@ type Shelf = 'recipes' | 'notebook';
  */
 export class FirestoreRecipes implements RecipeRepositoryInterface {
   readonly #open: () => Firestore;
-  readonly #monitor: SyncMonitor;
+  readonly #writer: FirestoreWriterInterface;
   readonly #marks: SyncMarksInterface;
   readonly #now: () => Date;
   readonly #codec: RecipeCodecInterface;
 
   constructor(
     open: () => Firestore,
-    monitor: SyncMonitor,
+    writer: FirestoreWriterInterface,
     marks: SyncMarksInterface,
     now: () => Date,
     codec: RecipeCodecInterface,
   ) {
     this.#open = open;
-    this.#monitor = monitor;
+    this.#writer = writer;
     this.#marks = marks;
     this.#now = now;
     this.#codec = codec;
@@ -146,7 +145,7 @@ export class FirestoreRecipes implements RecipeRepositoryInterface {
   }
 
   #write(fill: (batch: WriteBatch) => void): Result<void> {
-    return this.#monitor.track(() => {
+    return this.#writer.send(() => {
       const batch = writeBatch(this.#open());
       fill(batch);
       return batch.commit();
@@ -166,7 +165,7 @@ export class FirestoreRecipes implements RecipeRepositoryInterface {
   }
 
   #note(householdId: string, recipeId: string, fields: DocumentData): Result<void> {
-    return this.#monitor.track(() =>
+    return this.#writer.send(() =>
       setDoc(
         doc(this.#shelf(householdId, 'notebook'), recipeId),
         { ...fields, deleted: deleteField(), updatedAt: serverTimestamp() },

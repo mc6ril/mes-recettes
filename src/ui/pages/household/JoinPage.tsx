@@ -10,7 +10,13 @@ const JoinPage = () => {
   const { token = '' } = useParams();
   const { household, pendingInvitation } = useContainer();
   const navigate = useNavigate();
-  const useCases = useMemo(() => ({ open: household.openInvitation, accept: household.accept }), [household]);
+  const useCases = useMemo(
+    () => ({
+      open: (link: string) => household.openInvitation(link),
+      accept: (link: string) => household.accept(link),
+    }),
+    [household],
+  );
   const invitation = useInvitation(token, useCases, pendingInvitation);
   return (
     <InvitationWelcome

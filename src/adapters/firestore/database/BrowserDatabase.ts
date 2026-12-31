@@ -1,6 +1,6 @@
 import type { FirebaseApp } from 'firebase/app';
 import { connectFirestoreEmulator, type Firestore } from 'firebase/firestore';
-import type { SyncMarksInterface } from '@/adapters/firestore/sync/type';
+import type { SyncMarksInterface } from '@/adapters/firestore/sync/interface';
 import type { LocalDataInterface } from '@/core/domain/sync/interface';
 import { closeBrowserFirestore, openBrowserFirestore } from './browserFirestore';
 

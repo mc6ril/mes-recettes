@@ -1,6 +1,6 @@
 # 0011. Langue fournie au core
 
-Statut : Proposée · Date : 2026-12-30
+Statut : Acceptée · Date : 2026-12-30
 
 ## Contexte
 

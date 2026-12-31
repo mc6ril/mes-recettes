@@ -10,7 +10,7 @@ import {
 } from 'firebase/firestore';
 import { toSyncFailure } from '@/adapters/firestore/documents/firestoreErrors';
 import type { AppError } from '@/core/shared/errors';
-import type { ChangeFeedInterface, SyncMark, SyncMarksInterface } from './type';
+import type { ChangeFeedInterface, SyncMark, SyncMarksInterface } from './interface';
 
 const FULL_READ_EVERY_MS = 30 * 24 * 3600 * 1000;
 const MAX_FOLLOWED = 20;

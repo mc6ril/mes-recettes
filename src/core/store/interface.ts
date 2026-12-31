@@ -8,3 +8,8 @@ export interface KitchenReaderInterface {
 export interface ObservableKitchenInterface extends KitchenReaderInterface {
   subscribe(listener: () => void): () => void;
 }
+
+export interface KitchenStoreInterface extends ObservableKitchenInterface {
+  open(userId: string, email?: string | null): void;
+  close(): void;
+}

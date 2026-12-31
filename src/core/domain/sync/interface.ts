@@ -11,6 +11,20 @@ export interface SyncGatewayInterface {
   flush(timeoutMs: number): Promise<Result<void>>;
 }
 
+/** Reçoit les écritures parties sans être attendues : l'écran montre déjà le résultat. */
+export interface WriteTrackerInterface {
+  track(sending: Promise<Result<void>>): void;
+}
+
+export interface SyncMonitorInterface extends SyncGatewayInterface, WriteTrackerInterface {
+  setOnline(online: boolean): void;
+}
+
+export interface NetworkInterface {
+  /** Donne l'état du réseau tout de suite, puis à chaque changement. */
+  follow(listener: (online: boolean) => void): () => void;
+}
+
 /** Données de l'utilisateur sur l'appareil : effacées à la déconnexion. */
 export interface LocalDataInterface {
   clear(): Promise<void>;

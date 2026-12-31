@@ -10,7 +10,7 @@ import {
 import type { GoogleSignInMode } from '@/core/domain/auth/googleSignInMode';
 import type { AuthGatewayInterface } from '@/core/domain/auth/interface';
 import { FirebaseAuthGateway } from './FirebaseAuthGateway';
-import { prepareGoogleWindow } from './googleWindow';
+import { FirebaseGoogleWindow } from './FirebaseGoogleWindow';
 
 const EMULATOR_URL = 'http://127.0.0.1:9099';
 
@@ -27,11 +27,11 @@ export const createFirebaseAuthGateway = (
     }
     return auth;
   };
-  // Comme getAuth, sans le module Google (voir googleWindow).
+  // Comme getAuth, sans le module Google (voir FirebaseGoogleWindow).
   const auth = configure(
     initializeAuth(app, {
       persistence: [indexedDBLocalPersistence, browserLocalPersistence, browserSessionPersistence],
     }),
   );
-  return new FirebaseAuthGateway(auth, () => prepareGoogleWindow(app, configure, googleMode));
+  return new FirebaseAuthGateway(auth, () => new FirebaseGoogleWindow(app, configure, googleMode));
 };

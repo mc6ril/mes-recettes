@@ -24,8 +24,9 @@ paths:
 - Chercher l'existant (`git grep`) avant d'écrire une fonction, un type ou un composant.
 - Noms en anglais, dossiers compris ; commentaires et tests en français.
 - Fonctions fléchées partout, jamais `function`.
-- Logique avec des données ou des dépendances : une classe `X implements XInterface`, dans `X.ts`, champs `readonly #privés`, dépendances au constructeur. Calcul sans état : une fonction fléchée exportée.
+- Dans le core et les adapters, un contrat est toujours tenu par une classe `X implements XInterface`, dans `X.ts`, jamais par un objet ou une fonction qui en fabrique un : champs `readonly #privés`, dépendances au constructeur. Calcul sans état : une fonction fléchée exportée.
 - `interface` pour le contrat d'une classe ou d'un port, suffixe `Interface`. `type` pour tout le reste, props comprises.
+- Une méthode se transmet avec son objet : `run(() => auth.signOut())`, pas `run(auth.signOut)`.
 - Export nommé, sauf un composant : `export default`.
 - Imports : `./` dans le même dossier, `@/…` partout ailleurs (`@tests/…` pour les tests). Jamais `../`, un test le vérifie.
 - Ni `!`, ni `any`. `as` seulement là où une donnée extérieure entre dans l'app ; vérifier la valeur est préférable.
