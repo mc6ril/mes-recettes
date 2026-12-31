@@ -6,6 +6,7 @@ import {
   type RulesTestEnvironment,
 } from '@firebase/rules-unit-testing';
 import { recipe } from '@tests/support/fixtures';
+import { recipeReading } from '@tests/support/recipeReading';
 import {
   collection,
   deleteDoc,
@@ -20,10 +21,9 @@ import {
 import { FirestoreHouseholds } from '@/adapters/firestore/repositories/FirestoreHouseholds';
 import { FirestorePublicRecipes } from '@/adapters/firestore/repositories/FirestorePublicRecipes';
 import { FirestoreWriter } from '@/adapters/firestore/sync/FirestoreWriter';
-import { RecipeCodec } from '@/core/domain/recipe-storage/RecipeCodec';
+import { RecipeCodec } from '@/adapters/recipes/RecipeCodec';
 import type { PublicLink } from '@/core/domain/sharing/interface';
 import { SyncMonitor } from '@/core/store/SyncMonitor';
-import { kitchenLanguage } from '@/ui/locales/kitchenLanguage';
 
 const TOKEN = 'k3Jd9xQ2mZ7vN4pL8sT1wY6bR0cF5hGa';
 const LINK = { recipeId: 'cake', token: TOKEN };
@@ -39,7 +39,7 @@ const adapters = (db: Firestore) => ({
   recipes: new FirestorePublicRecipes(
     () => db,
     new FirestoreWriter(new SyncMonitor()),
-    new RecipeCodec(kitchenLanguage),
+    new RecipeCodec(recipeReading),
   ),
   households: new FirestoreHouseholds(() => db),
 });

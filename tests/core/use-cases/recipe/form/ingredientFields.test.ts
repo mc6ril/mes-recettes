@@ -1,5 +1,5 @@
-import { IngredientFields } from '@/core/domain/recipe-form/IngredientFields';
-import { IngredientText } from '@/core/domain/recipe-form/IngredientText';
+import { IngredientFields } from '@/core/use-cases/recipe/form/IngredientFields';
+import { IngredientText } from '@/core/use-cases/recipe/form/IngredientText';
 import { kitchenLanguage } from '@/ui/locales/kitchenLanguage';
 
 type Written = [quantity: string, unit: string | null, name: string];

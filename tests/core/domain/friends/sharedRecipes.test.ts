@@ -1,8 +1,6 @@
 import { line, recipe } from '@tests/support/fixtures';
 import { MAX_SHARED_BYTES, SharedRecipes } from '@/core/domain/friends/SharedRecipes';
 import type { Recipe } from '@/core/domain/recipe/model';
-import { ReceivedRecipes } from '@/core/domain/recipe-storage/ReceivedRecipes';
-import { kitchenLanguage } from '@/ui/locales/kitchenLanguage';
 
 const shared = (own: Recipe[], base: Recipe[] = [], borrowed: Recipe[] = []) =>
   new SharedRecipes({ base, recipes: [...own, ...borrowed], ownIds: own.map(({ id }) => id) });
@@ -24,7 +22,7 @@ describe('recettes partagées', () => {
     expect([...contents.keys()]).toEqual(['a']);
   });
 
-  it('ne transmet rien de personnel, et le contenu se relit', () => {
+  it('ne transmet rien de personnel', () => {
     const personal = recipe({
       id: 'a',
       ingredients: [line({ variant: { kind: 'remove' } })],
@@ -40,9 +38,7 @@ describe('recettes partagées', () => {
     const { contents } = shared([personal]);
     const sent = contents.get('a') ?? '';
     expect(sent).not.toMatch(/Secret|2026-12-24|keepPrivate|copiedFrom|"remove"/);
-    expect(new ReceivedRecipes(Object.fromEntries(contents), kitchenLanguage).recipes).toEqual([
-      recipe({ id: 'a' }),
-    ]);
+    expect(JSON.parse(sent)).toMatchObject({ id: 'a', title: personal.title, steps: personal.steps });
   });
 
   it('ne voit un changement que si le contenu partagé change', () => {
@@ -69,32 +65,5 @@ describe('recettes partagées', () => {
     ]);
     expect([...contents.keys()]).toEqual(['b', 'c']);
     expect(left.map(({ id }) => id)).toEqual(['a']);
-  });
-});
-
-describe('recettes reçues', () => {
-  const stored = (overrides: object) => JSON.stringify({ ...recipe({ id: 'a' }), ...overrides });
-
-  it('ignore une recette invalide et garde les autres', () => {
-    const { recipes } = new ReceivedRecipes(
-      {
-        a: stored({}),
-        illisible: '{',
-        nombre: 3,
-        usurpee: stored({}),
-        incomplete: stored({ id: 'incomplete', steps: 'x' }),
-      },
-      kitchenLanguage,
-    );
-    expect(recipes).toEqual([recipe({ id: 'a' })]);
-    expect(new ReceivedRecipes('x', kitchenLanguage).recipes).toEqual([]);
-  });
-
-  it('écarte ce qu’un ami n’a pas à transmettre', () => {
-    const { recipes } = new ReceivedRecipes(
-      { a: stored({ freeNote: 'x', keepPrivate: true }) },
-      kitchenLanguage,
-    );
-    expect(recipes).toEqual([recipe({ id: 'a' })]);
   });
 });

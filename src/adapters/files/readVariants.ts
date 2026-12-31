@@ -1,7 +1,7 @@
-import { isIngredient, isVariant } from '@/core/domain/recipe/checks';
-import { filled, listOf, number, oneOf, shape, text } from '@/core/shared/checks';
+import { filled, listOf, number, oneOf, shape, text } from '@/adapters/recipes/checks';
+import { isIngredient, isVariant } from '@/adapters/recipes/ingredientChecks';
+import type { ProposalContent, VariantFile } from '@/core/domain/recipe-transfer/interface';
 import { fail, ok, type Result } from '@/core/shared/errors';
-import type { ProposalContent, VariantFile } from './interface';
 
 const VARIANTS_FORMAT = 'mes-recettes-variantes';
 

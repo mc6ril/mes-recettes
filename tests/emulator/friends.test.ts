@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { initializeTestEnvironment, type RulesTestEnvironment } from '@firebase/rules-unit-testing';
 import { recipe } from '@tests/support/fixtures';
+import { recipeReading } from '@tests/support/recipeReading';
 import {
   doc,
   type Firestore,
@@ -13,6 +14,7 @@ import {
 import { FirestoreFriends } from '@/adapters/firestore/repositories/FirestoreFriends';
 import { FirestoreHouseholds } from '@/adapters/firestore/repositories/FirestoreHouseholds';
 import { FirestoreWriter } from '@/adapters/firestore/sync/FirestoreWriter';
+import { RecipeCodec } from '@/adapters/recipes/RecipeCodec';
 import type {
   Friend,
   FriendInvitation,
@@ -21,10 +23,8 @@ import type {
 } from '@/core/domain/friends/interface';
 import { SharedRecipes } from '@/core/domain/friends/SharedRecipes';
 import type { Recipe } from '@/core/domain/recipe/model';
-import { RecipeCodec } from '@/core/domain/recipe-storage/RecipeCodec';
 import type { AppError } from '@/core/shared/errors';
 import { SyncMonitor } from '@/core/store/SyncMonitor';
-import { kitchenLanguage } from '@/ui/locales/kitchenLanguage';
 
 const TOKEN = 'k3Jd9xQ2mZ7vN4pL8sT1wY6bR0cF5hGa';
 
@@ -40,7 +40,7 @@ const device = (uid: string) => {
     .firestore(settings) as unknown as Firestore;
   const monitor = new SyncMonitor();
   const writer = new FirestoreWriter(monitor);
-  const friends = new FirestoreFriends(() => db, writer, new RecipeCodec(kitchenLanguage));
+  const friends = new FirestoreFriends(() => db, writer, new RecipeCodec(recipeReading));
   return { db, monitor, friends, households: new FirestoreHouseholds(() => db) };
 };
 

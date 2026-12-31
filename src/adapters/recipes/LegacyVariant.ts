@@ -1,21 +1,18 @@
 import type { Ingredient } from '@/core/domain/ingredients/model';
-import type { KitchenLanguage } from '@/core/domain/language/interface';
 import type { Variant } from '@/core/domain/recipe/model';
-import type { LegacyAdaptation, LegacyVariantInterface } from './interface';
+import type { LegacyAdaptation, LegacyReading, LegacyVariantInterface } from './interface';
 
 const MAXIMUM = /\s*max$/i;
-
-export type UpgradeLanguage = Pick<KitchenLanguage, 'catalogue' | 'reader' | 'words'>;
 
 export class LegacyVariant implements LegacyVariantInterface {
   readonly #original: Ingredient;
   readonly #adaptation: LegacyAdaptation;
-  readonly #language: UpgradeLanguage;
+  readonly #reading: LegacyReading;
 
-  constructor(original: Ingredient, adaptation: LegacyAdaptation, language: UpgradeLanguage) {
+  constructor(original: Ingredient, adaptation: LegacyAdaptation, reading: LegacyReading) {
     this.#original = original;
     this.#adaptation = adaptation;
-    this.#language = language;
+    this.#reading = reading;
   }
 
   get variant(): Variant {
@@ -29,19 +26,19 @@ export class LegacyVariant implements LegacyVariantInterface {
 
   #replacement(text: string): Ingredient | null {
     const amount = text.replace(MAXIMUM, '').trim();
-    const read = this.#language.reader.read(amount);
+    const read = this.#reading.reader.read(amount);
     if (!read || read.quantity === null) {
       return null;
     }
     if (read.name !== amount) {
-      return this.#language.catalogue.find(read.name) ? read : null;
+      return this.#reading.catalogue.find(read.name) ? read : null;
     }
     return {
       ...this.#original,
       quantity: read.quantity,
       quantityMax: read.quantityMax,
       unit: read.unit ?? this.#original.unit,
-      note: MAXIMUM.test(text) ? this.#language.words.maximum : this.#original.note,
+      note: MAXIMUM.test(text) ? this.#reading.words.maximum : this.#original.note,
     };
   }
 }

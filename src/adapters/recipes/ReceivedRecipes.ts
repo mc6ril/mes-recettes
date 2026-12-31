@@ -1,18 +1,16 @@
-import { BasePublication } from '@/core/domain/base/BasePublication';
 import type { Recipe } from '@/core/domain/recipe/model';
-import { parseJson } from '@/core/shared/json';
-import type { ReceivedRecipesInterface } from './interface';
-import type { UpgradeLanguage } from './LegacyVariant';
+import type { ReceivedRecipesInterface, RecipeReading } from './interface';
+import { parseJson } from './parseJson';
 import { RecipeUpgrade } from './RecipeUpgrade';
 import { isStoredRecipe } from './storedRecipe';
 
 export class ReceivedRecipes implements ReceivedRecipesInterface {
   readonly #stored: unknown;
-  readonly #language: UpgradeLanguage;
+  readonly #reading: RecipeReading;
 
-  constructor(stored: unknown, language: UpgradeLanguage) {
+  constructor(stored: unknown, reading: RecipeReading) {
     this.#stored = stored;
-    this.#language = language;
+    this.#reading = reading;
   }
 
   get recipes(): Recipe[] {
@@ -24,7 +22,7 @@ export class ReceivedRecipes implements ReceivedRecipesInterface {
   #read(id: string, content: unknown): Recipe[] {
     const parsed = parseJson(String(content));
     return parsed.ok && isStoredRecipe(parsed.value) && parsed.value.id === id
-      ? [new BasePublication(new RecipeUpgrade(parsed.value, this.#language).recipe).recipe]
+      ? [this.#reading.rules.publishable(new RecipeUpgrade(parsed.value, this.#reading).recipe)]
       : [];
   }
 }

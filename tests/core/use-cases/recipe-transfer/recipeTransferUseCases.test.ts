@@ -1,14 +1,13 @@
 import { ingredient, recipe } from '@tests/support/fixtures';
 import { NOW, setup, theirs, withFriend } from '@tests/support/kitchen';
-import { exportRecipes } from '@/core/domain/recipe-transfer/exportRecipes';
-import { kitchenLanguage } from '@/ui/locales/kitchenLanguage';
+import type { RecipeFile } from '@/core/domain/recipe-transfer/interface';
 
 describe('import et export', () => {
   it('un import n’écrit pas de copie pour une recette identique à la base', async () => {
-    const { recipeTransfer: useCases, recipes } = setup(true, [recipe({ id: 'pareille' })]);
+    const { recipeTransfer: useCases, recipes, holding } = setup(true, [recipe({ id: 'pareille' })]);
     const same = recipe({ id: 'pareille', freeNote: 'Notée' });
     await useCases.importFile(
-      exportRecipes([same, recipe({ id: 'neuve' })], NOW, kitchenLanguage.compare),
+      holding({ complete: true, recipes: [same, recipe({ id: 'neuve' })] }),
       { replace: true },
       () => {},
     );
@@ -18,20 +17,17 @@ describe('import et export', () => {
     ]);
   });
 
-  const wordFile = (...titles: string[]) =>
-    JSON.stringify(
-      titles.map((titre) => ({
-        id: titre.toLowerCase(),
-        titre,
-        categorie: 'Entrées',
-        ingredients: [{ ingredientId: 'farine', nom: 'farine', quantite: 1, unite: 'g' }],
-        etapes: ['x'],
-      })),
-    );
+  /** Fiches Word : seuls leurs titres comptent pour une recette déjà présente. */
+  const wordFile = (...titles: string[]): RecipeFile => ({
+    complete: false,
+    recipes: titles.map((title) => recipe({ id: title.toLowerCase(), title })),
+  });
 
   it('importe seulement les recettes absentes, sauf demande contraire', async () => {
-    const { recipeTransfer: useCases, recipes } = setup();
-    expect(await useCases.importFile(wordFile('CAKE', 'Neuf'), { replace: false }, () => {})).toEqual({
+    const { recipeTransfer: useCases, recipes, holding } = setup();
+    expect(
+      await useCases.importFile(holding(wordFile('CAKE', 'Neuf')), { replace: false }, () => {}),
+    ).toEqual({
       ok: true,
       value: { added: 1, updated: 0, skipped: 1, unshared: 0 },
     });
@@ -39,8 +35,10 @@ describe('import et export', () => {
   });
 
   it('ne reprend que le titre d’une fiche Word déjà importée', async () => {
-    const { recipeTransfer: useCases, recipes } = setup();
-    expect(await useCases.importFile(wordFile('CAKE', 'Libre'), { replace: true }, () => {})).toMatchObject({
+    const { recipeTransfer: useCases, recipes, holding } = setup();
+    expect(
+      await useCases.importFile(holding(wordFile('CAKE', 'Libre')), { replace: true }, () => {}),
+    ).toMatchObject({
       value: { added: 0, updated: 2, skipped: 0, unshared: 0 },
     });
     expect(recipes.calls).toEqual([
@@ -56,9 +54,9 @@ describe('import et export', () => {
   });
 
   it('restaure un export en entier et n’écrit que ce qui diffère', async () => {
-    const { recipeTransfer: useCases, recipes } = setup();
+    const { recipeTransfer: useCases, recipes, holding } = setup();
     const cake = recipe({ id: 'cake', title: 'Cake', servings: 6, freeNote: 'Ancienne note' });
-    const file = exportRecipes([cake, recipe({ id: 'libre', servings: null })], NOW, kitchenLanguage.compare);
+    const file = holding({ complete: true, recipes: [cake, recipe({ id: 'libre', servings: null })] });
     expect(await useCases.importFile(file, { replace: true }, () => {})).toMatchObject({
       value: { added: 0, updated: 1, skipped: 1, unshared: 0 },
     });
@@ -66,18 +64,16 @@ describe('import et export', () => {
   });
 
   it('applique un fichier de variantes, signé de son auteur, aux recettes présentes', async () => {
-    const { recipeTransfer: useCases, recipes } = setup();
+    const { recipeTransfer: useCases, recipes, holding } = setup();
     const proposal = {
       ingredients: [ingredient()],
-      changes: [{ index: 0, variant: { kind: 'replace', by: [ingredient({ quantity: 60 })] } }],
+      changes: [{ index: 0, variant: { kind: 'replace' as const, by: [ingredient({ quantity: 60 })] } }],
       added: [],
       steps: [],
     };
-    const file = JSON.stringify({
-      format: 'mes-recettes-variantes',
-      version: 1,
+    const file = holding({
       author: 'Claude AI',
-      recipes: [
+      proposals: [
         { ...proposal, id: 'cake' },
         { ...proposal, id: 'absente' },
       ],
@@ -101,10 +97,10 @@ describe('import et export', () => {
     ]);
   });
 
-  it('exporte les recettes du foyer dans un fichier daté', () => {
+  it('exporte les recettes du foyer dans un fichier daté, par ordre de titre', () => {
     const { recipeTransfer: useCases, files } = setup();
     expect(useCases.exportFile()).toEqual({ ok: true, value: 2 });
-    expect(files).toMatchObject([{ name: 'mes-recettes-2026-12-23.json' }]);
+    expect(files).toMatchObject([{ name: 'mes-recettes-2026-12-23.json', content: 'Cake, Recette' }]);
     expect(setup(false).recipeTransfer.exportFile()).toMatchObject({
       error: { code: 'household-not-ready' },
     });
@@ -113,15 +109,11 @@ describe('import et export', () => {
 
 describe('import et export, avec des amis', () => {
   it('ni exportées, ni prises pour déjà présentes à l’import', async () => {
-    const { recipeTransfer: useCases, recipes, files } = withFriend();
+    const { recipeTransfer: useCases, recipes, files, holding } = withFriend();
     expect(useCases.exportFile()).toEqual({ ok: true, value: 2 });
     expect(files[0]?.content).not.toContain('Soupe');
     expect(
-      await useCases.importFile(
-        exportRecipes([theirs], NOW, kitchenLanguage.compare),
-        { replace: false },
-        () => {},
-      ),
+      await useCases.importFile(holding({ complete: true, recipes: [theirs] }), { replace: false }, () => {}),
     ).toMatchObject({ value: { added: 1, skipped: 0 } });
     expect(recipes.calls).toEqual([['saveAll', 'foyer', [theirs]]]);
   });

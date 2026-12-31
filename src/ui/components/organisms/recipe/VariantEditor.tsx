@@ -1,12 +1,12 @@
 import { Plus, X } from 'lucide-react';
+import { spliced } from '@/core/shared/list';
 import {
   type IngredientEntry,
   type IngredientRow,
   newEntry,
   type VariantForm,
-} from '@/core/domain/recipe-form/model';
-import { parseEntry } from '@/core/domain/recipe-form/parseIngredients';
-import { spliced } from '@/core/shared/list';
+} from '@/core/use-cases/recipe/form/model';
+import { parseEntry } from '@/core/use-cases/recipe/form/parseIngredients';
 import { useLanguage } from '@/hooks/app/useLanguage';
 import Button from '@/ui/components/atoms/action/Button';
 import IconButton from '@/ui/components/atoms/action/IconButton';

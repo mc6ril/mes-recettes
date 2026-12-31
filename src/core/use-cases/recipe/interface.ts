@@ -1,5 +1,5 @@
-import type { RecipeForm } from '@/core/domain/recipe-form/model';
 import type { Result } from '@/core/shared/errors';
+import type { RecipeForm } from '@/core/use-cases/recipe/form/model';
 
 export type SavedRecipe = { id: string; unshared: boolean };
 

@@ -1,4 +1,4 @@
-import { IngredientText } from '@/core/domain/recipe-form/IngredientText';
+import { IngredientText } from '@/core/use-cases/recipe/form/IngredientText';
 import { kitchenLanguage } from '@/ui/locales/kitchenLanguage';
 
 describe('IngredientText', () => {

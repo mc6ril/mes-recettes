@@ -1,8 +1,7 @@
 import { sources } from '@tests/support/fakes';
 import { recipe, row } from '@tests/support/fixtures';
 import { formOf, NOW, setup, theirs, withFriend } from '@tests/support/kitchen';
-import { emptyForm } from '@/core/domain/recipe-form/model';
-import { exportRecipes } from '@/core/domain/recipe-transfer/exportRecipes';
+import { emptyForm } from '@/core/use-cases/recipe/form/model';
 import { kitchenLanguage } from '@/ui/locales/kitchenLanguage';
 
 describe('recettes', () => {
@@ -137,7 +136,7 @@ describe('recettes d’amis', () => {
   });
 
   it('nos créations, imports et suppressions partent chez les amis', async () => {
-    const { recipe: useCases, recipeTransfer, friends } = withFriend();
+    const { recipe: useCases, recipeTransfer, friends, holding } = withFriend();
     const form = {
       ...emptyForm(kitchenLanguage.words),
       title: 'Riz',
@@ -148,7 +147,7 @@ describe('recettes d’amis', () => {
     useCases.save({ ...form, title: 'Secret', keepPrivate: true }, null);
     useCases.remove('cake');
     await recipeTransfer.importFile(
-      exportRecipes([recipe({ id: 'x' }), recipe({ id: 'y' })], NOW, kitchenLanguage.compare),
+      holding({ complete: true, recipes: [recipe({ id: 'x' }), recipe({ id: 'y' })] }),
       { replace: false },
       () => {},
     );

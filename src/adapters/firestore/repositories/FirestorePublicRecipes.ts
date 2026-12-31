@@ -16,7 +16,7 @@ import { confirmed } from '@/adapters/firestore/documents/confirmed';
 import type { StoredDocument } from '@/adapters/firestore/documents/documents';
 import { toSyncFailure } from '@/adapters/firestore/documents/firestoreErrors';
 import type { FirestoreWriterInterface } from '@/adapters/firestore/sync/interface';
-import type { RecipeCodecInterface } from '@/core/domain/recipe-storage/interface';
+import type { RecipeCodecInterface } from '@/adapters/recipes/interface';
 import type { PublicLink, PublicRecipe, PublicRecipeGatewayInterface } from '@/core/domain/sharing/interface';
 import { type AppError, ok, type Result } from '@/core/shared/errors';
 

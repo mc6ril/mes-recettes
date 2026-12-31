@@ -48,12 +48,6 @@ export const kitchenLanguage: KitchenLanguage = {
     author: t('defaults.author'),
     maximum: t('defaults.maximum'),
   },
-  sourceFile: {
-    removed: 'supprimé',
-    added: 'ajout de la version',
-    tablespoon: 'c. à s.',
-    servingsUnit: 'portions',
-  },
   duration:
     /(\d+)\s*h(?:eures?)?\b\s*(\d{1,2})?(?!\s*(?:min|\d))|(\d+)\s*(?:(?:à|-|–)\s*\d+\s*)?min(?:utes?|\b)/gi,
 };

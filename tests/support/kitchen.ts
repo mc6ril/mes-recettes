@@ -8,15 +8,16 @@ import {
   fakeWeek,
   household,
   sources,
+  stubRecipeFiles,
   user,
 } from '@tests/support/fakes';
 import { friend, recipe } from '@tests/support/fixtures';
 import type { Recipe } from '@/core/domain/recipe/model';
-import { toForm } from '@/core/domain/recipe-form/toForm';
 import { KitchenStore } from '@/core/store/KitchenStore';
 import { BaseUseCases } from '@/core/use-cases/base/BaseUseCases';
 import { FriendUseCases } from '@/core/use-cases/friends/FriendUseCases';
 import { HouseholdUseCases } from '@/core/use-cases/household/HouseholdUseCases';
+import { toForm } from '@/core/use-cases/recipe/form/toForm';
 import { RecipeUseCases } from '@/core/use-cases/recipe/RecipeUseCases';
 import { RecipeTransferUseCases } from '@/core/use-cases/recipe-transfer/RecipeTransferUseCases';
 import { SharingUseCases } from '@/core/use-cases/sharing/SharingUseCases';
@@ -88,6 +89,7 @@ export const setup = (ready = true, base: Recipe[] = [], ownIds = ['cake', 'libr
     now,
     currentUser: () => user(),
   });
+  const { files: recipeFiles, holding } = stubRecipeFiles();
   const files: { name: string; content: string }[] = [];
   return {
     households,
@@ -96,11 +98,13 @@ export const setup = (ready = true, base: Recipe[] = [], ownIds = ['cake', 'libr
     week,
     weekUseCases,
     files,
+    holding,
     shared,
     friends,
     publicRecipes,
     base: new BaseUseCases({
       language: kitchenLanguage,
+      files: recipeFiles,
       store,
       base: shared.repository,
       friends: friendUseCases,
@@ -118,7 +122,8 @@ export const setup = (ready = true, base: Recipe[] = [], ownIds = ['cake', 'libr
       week: weekUseCases,
     }),
     recipeTransfer: new RecipeTransferUseCases({
-      language: kitchenLanguage,
+      compare: kitchenLanguage.compare,
+      files: recipeFiles,
       store,
       recipes: recipes.repository,
       download: { save: (file) => files.push(file) },

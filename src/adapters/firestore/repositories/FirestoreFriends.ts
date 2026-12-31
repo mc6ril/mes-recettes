@@ -21,6 +21,7 @@ import { confirmed } from '@/adapters/firestore/documents/confirmed';
 import type { StoredDocument } from '@/adapters/firestore/documents/documents';
 import { codeOf, toSyncFailure } from '@/adapters/firestore/documents/firestoreErrors';
 import type { FirestoreWriterInterface } from '@/adapters/firestore/sync/interface';
+import type { RecipeCodecInterface } from '@/adapters/recipes/interface';
 import type {
   Friend,
   FriendGatewayInterface,
@@ -30,7 +31,6 @@ import type {
   SharedChanges,
   SharingHousehold,
 } from '@/core/domain/friends/interface';
-import type { RecipeCodecInterface } from '@/core/domain/recipe-storage/interface';
 import { type AppError, fail, ok, type Result } from '@/core/shared/errors';
 
 const MAX_RECEIVED = 20;

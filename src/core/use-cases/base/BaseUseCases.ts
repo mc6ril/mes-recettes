@@ -3,18 +3,18 @@ import { BaseMatch } from '@/core/domain/base/BaseMatch';
 import { BasePublication } from '@/core/domain/base/BasePublication';
 import type { BaseRepositoryInterface } from '@/core/domain/base/interface';
 import type { KitchenLanguage } from '@/core/domain/language/interface';
-import { fromForm } from '@/core/domain/recipe-form/fromForm';
-import type { RecipeForm } from '@/core/domain/recipe-form/model';
-import type { ImportReport } from '@/core/domain/recipe-transfer/interface';
-import { parseRecipeFile } from '@/core/domain/recipe-transfer/parseRecipeFile';
+import type { ImportReport, RecipeFilesInterface } from '@/core/domain/recipe-transfer/interface';
 import { planImport } from '@/core/domain/recipe-transfer/planImport';
 import { fail, ok, type Result } from '@/core/shared/errors';
 import type { KitchenReaderInterface } from '@/core/store/interface';
 import type { FriendUseCasesInterface } from '@/core/use-cases/friends/interface';
+import { fromForm } from '@/core/use-cases/recipe/form/fromForm';
+import type { RecipeForm } from '@/core/use-cases/recipe/form/model';
 import type { BaseUseCasesInterface } from './interface';
 
 type BasePorts = {
   language: KitchenLanguage;
+  files: RecipeFilesInterface;
   store: KitchenReaderInterface;
   base: BaseRepositoryInterface;
   friends: Pick<FriendUseCasesInterface, 'share'>;
@@ -73,7 +73,7 @@ export class BaseUseCases implements BaseUseCasesInterface {
     text: string,
     onProgress: (done: number, total: number) => void,
   ): Promise<Result<ImportReport>> {
-    const file = parseRecipeFile(text, this.#ports.language);
+    const file = this.#ports.files.read(text);
     if (!file.ok) {
       return file;
     }

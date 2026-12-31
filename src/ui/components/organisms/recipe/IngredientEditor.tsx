@@ -1,6 +1,6 @@
 import { Plus, Replace, Trash2 } from 'lucide-react';
-import { isBlank } from '@/core/domain/recipe-form/entryFields';
-import type { IngredientRow } from '@/core/domain/recipe-form/model';
+import { isBlank } from '@/core/use-cases/recipe/form/entryFields';
+import type { IngredientRow } from '@/core/use-cases/recipe/form/model';
 import { useIngredientEditor } from '@/hooks/ingredients/useIngredientEditor';
 import Button from '@/ui/components/atoms/action/Button';
 import Text from '@/ui/components/atoms/text/Text';

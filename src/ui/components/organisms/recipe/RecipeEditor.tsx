@@ -1,10 +1,10 @@
 import { type FormEvent, type ReactNode, useState } from 'react';
 import { useNavigate } from 'react-router';
 import type { Recipe } from '@/core/domain/recipe/model';
-import { emptyForm, type RecipeForm } from '@/core/domain/recipe-form/model';
-import { toForm } from '@/core/domain/recipe-form/toForm';
 import { categoriesOf } from '@/core/domain/recipe-search/filters';
 import type { Result } from '@/core/shared/errors';
+import { emptyForm, type RecipeForm } from '@/core/use-cases/recipe/form/model';
+import { toForm } from '@/core/use-cases/recipe/form/toForm';
 import { useLanguage } from '@/hooks/app/useLanguage';
 import { useFormAction } from '@/hooks/auth/useAuth';
 import { useDraftNutrition } from '@/hooks/nutrition/useNutrition';

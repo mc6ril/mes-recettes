@@ -1,43 +1,12 @@
-import type { Notebook, RecipeContent, RecipePartsInterface } from '@/core/domain/notebook/interface';
-import type { IngredientLine, Recipe, RecipeEdit, Variant } from '@/core/domain/recipe/model';
+import type { RecipePartsInterface } from '@/core/domain/notebook/interface';
+import type { Recipe } from '@/core/domain/recipe/model';
 
-export type LegacyAdaptation = { kind: 'replace' | 'remove' | 'add'; text: string };
-
-export interface LegacyVariantInterface {
-  readonly variant: Variant;
-}
-
-export type StoredLine = Omit<IngredientLine, 'variant'> & {
-  variant?: Variant | null;
-  adaptation?: LegacyAdaptation | null;
-};
-
-export type StoredRecipe = Omit<
-  RecipeContent,
-  'ingredients' | 'history' | 'batchCooking' | 'keepPrivate' | 'copiedFrom'
-> &
-  Partial<Notebook> & {
-    ingredients: StoredLine[];
-    history?: RecipeEdit[];
-    batchCooking?: boolean;
-    keepPrivate?: boolean;
-    copiedFrom?: string | null;
-  };
-
-export interface RecipeUpgradeInterface {
-  readonly recipe: Recipe;
-}
-
-export interface ReceivedRecipesInterface {
-  readonly recipes: Recipe[];
-}
-
-/** Passage d'une recette à sa forme enregistrée, et retour. */
-export interface RecipeCodecInterface {
-  /** Recette de la base ou du foyer, même enregistrée par une ancienne version. */
-  read(stored: StoredRecipe): Recipe;
-  /** Recettes reçues d'un autre foyer, par identifiant ; une recette illisible est ignorée. */
-  readShared(contents: unknown): Recipe[];
+/** Règles à suivre pour lire ou enregistrer une recette, quel que soit l'endroit où elle est gardée. */
+export interface StorageRulesInterface {
+  /** Le nom fait foi : un ingrédient ajouté depuis au catalogue remplace celui qui en tenait lieu. */
+  link(recipe: Recipe): Recipe;
+  /** Ce qu'un autre foyer a le droit de transmettre. */
+  publishable(recipe: Recipe): Recipe;
   /** Sépare la recette de ce que le foyer en a noté. */
   split(recipe: Recipe): RecipePartsInterface;
 }

@@ -1,7 +1,7 @@
 import { ingredient, line, recipe, row } from '@tests/support/fixtures';
-import { fromForm } from '@/core/domain/recipe-form/fromForm';
-import { emptyForm, type IngredientRow, type VariantForm } from '@/core/domain/recipe-form/model';
-import { toForm } from '@/core/domain/recipe-form/toForm';
+import { fromForm } from '@/core/use-cases/recipe/form/fromForm';
+import { emptyForm, type IngredientRow, type VariantForm } from '@/core/use-cases/recipe/form/model';
+import { toForm } from '@/core/use-cases/recipe/form/toForm';
 import { kitchenLanguage } from '@/ui/locales/kitchenLanguage';
 
 const filled = {

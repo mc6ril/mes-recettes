@@ -5,8 +5,8 @@ import type { Benchmark, IngredientSheet, NutritionSummary } from '@/core/domain
 import { NutritionTable } from '@/core/domain/nutrition/NutritionTable';
 import { RecipeNutrition } from '@/core/domain/nutrition/RecipeNutrition';
 import type { Recipe } from '@/core/domain/recipe/model';
-import type { RecipeForm } from '@/core/domain/recipe-form/model';
-import { RecipeDraft } from '@/core/domain/recipe-form/RecipeDraft';
+import type { RecipeForm } from '@/core/use-cases/recipe/form/model';
+import { RecipeDraft } from '@/core/use-cases/recipe/form/RecipeDraft';
 import { useLanguage } from '@/hooks/app/useLanguage';
 
 const TABLE = new NutritionTable();

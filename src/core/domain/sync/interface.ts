@@ -27,5 +27,5 @@ export interface NetworkInterface {
 
 /** Données de l'utilisateur sur l'appareil : effacées à la déconnexion. */
 export interface LocalDataInterface {
-  clear(): Promise<void>;
+  clear(): Promise<Result<void>>;
 }

@@ -24,9 +24,9 @@ import {
 } from '@/adapters/firestore/documents/documents';
 import { ChangeFeed } from '@/adapters/firestore/sync/ChangeFeed';
 import type { FirestoreWriterInterface, SyncMarksInterface } from '@/adapters/firestore/sync/interface';
+import type { RecipeCodecInterface } from '@/adapters/recipes/interface';
 import type { Recipe } from '@/core/domain/recipe/model';
 import type { RecipeRepositoryInterface, RecipeSources } from '@/core/domain/recipe-book/interface';
-import type { RecipeCodecInterface } from '@/core/domain/recipe-storage/interface';
 import type { AppError, Result } from '@/core/shared/errors';
 
 type Shelf = 'recipes' | 'notebook';

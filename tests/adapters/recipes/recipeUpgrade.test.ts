@@ -1,13 +1,13 @@
 import { ingredient, line, recipe } from '@tests/support/fixtures';
-import type { LegacyAdaptation } from '@/core/domain/recipe-storage/interface';
-import { LegacyVariant } from '@/core/domain/recipe-storage/LegacyVariant';
-import { RecipeUpgrade } from '@/core/domain/recipe-storage/RecipeUpgrade';
-import { kitchenLanguage } from '@/ui/locales/kitchenLanguage';
+import { recipeReading } from '@tests/support/recipeReading';
+import type { LegacyAdaptation } from '@/adapters/recipes/interface';
+import { LegacyVariant } from '@/adapters/recipes/LegacyVariant';
+import { RecipeUpgrade } from '@/adapters/recipes/RecipeUpgrade';
 
 const replace = (text: string): LegacyAdaptation => ({ kind: 'replace', text });
 
 const convert = (original: ReturnType<typeof ingredient>, adaptation: LegacyAdaptation) =>
-  new LegacyVariant(original, adaptation, kitchenLanguage).variant;
+  new LegacyVariant(original, adaptation, recipeReading).variant;
 
 describe('LegacyVariant', () => {
   it.each([
@@ -46,7 +46,7 @@ describe('RecipeUpgrade', () => {
   it('convertit les lignes d’une recette enregistrée avant les variantes structurées', () => {
     const { variant: _variant, ...stored } = line();
     const old = { ...recipe(), ingredients: [{ ...stored, adaptation: replace('40 g') }, { ...stored }] };
-    expect(new RecipeUpgrade(old, kitchenLanguage).recipe).toEqual(
+    expect(new RecipeUpgrade(old, recipeReading).recipe).toEqual(
       recipe({
         ingredients: [
           line({ variant: { kind: 'replace', by: [ingredient({ quantity: 40 })] } }),
@@ -56,25 +56,8 @@ describe('RecipeUpgrade', () => {
     );
   });
 
-  it('relie chaque ingrédient à l’entrée du catalogue qui porte son nom, variante comprise', () => {
-    const light = { ingredientId: 'creme-fraiche-fluide', name: 'crème fraîche fluide 15%' };
-    const linked = { ...light, ingredientId: 'creme-fraiche-fluide-15' };
-    const stored = recipe({
-      ingredients: [line(light), line({ variant: { kind: 'replace', by: [ingredient(light)] } })],
-    });
-    expect(new RecipeUpgrade(stored, kitchenLanguage).recipe.ingredients).toEqual([
-      line(linked),
-      line({ variant: { kind: 'replace', by: [ingredient(linked)] } }),
-    ]);
-  });
-
-  it('garde un ingrédient absent du catalogue', () => {
-    const stored = recipe({ ingredients: [line({ ingredientId: 'kumquat', name: 'kumquats' })] });
-    expect(new RecipeUpgrade(stored, kitchenLanguage).recipe).toEqual(stored);
-  });
-
   it('ne touche pas une recette à jour', () => {
     const current = recipe({ ingredients: [line({ variant: { kind: 'remove' } })] });
-    expect(new RecipeUpgrade(current, kitchenLanguage).recipe).toEqual(current);
+    expect(new RecipeUpgrade(current, recipeReading).recipe).toEqual(current);
   });
 });

@@ -1,8 +1,8 @@
 import { useMemo } from 'react';
-import { IngredientFields } from '@/core/domain/recipe-form/IngredientFields';
-import { IngredientText } from '@/core/domain/recipe-form/IngredientText';
-import type { EntryFields } from '@/core/domain/recipe-form/interface';
-import type { IngredientEntry } from '@/core/domain/recipe-form/model';
+import { IngredientFields } from '@/core/use-cases/recipe/form/IngredientFields';
+import { IngredientText } from '@/core/use-cases/recipe/form/IngredientText';
+import type { EntryFields } from '@/core/use-cases/recipe/form/interface';
+import type { IngredientEntry } from '@/core/use-cases/recipe/form/model';
 import { useLanguage } from '@/hooks/app/useLanguage';
 
 type IngredientEntryProps = { entry: IngredientEntry; onChange: (fields: EntryFields) => void };

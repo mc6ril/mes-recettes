@@ -1,7 +1,7 @@
 import { ingredient, line, recipe, row } from '@tests/support/fixtures';
-import { emptyForm } from '@/core/domain/recipe-form/model';
-import { RecipeDraft } from '@/core/domain/recipe-form/RecipeDraft';
-import { toForm } from '@/core/domain/recipe-form/toForm';
+import { emptyForm } from '@/core/use-cases/recipe/form/model';
+import { RecipeDraft } from '@/core/use-cases/recipe/form/RecipeDraft';
+import { toForm } from '@/core/use-cases/recipe/form/toForm';
 import { kitchenLanguage } from '@/ui/locales/kitchenLanguage';
 
 describe('RecipeDraft', () => {

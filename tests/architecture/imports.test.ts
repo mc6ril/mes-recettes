@@ -13,7 +13,17 @@ const climbing = ['src', 'tests'].flatMap((root) =>
     ),
 );
 
+const testsOfCore = readdirSync(join(process.cwd(), 'tests/core'), { recursive: true, encoding: 'utf8' })
+  .filter((path) => path.endsWith('.ts'))
+  .filter((path) =>
+    readFileSync(join(process.cwd(), 'tests/core', path), 'utf8').includes("from '@/adapters/"),
+  );
+
 describe('imports', () => {
+  it('testent le core sans adapter, avec des stubs', () => {
+    expect(testsOfCore).toEqual([]);
+  });
+
   it('passent par un alias dès qu’ils sortent du dossier', () => {
     expect(climbing).toEqual([]);
   });
