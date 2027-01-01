@@ -1,6 +1,6 @@
 /*
   Tokens du design system : toute couleur et toute taille de texte vient d'ici. Chaque token porte un
-  rôle ; light-dark() donne sa valeur claire puis sombre, selon color-scheme (voir useTheme).
+  rôle ; light-dark() donne sa valeur claire puis sombre, selon color-scheme (voir index.css).
 */
 @theme {
   --font-sans: 'Instrument Sans Variable', ui-sans-serif, system-ui, sans-serif;

@@ -2,10 +2,8 @@ import { useCallback, useLayoutEffect, useState } from 'react';
 import type { ThemePreference } from '@/core/domain/device/interface';
 import { useContainer } from './useContainer';
 
-const SCHEMES: Record<ThemePreference, string> = { auto: 'light dark', light: 'light', dark: 'dark' };
-
 const applyTheme = (theme: ThemePreference) => {
-  document.documentElement.style.colorScheme = SCHEMES[theme];
+  document.documentElement.dataset.theme = theme;
 };
 
 export const useApplyTheme = () => {
