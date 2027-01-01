@@ -384,6 +384,8 @@
     "pantryHint": "Tu en as sûrement déjà : vérifie avant de partir.",
     "checkedBy": "coché par {{name}}",
     "removeItem": "Supprimer {{name}}",
+    "addedByHand": "Ajouté à la main",
+    "removeAddedByHand": "Retirer l’ajout à la main : {{name}}",
     "recipesUsing": "Recettes qui utilisent {{name}}",
     "progressLabel": "Avancement des courses",
     "progress": "{{done}} sur {{total}} dans le panier",

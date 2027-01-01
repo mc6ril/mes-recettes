@@ -18,8 +18,8 @@ export type ShoppingEntry = {
   /** Prénom de l'autre personne qui a coché, null si c'est soi. */
   checkedByOther: string | null;
   toggle: () => void;
-  /** Absent si l'article vient d'une recette. */
-  remove: (() => void) | null;
+  /** Ajouts à la main réunis sur cette ligne. */
+  extras: { id: string; remove: () => void }[];
 };
 
 type ShoppingAisles = {
@@ -35,7 +35,7 @@ export const useShoppingAisles = ({ aisles, pantry }: ShoppingList): ShoppingAis
   const report = useReport();
 
   const toEntry = (item: ShoppingItem): ShoppingEntry => {
-    const { key, name, amounts, sources, checked, checkedBy, extraId } = item;
+    const { key, name, amounts, sources, checked, checkedBy, extras } = item;
     return {
       key,
       name: capitalize(name),
@@ -48,7 +48,7 @@ export const useShoppingAisles = ({ aisles, pantry }: ShoppingList): ShoppingAis
       checked,
       checkedByOther: checkedBy && checkedBy !== user.id ? (memberNames[checkedBy] ?? null) : null,
       toggle: () => report(shopping.toggle(item, user.id)),
-      remove: extraId ? () => report(shopping.removeExtra(extraId)) : null,
+      extras: extras.map(({ id }) => ({ id, remove: () => report(shopping.removeExtra(id)) })),
     };
   };
 
