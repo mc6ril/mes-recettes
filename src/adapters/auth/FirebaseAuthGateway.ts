@@ -19,6 +19,7 @@ import type { AuthGatewayInterface, AuthListener } from '@/core/domain/auth/inte
 import type { AuthUser, SignUpCredentials } from '@/core/domain/auth/model';
 import { type AppErrorCode, fail, ok, type Result } from '@/core/shared/errors';
 import type { GoogleWindowInterface } from './interface';
+import { isConfirmedInStoredToken, refuseSessionRequests } from './sessionRequests';
 
 const ERROR_CODES: Record<string, AppErrorCode> = {
   'auth/invalid-credential': 'auth-invalid-credentials',
@@ -47,6 +48,9 @@ export const authErrorCode = (error: unknown): AppErrorCode => {
   const code = typeof error === 'object' && error !== null && 'code' in error ? error.code : null;
   return (typeof code === 'string' && ERROR_CODES[code]) || 'auth-failed';
 };
+
+/** Vérifier la session rouvre les connexions de Firestore : on laisse d'abord arriver les nouveautés. */
+const VERIFY_AFTER_MS = 5000;
 
 const withFreshClaims = async (user: User): Promise<User> => {
   if (!user.emailVerified) {
@@ -100,14 +104,30 @@ export class FirebaseAuthGateway implements AuthGatewayInterface {
    * tout) : il est rafraîchi avant d'annoncer un utilisateur confirmé.
    * Sans session, la connexion Google se prépare aussitôt : l'écran suivant est celui de connexion.
    * Au retour de Google, la personne est connectée avant : cet écran ne réapparaît pas entre-temps.
+   * À l'ouverture, la session gardée sur l'appareil est annoncée sans attendre le réseau, puis vérifiée.
+   * Une adresse pas encore confirmée attend la vérification : elle l'a peut-être été entre-temps.
    */
-  onChange(listener: AuthListener): () => void {
+  onChange(listener: AuthListener): void {
     let queue = Promise.resolve();
-    return onAuthStateChanged(this.#auth, (user) => {
+    let opening = true;
+    const allowSessionRequests = refuseSessionRequests();
+    onAuthStateChanged(this.#auth, (user) => {
+      const restored = opening;
+      opening = false;
+      allowSessionRequests();
       if (!user) {
         this.#googleWindow();
       }
       queue = queue.then(async () => {
+        if (user && restored) {
+          if (user.emailVerified && isConfirmedInStoredToken(user)) {
+            listener(toAuthUser(user));
+            setTimeout(() => void this.#verify(user, listener), VERIFY_AFTER_MS);
+            return;
+          }
+          await this.#verify(user, listener);
+          return;
+        }
         if (user) {
           listener(toAuthUser(await withFreshClaims(user)));
           return;
@@ -120,6 +140,18 @@ export class FirebaseAuthGateway implements AuthGatewayInterface {
         }
       });
     });
+  }
+
+  /** Relit le profil. Firebase ferme lui-même une session refusée ; sans réseau, elle reste ouverte. */
+  async #verify(user: User, listener: AuthListener): Promise<void> {
+    if (this.#auth.currentUser !== user) {
+      return;
+    }
+    await attempt(() => reload(user));
+    const verified = await withFreshClaims(user);
+    if (this.#auth.currentUser === user) {
+      listener(toAuthUser(verified));
+    }
   }
 
   async signUp({ displayName, email, password }: SignUpCredentials): Promise<Result<AuthUser>> {

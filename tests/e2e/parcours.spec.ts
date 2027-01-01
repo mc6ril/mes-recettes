@@ -3,6 +3,8 @@ import {
   confirmEmail,
   createAccount,
   createHousehold,
+  disableAccount,
+  expireToken,
   householdCount,
   importRecipes,
   makeAdmin,
@@ -436,6 +438,44 @@ test('rouvrir l’app sans attendre Google, retrouver sa place dans la liste', a
   await page.goBack();
   await expect(far).toBeInViewport();
   await expect.poll(async () => Math.abs((await topOf()) - before)).toBeLessThan(5);
+});
+
+test('rouvrir l’app sans attendre la vérification de la session', async ({ page }) => {
+  await openKitchen(page);
+  await expireToken(page);
+  const unanswered: string[] = [];
+  await page.route(
+    ({ port }) => port === '9099',
+    (route) => void unanswered.push(route.request().url()),
+  );
+  await page.reload();
+  await expect(page.getByText('3 recettes', { exact: true })).toBeVisible();
+  await expect.poll(() => unanswered.length).toBeGreaterThan(0);
+});
+
+test('un compte désactivé à distance est déconnecté à la réouverture', async ({ page }) => {
+  const userId = await openKitchen(page);
+  await disableAccount(userId);
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Se connecter' })).toBeVisible();
+});
+
+test('une adresse confirmée entre deux ouvertures donne accès à l’app', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('link', { name: 'Créer un compte' }).click();
+  await page.getByLabel('Prénom').fill('Anne');
+  await page.getByLabel('E-mail').fill('anne@exemple.fr');
+  await page.getByLabel('Mot de passe', { exact: true }).fill(PASSWORD);
+  await page.getByLabel('Confirmer le mot de passe', { exact: true }).fill(PASSWORD);
+  // L'émulateur garde les liens des parcours précédents : attendre celui-ci.
+  const sent = page.waitForResponse(/accounts:sendOobCode/);
+  await page.getByRole('button', { name: 'Créer mon compte' }).click();
+  await sent;
+  await expect(page.getByRole('heading', { name: 'Confirme ton adresse' })).toBeVisible();
+  await confirmEmail('anne@exemple.fr');
+  await page.reload();
+  await createHousehold(page);
+  await expect(page.getByRole('heading', { name: 'Ton carnet est vide' })).toBeVisible();
 });
 
 test('la base commune arrive chez un nouveau foyer, qui la change chez lui seul', async ({

@@ -40,7 +40,6 @@ export const household = (overrides: Partial<Household> = {}): Household => ({
 export class FakeAuthGateway implements AuthGatewayInterface {
   listener: AuthListener = () => {};
   current: AuthUser | null = null;
-  stopped = 0;
   identity: Result<void> = ok(undefined);
   readonly #log: unknown[][];
 
@@ -50,9 +49,6 @@ export class FakeAuthGateway implements AuthGatewayInterface {
 
   onChange(listener: AuthListener) {
     this.listener = listener;
-    return () => {
-      this.stopped += 1;
-    };
   }
   async signUp() {
     return ok(user({ emailVerified: false }));

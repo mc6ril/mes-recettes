@@ -29,3 +29,4 @@ Dernière relecture le 27/12/2026, version 0.14.0.
 - Une unité importée hors de la liste reste proposée sur sa ligne : ouvrir ou modifier une recette ne doit rien perdre.
 - Quantité illisible (« un peu ») : elle rejoint le nom au lieu d'être refusée ou transformée en nombre.
 - « Fromage frais » a sa propre fiche, il n'est plus un autre nom du fromage à la crème. Les marques courantes (Saint Môret, Philadelphia, Boursin…) aussi : c'est le nom qu'on tape et qu'on cherche en rayon.
+- L'app s'ouvre avec la session et les données de l'appareil, et vérifie derrière : ADR [0013](adr/0013-ouvrir-sans-attendre-le-reseau.md). Sur un réseau lent, chaque ouverture attendait plusieurs secondes pour rien.

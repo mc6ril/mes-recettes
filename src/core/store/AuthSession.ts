@@ -1,6 +1,7 @@
 import type { AuthGatewayInterface, AuthListener } from '@/core/domain/auth/interface';
 import { type AuthUser, needsEmailVerification, type SignUpCredentials } from '@/core/domain/auth/model';
 import { type AppError, type Failure, fail, ok, type Result } from '@/core/shared/errors';
+import { sameContent } from '@/core/shared/sameContent';
 
 export type AuthStatus = 'checking' | 'signed-in' | 'unverified' | 'signed-out' | 'unavailable';
 
@@ -18,7 +19,6 @@ export class AuthSession implements AuthGatewayInterface {
   #gateway: AuthGatewayInterface | null;
   #state: AuthState = { status: 'checking', user: null, error: null };
   #listeners = new Set<Listener>();
-  #unsubscribe: (() => void) | null = null;
 
   constructor(gateway: AuthGatewayInterface | null) {
     this.#gateway = gateway;
@@ -37,7 +37,14 @@ export class AuthSession implements AuthGatewayInterface {
   }
 
   #signedIn(user: AuthUser) {
-    this.#set({ status: needsEmailVerification(user) ? 'unverified' : 'signed-in', user, error: null });
+    const state: AuthState = {
+      status: needsEmailVerification(user) ? 'unverified' : 'signed-in',
+      user,
+      error: null,
+    };
+    if (!sameContent(this.#state, state)) {
+      this.#set(state);
+    }
   }
 
   #signedOut(error: AppError | null = null) {
@@ -49,10 +56,7 @@ export class AuthSession implements AuthGatewayInterface {
       this.#set({ status: 'unavailable', user: null, error: notConfigured().error });
       return;
     }
-    if (this.#unsubscribe) {
-      return;
-    }
-    this.#unsubscribe = this.#gateway.onChange((user, error) => {
+    this.#gateway.onChange((user, error) => {
       if (user) {
         this.#signedIn(user);
       } else {
@@ -61,13 +65,8 @@ export class AuthSession implements AuthGatewayInterface {
     });
   }
 
-  stop(): void {
-    this.#unsubscribe?.();
-    this.#unsubscribe = null;
-  }
-
-  onChange(listener: AuthListener): () => void {
-    return this.subscribe(() => listener(this.#state.user));
+  onChange(listener: AuthListener): void {
+    this.subscribe(() => listener(this.#state.user));
   }
 
   async #withUser(pending: Promise<Result<AuthUser>>): Promise<Result<AuthUser>> {
