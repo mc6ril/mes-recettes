@@ -1,6 +1,6 @@
 import type { Recipe } from '@/core/domain/recipe/model';
 import type { RecipeCollection } from './interface';
-import { ALL_FRIENDS, type FriendRecipe, type RecipeOriginsInterface } from './interface';
+import { ALL_FRIENDS, type FriendRecipe, type RecipeOriginsInterface, type Removal } from './interface';
 
 export class RecipeOrigins implements RecipeOriginsInterface {
   readonly #recipes: Recipe[];
@@ -29,6 +29,13 @@ export class RecipeOrigins implements RecipeOriginsInterface {
     const own = this.#own.get(recipeId);
     const ours = own !== undefined && own.copiedFrom === null;
     return this.#base.get(recipeId) ?? (ours ? null : (this.#friends.get(recipeId)?.recipe ?? null));
+  }
+
+  removal(recipeId: string): Removal {
+    if (this.original(recipeId) === null) {
+      return 'remove';
+    }
+    return this.#own.has(recipeId) ? 'revert' : 'hide';
   }
 
   friendOf(recipeId: string): FriendRecipe | null {

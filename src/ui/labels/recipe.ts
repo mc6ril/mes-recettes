@@ -1,5 +1,6 @@
 import type { Ingredient } from '@/core/domain/ingredients/model';
 import type { Balance, Meal, Recipe } from '@/core/domain/recipe/model';
+import type { Removal } from '@/core/domain/recipe-book/interface';
 import { scale } from '@/core/shared/quantity';
 import { LANGUAGE, t } from '@/ui/locales/t';
 import { cookedLabel, hasDay } from './dates';
@@ -35,8 +36,28 @@ export const lastCookedLabel = ({ lastCooked, cookedOn }: Recipe): string => {
     : t('recipe.lastCookedMonth', { date });
 };
 
-export const removalLabel = (title: string, shared: boolean): string =>
-  shared ? t('recipeActions.removeSharedText', { title }) : t('recipeActions.removeText', { title });
+type RemovalLabels = { action: string; title: string; text: string };
+
+export const removalLabels = (removal: Removal, title: string): RemovalLabels => {
+  const labels: Record<Removal, RemovalLabels> = {
+    remove: {
+      action: t('recipeActions.remove'),
+      title: t('recipeActions.removeTitle'),
+      text: t('recipeActions.removeText', { title }),
+    },
+    hide: {
+      action: t('recipeActions.hide'),
+      title: t('recipeActions.hideTitle'),
+      text: t('recipeActions.hideText', { title }),
+    },
+    revert: {
+      action: t('recipeActions.revert'),
+      title: t('recipeActions.revertTitle'),
+      text: t('recipeActions.revertText'),
+    },
+  };
+  return labels[removal];
+};
 
 export const withdrawalLabel = (title: string, owned: boolean): string =>
   owned ? t('commonBook.removeOwnedText', { title }) : t('commonBook.removeText', { title });

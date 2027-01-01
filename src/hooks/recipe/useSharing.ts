@@ -1,22 +1,32 @@
+import { useNavigate } from 'react-router';
 import { BaseCandidates } from '@/core/domain/base/BaseCandidates';
 import type { Recipe } from '@/core/domain/recipe/model';
+import type { Removal } from '@/core/domain/recipe-book/interface';
 import { useContainer } from '@/hooks/app/useContainer';
 import { useKitchen } from '@/hooks/app/useKitchen';
 import { useReport } from '@/hooks/app/useReport';
 import { t } from '@/ui/locales/t';
+import { paths } from '@/ui/routing/paths';
 import { useRecipeOrigins } from './useRecipeOrigins';
 
-export const useSharing = ({ id }: Recipe) => {
+/** Ce que le foyer peut faire pour écarter cette recette. */
+export const useRemoval = ({ id }: Recipe) => {
   const { recipes } = useContainer();
-  const { ownIds } = useKitchen();
   const origins = useRecipeOrigins();
   const report = useReport();
-  const followed = origins.original(id) !== null;
-  return {
-    followed,
-    copied: followed && ownIds.includes(id),
+  const navigate = useNavigate();
+  const leave = (message: string) => {
+    if (report(recipes.remove(id), message)) {
+      navigate(paths.recipes, { replace: true });
+    }
+  };
+  const actions: Record<Removal, () => void> = {
+    remove: () => leave(t('recipeActions.removed')),
+    hide: () => leave(t('recipeActions.hidden')),
     revert: () => report(recipes.revert(id), t('recipeActions.reverted')),
   };
+  const kind = origins.removal(id);
+  return { kind, apply: actions[kind] };
 };
 
 export const useShareable = (existing: Recipe | null): boolean => {
