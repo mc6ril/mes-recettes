@@ -48,14 +48,15 @@ export class ChangeFeed implements ChangeFeedInterface {
       { source: 'cache' },
       ({ docs }) => {
         const opening = this.#local === null;
-        const mark = opening ? this.#usableMark(docs.length) : null;
+        const mark = opening ? this.#knownMark(docs.length) : null;
         this.#local = docs;
+        // Même ancien, un repère dit que l'appareil a déjà tout reçu : on l'affiche, puis on relit.
         this.#confirmed ||= mark !== null;
         if (docs.length > 0 || this.#confirmed) {
           this.#announce();
         }
         if (opening) {
-          this.#follow(mark);
+          this.#follow(mark && this.#isRecent(mark) ? mark : null);
         }
       },
       (error) => this.#onError(toSyncFailure(error).error),
@@ -71,12 +72,14 @@ export class ChangeFeed implements ChangeFeedInterface {
     this.#onChange(this.#local ?? []);
   }
 
-  #usableMark(cachedCount: number): SyncMark | null {
+  /** Repère de la dernière lecture, si l'appareil a encore tout ce qu'il avait reçu. */
+  #knownMark(cachedCount: number): SyncMark | null {
     const mark = this.#marks.read(this.#source.path);
-    if (!mark || cachedCount < mark.count) {
-      return null;
-    }
-    return this.#now().getTime() - mark.completeAt < FULL_READ_EVERY_MS ? mark : null;
+    return mark && cachedCount >= mark.count ? mark : null;
+  }
+
+  #isRecent({ completeAt }: SyncMark): boolean {
+    return this.#now().getTime() - completeAt < FULL_READ_EVERY_MS;
   }
 
   #follow(mark: SyncMark | null) {

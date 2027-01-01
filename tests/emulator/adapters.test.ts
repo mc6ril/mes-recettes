@@ -3,6 +3,7 @@ import { initializeTestEnvironment, type RulesTestEnvironment } from '@firebase/
 import { household, recipe } from '@tests/support/fixturesFirestore';
 import { recipeReading } from '@tests/support/recipeReading';
 import {
+  disableNetwork,
   doc,
   type Firestore,
   getDoc,
@@ -46,7 +47,7 @@ const memoryStorage = () => {
 const codec = new RecipeCodec(recipeReading);
 
 /** Un appareil connecté : mêmes adapters que l'application. */
-const device = (uid: string, now = () => new Date()) => {
+const device = (uid: string, now = () => new Date(), storage = memoryStorage()) => {
   const settings = {
     merge: true,
     localCache: memoryLocalCache({ garbageCollector: memoryLruGarbageCollector() }),
@@ -58,10 +59,11 @@ const device = (uid: string, now = () => new Date()) => {
   const writer = new FirestoreWriter(monitor);
   const open = () => db;
   return {
+    goOffline: () => disableNetwork(db),
     monitor,
     base: new FirestoreBase(open, codec),
     households: new FirestoreHouseholds(open),
-    recipes: new FirestoreRecipes(open, writer, new BrowserSyncMarks(memoryStorage()), now, codec),
+    recipes: new FirestoreRecipes(open, writer, new BrowserSyncMarks(storage), now, codec),
     shopping: new FirestoreShopping(open, writer),
     week: new FirestoreWeek(open, writer),
   };
@@ -317,6 +319,36 @@ describe('lecture des seuls changements', () => {
     today = new Date(today.getTime() + 31 * DAY_MS);
     const second = await read(anne.recipes, ['A relu']);
     second.stop();
+  });
+
+  it('un carnet connu vide s’ouvre sans réseau, même après un mois', async () => {
+    let today = new Date();
+    const anne = device('anne', () => today);
+    await anne.households.create(household('anne'));
+    const first = await read(anne.recipes, []);
+    await settle();
+    first.stop();
+    today = new Date(today.getTime() + 31 * DAY_MS);
+    await anne.goOffline();
+    const second = await read(anne.recipes, []);
+    second.stop();
+  });
+
+  it('un appareil qui a perdu ses recettes ne montre pas un carnet vide', async () => {
+    const storage = memoryStorage();
+    const anne = device('anne', undefined, storage);
+    await anne.households.create(household('anne'));
+    await anne.recipes.saveAll('foyer', [recipe({ id: 'a', title: 'A' })], () => {});
+    const first = await read(anne.recipes, ['A']);
+    await settle();
+    first.stop();
+    const emptied = device('anne', undefined, storage);
+    await emptied.goOffline();
+    const seen = latest<Recipe[]>();
+    const stop = watchBook(emptied.recipes, ({ recipes: all }) => seen.set(all), unexpected);
+    await settle();
+    expect(seen.get()).toBeUndefined();
+    stop();
   });
 
   it('garde les notes des anciennes fiches quand on en ajoute, puis les range à part', async () => {
