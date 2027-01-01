@@ -1,21 +1,26 @@
 import { motion } from 'motion/react';
 import { useState } from 'react';
+import type { ExtraItem, ShoppingList } from '@/core/domain/shopping/model';
+import { missingExtras } from '@/core/domain/shopping/shoppingList';
 import { useContainer } from '@/hooks/app/useContainer';
 import { useReport } from '@/hooks/app/useReport';
 import Button from '@/ui/components/atoms/action/Button';
 import Text from '@/ui/components/atoms/text/Text';
-import ConfirmDialog from '@/ui/components/molecules/dialog/ConfirmDialog';
+import Modal from '@/ui/components/molecules/dialog/Modal';
 import { t } from '@/ui/locales/t';
 
-type ShoppingProgressProps = { done: number; total: number };
-
 /** Avancement, toujours visible en haut de l'écran pendant les courses. */
-const ShoppingProgress = ({ done, total }: ShoppingProgressProps) => {
+const ShoppingProgress = ({ list }: { list: ShoppingList }) => {
+  const { done, total } = list;
   const { shopping } = useContainer();
   const report = useReport();
   const [confirming, setConfirming] = useState(false);
   const finished = total > 0 && done === total;
-  const finish = () => report(shopping.finish(), t('shopping.cleared'));
+  const finish = (kept: ExtraItem[], message: string) => {
+    setConfirming(false);
+    report(shopping.finish(kept), message);
+  };
+  const clear = () => finish([], t('shopping.cleared'));
 
   return (
     <div className="sticky top-0 z-20 -mx-4 flex items-center gap-4 bg-page/95 px-4 py-3 md:top-16">
@@ -41,18 +46,29 @@ const ShoppingProgress = ({ done, total }: ShoppingProgressProps) => {
       </div>
       <Button
         variant={finished ? 'primary' : 'secondary'}
-        onClick={finished ? finish : () => setConfirming(true)}
+        onClick={done === total ? clear : () => setConfirming(true)}
       >
         {t('shopping.finish')}
       </Button>
-      <ConfirmDialog
+      <Modal
         open={confirming}
         title={t('shopping.finishTitle')}
-        message={t('shopping.finishText', { count: total - done })}
-        confirmLabel={t('shopping.clear')}
-        onConfirm={finish}
         onClose={() => setConfirming(false)}
-      />
+        footer={
+          <>
+            <Button onClick={clear}>{t('shopping.clear')}</Button>
+            <Button
+              variant="primary"
+              autoFocus
+              onClick={() => finish(missingExtras(list), t('shopping.missingKept'))}
+            >
+              {t('shopping.keepMissing', { count: total - done })}
+            </Button>
+          </>
+        }
+      >
+        <Text>{t('shopping.finishText', { count: total - done })}</Text>
+      </Modal>
     </div>
   );
 };

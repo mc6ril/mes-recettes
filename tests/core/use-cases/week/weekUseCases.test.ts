@@ -30,7 +30,7 @@ describe('semaine', () => {
 
   it('terminer les courses ne touche pas à la semaine', () => {
     const { shoppingUseCases, week } = opened([{ recipeId: 'cake', servings: 6, slot: null }]);
-    shoppingUseCases.finish();
+    shoppingUseCases.finish([]);
     expect(week.calls).toEqual([]);
   });
 

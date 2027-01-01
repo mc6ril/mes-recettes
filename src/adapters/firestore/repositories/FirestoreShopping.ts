@@ -15,6 +15,21 @@ import type { FirestoreWriterInterface } from '@/adapters/firestore/sync/interfa
 import type { ShoppingRepositoryInterface } from '@/core/domain/shopping/interface';
 import type { ExtraItem, SelectedRecipe, ShoppingCheck, ShoppingData } from '@/core/domain/shopping/model';
 import type { AppError, Result } from '@/core/shared/errors';
+import type { Amount } from '@/core/shared/quantity';
+
+/** Les ajouts sans quantité n'ont pas ce champ. */
+const readAmounts = (value: unknown): Amount[] =>
+  Array.isArray(value)
+    ? value.flatMap(({ quantity, unit }) =>
+        typeof quantity === 'number' ? [{ quantity, unit: typeof unit === 'string' ? unit : null }] : [],
+      )
+    : [];
+
+const extraFields = ({ name, amounts }: ExtraItem) => ({
+  name,
+  ...(amounts.length > 0 && { amounts }),
+  at: serverTimestamp(),
+});
 
 type Part = 'selection' | 'extras' | 'checks';
 
@@ -61,7 +76,7 @@ export class FirestoreShopping implements ShoppingRepositoryInterface {
       ),
       watchPart<ExtraItem>(
         'extras',
-        (id, { name }) => ({ id, name: String(name) }),
+        (id, { name, amounts }) => ({ id, name: String(name), amounts: readAmounts(amounts) }),
         (extras) => receive({ extras }),
       ),
       watchPart<ShoppingCheck>(
@@ -83,10 +98,8 @@ export class FirestoreShopping implements ShoppingRepositoryInterface {
     return this.#writer.send(() => deleteDoc(this.#item(householdId, 'selection', recipeId)));
   }
 
-  addExtra(householdId: string, { id, name }: ExtraItem): Result<void> {
-    return this.#writer.send(() =>
-      setDoc(this.#item(householdId, 'extras', id), { name, at: serverTimestamp() }),
-    );
+  addExtra(householdId: string, extra: ExtraItem): Result<void> {
+    return this.#writer.send(() => setDoc(this.#item(householdId, 'extras', extra.id), extraFields(extra)));
   }
 
   removeExtra(householdId: string, extraId: string): Result<void> {
@@ -103,12 +116,14 @@ export class FirestoreShopping implements ShoppingRepositoryInterface {
     return this.#writer.send(() => deleteDoc(this.#item(householdId, 'checks', key)));
   }
 
-  clear(householdId: string, { selection, extras, checks }: ShoppingData): Result<void> {
+  clear(householdId: string, { selection, extras, checks }: ShoppingData, kept: ExtraItem[]): Result<void> {
     return this.#writer.send(() => {
       const batch = writeBatch(this.#open());
       selection.forEach(({ recipeId }) => batch.delete(this.#item(householdId, 'selection', recipeId)));
       extras.forEach(({ id }) => batch.delete(this.#item(householdId, 'extras', id)));
       checks.forEach(({ key }) => batch.delete(this.#item(householdId, 'checks', key)));
+      // Après les suppressions : un article gardé peut reprendre l'identifiant d'un ajout effacé.
+      kept.forEach((extra) => batch.set(this.#item(householdId, 'extras', extra.id), extraFields(extra)));
       return batch.commit();
     });
   }

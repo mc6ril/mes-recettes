@@ -1,5 +1,5 @@
 import type { ShoppingRepositoryInterface } from '@/core/domain/shopping/interface';
-import type { ShoppingItem } from '@/core/domain/shopping/model';
+import type { ExtraItem, ShoppingItem } from '@/core/domain/shopping/model';
 import { fail, type Result } from '@/core/shared/errors';
 import { squeeze } from '@/core/shared/text';
 import { currentHouseholdId } from '@/core/store/currentHouseholdId';
@@ -53,7 +53,7 @@ export class ShoppingUseCases implements ShoppingUseCasesInterface {
     }
     const householdId = currentHouseholdId(this.#ports.store);
     return householdId.ok
-      ? this.#ports.shopping.addExtra(householdId.value, { id: this.#ports.newId(), name })
+      ? this.#ports.shopping.addExtra(householdId.value, { id: this.#ports.newId(), name, amounts: [] })
       : householdId;
   }
 
@@ -75,10 +75,10 @@ export class ShoppingUseCases implements ShoppingUseCasesInterface {
       : this.#ports.shopping.check(householdId.value, { key, signature, by: userId });
   }
 
-  finish(): Result<void> {
+  finish(kept: ExtraItem[]): Result<void> {
     const householdId = currentHouseholdId(this.#ports.store);
     return householdId.ok
-      ? this.#ports.shopping.clear(householdId.value, this.#ports.store.getSnapshot().shopping)
+      ? this.#ports.shopping.clear(householdId.value, this.#ports.store.getSnapshot().shopping, kept)
       : householdId;
   }
 }

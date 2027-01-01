@@ -14,6 +14,6 @@ export interface ShoppingRepositoryInterface {
   removeExtra(householdId: string, extraId: string): Result<void>;
   check(householdId: string, check: ShoppingCheck): Result<void>;
   uncheck(householdId: string, key: string): Result<void>;
-  /** Vide les choix, les ajouts et les coches donnés. */
-  clear(householdId: string, data: ShoppingData): Result<void>;
+  /** Vide les choix, les ajouts et les coches donnés, sauf les articles à garder, en une seule écriture. */
+  clear(householdId: string, data: ShoppingData, kept: ExtraItem[]): Result<void>;
 }
