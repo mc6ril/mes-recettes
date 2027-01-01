@@ -110,8 +110,16 @@ describe('données du foyer', () => {
     await assertFails(setDoc(doc(db, 'households/foyer/recipes/x'), recipeDoc({ title: '' })));
     await assertFails(setDoc(doc(db, 'households/foyer/selection/x'), { servings: 0 }));
     await assertFails(setDoc(doc(db, 'households/foyer/extras/x'), { name: 'x'.repeat(81) }));
+    await assertFails(setDoc(doc(db, 'households/foyer/extras/x'), { name: 'farine', amounts: '200 g' }));
     await assertFails(setDoc(doc(db, 'households/foyer/checks/x'), { signature: '', by: B }));
   });
+});
+
+it('un membre garde un article manquant avec ou sans quantité, pas un inconnu', async () => {
+  const flour = { name: 'farine', amounts: [{ quantity: 200, unit: 'g' }] };
+  await assertSucceeds(setDoc(doc(as(B), 'households/foyer/extras/farine'), flour));
+  await assertSucceeds(setDoc(doc(as(B), 'households/foyer/extras/eponges'), { name: 'Éponges' }));
+  await assertFails(setDoc(doc(as(C), 'households/foyer/extras/farine'), flour));
 });
 
 describe('semaine du foyer', () => {

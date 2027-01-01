@@ -19,7 +19,7 @@ export type ShoppingEntry = {
   checkedByOther: string | null;
   toggle: () => void;
   /** Ajouts à la main réunis sur cette ligne. */
-  extras: { id: string; remove: () => void }[];
+  extras: { id: string; amount: string; remove: () => void }[];
 };
 
 type ShoppingAisles = {
@@ -48,7 +48,11 @@ export const useShoppingAisles = ({ aisles, pantry }: ShoppingList): ShoppingAis
       checked,
       checkedByOther: checkedBy && checkedBy !== user.id ? (memberNames[checkedBy] ?? null) : null,
       toggle: () => report(shopping.toggle(item, user.id)),
-      extras: extras.map(({ id }) => ({ id, remove: () => report(shopping.removeExtra(id)) })),
+      extras: extras.map((extra) => ({
+        id: extra.id,
+        amount: amountsLabel(extra.amounts),
+        remove: () => report(shopping.removeExtra(extra.id)),
+      })),
     };
   };
 

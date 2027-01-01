@@ -1,6 +1,7 @@
 import type { Friend } from '@/core/domain/friends/interface';
 import type { Ingredient } from '@/core/domain/ingredients/model';
 import type { IngredientLine, Recipe } from '@/core/domain/recipe/model';
+import type { ExtraItem } from '@/core/domain/shopping/model';
 import { IngredientText } from '@/core/use-cases/recipe/form/IngredientText';
 import { type IngredientRow, newRow } from '@/core/use-cases/recipe/form/model';
 import { kitchenLanguage } from '@/ui/locales/kitchenLanguage';
@@ -19,6 +20,14 @@ export const line = (overrides: Partial<IngredientLine> = {}): IngredientLine =>
   ...ingredient(),
   variant: null,
   group: null,
+  ...overrides,
+});
+
+/** Article ajouté à la main. */
+export const extra = (overrides: Partial<ExtraItem> = {}): ExtraItem => ({
+  id: 'a',
+  name: 'Éponges',
+  amounts: [],
   ...overrides,
 });
 

@@ -29,6 +29,9 @@ const DIVISIBLE = new Set(['g', 'cl', 'cc']);
 
 const NO_UNIT = '';
 
+/** Longueur acceptée à l'enregistrement : un nom plus long ferait refuser toute la liste. */
+const MAX_NAME_LENGTH = 80;
+
 type Draft = {
   key: string;
   name: string;
@@ -79,6 +82,11 @@ const signatureOf = (amounts: Amount[], extras: ExtraItem[]): string =>
     ...extras.map(() => EXTRA_CODE),
   ].join(' + ');
 
+const addAmount = ({ amounts }: Draft, quantity: number, unit: string | null) => {
+  const [base, amount] = toBase(quantity, unit);
+  amounts.set(base, (amounts.get(base) ?? 0) + amount);
+};
+
 const addLine = (
   drafts: Map<string, Draft>,
   recipe: Recipe,
@@ -96,8 +104,7 @@ const addLine = (
   };
   const quantity = scale(line.quantityMax ?? line.quantity, servings, recipe.servings);
   if (quantity !== null) {
-    const [unit, amount] = toBase(quantity, line.unit);
-    draft.amounts.set(unit, (draft.amounts.get(unit) ?? 0) + amount);
+    addAmount(draft, quantity, line.unit);
   }
   draft.sources.push({
     recipeId: recipe.id,
@@ -148,7 +155,14 @@ export const buildShoppingList = ({
   const alone: ExtraItem[] = [];
   for (const extra of extras) {
     const draft = drafts.get(catalogue.find(extra.name)?.id ?? slug(extra.name));
-    (draft?.extras ?? alone).push(extra);
+    if (!draft) {
+      alone.push(extra);
+      continue;
+    }
+    draft.extras.push(extra);
+    for (const { quantity, unit } of extra.amounts) {
+      addAmount(draft, quantity, unit);
+    }
   }
 
   const aisles = new Map<AisleId, ShoppingItem[]>();
@@ -168,15 +182,16 @@ export const buildShoppingList = ({
     });
   }
   for (const extra of alone) {
-    const { id, name } = extra;
+    const { id, name, amounts } = extra;
     const key = extraKey(id);
+    const signature = signatureOf(amounts, []);
     place(aisleToBuy(catalogue.find(name)?.aisle ?? OTHER_AISLE), {
       key,
       name,
-      amounts: [],
-      signature: '',
+      amounts,
+      signature,
       sources: [],
-      ...checkedState(checksByKey, key, ''),
+      ...checkedState(checksByKey, key, signature),
       extras: [extra],
     });
   }
@@ -194,3 +209,15 @@ export const buildShoppingList = ({
     done: items.filter(({ checked }) => checked).length,
   };
 };
+
+/**
+ * Articles pas encore pris, à garder après les courses sans lien avec les recettes ; le placard n'en fait pas partie.
+ * L'identifiant de l'ingrédient sert d'identifiant : deux personnes qui terminent ensemble n'en créent qu'un.
+ */
+export const missingExtras = ({ aisles }: ShoppingList): ExtraItem[] =>
+  aisles
+    .flatMap(({ items }) => items)
+    .filter(({ checked }) => !checked)
+    .flatMap(({ key, name, amounts, sources, extras }) =>
+      sources.length === 0 ? extras : [{ id: key, name: name.slice(0, MAX_NAME_LENGTH), amounts }],
+    );

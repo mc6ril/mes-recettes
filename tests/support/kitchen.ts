@@ -11,7 +11,7 @@ import {
   stubRecipeFiles,
   user,
 } from '@tests/support/fakes';
-import { friend, recipe } from '@tests/support/fixtures';
+import { extra, friend, recipe } from '@tests/support/fixtures';
 import type { Recipe } from '@/core/domain/recipe/model';
 import { KitchenStore } from '@/core/store/KitchenStore';
 import { BaseUseCases } from '@/core/use-cases/base/BaseUseCases';
@@ -61,7 +61,7 @@ export const setup = (ready = true, base: Recipe[] = [], ownIds = ['cake', 'libr
     );
     shopping.watches[0]?.emit({
       selection: [{ recipeId: 'cake', servings: 6 }],
-      extras: [{ id: 'a', name: 'Éponges' }],
+      extras: [extra()],
       checks: [{ key: 'farine', signature: '100 g', by: 'jean' }],
     });
   }

@@ -38,7 +38,7 @@ const ShoppingPage = () => {
         />
       ) : (
         <>
-          <ShoppingProgress done={list.done} total={list.total} />
+          <ShoppingProgress list={list} />
           <ShoppingAisles list={list} />
         </>
       )}

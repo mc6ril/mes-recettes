@@ -28,16 +28,29 @@ describe('courses', () => {
     const { shoppingUseCases, shopping } = setup();
     expect(shoppingUseCases.addExtra('  ')).toMatchObject({ error: { code: 'extra-name-empty' } });
     shoppingUseCases.addExtra(' Papier   cuisson ');
-    expect(shopping.calls).toEqual([['addExtra', 'foyer', { id: 'n1', name: 'Papier cuisson' }]]);
+    expect(shopping.calls).toEqual([
+      ['addExtra', 'foyer', { id: 'n1', name: 'Papier cuisson', amounts: [] }],
+    ]);
   });
 
   it('vide la liste à la fin des courses', () => {
     const { shoppingUseCases, shopping } = setup();
-    shoppingUseCases.finish();
+    shoppingUseCases.finish([]);
     expect(shopping.calls[0]).toMatchObject([
       'clear',
       'foyer',
       { selection: [{ recipeId: 'cake' }], extras: [{ id: 'a' }] },
+      [],
     ]);
+  });
+
+  it('termine en gardant les articles manquants, sans toucher à la semaine', () => {
+    const { shoppingUseCases, shopping, week } = setup();
+    const missing = { id: 'farine', name: 'farine', amounts: [{ quantity: 200, unit: 'g' }] };
+    shoppingUseCases.finish([missing]);
+    expect(shopping.calls).toMatchObject([
+      ['clear', 'foyer', { selection: [{ recipeId: 'cake' }], extras: [{ id: 'a' }] }, [missing]],
+    ]);
+    expect(week.calls).toEqual([]);
   });
 });

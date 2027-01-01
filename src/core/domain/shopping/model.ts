@@ -4,8 +4,8 @@ import type { Amount } from '@/core/shared/quantity';
 /** Recette choisie pour les prochaines courses, avec ses portions. */
 export type SelectedRecipe = { recipeId: string; servings: number };
 
-/** Article ajouté à la main. */
-export type ExtraItem = { id: string; name: string };
+/** Article ajouté à la main, ou gardé d'anciennes courses avec ses quantités à acheter. */
+export type ExtraItem = { id: string; name: string; amounts: Amount[] };
 
 /**
  * Coche d'un article, valable pour la quantité à acheter au moment où on l'a coché.

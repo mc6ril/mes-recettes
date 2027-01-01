@@ -1,5 +1,5 @@
-import { ingredient, line, recipe } from '@tests/support/fixtures';
-import { buildShoppingList } from '@/core/domain/shopping/shoppingList';
+import { extra, ingredient, line, recipe } from '@tests/support/fixtures';
+import { buildShoppingList, missingExtras } from '@/core/domain/shopping/shoppingList';
 import { kitchenLanguage } from '@/ui/locales/kitchenLanguage';
 
 const cake = recipe({
@@ -130,10 +130,7 @@ describe('buildShoppingList', () => {
   it('range un ajout à la main dans son rayon', () => {
     const list = build({
       selection: [],
-      extras: [
-        { id: '1', name: 'Courgettes' },
-        { id: '2', name: 'Éponges' },
-      ],
+      extras: [extra({ id: '1', name: 'Courgettes' }), extra({ id: '2', name: 'Éponges' })],
     });
     expect(list.aisles.map(({ id, items }) => [id, items.map((item) => item.name)])).toEqual([
       ['produce', ['Courgettes']],
@@ -142,11 +139,11 @@ describe('buildShoppingList', () => {
   });
 
   it('réunit un ajout à la main et le même ingrédient d’une recette', () => {
-    const list = build({ extras: [{ id: '1', name: 'Farines' }] });
+    const list = build({ extras: [extra({ id: '1', name: 'Farines' })] });
     expect(list.total).toBe(3);
     expect(find(list, 'farine')).toMatchObject({
       amounts: [{ quantity: 350, unit: 'g' }],
-      extras: [{ id: '1', name: 'Farines' }],
+      extras: [extra({ id: '1', name: 'Farines' })],
     });
   });
 
@@ -158,18 +155,18 @@ describe('buildShoppingList', () => {
     const list = build({
       recipes: [rare],
       selection: [{ recipeId: 'x', servings: 2 }],
-      extras: [{ id: '1', name: 'Poudre de lune' }],
+      extras: [extra({ id: '1', name: 'Poudre de lune' })],
     });
     expect(list.total).toBe(1);
   });
 
   it('garde l’ajout à la main quand la recette est retirée', () => {
-    const list = build({ selection: [], extras: [{ id: '1', name: 'Farine' }] });
+    const list = build({ selection: [], extras: [extra({ id: '1', name: 'Farine' })] });
     expect(list.aisles.flatMap(({ items }) => items)).toMatchObject([{ name: 'Farine', amounts: [] }]);
   });
 
   it('décoche un ingrédient déjà pris quand on l’ajoute à la main', () => {
-    const extras = [{ id: '1', name: 'Farine' }];
+    const extras = [extra({ id: '1', name: 'Farine' })];
     const before = [{ key: 'farine', signature: '350 g', by: 'jean' }];
     expect(find(build({ extras, checks: before }), 'farine')?.checked).toBe(false);
     const signature = find(build({ extras }), 'farine')?.signature ?? '';
@@ -178,19 +175,60 @@ describe('buildShoppingList', () => {
   });
 
   it('décoche un ajout à la main quand une recette en demande', () => {
-    const extras = [{ id: '1', name: 'Farine' }];
+    const extras = [extra({ id: '1', name: 'Farine' })];
     const checks = [{ key: 'extra-1', signature: '', by: 'jean' }];
     expect(build({ selection: [], extras, checks }).done).toBe(1);
     expect(build({ extras, checks }).done).toBe(0);
   });
 
   it('achète un basique ajouté à la main, même si une recette l’utilise', () => {
-    const list = build({ extras: [{ id: '1', name: 'Sel' }] });
+    const list = build({ extras: [extra({ id: '1', name: 'Sel' })] });
     expect(list.pantry).toEqual([]);
     expect(list.total).toBe(4);
   });
 
   it('ignore une recette supprimée entre-temps', () => {
     expect(build({ selection: [{ recipeId: 'disparue', servings: 2 }] }).total).toBe(0);
+  });
+
+  it('affiche la quantité d’un article gardé, et l’additionne à celle d’une recette', () => {
+    const extras = [extra({ name: 'farine', amounts: [{ quantity: 200, unit: 'g' }] })];
+    const alone = build({ selection: [], extras });
+    expect(alone.aisles[0]?.items[0]).toMatchObject({
+      amounts: [{ quantity: 200, unit: 'g' }],
+      signature: '200 g',
+    });
+    expect(find(build({ extras }), 'farine')?.amounts).toEqual([{ quantity: 550, unit: 'g' }]);
+  });
+});
+
+describe('missingExtras', () => {
+  it('garde les articles non cochés avec leur quantité, sans le placard', () => {
+    const list = build({ checks: [{ key: 'farine', signature: '350 g', by: 'jean' }] });
+    expect(missingExtras(list)).toEqual([
+      { id: 'basilic', name: 'basilic', amounts: [{ quantity: 1, unit: 'botte' }] },
+      { id: 'oeuf', name: 'œuf', amounts: [{ quantity: 4, unit: null }] },
+    ]);
+  });
+
+  it('laisse tel quel un ajout à la main non coché', () => {
+    const sponge = extra({ id: '1', name: 'Éponges' });
+    expect(missingExtras(build({ selection: [], extras: [sponge] }))).toEqual([sponge]);
+  });
+
+  it('ne garde qu’un article quand une recette et un ajout à la main se recoupent', () => {
+    const list = build({
+      selection: [{ recipeId: 'cake', servings: 6 }],
+      extras: [extra({ id: '1', name: 'Farine' })],
+    });
+    expect(missingExtras(list).filter(({ name }) => name.toLowerCase() === 'farine')).toEqual([
+      { id: 'farine', name: 'farine', amounts: [{ quantity: 150, unit: 'g' }] },
+    ]);
+  });
+
+  it('raccourcit un nom trop long pour être enregistré', () => {
+    const long = recipe({ id: 'x', ingredients: [line({ ingredientId: 'long', name: 'x'.repeat(90) })] });
+    const list = build({ recipes: [long], selection: [{ recipeId: 'x', servings: 2 }] });
+    expect(missingExtras(list)[0]?.name).toHaveLength(80);
   });
 });

@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { initializeTestEnvironment, type RulesTestEnvironment } from '@firebase/rules-unit-testing';
+import { extra } from '@tests/support/fixtures';
 import { household, recipe } from '@tests/support/fixturesFirestore';
 import { recipeReading } from '@tests/support/recipeReading';
 import {
@@ -178,17 +179,29 @@ it('partage recettes et courses en temps réel entre deux appareils', async () =
   );
 
   anne.shopping.select('foyer', { recipeId: 'cake', servings: 4 });
-  anne.shopping.addExtra('foyer', { id: 'a', name: 'Éponges' });
+  anne.shopping.addExtra('foyer', extra());
   anne.shopping.check('foyer', { key: 'farine', signature: '100 g', by: 'anne' });
   await vi.waitFor(() =>
     expect(shopping.get()).toEqual({
       selection: [{ recipeId: 'cake', servings: 4 }],
-      extras: [{ id: 'a', name: 'Éponges' }],
+      extras: [extra()],
       checks: [{ key: 'farine', signature: '100 g', by: 'anne' }],
     }),
   );
 
-  bruno.shopping.clear('foyer', shopping.get() as ShoppingData);
+  const missing = [
+    extra(),
+    extra({ id: 'farine', name: 'farine', amounts: [{ quantity: 200, unit: 'g' }] }),
+    extra({ id: 'oeuf', name: 'œuf', amounts: [{ quantity: 2, unit: null }] }),
+  ];
+  bruno.shopping.clear('foyer', shopping.get() as ShoppingData, missing);
+  await vi.waitFor(() => {
+    const kept = shopping.get();
+    expect(kept).toMatchObject({ selection: [], checks: [] });
+    expect([...(kept?.extras ?? [])].sort((a, b) => a.id.localeCompare(b.id))).toEqual(missing);
+  });
+
+  bruno.shopping.clear('foyer', shopping.get() as ShoppingData, []);
   await vi.waitFor(() => expect(shopping.get()).toEqual({ selection: [], extras: [], checks: [] }));
   expect(await anne.monitor.flush(5000)).toEqual({ ok: true, value: undefined });
   stops.forEach((stop) => stop());

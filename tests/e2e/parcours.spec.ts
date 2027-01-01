@@ -101,6 +101,14 @@ test('créer une liste de courses à partir de deux recettes', async ({ page }) 
   await expect(page.getByText('1 sur 5 dans le panier')).toBeVisible();
 
   await page.getByRole('button', { name: 'Terminer' }).click();
+  await page.getByRole('button', { name: 'Garder les articles manquants' }).click();
+  await expect(page.getByText('0 sur 4 dans le panier')).toBeVisible();
+  await expect(page.getByRole('checkbox', { name: 'Œuf, 6' })).toBeVisible();
+  await expect(page.getByRole('checkbox', { name: 'Éponges' })).toBeVisible();
+  await expect(page.getByRole('checkbox', { name: /^Farine/ })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Cake au citron' })).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Terminer' }).click();
   await page.getByRole('button', { name: 'Vider la liste' }).click();
   await expect(page.getByRole('heading', { name: 'Rien à acheter pour l’instant' })).toBeVisible();
 

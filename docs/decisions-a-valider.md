@@ -33,3 +33,4 @@ Dernière relecture le 27/12/2026, version 0.14.0.
 - Une collection déjà lue s'affiche même si son repère a plus d'un mois, puis se relit : un carnet vide bloquait sinon l'ouverture.
 - Une attente se demande par `useLoading(état)` et s'affiche après 300 ms : un fouet au centre pour une page, une barre en haut pour une action. Elle se voit partout pareil, une attente brève ne clignote pas. Le bouton garde le sien : dans une fenêtre ouverte, la barre passe dessous.
 - Un article ajouté à la main rejoint la ligne de la recette qui le demande : deux lignes le faisaient acheter en double. La ligne se décoche alors, il en manque peut-être ; un basique demandé à la main quitte le placard.
+- Terminer les courses propose de garder les articles manquants, avec leur quantité : on les achète souvent ailleurs. Ils deviennent des ajouts à la main, sans lien avec les recettes : celles-ci ne sont plus à acheter en entier. Le placard n'est pas gardé, il n'était qu'à vérifier.

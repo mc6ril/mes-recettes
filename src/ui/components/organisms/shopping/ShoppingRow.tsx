@@ -73,10 +73,13 @@ const ShoppingRow = ({ entry }: { entry: ShoppingEntry }) => {
                 </Text>
               </li>
             ))}
-            {extras.map(({ id, remove }) => (
+            {extras.map(({ id, amount: kept, remove }) => (
               <li key={id} className="flex items-center justify-between gap-4 pb-2">
                 <Text as="span" variant="caption">
                   {t('shopping.addedByHand')}
+                </Text>
+                <Text as="span" variant="caption" className="ml-auto shrink-0 tabular-nums">
+                  {kept}
                 </Text>
                 <IconButton
                   icon={X}

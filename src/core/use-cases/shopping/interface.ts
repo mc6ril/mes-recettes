@@ -1,4 +1,4 @@
-import type { ShoppingItem } from '@/core/domain/shopping/model';
+import type { ExtraItem, ShoppingItem } from '@/core/domain/shopping/model';
 import type { Result } from '@/core/shared/errors';
 
 export interface ShoppingUseCasesInterface {
@@ -7,5 +7,6 @@ export interface ShoppingUseCasesInterface {
   addExtra(text: string): Result<void>;
   removeExtra(extraId: string): Result<void>;
   toggle(item: Pick<ShoppingItem, 'key' | 'signature' | 'checked'>, userId: string): Result<void>;
-  finish(): Result<void>;
+  /** Vide les courses, sauf les articles à garder ; la semaine ne change pas. */
+  finish(kept: ExtraItem[]): Result<void>;
 }
