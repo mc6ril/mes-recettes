@@ -26,7 +26,12 @@ export const useVisibleRecipes = () => {
   const visible = useMemo(
     () =>
       sortRecipes(
-        filterRecipes(origins.from(deferred.friendId), deferred, month, HIGH_PROTEIN),
+        filterRecipes(
+          deferred.ours ? origins.ours : origins.from(deferred.friendId),
+          deferred,
+          month,
+          HIGH_PROTEIN,
+        ),
         sort,
         compare,
       ),
@@ -38,7 +43,9 @@ export const useVisibleRecipes = () => {
     [friends, origins],
   );
   const hasBatchCooking = useMemo(() => recipes.some(({ batchCooking }) => batchCooking), [recipes]);
-  return { visible, categories, sharers, hasBatchCooking, total: recipes.length };
+  const oursCount = origins.ours.length;
+  const mixed = oursCount > 0 && oursCount < recipes.length;
+  return { visible, categories, sharers, mixed, hasBatchCooking, total: recipes.length };
 };
 
 const HOLD_MS = 1000;

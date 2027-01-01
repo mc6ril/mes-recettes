@@ -88,6 +88,10 @@ describe('origine d’une recette', () => {
     expect(new RecipeOrigins({ ...collection, friendRecipes: [] }).removal('copie')).toBe('remove');
   });
 
+  it('nos recettes sont celles créées, importées ou modifiées ici', () => {
+    expect(origins.ours.map(({ id }) => id)).toEqual(['copie', 'pareille']);
+  });
+
   it('seule une recette affichée telle quelle vient d’un ami', () => {
     expect(origins.friendOf('vue')?.householdId).toBe('voisins');
     expect(origins.friendOf('copie')).toBeNull();

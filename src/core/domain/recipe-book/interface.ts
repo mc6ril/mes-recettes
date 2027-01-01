@@ -36,6 +36,8 @@ export type Removal = 'remove' | 'hide' | 'revert';
 
 export interface RecipeOriginsInterface {
   readonly household: Recipe[];
+  /** Créées, importées ou modifiées par le foyer. */
+  readonly ours: Recipe[];
   original(recipeId: string): Recipe | null;
   removal(recipeId: string): Removal;
   friendOf(recipeId: string): FriendRecipe | null;

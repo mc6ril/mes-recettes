@@ -128,6 +128,7 @@ describe('filtres en cours', () => {
     expect(isFiltering({ ...NO_FILTERS, text: 'riz' })).toBe(true);
     expect(isFiltering({ ...NO_FILTERS, batchCooking: true })).toBe(true);
     expect(isFiltering({ ...NO_FILTERS, highProtein: true })).toBe(true);
+    expect(isFiltering({ ...NO_FILTERS, ours: true })).toBe(true);
   });
 
   it('aucun une fois le dernier critère retiré', () => {

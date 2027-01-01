@@ -513,6 +513,7 @@ test('la base commune arrive chez un nouveau foyer, qui la change chez lui seul'
   await signIn(other, 'bruno@exemple.fr');
   await createHousehold(other);
   await expect(other.getByText('3 recettes', { exact: true })).toBeVisible();
+  await expect(other.getByRole('button', { name: 'Mes recettes', exact: true })).toHaveCount(0);
   await openTab(other, 'Carnet');
   await expect(other.getByRole('link', { name: 'Gérer le carnet commun' })).toHaveCount(0);
   await other.goto('/#/foyer/base');
@@ -539,6 +540,11 @@ test('la base commune arrive chez un nouveau foyer, qui la change chez lui seul'
   await other.getByLabel('Titre').fill('Quiche maison');
   await other.getByRole('button', { name: 'Enregistrer la recette' }).click();
   await expect(other.getByRole('heading', { name: 'Quiche maison' })).toBeVisible();
+
+  await other.getByRole('link', { name: 'Recettes', exact: true }).last().click();
+  await other.getByRole('button', { name: 'Mes recettes', exact: true }).click();
+  await expect(other.getByText('1 recette sur 3')).toBeVisible();
+  await other.getByRole('link', { name: 'Quiche maison' }).click();
 
   await page.getByRole('link', { name: 'Recettes', exact: true }).click();
   await expect(page.getByText('3 recettes', { exact: true })).toBeVisible();

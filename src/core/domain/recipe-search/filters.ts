@@ -13,6 +13,8 @@ export type RecipeFilters = {
   meal: Meal | null;
   /** Identifiant d'un foyer ami, ou `ALL_FRIENDS`. */
   friendId: string | null;
+  /** Seulement les recettes du foyer ; exclut `friendId`. */
+  ours: boolean;
   batchCooking: boolean;
   highProtein: boolean;
 };
@@ -24,6 +26,7 @@ export const NO_FILTERS: RecipeFilters = {
   maxMinutes: null,
   meal: null,
   friendId: null,
+  ours: false,
   batchCooking: false,
   highProtein: false,
 };
@@ -35,11 +38,13 @@ export const isFiltering = ({
   maxMinutes,
   meal,
   friendId,
+  ours,
   batchCooking,
   highProtein,
 }: RecipeFilters): boolean =>
   text !== '' ||
   inSeason ||
+  ours ||
   batchCooking ||
   highProtein ||
   [category, maxMinutes, meal, friendId].some((criterion) => criterion !== null);

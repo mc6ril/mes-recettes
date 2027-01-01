@@ -25,6 +25,10 @@ export class RecipeOrigins implements RecipeOriginsInterface {
     return this.#recipes.filter(({ id }) => !this.friendOf(id));
   }
 
+  get ours(): Recipe[] {
+    return [...this.#own.values()];
+  }
+
   original(recipeId: string): Recipe | null {
     const own = this.#own.get(recipeId);
     const ours = own !== undefined && own.copiedFrom === null;
