@@ -29,3 +29,6 @@ Dernière relecture le 27/12/2026, version 0.14.0.
 - Une unité importée hors de la liste reste proposée sur sa ligne : ouvrir ou modifier une recette ne doit rien perdre.
 - Quantité illisible (« un peu ») : elle rejoint le nom au lieu d'être refusée ou transformée en nombre.
 - « Fromage frais » a sa propre fiche, il n'est plus un autre nom du fromage à la crème. Les marques courantes (Saint Môret, Philadelphia, Boursin…) aussi : c'est le nom qu'on tape et qu'on cherche en rayon.
+- L'app s'ouvre avec la session et les données de l'appareil, et vérifie derrière : ADR [0013](adr/0013-ouvrir-sans-attendre-le-reseau.md). Sur un réseau lent, chaque ouverture attendait plusieurs secondes pour rien.
+- Une collection déjà lue s'affiche même si son repère a plus d'un mois, puis se relit : un carnet vide bloquait sinon l'ouverture.
+- Une attente se demande par `useLoading(état)` et s'affiche après 300 ms : un fouet au centre pour une page, une barre en haut pour une action. Elle se voit partout pareil, une attente brève ne clignote pas. Le bouton garde le sien : dans une fenêtre ouverte, la barre passe dessous.

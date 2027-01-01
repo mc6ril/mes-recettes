@@ -18,7 +18,7 @@
     <!-- Écran de démarrage, affiché avant le code de l'app (voir StartLoader). -->
     <div id="demarrage" aria-hidden="true">
       <div class="page-width flex h-16 items-center gap-2.5 font-display text-xl font-extrabold tracking-tight text-ink">
-        <img src="/favicon.svg" alt="" class="size-8 rotate-6" />
+        <img src="/favicon.svg" alt="" width="32" height="32" class="size-8 rotate-6" />
         Mes recettes
       </div>
       <div class="page-width pt-3 md:pt-8">
@@ -59,6 +59,33 @@
         </div>
       </div>
     </div>
+    <!-- Attentes affichées par useLoading (voir index.css) : le fouet pour une page, la barre pour une action. -->
+    <div id="fouet">
+      <svg aria-hidden="true" viewBox="0 -12 160 156" width="160" height="156" fill="none">
+        <circle class="drop" cx="42" cy="66" r="4" fill="#f2b84b" />
+        <circle class="drop" cx="120" cy="64" r="3" fill="#f2b84b" />
+        <g class="whisk">
+          <rect x="75" y="-4" width="10" height="42" rx="5" fill="#1b7a4c" />
+          <path
+            d="M80 36c-26 24-20 56 0 56s26-32 0-56M80 36c-11 24-9 56 0 56s11-32 0-56"
+            stroke="currentColor"
+            stroke-width="3"
+          />
+        </g>
+        <path
+          class="cream"
+          d="M32 78q12-9 24 0t24 0 24 0 24 0v14H32z"
+          fill="#fff3d6"
+          stroke="#f2b84b"
+          stroke-width="2"
+        />
+        <path d="M22 80h116q0 46-40 50H62q-40-4-40-50" fill="#1b7a4c" />
+        <path d="M118 80h20q0 46-40 50H84q32-8 34-50" fill="#14593a" />
+        <path d="M30 92h100" stroke="#fff" stroke-opacity=".75" stroke-width="2" stroke-dasharray="6 4" />
+        <rect x="58" y="129" width="44" height="7" rx="3" fill="#14593a" />
+      </svg>
+    </div>
+    <div id="chargement" aria-hidden="true"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

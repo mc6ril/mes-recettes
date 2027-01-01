@@ -40,6 +40,42 @@ export const createAccount = async (email: string, displayName: string) => {
   return localId;
 };
 
+export const disableAccount = async (localId: string) => {
+  const response = await fetch(
+    `${AUTH}/identitytoolkit.googleapis.com/v1/projects/${PROJECT}/accounts:update`,
+    { method: 'POST', headers: ADMIN, body: JSON.stringify({ localId, disableUser: true }) },
+  );
+  expect(response.ok).toBe(true);
+};
+
+/** Vieillit le jeton gardé par Firebase, comme après une heure sans ouvrir l'app. */
+export const expireToken = (page: Page) =>
+  page.evaluate(
+    () =>
+      new Promise<void>((resolve, reject) => {
+        const opening = indexedDB.open('firebaseLocalStorageDb');
+        opening.onerror = () => reject(opening.error);
+        opening.onsuccess = () => {
+          const transaction = opening.result.transaction('firebaseLocalStorage', 'readwrite');
+          const store = transaction.objectStore('firebaseLocalStorage');
+          const reading = store.getAll();
+          reading.onsuccess = () => {
+            for (const entry of reading.result) {
+              if (entry.value?.stsTokenManager) {
+                entry.value.stsTokenManager.expirationTime = 1;
+                store.put(entry);
+              }
+            }
+          };
+          transaction.onerror = () => reject(transaction.error);
+          transaction.oncomplete = () => {
+            opening.result.close();
+            resolve();
+          };
+        };
+      }),
+  );
+
 export const householdCount = async (): Promise<number> => {
   const response = await fetch(
     `${FIRESTORE}/v1/projects/${PROJECT}/databases/(default)/documents/households`,
@@ -131,11 +167,12 @@ export const pasteInto = (field: Locator, text: string) =>
 
 /** Foyer prêt avec trois recettes fictives. */
 export const openKitchen = async (page: Page) => {
-  await createAccount('anne@exemple.fr', 'Anne');
+  const userId = await createAccount('anne@exemple.fr', 'Anne');
   await page.goto('/');
   await signIn(page, 'anne@exemple.fr');
   await createHousehold(page);
   await importRecipes(page);
+  return userId;
 };
 
 /** Second appareil, avec sa propre session. */

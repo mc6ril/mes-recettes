@@ -25,6 +25,21 @@ describe('AuthSession', () => {
     expect(session.getSnapshot()).toMatchObject({ status: 'signed-in', error: null });
   });
 
+  it('la même session annoncée deux fois ne prévient qu’une fois', () => {
+    const gateway = new FakeAuthGateway();
+    const session = new AuthSession(gateway);
+    session.start();
+    let notified = 0;
+    session.subscribe(() => {
+      notified += 1;
+    });
+    gateway.listener(user());
+    gateway.listener(user());
+    expect(notified).toBe(1);
+    gateway.listener(user({ displayName: 'Jeanne' }));
+    expect(notified).toBe(2);
+  });
+
   it('se déclare indisponible sans configuration', () => {
     const session = new AuthSession(null);
     session.start();

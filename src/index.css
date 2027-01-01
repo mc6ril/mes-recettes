@@ -94,12 +94,151 @@
   background: var(--color-page);
 }
 
-#root:empty + #demarrage {
+#root:is(:empty, :has([data-demarrage])) + #demarrage {
   display: block;
 }
 
-#root:has([data-demarrage]) + #demarrage {
+/* Attentes d'index.html, choisies par useLoading. Elles tardent un peu : une attente brève ne clignote pas. */
+#fouet,
+#chargement {
+  display: none;
+  position: fixed;
+  z-index: 50;
+  pointer-events: none;
+  animation: loading-appear 0.2s 0.3s backwards;
+}
+
+@keyframes loading-appear {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Le fond efface le squelette derrière le dessin. */
+#fouet {
+  inset: 0;
+  margin: auto;
+  width: 20rem;
+  height: 20rem;
+  place-content: center;
+  color: var(--color-ink-muted);
+  background: radial-gradient(closest-side, var(--color-page) 50%, transparent);
+
+  .whisk {
+    transform-origin: 80px 84px;
+    animation: whisk-stir 0.9s infinite linear;
+  }
+
+  .cream {
+    animation: whisk-cream 0.9s infinite ease-in-out;
+  }
+
+  .drop {
+    animation: whisk-drop 1.8s infinite backwards;
+  }
+
+  .drop + .drop {
+    animation-delay: 0.9s;
+  }
+}
+
+@keyframes whisk-stir {
+  0%,
+  100% {
+    transform: translate(-13px, 0) rotate(13deg);
+  }
+
+  25% {
+    transform: translate(0, 4px) rotate(17deg);
+  }
+
+  50% {
+    transform: translate(13px, 0) rotate(21deg);
+  }
+
+  75% {
+    transform: translate(0, -4px) rotate(17deg);
+  }
+}
+
+@keyframes whisk-cream {
+  0%,
+  100% {
+    transform: translateX(-3px);
+  }
+
+  50% {
+    transform: translateX(3px);
+  }
+}
+
+@keyframes whisk-drop {
+  0%,
+  50%,
+  100% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  30% {
+    opacity: 1;
+    transform: translateY(-12px);
+  }
+}
+
+#chargement {
+  inset: env(safe-area-inset-top) 0 auto;
+  height: 0.1875rem;
+  overflow: hidden;
+  background: var(--color-accent-soft);
+
+  &::before {
+    content: '';
+    display: block;
+    width: 30%;
+    height: 100%;
+    background: var(--color-accent);
+    animation: loading-slide 1.2s infinite ease-in-out;
+  }
+}
+
+#root:is(:empty, :has(> [data-loading='page'])) ~ #fouet {
+  display: grid;
+}
+
+#root:has(> [data-loading='action']) ~ #chargement {
   display: block;
+}
+
+@keyframes loading-slide {
+  from {
+    translate: -100%;
+  }
+
+  to {
+    translate: 334%;
+  }
+}
+
+@keyframes loading-pulse {
+  50% {
+    opacity: 0.4;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #fouet :is(.whisk, .cream, .drop) {
+    animation: none;
+  }
+
+  #fouet svg,
+  #chargement::before {
+    animation: loading-pulse 3s infinite;
+  }
+
+  #chargement::before {
+    width: 100%;
+  }
 }
 
 /* Ourlet piqué d'un torchon */

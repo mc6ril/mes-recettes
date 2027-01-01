@@ -1,11 +1,12 @@
-import { t } from '@/ui/locales/t';
+import { useLoading } from '@/hooks/app/useLoading';
 
 /**
  * Attente au démarrage. L'écran lui-même est dans index.html, pour s'afficher avant le code de l'app ;
  * il reste visible tant que ce composant est là (voir index.css).
  */
-const StartLoader = () => (
-  <div role="status" aria-label={t('app.loadingRecipes')} data-demarrage className="sr-only" />
-);
+const StartLoader = () => {
+  useLoading(true, 'page');
+  return <div data-demarrage hidden />;
+};
 
 export default StartLoader;

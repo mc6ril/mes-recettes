@@ -3,7 +3,6 @@
     "name": "Mes recettes",
     "homeLink": "Mes recettes, accueil",
     "loading": "Chargement",
-    "loadingRecipes": "Chargement des recettes",
     "crashTitle": "Un problème est survenu",
     "crashText": "Tes recettes et tes courses sont bien enregistrées. Recharge la page pour continuer.",
     "reload": "Recharger",
