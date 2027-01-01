@@ -141,6 +141,55 @@ describe('buildShoppingList', () => {
     ]);
   });
 
+  it('réunit un ajout à la main et le même ingrédient d’une recette', () => {
+    const list = build({ extras: [{ id: '1', name: 'Farines' }] });
+    expect(list.total).toBe(3);
+    expect(find(list, 'farine')).toMatchObject({
+      amounts: [{ quantity: 350, unit: 'g' }],
+      extras: [{ id: '1', name: 'Farines' }],
+    });
+  });
+
+  it('réunit aussi un ingrédient absent du catalogue', () => {
+    const rare = recipe({
+      id: 'x',
+      ingredients: [line({ ingredientId: 'poudre-de-lune', name: 'poudre de lune' })],
+    });
+    const list = build({
+      recipes: [rare],
+      selection: [{ recipeId: 'x', servings: 2 }],
+      extras: [{ id: '1', name: 'Poudre de lune' }],
+    });
+    expect(list.total).toBe(1);
+  });
+
+  it('garde l’ajout à la main quand la recette est retirée', () => {
+    const list = build({ selection: [], extras: [{ id: '1', name: 'Farine' }] });
+    expect(list.aisles.flatMap(({ items }) => items)).toMatchObject([{ name: 'Farine', amounts: [] }]);
+  });
+
+  it('décoche un ingrédient déjà pris quand on l’ajoute à la main', () => {
+    const extras = [{ id: '1', name: 'Farine' }];
+    const before = [{ key: 'farine', signature: '350 g', by: 'jean' }];
+    expect(find(build({ extras, checks: before }), 'farine')?.checked).toBe(false);
+    const signature = find(build({ extras }), 'farine')?.signature ?? '';
+    const after = [{ key: 'farine', signature, by: 'jean' }];
+    expect(find(build({ extras, checks: after }), 'farine')?.checked).toBe(true);
+  });
+
+  it('décoche un ajout à la main quand une recette en demande', () => {
+    const extras = [{ id: '1', name: 'Farine' }];
+    const checks = [{ key: 'extra-1', signature: '', by: 'jean' }];
+    expect(build({ selection: [], extras, checks }).done).toBe(1);
+    expect(build({ extras, checks }).done).toBe(0);
+  });
+
+  it('achète un basique ajouté à la main, même si une recette l’utilise', () => {
+    const list = build({ extras: [{ id: '1', name: 'Sel' }] });
+    expect(list.pantry).toEqual([]);
+    expect(list.total).toBe(4);
+  });
+
   it('ignore une recette supprimée entre-temps', () => {
     expect(build({ selection: [{ recipeId: 'disparue', servings: 2 }] }).total).toBe(0);
   });

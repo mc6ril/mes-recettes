@@ -89,6 +89,14 @@ test('créer une liste de courses à partir de deux recettes', async ({ page }) 
   await page.keyboard.press('Enter');
   await expect(page.getByRole('checkbox', { name: 'Éponges' })).toBeVisible();
 
+  await page.getByLabel('Ajouter un article').fill('Farine');
+  await page.keyboard.press('Enter');
+  await page.getByRole('button', { name: 'Recettes qui utilisent Farine' }).click();
+  await expect(page.getByText('Ajouté à la main')).toBeVisible();
+  await expect(page.getByRole('checkbox', { name: /^Farine/ })).toHaveCount(1);
+  await page.getByRole('button', { name: 'Retirer l’ajout à la main : Farine' }).click();
+  await expect(page.getByText('Ajouté à la main')).toBeHidden();
+
   await page.getByRole('checkbox', { name: 'Farine, 275 g' }).click({ force: true });
   await expect(page.getByText('1 sur 5 dans le panier')).toBeVisible();
 

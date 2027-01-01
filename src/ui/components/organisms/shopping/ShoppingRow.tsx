@@ -10,7 +10,8 @@ import { t } from '@/ui/locales/t';
 /** Article à acheter : toute la ligne se coche, la flèche montre de quelles recettes il vient. */
 const ShoppingRow = ({ entry }: { entry: ShoppingEntry }) => {
   const [open, setOpen] = useState(false);
-  const { name, amount, sources, checked, checkedByOther, toggle, remove } = entry;
+  const { name, amount, sources, checked, checkedByOther, toggle, extras } = entry;
+  const addedOnly = sources.length === 0 ? extras[0] : undefined;
   return (
     <motion.li layout="position" className="border-b last:border-0">
       <div className="flex items-center">
@@ -42,8 +43,8 @@ const ShoppingRow = ({ entry }: { entry: ShoppingEntry }) => {
             {amount}
           </Text>
         </label>
-        {remove ? (
-          <IconButton icon={X} label={t('shopping.removeItem', { name })} onClick={remove} small />
+        {addedOnly ? (
+          <IconButton icon={X} label={t('shopping.removeItem', { name })} onClick={addedOnly.remove} small />
         ) : (
           <IconButton
             icon={ChevronDown}
@@ -70,6 +71,19 @@ const ShoppingRow = ({ entry }: { entry: ShoppingEntry }) => {
                 <Text as="span" variant="caption" className="shrink-0 tabular-nums">
                   {needed}
                 </Text>
+              </li>
+            ))}
+            {extras.map(({ id, remove }) => (
+              <li key={id} className="flex items-center justify-between gap-4 pb-2">
+                <Text as="span" variant="caption">
+                  {t('shopping.addedByHand')}
+                </Text>
+                <IconButton
+                  icon={X}
+                  label={t('shopping.removeAddedByHand', { name })}
+                  onClick={remove}
+                  small
+                />
               </li>
             ))}
           </motion.ul>

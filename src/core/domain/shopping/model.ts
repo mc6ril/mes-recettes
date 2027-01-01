@@ -9,7 +9,8 @@ export type ExtraItem = { id: string; name: string };
 
 /**
  * Coche d'un article, valable pour la quantité à acheter au moment où on l'a coché.
- * `signature` : cette quantité en codes (« 2 cs »), la même dans toutes les langues.
+ * `signature` : cette quantité en codes (« 2 cs »), la même dans toutes les langues,
+ * suivie d'un « extra » par ajout à la main joint à une recette.
  */
 export type ShoppingCheck = { key: string; signature: string; by: string };
 
@@ -26,7 +27,8 @@ export type ShoppingItem = {
   sources: ShoppingSource[];
   checked: boolean;
   checkedBy: string | null;
-  extraId: string | null;
+  /** Ajouts à la main réunis sur cette ligne. */
+  extras: ExtraItem[];
 };
 
 export type ShoppingAisle = { id: AisleId; items: ShoppingItem[] };

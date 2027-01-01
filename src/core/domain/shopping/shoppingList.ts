@@ -4,7 +4,9 @@ import type { KitchenLanguage } from '@/core/domain/language/interface';
 import type { IngredientLine, Recipe } from '@/core/domain/recipe/model';
 import { RecipeVariant } from '@/core/domain/variants/RecipeVariant';
 import { type Amount, scale } from '@/core/shared/quantity';
+import { slug } from '@/core/shared/text';
 import type {
+  ExtraItem,
   ShoppingAisle,
   ShoppingCheck,
   ShoppingData,
@@ -33,7 +35,11 @@ type Draft = {
   aisle: AisleId;
   amounts: Map<string, number>;
   sources: ShoppingSource[];
+  extras: ExtraItem[];
 };
+
+/** Dans la signature : ajouter à la main un article déjà coché le décoche, il en faut encore. */
+const EXTRA_CODE = 'extra';
 
 const toBase = (quantity: number, unit: string | null): [string, number] => {
   const [base, factor] = (unit && CONVERSIONS[unit]) || [unit ?? NO_UNIT, 1];
@@ -67,8 +73,11 @@ const purchased = (unit: string, quantity: number): Amount => {
   };
 };
 
-const signatureOf = (amounts: Amount[]): string =>
-  amounts.map(({ quantity, unit }) => (unit ? `${quantity} ${unit}` : String(quantity))).join(' + ');
+const signatureOf = (amounts: Amount[], extras: ExtraItem[]): string =>
+  [
+    ...amounts.map(({ quantity, unit }) => (unit ? `${quantity} ${unit}` : String(quantity))),
+    ...extras.map(() => EXTRA_CODE),
+  ].join(' + ');
 
 const addLine = (
   drafts: Map<string, Draft>,
@@ -83,6 +92,7 @@ const addLine = (
     aisle: catalogue.aisleOf(line.ingredientId),
     amounts: new Map<string, number>(),
     sources: [],
+    extras: [],
   };
   const quantity = scale(line.quantityMax ?? line.quantity, servings, recipe.servings);
   if (quantity !== null) {
@@ -105,6 +115,9 @@ const checkedState = (checks: Map<string, ShoppingCheck>, key: string, signature
     : { checked: false, checkedBy: null };
 };
 
+/** Un basique demandé à la main s'achète : il ne reste pas dans le placard. */
+const aisleToBuy = (aisle: AisleId): AisleId => (aisle === PANTRY ? OTHER_AISLE : aisle);
+
 export const extraKey = (extraId: string): string => `extra-${extraId}`;
 
 type ShoppingInput = ShoppingData & {
@@ -112,7 +125,7 @@ type ShoppingInput = ShoppingData & {
   language: Pick<KitchenLanguage, 'catalogue' | 'compare'>;
 };
 
-/** Liste de courses calculée : ingrédients des recettes choisies additionnés, plus les ajouts à la main. */
+/** Liste de courses calculée : ingrédients des recettes choisies additionnés, plus les ajouts à la main, sur la même ligne s'ils se recoupent. */
 export const buildShoppingList = ({
   recipes,
   selection,
@@ -132,34 +145,39 @@ export const buildShoppingList = ({
       addLine(drafts, recipe, servings, line, catalogue);
     }
   }
+  const alone: ExtraItem[] = [];
+  for (const extra of extras) {
+    const draft = drafts.get(catalogue.find(extra.name)?.id ?? slug(extra.name));
+    (draft?.extras ?? alone).push(extra);
+  }
 
   const aisles = new Map<AisleId, ShoppingItem[]>();
   const place = (aisle: AisleId, item: ShoppingItem) =>
     aisles.set(aisle, [...(aisles.get(aisle) ?? []), item]);
-  for (const { key, name, aisle, amounts, sources } of drafts.values()) {
+  for (const { key, name, aisle, amounts, sources, extras: joined } of drafts.values()) {
     const toBuy = [...amounts].map(([unit, quantity]) => purchased(unit, quantity));
-    const signature = signatureOf(toBuy);
-    place(aisle, {
+    const signature = signatureOf(toBuy, joined);
+    place(joined.length > 0 ? aisleToBuy(aisle) : aisle, {
       key,
       name,
       amounts: toBuy,
       signature,
       sources,
       ...checkedState(checksByKey, key, signature),
-      extraId: null,
+      extras: joined,
     });
   }
-  for (const { id, name } of extras) {
+  for (const extra of alone) {
+    const { id, name } = extra;
     const key = extraKey(id);
-    const known = catalogue.find(name)?.aisle;
-    place(known && known !== PANTRY ? known : OTHER_AISLE, {
+    place(aisleToBuy(catalogue.find(name)?.aisle ?? OTHER_AISLE), {
       key,
       name,
       amounts: [],
       signature: '',
       sources: [],
       ...checkedState(checksByKey, key, ''),
-      extraId: id,
+      extras: [extra],
     });
   }
 
