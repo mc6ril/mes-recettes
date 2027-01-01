@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router';
 import type { PublicRecipe } from '@/core/domain/sharing/interface';
 import type { Result } from '@/core/shared/errors';
 import { useContainer } from '@/hooks/app/useContainer';
+import { useLoading } from '@/hooks/app/useLoading';
 import { useReport } from '@/hooks/app/useReport';
 import { useAuthState } from '@/hooks/auth/useAuth';
 import { t } from '@/ui/locales/t';
@@ -15,6 +16,7 @@ export const useSharedRecipe = (token: string) => {
   const report = useReport();
   const [opened, setOpened] = useState<Result<PublicRecipe> | null>(null);
   const [adding, setAdding] = useState(false);
+  useLoading(adding);
 
   useEffect(() => {
     let current = true;

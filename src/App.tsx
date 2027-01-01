@@ -15,6 +15,7 @@ import VerifyEmailPage from '@/ui/pages/auth/VerifyEmailPage';
 import BrowseProvider from '@/ui/providers/BrowseProvider';
 import ContainerProvider from '@/ui/providers/ContainerProvider';
 import ErrorBoundary from '@/ui/providers/ErrorBoundary';
+import LoadingProvider from '@/ui/providers/LoadingProvider';
 import ToastProvider from '@/ui/providers/ToastProvider';
 import KitchenRoutes from '@/ui/routing/KitchenRoutes';
 import { paths } from '@/ui/routing/paths';
@@ -70,11 +71,13 @@ const App = ({ container }: { container: Container }) => (
   <MotionConfig reducedMotion="user">
     <ErrorBoundary>
       <ContainerProvider container={container}>
-        <ToastProvider>
-          <HashRouter>
-            <AuthGate />
-          </HashRouter>
-        </ToastProvider>
+        <LoadingProvider>
+          <ToastProvider>
+            <HashRouter>
+              <AuthGate />
+            </HashRouter>
+          </ToastProvider>
+        </LoadingProvider>
       </ContainerProvider>
     </ErrorBoundary>
   </MotionConfig>
