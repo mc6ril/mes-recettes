@@ -14,7 +14,7 @@ import { t } from '@/ui/locales/t';
 import { paths } from '@/ui/routing/paths';
 
 const RecipesPage = () => {
-  const { visible, categories, sharers, hasBatchCooking, total } = useVisibleRecipes();
+  const { visible, categories, sharers, mixed, hasBatchCooking, total } = useVisibleRecipes();
   const { setFilters } = useBrowse();
   const navigate = useNavigate();
   useListScroll();
@@ -50,6 +50,7 @@ const RecipesPage = () => {
       <RecipeFilters
         categories={categories}
         sharers={sharers}
+        mixed={mixed}
         hasBatchCooking={hasBatchCooking}
         visible={visible}
       />

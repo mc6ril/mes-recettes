@@ -77,6 +77,21 @@ describe('origine d’une recette', () => {
     expect(origins.original('pareille')).toBeNull();
   });
 
+  it('on masque celle des autres, on revient à l’originale après l’avoir changée, on supprime la nôtre', () => {
+    expect(origins.removal('base')).toBe('hide');
+    expect(origins.removal('vue')).toBe('hide');
+    expect(origins.removal('copie')).toBe('revert');
+    expect(origins.removal('pareille')).toBe('remove');
+  });
+
+  it('une copie dont l’originale n’existe plus se supprime', () => {
+    expect(new RecipeOrigins({ ...collection, friendRecipes: [] }).removal('copie')).toBe('remove');
+  });
+
+  it('nos recettes sont celles créées, importées ou modifiées ici', () => {
+    expect(origins.ours.map(({ id }) => id)).toEqual(['copie', 'pareille']);
+  });
+
   it('seule une recette affichée telle quelle vient d’un ami', () => {
     expect(origins.friendOf('vue')?.householdId).toBe('voisins');
     expect(origins.friendOf('copie')).toBeNull();

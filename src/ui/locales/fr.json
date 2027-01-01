@@ -105,6 +105,7 @@
     "allHouseholds": "Tous les foyers",
     "allFriends": "Tous mes amis",
     "fromFriend": "Chez {{name}}",
+    "ours": "Mes recettes",
     "inSeason": "De saison",
     "quick": "{{minutes}} min ou moins",
     "highProtein": "Riche en protéines",
@@ -192,8 +193,11 @@
     "remove": "Supprimer la recette",
     "removeTitle": "Supprimer cette recette ?",
     "removeText": "« {{title}} » sera supprimée définitivement, pour tout ton foyer.",
-    "removeSharedText": "« {{title}} » disparaîtra du carnet de ton foyer. Tu pourras la réafficher depuis Foyer, dans Carnet.",
-    "removed": "Recette supprimée"
+    "removed": "Recette supprimée",
+    "hide": "Masquer de mon carnet",
+    "hideTitle": "Masquer cette recette ?",
+    "hideText": "« {{title}} » disparaîtra du carnet de ton foyer. Tu pourras la réafficher depuis Foyer, dans Carnet.",
+    "hidden": "Recette masquée"
   },
   "publicLink": {
     "title": "Partager par lien",
@@ -585,7 +589,7 @@
     },
     "hidden": {
       "title": "Recettes masquées",
-      "text": "Tu les as supprimées de ton carnet. Tu peux les y remettre quand tu veux.",
+      "text": "Elles n’apparaissent plus dans ton carnet. Tu peux les y remettre quand tu veux.",
       "show": "Réafficher",
       "showOne": "Réafficher {{title}}",
       "shown": "Recette de retour dans ton carnet"

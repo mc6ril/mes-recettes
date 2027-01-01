@@ -31,9 +31,15 @@ export interface RecipeBookInterface {
 /** Tous les foyers amis à la fois, là où l'identifiant d'un seul est attendu. */
 export const ALL_FRIENDS = 'tous-les-amis';
 
+/** Façon d'écarter une recette : seule celle du foyer se supprime, une version modifiée rend l'originale. */
+export type Removal = 'remove' | 'hide' | 'revert';
+
 export interface RecipeOriginsInterface {
   readonly household: Recipe[];
+  /** Créées, importées ou modifiées par le foyer. */
+  readonly ours: Recipe[];
   original(recipeId: string): Recipe | null;
+  removal(recipeId: string): Removal;
   friendOf(recipeId: string): FriendRecipe | null;
   sharedBy(friendId: string): Recipe[];
   from(friendId: string | null): Recipe[];

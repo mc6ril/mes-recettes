@@ -513,6 +513,7 @@ test('la base commune arrive chez un nouveau foyer, qui la change chez lui seul'
   await signIn(other, 'bruno@exemple.fr');
   await createHousehold(other);
   await expect(other.getByText('3 recettes', { exact: true })).toBeVisible();
+  await expect(other.getByRole('button', { name: 'Mes recettes', exact: true })).toHaveCount(0);
   await openTab(other, 'Carnet');
   await expect(other.getByRole('link', { name: 'Gérer le carnet commun' })).toHaveCount(0);
   await other.goto('/#/foyer/base');
@@ -522,9 +523,10 @@ test('la base commune arrive chez un nouveau foyer, qui la change chez lui seul'
   await other.getByRole('link', { name: 'Cake au citron' }).click();
   await expect(other.getByRole('button', { name: 'Ajouter une note' })).toBeVisible();
   await other.getByRole('button', { name: 'Plus d’actions' }).click();
-  await other.getByRole('menuitem', { name: 'Supprimer' }).click();
+  await expect(other.getByRole('menuitem', { name: 'Supprimer' })).toHaveCount(0);
+  await other.getByRole('menuitem', { name: 'Masquer de mon carnet' }).click();
   await expect(other.getByText('Tu pourras la réafficher depuis Foyer, dans Carnet.')).toBeVisible();
-  await other.getByRole('button', { name: 'Supprimer la recette' }).last().click();
+  await other.getByRole('button', { name: 'Masquer de mon carnet' }).last().click();
   await expect(other.getByText('2 recettes', { exact: true })).toBeVisible();
 
   await openTab(other, 'Carnet');
@@ -539,11 +541,17 @@ test('la base commune arrive chez un nouveau foyer, qui la change chez lui seul'
   await other.getByRole('button', { name: 'Enregistrer la recette' }).click();
   await expect(other.getByRole('heading', { name: 'Quiche maison' })).toBeVisible();
 
+  await other.getByRole('link', { name: 'Recettes', exact: true }).last().click();
+  await other.getByRole('button', { name: 'Mes recettes', exact: true }).click();
+  await expect(other.getByText('1 recette sur 3')).toBeVisible();
+  await other.getByRole('link', { name: 'Quiche maison' }).click();
+
   await page.getByRole('link', { name: 'Recettes', exact: true }).click();
   await expect(page.getByText('3 recettes', { exact: true })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Quiche aux poireaux' })).toBeVisible();
 
   await other.getByRole('button', { name: 'Plus d’actions' }).click();
+  await expect(other.getByRole('menuitem', { name: /Supprimer|Masquer/ })).toHaveCount(0);
   await other.getByRole('menuitem', { name: 'Revenir à l’originale' }).click();
   await other.getByRole('button', { name: 'Revenir à l’originale' }).last().click();
   await expect(other.getByRole('heading', { name: 'Quiche aux poireaux' })).toBeVisible();

@@ -18,11 +18,13 @@ const QUICK_MINUTES = 30;
 type RecipeFiltersProps = {
   categories: { name: string; count: number }[];
   sharers: Friend[];
+  /** Des recettes du foyer et d'autres venues d'ailleurs. */
+  mixed: boolean;
   hasBatchCooking: boolean;
   visible: Recipe[];
 };
 
-const RecipeFilters = ({ categories, sharers, hasBatchCooking, visible }: RecipeFiltersProps) => {
+const RecipeFilters = ({ categories, sharers, mixed, hasBatchCooking, visible }: RecipeFiltersProps) => {
   const { filters, setFilters, sort, setSort } = useBrowse();
   const openRecipe = useOpenRecipe();
 
@@ -35,7 +37,7 @@ const RecipeFilters = ({ categories, sharers, hasBatchCooking, visible }: Recipe
   ];
 
   const chooseCategory = (category: string | null) => setFilters({ ...filters, category });
-  const chooseFriend = (friendId: string | null) => setFilters({ ...filters, friendId });
+  const chooseFriend = (friendId: string | null) => setFilters({ ...filters, friendId, ours: false });
 
   const surprise = () => {
     const pick = visible[Math.floor(Math.random() * visible.length)];
@@ -118,6 +120,14 @@ const RecipeFilters = ({ categories, sharers, hasBatchCooking, visible }: Recipe
         </fieldset>
       )}
       <div className="flex flex-wrap items-center gap-2">
+        {mixed && (
+          <Chip
+            active={filters.ours}
+            onClick={() => setFilters({ ...filters, ours: !filters.ours, friendId: null })}
+          >
+            {t('filters.ours')}
+          </Chip>
+        )}
         <Chip
           active={filters.inSeason}
           onClick={() => setFilters({ ...filters, inSeason: !filters.inSeason })}
