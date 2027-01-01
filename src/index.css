@@ -9,6 +9,15 @@
     -webkit-tap-highlight-color: transparent;
   }
 
+  /* Écrit ici et non en JavaScript : la compilation remplace light-dark() d'après les color-scheme du CSS. */
+  :root[data-theme='light'] {
+    color-scheme: light;
+  }
+
+  :root[data-theme='dark'] {
+    color-scheme: dark;
+  }
+
   html,
   body,
   #root {
